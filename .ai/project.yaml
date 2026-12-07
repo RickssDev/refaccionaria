@@ -1,0 +1,93 @@
+# Generado por /init. Lo leen todas las skills del flujo.
+name: Refaccionaria Web
+type: fullstack                # frontend | backend | fullstack | mobile | monorepo | library
+stage: mvp                     # prototype | mvp | production | maintenance
+origin: greenfield             # greenfield | brownfield
+language: es                   # es | en | … idioma de los documentos (shared/vocabulary.md)
+initialized_at: 2026-12-03
+stack:
+  languages: [typescript]
+  frontend: React + Vite (TSX); páginas públicas con HTML del servidor
+  backend: Hono sobre Cloudflare Workers
+  database: Cloudflare D1 (SQLite)
+  package_manager: pnpm
+packages: []
+constitution_version: 1.0.0
+workflow:
+  enforcement: warn            # off | warn (pide aprobación) | block — lo aplica el hook del plugin
+  lanes:                       # carriles /fix, /refactor, /chore (shared/contract.md → "Carriles")
+    max_files: 5
+    contract_paths: [src/shared/schemas]   # esquemas zod = contrato entre cliente y servidor
+models:
+  critical: opus
+  standard: sonnet
+  mechanical: haiku
+  implementation: inherit
+sync:
+  last: null
+skills_version: 1.19.0
+deploy:
+  strategy: none               # hoy todo es local; producción futura: manual con aprobación humana
+  platform: "Cloudflare Workers + D1 (plan gratuito, futuro)"
+  environments: [local, staging, prod]   # staging y prod aún no existen (TODO(init))
+  prod_approval: human         # innegociable
+  rollback: "wrangler rollback a la versión anterior del Worker; D1 Time Travel si una migración no fuera compatible"
+security:
+  owasp_top10_edition: 2025
+  asvs_level: 2
+  masvs_level: null
+  sensitive_data: [personal, financial, credentials]
+  tools:
+    secrets: { command: "gitleaks detect --no-banner", status: propuesta }
+    sast: { command: "semgrep scan --config p/typescript --config p/react --config p/nodejs --metrics=off --error", status: propuesta }
+    sca: { command: "pnpm audit --audit-level=high && osv-scanner scan source -r .", status: propuesta }
+    containers: { command: null, status: no-aplica }   # no hay contenedores (Workers)
+    dast: { command: null, status: propuesta }         # OWASP ZAP baseline contra staging, cuando exista
+  agent:
+    min_package_age_days: 7
+    protected_paths: [wrangler.toml]
+observability:
+  log_level_prod: info
+  correlation_header: X-Request-Id
+  audit:
+    required: true
+    events: [price_change, stock_movement, product_write, sale, sale_cancel, refund, payroll_write, expense_write]   # (decisión del usuario, 2026-12-03)
+    retention: TODO(init) — por definir con el cliente (referencia SAT: 5 años para registros contables)
+design:
+  status: approved             # aprobado por el usuario el 2026-12-04
+  source: chosen
+  system: docs/design/system.md
+  html: docs/design/system.html
+  canvas: null
+  widths: [390, 1440]
+  threshold: 80
+  floor: 3
+  budget: 5
+seo:
+  status: proposed
+  indexable: true              # landing y catálogo público (decisión del usuario, 2026-12-03)
+  site_url: null               # TODO(init): aún no hay dominio
+  rendering: hybrid            # HTML del Worker en landing, catálogo y fichas; SPA en paneles (decisión del usuario, 2026-12-03)
+skills:
+  enabled: []
+paths:
+  constitution: docs/constitution.md
+  architecture: docs/architecture.md
+  roadmap: docs/roadmap.md
+  deployment: docs/deployment.md
+  security: docs/security.md
+  observability: docs/observability.md
+  seo: docs/seo.md
+  changelog: CHANGELOG.md
+  specs: docs/specs
+  changes: docs/changes
+  adr: docs/adr
+  templates: docs/templates
+template_hashes:
+  adr.md: 479eaebd1fed
+  change.md: 776fe7c0b58d
+  plan.md: 2a5c45f54da9
+  review.md: b307b807a00f
+  spec.md: e637a4225050
+  tasks.md: 77ed236f954b
+verification: []               # proyecto base pendiente: lo crea la spec 001-proyecto-base

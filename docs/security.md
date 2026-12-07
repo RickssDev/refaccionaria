@@ -1,0 +1,109 @@
+---
+status: proposed
+updated: 2026-12-03
+---
+
+# Seguridad de Refaccionaria Web
+
+## Referencias
+- OWASP Top 10: edición 2025 (la vigente al inicializar; actualizar al cambiar de edición)
+- Nivel ASVS objetivo: 2 (confirmado por el usuario, 2026-12-03)
+- Adicionales: OWASP API Security Top 10 · OWASP Top 10 para aplicaciones LLM (chatbot)
+- Compliance: LFPDPPP (México: aviso de privacidad, derechos ARCO). PCI DSS: fuera de alcance
+  directo porque el sistema nunca toca datos de tarjeta (Checkout Pro redirige a Mercado Pago).
+
+## Clasificación de datos
+| Dato | Clasificación | Dónde vive | Protección |
+|---|---|---|---|
+| Contraseñas | restringida | D1 | solo hash (scrypt o argon2id); nunca en logs |
+| Tokens de sesión | restringida | cookie + tabla de sesiones (hash) | `HttpOnly`, `Secure`, expiración, rotación al iniciar sesión |
+| Secretos de API (Anthropic, Mercado Pago, Google, sesión) | restringida | secretos de Wrangler / `.dev.vars` | fuera del repo (P4) |
+| Nombre, correo, teléfono y dirección de clientes | confidencial | D1 | acceso solo del propio cliente y admin; fuera de logs |
+| Datos de empleados y salarios | confidencial | D1 | solo admin |
+| Ventas, gastos, ganancias, nómina | confidencial | D1 | solo admin (empleado: sus ventas del día) |
+| ID de pago de Mercado Pago | interna | D1 | — |
+| Datos de tarjeta | **no se almacenan** | Mercado Pago | fuera del sistema (P15) |
+| Catálogo, precios públicos, promociones | pública | D1 | solo lectura para visitantes |
+
+## Autenticación y autorización
+- **Sesión:** sesión propia en cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, expiración y
+  revocación en servidor) + **Google OIDC** (con `state`, `nonce` y PKCE). Correo y contraseña con
+  recuperación por correo (token de un solo uso, corto, guardado como hash). Bloqueo temporal y
+  límite de intentos en login.
+- Modelo de autorización: roles `admin`, `empleado`, `cliente`; permisos por acción y,
+  para clientes, por recurso propio (solo sus pedidos).
+- Dónde se aplica: middleware Hono por ruta (P9).
+
+## Superficie de ataque
+| Punto de entrada | Tipo | Autenticado | Notas |
+|---|---|---|---|
+| Páginas públicas (landing, catálogo, ficha) | HTTP público | no | solo lectura |
+| `/api/auth/*` (login, Google callback, recuperación) | HTTP público | no | límite estricto por IP y cuenta |
+| `/api/cart`, `/api/checkout` | HTTP | sesión de cliente (carrito anónimo por cookie) | validación zod, CSRF por origen |
+| `/api/admin/*`, `/api/staff/*` | HTTP | admin / empleado | 401/403 |
+| `/api/webhooks/mercadopago` | HTTP público | firma de Mercado Pago | idempotente; se confirma consultando la API (P15) |
+| `/api/chat` | HTTP público | no (sesión opcional) | límite por IP/sesión y de gasto; inyección de prompt |
+
+## Manejo de secretos
+- Dónde se guardan: `.dev.vars` (local, ignorado por git) y `wrangler secret` por entorno.
+- Rotación: al sospechar una fuga y al pasar de sandbox a producción en Mercado Pago; TODO(init): periodicidad.
+
+## Herramientas
+| Tipo | Herramienta | Comando | Estado | Cuándo corre |
+|---|---|---|---|---|
+| Secretos | gitleaks | `gitleaks detect --no-banner` | propuesta | /implement, CI |
+| SAST | semgrep (reglas fijadas, sin métricas) | `semgrep scan --config p/typescript --config p/react --config p/nodejs --metrics=off --error` | propuesta | /implement (archivos tocados), /review |
+| SCA (dependencias) | pnpm audit + osv-scanner | `pnpm audit --audit-level=high && osv-scanner scan source -r .` | propuesta | /review, /release |
+| Contenedores / IaC | — | — | no-aplica | no hay contenedores (Workers) |
+| DAST | OWASP ZAP baseline | TODO | propuesta | /release, solo contra staging |
+
+Ninguna herramienta envía código ni metadatos a un servicio no aprobado abajo ("Servicios externos
+aprobados"): `semgrep --config auto` exige métricas, así que se usan reglas fijadas con
+`--metrics=off`. Se instalan en la spec 001 (pasan a `instalada` / `en-ci`).
+
+## Permisos del agente
+Reglas base en `shared/agent-security.md` del plugin. Específicas de este proyecto:
+- Antigüedad mínima de paquetes nuevos: 7 días (pnpm `minimumReleaseAge`)
+- Rutas protegidas adicionales: `wrangler.toml`
+- Servicios externos aprobados para enviar código o datos: ninguno (la API de Anthropic recibe
+  solo mensajes del chatbot en tiempo de ejecución, no código)
+- Dominios de red que el agente necesita: registry.npmjs.org, github.com, developers.cloudflare.com, mercadopago.com.mx (docs)
+
+## Excepciones aceptadas
+| ID | Hallazgo | Severidad | Motivo | Aprobado por | Vence |
+|---|---|---|---|---|---|
+
+## Riesgos conocidos
+
+### RS1 · Alta — Pedido marcado como pagado sin pago real (A06/A08: diseño inseguro, integridad)
+Si el pedido se confirma por la redirección del navegador o por un webhook sin verificar, se
+puede obtener mercancía sin pagar.
+
+Correcciones:
+- RS1.a Verificar la firma `x-signature` del webhook de Mercado Pago — estado: pendiente
+- RS1.b Confirmar consultando el pago en la API (estado, importe, moneda, referencia externa) — estado: pendiente
+- RS1.c Procesamiento idempotente por ID de pago — estado: pendiente
+
+### RS2 · Alta — Escalada de privilegios de empleado o cliente (A01: control de acceso roto)
+El empleado tiene permisos limitados y el cliente solo debe ver sus pedidos.
+
+Correcciones:
+- RS2.a Matriz de permisos por rol en `src/shared` usada por la API y la SPA — estado: pendiente
+- RS2.b Tests 401/403 por ruta (P9) — estado: pendiente
+- RS2.c Comprobación de propiedad en recursos del cliente (pedidos, direcciones) — estado: pendiente
+
+### RS3 · Alta — Inyección de prompt y fuga de datos por el chatbot (LLM01, LLM02, LLM06 del Top 10 para LLM)
+Un usuario puede intentar que el bot revele datos de otros clientes, invente precios o gaste tokens.
+
+Correcciones:
+- RS3.a Herramientas de solo lectura que filtran por la sesión del usuario, nunca por parámetros del modelo — estado: pendiente
+- RS3.b Límite de mensajes por IP/sesión y tope de gasto diario — estado: pendiente
+- RS3.c La salida del modelo se muestra como texto, nunca como HTML — estado: pendiente
+
+### RS4 · Media — Abuso de login y recuperación en la web (A07: fallas de autenticación)
+Fuerza bruta, enumeración de cuentas y abuso del correo de recuperación.
+
+Correcciones:
+- RS4.a Límite por IP y por cuenta con bloqueo temporal (429) — estado: pendiente
+- RS4.b Mensajes genéricos que no revelan si la cuenta existe — estado: pendiente
+- RS4.c Tokens de recuperación de un solo uso, con vencimiento de 30 min y guardados como hash — estado: pendiente

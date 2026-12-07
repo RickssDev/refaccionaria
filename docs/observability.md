@@ -1,0 +1,82 @@
+---
+status: proposed
+updated: 2026-12-03
+---
+
+# Observabilidad y auditoría de Refaccionaria Web
+
+Estado de cada capacidad: **presente** (instalada o declarada) · **configurada** (configurada para
+este proyecto) · **en uso** (el código o la operación la ejercitan). Solo "en uso" cuenta como
+cubierta. Hoy no hay código: todo es **propuesto**.
+
+## Resumen
+| Capacidad | Herramienta | Estado | Evidencia |
+|---|---|---|---|
+| Logs de aplicación | `console` con JSON estructurado → Workers Logs | propuesta | — |
+| Agregación de logs | Workers Logs (plan gratuito) | propuesta | — |
+| Correlación por petición | middleware Hono `X-Request-Id` | propuesta | — |
+| Registro de auditoría | tabla `audit_events` solo anexada (D1 y SQLite) | propuesta | — |
+| Métricas | panel de Cloudflare (peticiones, errores, CPU) | propuesta | — |
+| Trazas distribuidas | — | no aplica (un solo Worker) | — |
+| Alertas | TODO(init) | — | — |
+
+## Logs
+- Formato: JSON estructurado; campos obligatorios: `timestamp`, `level`, `request_id`,
+  `actor_id` (si hay sesión), `message`, `context`.
+- Nivel por entorno: local `debug` · staging `info` · producción `info`.
+- Destino y retención: Workers Logs (retención del plan gratuito).
+- Qué **nunca** se registra: nombres, correos, teléfonos y direcciones de clientes; salarios;
+  contraseñas, tokens, cookies, secretos, cuerpos completos de petición, contenido de los
+  mensajes del chatbot, cabeceras de firma de Mercado Pago. Cómo se enmascara: el logger recibe
+  objetos y elimina claves de una lista negra compartida en `packages/shared`.
+
+## Correlación
+- Identificador por petición: cabecera `X-Request-Id`; se acepta del cliente si es un UUID válido
+  o se genera; se devuelve en la respuesta y se añade al contexto de todos los logs de la petición
+  y de los procesos que dispare (webhook, chatbot).
+
+## Registro de auditoría
+Separado de los logs técnicos: responde **quién hizo qué, sobre qué, cuándo y con qué resultado**.
+Eventos elegidos (decisión del usuario, 2026-12-03).
+
+| Evento | Obligatorio | Campos |
+|---|---|---|
+| Cambio de precio o costo | sí | actor, producto, antes → después, fecha |
+| Movimiento de inventario (entrada, ajuste, devolución) | sí | actor, producto, cantidad, motivo, existencia antes → después, fecha |
+| Alta, edición o baja de producto | sí | actor, producto, campos cambiados, fecha |
+| Venta / pedido pagado | sí | actor (o cliente), folio, total, método de pago, nº de operación, fecha |
+| Cancelación o devolución | sí | actor, folio, motivo, importe, fecha |
+| Pago de nómina semanal | sí | actor, empleado, periodo, importe, fecha |
+| Registro o edición de gasto | sí | actor, concepto, importe antes → después, fecha |
+| Login exitoso y fallido | no (no elegido) | ver OB1 |
+| Acceso denegado (401/403) | no (no elegido) | ver OB1 |
+| Cambio de permisos o roles | no (no elegido) | ver OB1 |
+
+- Almacenamiento: tabla `audit_events` en la misma base; **solo anexado** (sin `UPDATE`/`DELETE`
+  desde la aplicación; en D1 con triggers que lo rechazan) (P13).
+- Retención: TODO(init) — por definir con el cliente (referencia: el SAT pide conservar la
+  contabilidad 5 años).
+- Quién puede leerlo: solo admin; cada consulta del registro también se audita.
+
+## Métricas y alertas
+| Métrica / alerta | Umbral | Canal |
+|---|---|---|
+| Tasa de errores 5xx | TODO | TODO |
+| Webhooks de Mercado Pago rechazados | > 0 en 1 h | TODO |
+| Gasto diario del chatbot | 80 % del tope | TODO |
+| Latencia p95 de páginas públicas | < 500 ms | panel de Cloudflare |
+
+## Brechas
+### OB1 · Media — Logins, accesos denegados y cambios de rol no se auditan
+El usuario eligió auditar solo dinero e inventario. ASVS 2 (V7/V16) espera registrar eventos de
+autenticación; sin ellos no se puede investigar un acceso indebido.
+Correcciones:
+- OB1.a Registrar logins exitosos y fallidos y accesos denegados como log técnico estructurado (sin datos personales) — estado: pendiente
+- OB1.b Confirmar con el usuario si se añaden a la auditoría formal — estado: pendiente
+
+## Brechas por confirmar
+- Retención de auditoría y registros contables — depende de: acuerdo con el cliente — cómo confirmarla: preguntar al cliente y actualizar `.ai/project.yaml → observability.audit.retention`.
+- Canal de alertas — depende de: qué usa el usuario (correo, Telegram, WhatsApp) — cómo confirmarla: preguntar antes de la primera salida a producción.
+
+## No determinado
+- Retención real de Workers Logs en el plan gratuito al momento de producción.

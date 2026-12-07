@@ -1,0 +1,196 @@
+---
+spec: 001-proyecto-base
+plan: plan.md
+status: approved
+impl_base: 4b825dc642   # árbol vacío de git: el repo no tenía commits al empezar
+---
+
+# Tareas · 001 Proyecto base
+
+Formato:
+`- [ ] T### [P] <verbo + qué> — <archivos> — hecho cuando: <criterio> — cubre: CA# — depende: T###`
+- T001–T089: trabajo. T090–T099: reservadas.
+- `[P]` = paralelizable con las demás `[P]` de su grupo una vez cumplidas sus dependencias (no
+  comparte archivos con otra tarea abierta).
+- Lo generado por un comando cuenta como un archivo: `android/ (generado por npx cap add android)`.
+- `[-]` = obsoleta (`— obsoleta: <motivo> (AAAA-MM-DD)`): no cuenta como abierta ni como hecha.
+- Bajo una tarea: `  - nota: …`, `  - bloqueo: AAAA-MM-DD — <qué falta> — <skill a ejecutar>`.
+- La comprobación a mano va en la tarea que construye la pieza:
+  `hecho cuando: T010 pasa · verificación manual: <qué, dónde, contra qué>`.
+
+Rutas de servidor relativas a `src/server/` cuando se indica `server/…`; las demás, desde la raíz.
+
+## Constitution Check
+Sobre el Constitution Check de [plan.md](plan.md) (constitución 1.0.0, en `draft`). Lo que el
+desglose podría romper:
+
+| Principio | Resultado | Comprobación en las tareas |
+|---|---|---|
+| P1 Spec aprobada | ✅ | Toda tarea sale del plan; commits por grupo en verde (T047); `drift` en el job `validate` (T046, probado en T024) |
+| P2 Test primero | ❌ aceptado: excepción de arranque para T001, T002 y T005 (aprobada por el usuario el 2026-12-04; plan → Constitution Check). T018 comprueba que cada valor revertido hace fallar su aserción. Telemetría y mapas de código se fijan en T050, después de T023. El resto: cada implementación `depende:` de su prueba |
+| P3 Dependencias verificadas | ✅ | Solo T001 instala, y solo las versiones de la tabla del ADR 0004 (incluidas `@types/node` y `yaml`); imágenes por digest y acciones por SHA (T045, T046), comprobados en T024 |
+| P4 Secretos fuera del repo | ✅ | T002 crea `.dev.vars.example` sin valores; la fixture de T024 es una clave ficticia excluida por `.gitleaks.toml` (T045) solo para el escaneo del repo |
+| P5 Arquitectura con ADR | ✅ | Sin decisiones fuera del ADR 0004; T090 actualiza la arquitectura |
+| P6 Producción con aprobación | ➖ | Sin despliegue (T095–T098 no aplican) |
+| P7 Rollback documentado | ✅ | Plan → Rollout; T091 lo lleva a `docs/deployment.md` |
+| P8 Migraciones versionadas | ✅ | T011 (test) antes de T031 (migración) |
+| P9 Autorización en el servidor | ✅ | T017 (test del registro de rutas) antes de T040 |
+| P10 Entrada validada, SQL parametrizado | ✅ | T012 y T021 antes de T033 y T041 |
+| P11 Dinero en centavos | ✅ | T021 antes de T041 (lint de `toFixed`/`parseFloat`) |
+| P12 Existencias por movimientos | ➖ | Sin inventario |
+| P13 Auditoría | ➖ | Sin eventos de auditoría |
+| P14 Logs sin datos sensibles | ✅ | T014 antes de T034; `no-console` en T041 |
+| P15 Pagos | ➖ | Sin pagos |
+| P16 Chatbot | ➖ | Sin chatbot |
+| P17 Costo cero | ✅ | Sin servicios de pago; CI en repo público (T046) |
+| P18 Vulnerabilidades y amenazas | ✅ | Cada TM# con tarea de test y de control (Cobertura); `pnpm audit` limpio en T001 |
+| P19 Contrato cliente-servidor | ✅ | T030 crea los esquemas antes de las rutas que los usan |
+| P20 Accesibilidad | ✅ | T016 y T025 antes de T038–T039; verificación manual de Lighthouse en T039 |
+| P21 Solo el sistema de diseño | ✅ | T025 (tokens = `system.md`) antes de T038; stylelint en T041 |
+| P22 SEO técnico | ✅ | T016 antes de T039 |
+
+Las tareas que tocan rutas protegidas (`wrangler.jsonc` en T005, `.github/workflows/` en T046,
+`AGENTS.md` en T090, `wrangler.jsonc` también en T050) y las que escriben en GitHub (T047 push, T048 protección de `main`) piden
+confirmación explícita del usuario antes de ejecutarse.
+
+## Preparación
+- [ ] T001 Crear el manifiesto con las versiones exactas del ADR 0004 (incluye `@types/node` y `yaml`), los scripts (`dev` con `predev` de migraciones locales, `build`, `test` con las dos configs, `lint`, `typecheck`), `engines` y `packageManager`; `pnpm-workspace.yaml` con `minimumReleaseAge: 10080`, `engineStrict`, `strictDepBuilds: true`, `allowBuilds` (`esbuild`, `workerd`) y `overrides.ws: 8.23.0`; instalar. Excepción de arranque de P2: su prueba es T018 — `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml (generado por pnpm install)` — hecho cuando: `pnpm install` termina sin errores y `pnpm audit --audit-level=high` no reporta vulnerabilidades · verificación manual: `pnpm add -E <paquete publicado hace < 7 días>` se rechaza con el motivo, y `pnpm install` con Node 22 (nvm) se detiene indicando la versión requerida — cubre: CA1, CA2, CA5
+  - nota: verificación manual 2026-12-04: `pnpm add -D -E cross-spawn@7.1.1` (publicado el 2026-11-28) se rechaza por `minimumReleaseAge` con el motivo. `pnpm install --config.node-version=22.23.3` se detiene con `ERR_PNPM_UNSUPPORTED_ENGINE` (wanted `>=24 <25`). Node 22 se simula con `node-version` porque el shim de nvm ejecuta pnpm con el Node activo.
+  - nota: `pnpm audit` encontró, al instalar eslint, `cross-spawn` <7.1.1 (GHSA-ghv9-86vm-4v8m crítica; GHSA-m6qr-m48x-3xhh y GHSA-w3gc-668g-rf8f altas) y `minimatch` 11.0.9 (GHSA-3924-r96c-gp9w baja). Las versiones corregidas tienen menos de 7 días. Decisión del usuario (2026-12-04): seguir con las demás tareas en local y aplicar los overrides cuando maduren, con su fila en el ADR 0004 y antes de T047.
+  - bloqueo: 2026-12-04 — overrides `cross-spawn` 7.1.1 (apto desde 2026-12-05 23:10 UTC) y `minimatch` 11.0.10 (apto desde 2026-12-07 19:40 UTC) para dejar `pnpm audit --audit-level=high` limpio — /implement 001 --task T001
+- [x] T002 [P] Fijar el runtime y los archivos de entorno: `.gitignore` añade `worker-configuration.d.ts`; `.dev.vars.example` sin valores. Excepción de arranque de P2: su prueba es T018 — `.node-version`, `.gitignore`, `.dev.vars.example` — hecho cuando: los tres existen y `git check-ignore .dev.vars worker-configuration.d.ts` los reporta ignorados — cubre: CA1 — depende: T001
+- [x] T003 [P] Configurar TypeScript por entorno: raíz con referencias; Worker para `src/server`, `src/shared` y `test/`; app para `src/client` y `src/shared` — `tsconfig.json`, `tsconfig.worker.json`, `tsconfig.app.json` — hecho cuando: `tsc -b` corre sin errores sobre los archivos existentes — cubre: CA5 — depende: T001
+  - nota: verificado junto con T004/T008: `tsc -b` necesita `tsconfig.node.json` y archivos de entrada.
+- [x] T004 [P] Configurar TypeScript de Node (configs, `scripts/` y `test-node/`, excluye `test-node/fixtures/`) y generar los tipos del Worker — `tsconfig.node.json`, `worker-configuration.d.ts (generado por wrangler types)` — hecho cuando: `pnpm typecheck` termina sin errores — cubre: CA5 — depende: T003, T005
+  - nota: archivo extra justificado: `src/client/env.d.ts` (referencia de tipos de Vite) para que `tsconfig.app.json` tenga entrada antes de T030/T043; también lo usa el SPA.
+- [x] T005 Crear la configuración del Worker y de Vite (ruta protegida: confirmar con el usuario). Excepción de arranque de P2. Worker: `compatibility_date` fijo; `assets.binding: ASSETS`; `run_worker_first: true`; `not_found_handling: none`; D1 `DB` local con `migrations_dir`; `vars` `ENVIRONMENT=local`, `LOG_LEVEL=debug` y `SITE_URL=""`; `observability.logs.enabled: true`. Vite: `react()`, `cloudflare()`. Telemetría y mapas de código **no** se fijan aquí (T050, después de su prueba) — `wrangler.jsonc`, `vite.config.ts` — hecho cuando: `pnpm build` termina sin errores — cubre: CA5 — depende: T001
+  - nota: confirmado por el usuario el 2026-12-04 (ruta protegida, también para T050). El build se verificó con un Worker temporal, borrado al terminar; hoy emite `index.js.map`, que T050 quita.
+- [x] T006 Configurar Vitest para Workers (`cloudflareTest` con `wrangler.jsonc` y `TEST_MIGRATIONS`) y para Node (`test-node/**/*.test.ts`, excluye `fixtures/`), con `passWithNoTests` y un setup que aplica las migraciones y tolera que `migrations/` aún no exista — `vitest.config.ts`, `vitest.node.config.ts`, `test/setup/apply-migrations.ts` — hecho cuando: `pnpm test` corre ambas suites y termina con código 0 sin pruebas — cubre: CA4, CA5 — depende: T005
+  - nota: archivo extra justificado: `test/env.d.ts` tipa `TEST_MIGRATIONS` en `Cloudflare.Env` para el setup.
+- [x] T007 Crear la configuración base de lint: ESLint con `@eslint/js`, `typescript-eslint`, `react-hooks` y `globals`, que ignora `test-node/fixtures/`, `dist/` y `worker-configuration.d.ts`; stylelint sin reglas propias aún, que ignora las fixtures — `eslint.config.js`, `.stylelintrc.json` — hecho cuando: `pnpm exec eslint .` y `pnpm exec stylelint "**/*.css" --allow-empty-input` terminan sin errores — cubre: CA5 — depende: T003
+- [x] T008 Crear el esqueleto del servidor: `index.ts` exporta la app real; `app.ts` con `createApp(opciones)` y Hono vacío (las pruebas pueden crear instancias con rutas extra y un entorno simulado); `env.ts` con Bindings `DB`, `ASSETS`, `ENVIRONMENT`, `LOG_LEVEL`, `SITE_URL` y Variables `requestId`, `log` — `src/server/index.ts`, `src/server/app.ts`, `src/server/env.ts` — hecho cuando: `pnpm typecheck` y `pnpm build` terminan sin errores — depende: T004, T006
+
+## Tests (antes de implementar)
+Todas fallan por la razón esperada antes de su tarea de implementación.
+
+- [ ] T010 [P] Escribir la prueba de salud: 200 `{status:"ok",db:"ok"}` con base migrada; 503 con `ErrorResponse` si falta `app_meta`; el cuerpo no contiene versiones, rutas ni configuración — `test/health.test.ts` — hecho cuando: falla por la razón esperada (ruta inexistente) — cubre: CA3 — depende: T008
+- [ ] T011 [P] Escribir la prueba de migraciones: base vacía + todas y base en N-1 + la última → mismo `sqlite_master` — `test/migrations.test.ts` — hecho cuando: falla por la razón esperada (sin migraciones) — cubre: CA4 — depende: T008
+- [ ] T012 [P] Escribir la prueba del identificador de petición: conserva un UUID válido; reemplaza texto arbitrario, 200 caracteres y `\r\n`; el mismo id aparece en la cabecera y en las líneas de log (`console.log` espiado) — `test/request-id.test.ts` — hecho cuando: falla por la razón esperada (sin cabecera) — cubre: CA11 — depende: T008
+- [ ] T013 [P] Escribir la prueba de errores: una instancia de `createApp` con una ruta extra que lanza un error con texto sensible, ejecutada con `app.request` → 500 genérico; ruta inexistente → 404; ambos validan con `ErrorResponse` y no contienen el mensaje, la traza ni rutas internas — `test/errors.test.ts` — hecho cuando: falla por la razón esperada — cubre: CA12 — depende: T008
+- [ ] T014 [P] Escribir la prueba del logger: cada término de la lista del plan (incluidos tarjeta, `cvv`, `pan`, `calle`, `colonia`, `cp`, `zip`), anidado y en arreglos, queda `[redacted]`; un correo en texto libre se enmascara; `name` a secas se conserva; los ciclos no rompen; `LOG_LEVEL` filtra, y si falta o no es válido el nivel es `info`; cada línea es JSON con `timestamp`, `level`, `request_id`, `message` — `test/logger.test.ts` — hecho cuando: falla por la razón esperada (módulos inexistentes) — cubre: CA13 — depende: T008
+- [ ] T015 [P] Escribir la prueba de cabeceras de seguridad: CSP exacta del plan, `X-Frame-Options: DENY`, `nosniff` y `Referrer-Policy` en la raíz, en `/api/health`, en un 404 y en un estático servido por un `ASSETS` simulado; HSTS solo con `ENVIRONMENT=production` (`createApp` + `app.request` con entorno simulado); un preflight `OPTIONS` desde otro origen no recibe `Access-Control-Allow-Origin` — `test/security-headers.test.ts` — hecho cuando: falla por la razón esperada — cubre: CA14 — depende: T008
+- [ ] T016 [P] Escribir las pruebas de noindex y de la raíz (`createApp` + `app.request` con entorno simulado): en local y en producción sin `SITE_URL`, todo lleva `X-Robots-Tag: noindex` y la raíz la meta noindex; en producción con `SITE_URL`, la raíz no lleva noindex y tiene `<link rel="canonical" href="{SITE_URL}/">`, mientras `/api/health` y un 404 sí llevan noindex; la raíz con `lang="es-MX"`, título y descripción del plan, un solo `h1` "Sitio en construcción" y enlace a los estilos — `test/robots.test.ts`, `test/construccion-page.test.ts` — hecho cuando: fallan por la razón esperada — cubre: CA14 — depende: T008
+  - nota: /analyze A31 — añadir casos: `SITE_URL` inválida o no absoluta → noindex; `SITE_URL` con `/` final → canónica sin `//`; estático de `ASSETS` simulado en producción → noindex.
+- [ ] T017 [P] Escribir la prueba del registro de rutas: toda ruta registrada en la app real (`index.ts`) está en `PUBLIC_ROUTES` y no existe ninguna ruta de prueba — `test/routes-registry.test.ts` — hecho cuando: falla por la razón esperada (lista inexistente) — depende: T008
+- [ ] T018 [P] Escribir la prueba de dependencias: `check-deps` aprueba el repo y falla con una dependencia de más, con un rango `^`, con una versión distinta de la del ADR, con una fila incompleta y con un `allowBuilds` no listado (manifiestos temporales); `pnpm-workspace.yaml` leído con `yaml` tiene `minimumReleaseAge ≥ 10080`, `engineStrict` y `strictDepBuilds: true`; `engines.node` es `>=24 <25` — `test-node/deps.test.ts` — hecho cuando: falla por la razón esperada (script inexistente) y, al revertir temporalmente cada valor de configuración de T001/T002, la aserción correspondiente falla (excepción de arranque de P2) — cubre: CA1, CA2, CA9 — depende: T006
+- [ ] T019 [P] Crear las fixtures de ESLint: SQL interpolado y concatenado en `prepare`/`exec`, más SQL interpolado en una variable que luego llega a `prepare` (lo detecta semgrep); `toFixed`, `parseFloat` y `Number.parseFloat`; `console.log` y `style=` en JSX — `test-node/fixtures/lint/bad-sql.ts`, `test-node/fixtures/lint/bad-money.ts`, `test-node/fixtures/lint/bad-ui.tsx` — hecho cuando: los tres existen y están excluidos de `pnpm lint` — cubre: CA5, CA6 — depende: T007
+- [ ] T020 [P] Crear las fixtures de stylelint (color, tamaño de fuente y espaciado literales) y de tipos (tipo incompatible, y un archivo correcto) — `test-node/fixtures/lint/bad.css`, `test-node/fixtures/lint/bad-types.ts`, `test-node/fixtures/lint/good.ts` — hecho cuando: los tres existen y están excluidos de `pnpm lint` y de `pnpm typecheck` — cubre: CA5, CA6 — depende: T007
+- [ ] T021 Escribir la prueba de reglas: ESLint, stylelint y `tsc` sobre las fixtures → error con archivo y línea por cada violación; `good.ts` pasa — `test-node/lint-rules.test.ts` — hecho cuando: falla por la razón esperada (reglas inexistentes; `tsc` ya falla en `bad-types.ts`) — cubre: CA5, CA6 — depende: T019, T020
+- [ ] T022 [P] Escribir la prueba de suite fallida: `vitest run` sobre una fixture con una prueba que falla → código ≠ 0 — `test-node/failing-suite.test.ts`, `test-node/fixtures/failing/failing.test.ts`, `test-node/fixtures/failing/vitest.config.ts` — hecho cuando: pasa (comprueba el comportamiento de Vitest ya instalado) — cubre: CA5 — depende: T006
+- [ ] T023 [P] Escribir la auditoría del build: `vite build` a carpeta temporal → sin `.map`, sin `vite.svg`, sin "Vite + React"; `index.html` con `lang="es-MX"` y `noindex`; `wrangler.jsonc` con `send_metrics: false` y `upload_source_maps: false` — `test-node/build-audit.test.ts` — hecho cuando: falla por la razón esperada (falta `src/client/index.html`; telemetría y mapas aún sin fijar) — cubre: CA10 — depende: T006
+- [ ] T024 [P] Escribir la prueba de configuración de seguridad: el workflow fija las acciones por los SHA del ADR 0004, tiene `permissions: contents: read`, no usa `pull_request_target`, tiene `timeout-minutes ≤ 10` y jobs `validate` (con `aidd.py validate` y `aidd.py drift`), `quality` y `security` con todas las etapas; las imágenes de `security.mjs` y del workflow coinciden en versión y digest con el ADR; semgrep solo con `--config .semgrep/` y `--metrics=off`, sin `--config p/` ni `--config auto`, y excluye las fixtures. Con Docker: gitleaks con una configuración sin allowlist falla sobre la clave ficticia y sobre un `.dev.vars` de prueba, y semgrep falla sobre `bad-sql.ts`. Sin Docker: `skip` con motivo, salvo con `CI=true`, donde falla — `test-node/security-config.test.ts`, `test-node/fixtures/secrets/fake-key.env` — hecho cuando: falla por la razón esperada (workflow y script inexistentes) — cubre: CA7, CA8 — depende: T006
+- [ ] T025 [P] Escribir las pruebas de tokens y contraste: cada token de las tablas de `docs/design/system.md` existe en `public/styles/tokens.css` con el mismo valor; los pares texto/fondo de `construccion.css` cumplen ≥ 4.5:1 — `test-node/tokens.test.ts`, `test-node/contrast.test.ts` — hecho cuando: fallan por la razón esperada (archivos inexistentes) — depende: T006
+
+## Implementación
+- [ ] T030 [P] Crear los esquemas compartidos: `ErrorResponse` con los códigos `not_found`, `internal_error` y `service_unavailable`; `HealthResponse`; `RequestId = z.uuid()` — `src/shared/schemas/error.ts`, `src/shared/schemas/health.ts`, `src/shared/schemas/request-id.ts` — hecho cuando: `pnpm typecheck` pasa y T010, T012 y T013 compilan contra ellos — cubre: CA3, CA11, CA12 — depende: T010, T012, T013
+- [ ] T031 [P] Crear la primera migración — `migrations/0001_app_meta.sql` — hecho cuando: T011 pasa y `pnpm dev` la aplica en local — cubre: CA3, CA4 — depende: T011
+- [ ] T032 Implementar la comprobación de salud — `src/server/routes/health.ts`, `src/server/app.ts` — hecho cuando: T010 pasa · verificación manual: `pnpm dev` y `GET /api/health` → 200 `{"status":"ok","db":"ok"}` — cubre: CA3 — depende: T030, T031
+- [ ] T033 Implementar el middleware de identificador de petición — `src/server/middleware/request-id.ts`, `src/server/app.ts` — hecho cuando: las aserciones de cabecera de T012 pasan — cubre: CA11 — depende: T030, T032
+- [ ] T034 [P] Implementar el enmascarado y el logger — `src/shared/observability/redact.ts`, `src/server/observability/logger.ts` — hecho cuando: T014 pasa — cubre: CA13 — depende: T014
+- [ ] T035 Implementar el log de petición con el logger por petición — `src/server/middleware/request-log.ts`, `src/server/app.ts` — hecho cuando: T012 pasa completo (mismo id en cabecera y logs; ruta sin query string) — cubre: CA11, CA13 — depende: T033, T034
+- [ ] T036 Implementar los errores comunes (`onError`, `notFound`, `errorResponse`) y el paso a estáticos con 404 común — `src/server/errors.ts`, `src/server/assets.ts`, `src/server/app.ts` — hecho cuando: T013 pasa — cubre: CA12 — depende: T030, T035
+- [ ] T037 Implementar las cabeceras de seguridad — `src/server/middleware/security-headers.ts`, `src/server/app.ts` — hecho cuando: T015 pasa y la CSP de staging/producción es la del plan aunque `ENVIRONMENT=local` la relaje (si hiciera falta para `vite dev`) — cubre: CA14 — depende: T015, T036
+- [ ] T038 [P] Escribir los tokens del sistema de diseño — `public/styles/tokens.css` — hecho cuando: `test-node/tokens.test.ts` pasa — depende: T025
+- [ ] T051 Escribir los estilos de la página "en construcción" solo con `var(--…)` — `public/styles/construccion.css` — hecho cuando: `test-node/contrast.test.ts` pasa — cubre: CA14 — depende: T025, T038
+- [ ] T039 Implementar noindex, canónica y la ruta de la raíz según la regla del plan (`INDEXABLE_ROUTES = ['/']`, `ENVIRONMENT`, `SITE_URL`) — `src/server/middleware/robots.ts`, `src/server/pages/construccion.ts`, `src/server/app.ts` — hecho cuando: T016 pasa · verificación manual: Lighthouse Accesibilidad = 100 en Chrome sobre `pnpm dev`, a 390 y 1440 px — cubre: CA14 — depende: T016, T037, T051
+- [ ] T040 Declarar las rutas públicas — `src/server/routes/public-routes.ts`, `src/server/app.ts` — hecho cuando: T017 pasa — depende: T017, T039
+- [ ] T041 Añadir las reglas de lint de la constitución. ESLint: SQL en `prepare`/`exec`; `toFixed`, `parseFloat` y `Number.parseFloat`; `no-console` salvo en `logger.ts`; `style=` en JSX. Stylelint: `declaration-strict-value` para color, tamaños, espaciados, radios, sombras y duraciones, con `tokens.css` exento — `eslint.config.js`, `.stylelintrc.json` — hecho cuando: T021 pasa y `pnpm lint` sigue en verde sobre `src/` — cubre: CA5, CA6 — depende: T021, T039
+- [ ] T042 Implementar la comprobación de dependencias contra el ADR; `lint` encadena `node scripts/check-deps.mjs` — `scripts/check-deps.mjs`, `package.json` — hecho cuando: T018 pasa y `pnpm lint` la ejecuta — cubre: CA1, CA2, CA9 — depende: T018, T041
+- [ ] T043 Crear el esqueleto del SPA sin restos de plantilla: `index.html` con `lang="es-MX"`, título propio, `noindex` y enlace a `/styles/tokens.css`; `main.tsx` monta "Panel en construcción"; Vite toma `src/client/index.html` como entrada y `public/` como carpeta pública — `src/client/index.html`, `src/client/main.tsx`, `vite.config.ts` — hecho cuando: las aserciones de HTML de T023 pasan — cubre: CA10 — depende: T023, T038
+- [ ] T044 [P] Registrar la auditoría de la plantilla en la tabla "Auditoría de la plantilla": título y favicon de Vite; `vite.svg`; mapas de código; telemetría de Wrangler; `not_found_handling`; 404 y `onError` por defecto de Hono; CORS (mantener sin CORS, probado en T015); `lang`; `noindex`. Cada fila con acción y su prueba — `docs/architecture.md` — hecho cuando: cada fila "corregir" o "mantener" cita una prueba existente que pasa — cubre: CA10 — depende: T036, T039, T043, T050
+- [ ] T045 Implementar los escaneos de seguridad en Docker: gitleaks; semgrep con `--config .semgrep/`, `--metrics=off` y `test-node/fixtures/` excluido; `pnpm audit` + osv-scanner; imágenes por versión y digest del ADR 0004; mensaje claro si Docker no responde. `.gitleaks.toml` usa las reglas por defecto, añade una regla de ruta que falla con `.dev.vars` o `.env*` versionados (salvo los `.example`) y permite solo `test-node/fixtures/secrets/`. `package.json` añade el script `security` — `scripts/security.mjs`, `.gitleaks.toml`, `package.json` — hecho cuando: las aserciones de script, imágenes y gitleaks de T024 pasan y `pnpm security` termina en verde con Docker encendido — cubre: CA7 — depende: T024, T042, T053
+- [ ] T046 Crear el workflow de CI (ruta protegida: confirmar con el usuario): jobs `validate` (`aidd.py validate` y `aidd.py drift`), `quality` y `security`, en paralelo y sin `needs`; acciones por los SHA del ADR 0004 e imágenes por digest; `permissions: contents: read`; `timeout-minutes: 10`; disparadores `push` y `pull_request` a `main` — `.github/workflows/ai-dd.yml` — hecho cuando: T024 pasa completo — cubre: CA8 — depende: T024, T045
+- [ ] T047 Renombrar la rama local a `main`, hacer los commits del arranque según la estrategia del plan (un commit por grupo en verde, `feat(001): T0xx …` con `Cubre:`) y el primer push a `main` (confirmar con el usuario antes de subir) — repositorio remoto `origin` (rama `main`) — hecho cuando: `git branch --show-current` es `main`, `pnpm test`, `pnpm lint`, `pnpm typecheck` y `pnpm build` pasan en local y el CI del push queda en verde · verificación manual: `pnpm test` dura < 2 min y la duración total del workflow (de inicio a fin) es < 10 min — cubre: CA5, CA8 — depende: T040, T044, T046
+  - nota: /analyze A30 — commit cada vez que la suite completa (`pnpm test` y `pnpm lint`) quede en verde durante `/implement`; si no ocurre antes de T047, un único commit de arranque `feat(001): …` con todos los IDs de tarea y `Cubre:`.
+- [ ] T048 Proteger `main` en GitHub (confirmar con el usuario) — configuración de rama de `RickssDev/refaccionaria` (`gh api`) — hecho cuando: `main` exige PR y los checks `validate`, `quality` y `security`, y no admite force-push ni borrado · verificación manual: un PR de prueba con una clave ficticia fuera de la carpeta de fixtures queda en rojo y no se puede fusionar; el PR se cierra sin fusionar — cubre: CA7, CA8 — depende: T047
+- [ ] T049 Actualizar la configuración del flujo: `security.tools.*.status` a `instalada`/`en-ci`, `protected_paths: [wrangler.jsonc]` y `verification` con los comandos reales — `.ai/project.yaml` — hecho cuando: `python .ai/bin/aidd.py validate` pasa — depende: T046
+  - nota: /analyze A32 — tras T048, se hace en la rama y el PR de T090.
+
+- [ ] T050 Fijar la telemetría y los mapas de código después de su prueba: `send_metrics: false` y `upload_source_maps: false` en el Worker; `build.sourcemap: false` en Vite (ruta protegida: confirmar con el usuario) — `wrangler.jsonc`, `vite.config.ts` — hecho cuando: T023 pasa completo y, al revertir cada valor, su aserción falla — cubre: CA10 — depende: T023, T043
+  - nota: /analyze A33 — `vite.config.ts` (T043, T050) cuenta en la fila "Raíz (config)" de la trazabilidad.
+- [ ] T053 [P] Escribir las reglas propias de semgrep: SQL interpolado o armado en una variable que llega a `prepare`/`exec`; `dangerouslySetInnerHTML`; asignación a `innerHTML`; `eval`/`new Function`; `child_process` con texto interpolado — `.semgrep/rules.yml` — hecho cuando: semgrep (Docker) con esas reglas falla sobre `test-node/fixtures/lint/bad-sql.ts` y pasa sobre `src/` — cubre: CA6, CA8 — depende: T019, T024
+## Integración y documentación
+- [ ] T090 Actualizar `docs/architecture.md` si cambió la estructura (módulos con rutas reales, acceso a datos por SQL directo, `wrangler.jsonc` y `run_worker_first`) y los comandos reales de `AGENTS.md` (ruta protegida: confirmar con el usuario), en una rama y un PR hacia `main` — `docs/architecture.md`, `AGENTS.md` — hecho cuando: ningún `TODO(init)` de comandos queda en `AGENTS.md` y el PR queda en verde y se fusiona (verifica el PR en verde de CA8) — depende: T048
+- [ ] T091 Actualizar `docs/deployment.md` y `docs/observability.md` si cambiaron variables, entornos, pasos de deploy, logs, eventos de auditoría o métricas. Deployment: comandos, CI y Rollout del plan (`LOG_LEVEL=info`, `SITE_URL`). Observability: logs y correlación *en uso* en `src/shared/observability`. Security: herramientas `instalada`/`en-ci` vía Docker con reglas propias de semgrep, ruta protegida `wrangler.jsonc`, osv.dev y el registro de npm en "Servicios externos aprobados" — `docs/deployment.md`, `docs/observability.md`, `docs/security.md` — hecho cuando: los tres reflejan lo implementado — depende: T049
+  - nota: /analyze A21 — anotar en `docs/deployment.md` que `run_worker_first` suma una invocación del Worker por archivo estático al consumo del plan gratuito; webhooks fuera → objetivo 3; eventos de login fuera → objetivo 2.
+  - nota: /analyze A32 — tras T048, se hace en la rama y el PR de T090.
+- [ ] T092 Marcar spec como `implemented`
+  - nota: /analyze A32 — tras T048, se hace en la rama y el PR de T090.
+
+## Despliegue (lo ejecuta `/release`)
+Sin despliegue configurado (`deploy.strategy: none`). `/release` registra la versión y el
+CHANGELOG. No hay verificaciones que exijan staging, dispositivo físico ni tienda.
+- [ ] T095 Desplegar a staging y verificar criterios de aceptación
+  - No aplica: sin entorno de staging; los criterios se verifican en local y en CI (T047, T048).
+- [ ] T096 Aprobación humana para producción
+- [ ] T097 Desplegar a producción y vigilar métricas del plan (Rollout)
+- [ ] T098 Marcar spec como `released`
+
+## Cobertura
+| Criterio | Tarea(s) de test | Tarea(s) de implementación |
+|---|---|---|
+| CA1 | T018 | T001, T002, T042 |
+| CA2 | T018 | T001, T042 |
+| CA3 | T010 | T030, T031, T032 |
+| CA4 | T011 | T006, T031 |
+| CA5 | T021, T022 | T001, T003, T004, T005, T006, T007, T041, T047 |
+| CA6 | T021, T024 | T041, T053 |
+| CA7 | T024 | T045, T048 |
+| CA8 | T024 | T046, T047, T048, T053 |
+| CA9 | T018 | T042 |
+| CA10 | T023 | T043, T044, T050 |
+| CA11 | T012 | T030, T033, T035 |
+| CA12 | T013 | T030, T036 |
+| CA13 | T014 | T034, T035 |
+| CA14 | T015, T016, T025 | T037, T039, T051 |
+
+| Amenaza (TM#) | Tarea(s) de control | Tarea(s) de test |
+|---|---|---|
+| TM1 | T001, T042 | T018 |
+| TM2 | T001 | T018 |
+| TM3 | T045, T048 | T024 |
+| TM4 | T033 | T012 |
+| TM5 | T036 | T013 |
+| TM6 | T034, T041 | T014, T021 |
+| TM7 | T037 | T015 |
+| TM8 | T032 | T010 |
+| TM9 | T041, T053 | T021, T024 |
+| TM10 | T046 | T024 |
+| TM11 | T043, T050 | T023 |
+| TM12 | T045, T046 | T024 |
+
+| Cambio del plan (módulo) | Tarea(s) |
+|---|---|
+| Raíz (config) | T001, T002, T003, T004, T006, T007 |
+| `wrangler.jsonc` | T005, T050 |
+| `src/server` | T008, T032, T033, T035, T036, T037, T039, T040 |
+| `src/shared/schemas` | T030 |
+| `src/shared/observability` | T034 |
+| `src/client` | T043, T050 |
+| `public/styles` | T038, T051 |
+| `migrations/` | T031 |
+| `scripts/` | T042, T045 |
+| Seguridad (config: `.gitleaks.toml`, `.semgrep/rules.yml`) | T045, T053 |
+| `.github/workflows/ai-dd.yml` | T046 |
+| `test/` (Workers) | T010–T017 |
+| `test-node/` (Node) | T018–T025 |
+| GitHub (protección de `main`) | T047, T048 |
+| Impacto en arquitectura (docs, `AGENTS.md`, `project.yaml`) | T044, T049, T090, T091 |
+
+| Requisito no funcional | Tarea(s) de test o verificación manual (T095) |
+|---|---|
+| Suite local < 2 min; CI < 10 min | T024 (`timeout-minutes`) · T047 (verificación manual de duración) |
+| Costo cero | T046, T047 (Actions gratis en repo público; sin servicios de pago) |
+| Ninguna herramienta envía código a servicios no aprobados | T024, T045 |
+| Descubribilidad: nada indexable, noindex | T016, T039 |
+| Página "en construcción" WCAG 2.2 AA | T016, T025, T039 (verificación manual Lighthouse), T051 |
