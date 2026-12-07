@@ -12,8 +12,9 @@
     "dev": "vite dev",
     "build": "vite build",
     "test": "vitest run && vitest run --config vitest.node.config.ts",
-    "lint": "eslint . && stylelint \"**/*.css\" --allow-empty-input",
-    "typecheck": "wrangler types && tsc -b"
+    "lint": "node scripts/check-deps.mjs && eslint . && stylelint \"**/*.css\" --allow-empty-input",
+    "typecheck": "wrangler types && tsc -b",
+    "security": "node scripts/security.mjs"
   },
   "dependencies": {
     "hono": "4.13.23",

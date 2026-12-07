@@ -1,0 +1,19 @@
+# Configuración de gitleaks (ADR 0004): reglas por defecto + archivos de secretos versionados.
+title = "refaccionaria-web"
+
+[extend]
+useDefault = true
+
+# Un .dev.vars o .env* en el repositorio es un secreto aunque esté vacío (P4); los .example no.
+[[rules]]
+id = "archivo-de-secretos-versionado"
+description = "Archivo de variables locales (.dev.vars, .env*) dentro del repositorio"
+path = '''(^|/)(\.dev\.vars|\.env)(\.[\w.-]+)?$'''
+
+[[rules.allowlists]]
+paths = ['''\.example$''']
+
+# Única excepción: la clave ficticia con la que se prueba el escaneo.
+[[allowlists]]
+description = "Fixture de prueba con una clave ficticia"
+paths = ['''(^|/)test-node/fixtures/secrets/''']

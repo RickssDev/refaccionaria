@@ -23,6 +23,8 @@
     "LOG_LEVEL": "debug",
     "SITE_URL": ""
   },
+  "send_metrics": false,
+  "upload_source_maps": false,
   "observability": {
     "logs": { "enabled": true }
   }

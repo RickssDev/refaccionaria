@@ -1,5 +1,13 @@
 import { Hono } from 'hono'
+import { serveAssets } from './assets'
 import type { AppEnv } from './env'
+import { notFound, onError } from './errors'
+import { requestId } from './middleware/request-id'
+import { requestLog } from './middleware/request-log'
+import { robots } from './middleware/robots'
+import { securityHeaders } from './middleware/security-headers'
+import { construccionPage } from './pages/construccion'
+import { health } from './routes/health'
 
 export type CreateAppOptions = {
   /** Solo pruebas: rutas extra que se registran después de las de la app (p. ej. una que lanza). */
@@ -9,6 +17,18 @@ export type CreateAppOptions = {
 /** Crea la app con su cadena de middleware y rutas. */
 export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   const app = new Hono<AppEnv>()
+  app.use('/*', requestId)
+  app.use('/*', requestLog)
+  app.use('/*', securityHeaders)
+  app.use('/*', robots)
+  app.onError(onError)
+  app.notFound(notFound)
+
+  // Rutas públicas: cada una declarada en routes/public-routes.ts (P9).
+  app.get('/', construccionPage)
+  app.get('/api/health', health)
+
   options.extraRoutes?.(app)
+  app.all('/*', serveAssets)
   return app
 }

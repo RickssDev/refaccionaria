@@ -1,0 +1,63 @@
+# Reglas propias del proyecto (ADR 0004): semgrep corre sin el registro de semgrep.dev.
+rules:
+  - id: sql-armado-con-texto
+    message: "P10: SQL armado con texto. Usa prepare('… ?').bind(valores)."
+    severity: ERROR
+    languages: [typescript, javascript]
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$M(`...${$X}...`)
+          - pattern: $DB.$M("..." + $X)
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      const $Q = `...${$X}...`
+                      ...
+                  - pattern-inside: |
+                      let $Q = `...${$X}...`
+                      ...
+                  - pattern-inside: |
+                      const $Q = "..." + $X
+                      ...
+                  - pattern-inside: |
+                      let $Q = "..." + $X
+                      ...
+              - pattern: $DB.$M($Q)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(prepare|exec)$
+
+  - id: html-sin-escapar-react
+    message: "XSS: dangerouslySetInnerHTML inserta HTML sin escapar."
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern-regex: dangerouslySetInnerHTML
+
+  - id: html-sin-escapar-dom
+    message: "XSS: asignar innerHTML/outerHTML inserta HTML sin escapar; usa textContent."
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: $E.innerHTML = $V
+      - pattern: $E.outerHTML = $V
+
+  - id: codigo-dinamico
+    message: "eval y new Function ejecutan texto como código."
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+
+  - id: comando-con-texto-interpolado
+    message: "Inyección de comandos: no armes el comando con texto; pasa los argumentos como arreglo."
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern-either:
+      - patterns:
+          - pattern: $CP.$F(`...${$X}...`, ...)
+          - metavariable-regex:
+              metavariable: $F
+              regex: ^(exec|execSync|spawn|spawnSync|execFile|execFileSync)$
+      - pattern: exec(`...${$X}...`, ...)
+      - pattern: execSync(`...${$X}...`, ...)

@@ -54,6 +54,12 @@ Todas con repositorio público activo y mantenedores identificables.
 - **Override:** `ws` 8.23.0 (2026-11-12) para corregir GHSA-37g9-w4hg-h9qr (alta, DoS), que llega
   por `miniflare` (solo desarrollo y pruebas). Comprobado: auditoría limpia y pruebas en verde.
   Se retira cuando `miniflare` traiga una versión corregida (decisión del usuario, 2026-12-04).
+- **Override:** `cross-spawn` 7.1.2 (2026-11-29, MIT, sin scripts de instalación; verificado el
+  2026-12-07) para corregir GHSA-m6qr-m48x-3xhh (crítica) y GHSA-w3gc-668g-rf8f (alta), inyección
+  de comandos en Windows, que llega por `eslint` (solo desarrollo). Se aplicó al cumplir los 7 días
+  (decisión del usuario, 2026-12-04). Se retira cuando `eslint` traiga ≥ 7.1.1.
+- Pendiente: `minimatch` 11.0.9 (baja) vía herramientas de desarrollo; la corrección 11.0.10 cumple
+  los 7 días el 2026-12-07 a las 19:40 UTC.
 - Ajustes de versión comprobados: TypeScript 6.0 y no 7 (`typescript-eslint` exige < 6.1);
   `@cloudflare/vitest-plugin` en lugar de `@cloudflare/vitest-pool-workers`, que está obsoleto.
 

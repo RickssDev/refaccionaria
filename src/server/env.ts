@@ -1,3 +1,5 @@
+import type { Logger } from './observability/logger'
+
 /** Entornos de despliegue reconocidos (`vars.ENVIRONMENT` en wrangler.jsonc). */
 export type Environment = 'local' | 'staging' | 'production'
 
@@ -13,7 +15,7 @@ export type Bindings = {
 /** Variables por petición que fijan los middlewares. */
 export type Variables = {
   requestId: string
-  log: unknown
+  log: Logger
 }
 
 export type AppEnv = { Bindings: Bindings; Variables: Variables }

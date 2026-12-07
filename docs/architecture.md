@@ -93,11 +93,20 @@ Hoy todo corre en local con `wrangler dev` (D1 local) y un túnel para los webho
 Cloudflare con staging y producción en el plan gratuito. Detalle en [deployment.md](deployment.md).
 
 ## Deuda técnica y riesgos observados
-- Auditoría de la plantilla base: se hace en la spec `001-proyecto-base` con esta tabla:
+- Auditoría de la plantilla base (spec `001-proyecto-base`):
 
 | Valor de la plantilla | Dónde | Regla con la que choca | Acción |
 |---|---|---|---|
-| TODO(init): se llena en la spec 001 | | | |
+| Título "Vite + React" y favicon `vite.svg` | `index.html` de la plantilla | P22 (título propio por ruta) | Corregir: `src/client/index.html` propio, sin favicon de plantilla — prueba: `test-node/build-audit.test.ts` |
+| `vite.svg` / `react.svg` en `public/` y `src/assets/` | plantilla de Vite | P21 (solo recursos del sistema) | Corregir: no se copian — prueba: `test-node/build-audit.test.ts` |
+| Mapas de código en el build | `vite build`, `wrangler` | TM11 (divulgación del código) | Corregir: `build.sourcemap: false`, `upload_source_maps: false` — prueba: `test-node/build-audit.test.ts` |
+| Telemetría de Wrangler activa | `wrangler.jsonc` | plan 001 → Decisiones (solo servicios externos aprobados: osv.dev y npm) | Corregir: `send_metrics: false` — prueba: `test-node/build-audit.test.ts` |
+| `not_found_handling` y estáticos servidos antes del Worker | `wrangler.jsonc` → `assets` | P14, P22 (request id, cabeceras y noindex en toda respuesta) | Corregir: `run_worker_first: true`, `not_found_handling: "none"`; el Worker responde el 404 común — prueba: `test/security-headers.test.ts`, `test/errors.test.ts` |
+| 404 de texto plano de Hono | `app.notFound` por defecto | CA12 (formato común de error) | Corregir: `notFound` y paso a estáticos con `ErrorResponse` — prueba: `test/errors.test.ts` |
+| `onError` de Hono que responde el mensaje | `app.onError` por defecto | TM5 (sin detalles internos) | Corregir: 500 genérico, detalle solo al log — prueba: `test/errors.test.ts` |
+| CORS | middleware `cors()` de Hono (no instalado) | TM7 (mismo origen) | Mantener sin CORS — prueba: `test/security-headers.test.ts` (preflight sin `Access-Control-Allow-Origin`) |
+| `lang="en"` | `index.html` de la plantilla | P20 (WCAG 3.1.1, idioma de la página) | Corregir: `lang="es-MX"` en el SPA y en la raíz — prueba: `test-node/build-audit.test.ts`, `test/construccion-page.test.ts` |
+| Sin `noindex` | plantilla | P22 (solo se indexa lo declarado) | Corregir: `noindex` en el SPA; `X-Robots-Tag` y meta en el Worker — prueba: `test-node/build-audit.test.ts`, `test/robots.test.ts` |
 
 - Límites del plan gratuito (CPU por petición, operaciones de D1): medir chatbot y webhook (RD2).
 - La lógica de inventario y dinero se duplica con `refaccionaria-escritorio` (ADR 0003).

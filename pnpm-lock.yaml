@@ -164,6 +164,7 @@ settings:
 
 overrides:
   ws: 8.23.0
+  cross-spawn: 7.1.2
 
 importers:
 

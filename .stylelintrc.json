@@ -1,4 +1,30 @@
 {
   "ignoreFiles": ["dist/**", "node_modules/**", "test-node/fixtures/**"],
-  "rules": {}
+  "plugins": ["stylelint-declaration-strict-value"],
+  "rules": {
+    "scale-unlimited/declaration-strict-value": [
+      [
+        "/color$/",
+        "fill",
+        "stroke",
+        "font-size",
+        "font-family",
+        "/^(margin|padding)/",
+        "/gap$/",
+        "/radius$/",
+        "box-shadow",
+        "/duration$/",
+        "/^(transition|animation)-timing-function$/"
+      ],
+      {
+        "ignoreValues": ["0", "auto", "inherit", "initial", "unset", "transparent", "currentColor", "none"]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["**/styles/tokens.css"],
+      "rules": { "scale-unlimited/declaration-strict-value": null }
+    }
+  ]
 }

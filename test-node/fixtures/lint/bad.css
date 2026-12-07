@@ -1,0 +1,11 @@
+/* Fixture: valores visuales literales (P21). No es código del proyecto. */
+.aviso {
+  color: #ff0000;
+  font-size: 18px;
+  padding: 12px;
+}
+
+.correcto {
+  color: var(--color-text);
+  padding: var(--space-3);
+}

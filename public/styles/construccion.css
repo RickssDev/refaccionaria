@@ -1,0 +1,25 @@
+/* Página "Sitio en construcción": solo tokens (P21). */
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+main {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-gutter);
+}
+
+h1 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-h1);
+  line-height: var(--leading-h1);
+}
+
+p {
+  margin: 0;
+}
