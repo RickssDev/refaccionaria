@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "refaccionaria-web",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "binding": "ASSETS",
+    // Todo pasa por el Worker: request id, cabeceras y noindex en toda respuesta (plan 001).
+    "run_worker_first": true,
+    "not_found_handling": "none"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "refaccionaria-web",
+      // Solo local; staging y producción tendrán su id al configurar el despliegue.
+      "database_id": "local-dev",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "local",
+    "LOG_LEVEL": "debug",
+    "SITE_URL": ""
+  },
+  "observability": {
+    "logs": { "enabled": true }
+  }
+}

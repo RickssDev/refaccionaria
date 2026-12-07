@@ -1,0 +1,4 @@
+{
+  "ignoreFiles": ["dist/**", "node_modules/**", "test-node/fixtures/**"],
+  "rules": {}
+}

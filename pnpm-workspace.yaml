@@ -1,0 +1,12 @@
+# Cadena de suministro (constitución P3, ADR 0004).
+# 7 días en minutos: ninguna versión más nueva se instala, tampoco transitiva.
+minimumReleaseAge: 10080
+engineStrict: true
+# Un paquete con scripts de instalación fuera de allowBuilds hace fallar la instalación.
+strictDepBuilds: true
+allowBuilds:
+  esbuild: true
+  workerd: true
+overrides:
+  # GHSA-37g9-w4hg-h9qr (alta) vía miniflare; retirar cuando miniflare traiga >= 8.23.0.
+  ws: 8.23.0

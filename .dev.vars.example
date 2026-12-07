@@ -1,0 +1,4 @@
+# Copia este archivo a .dev.vars (ignorado por git) y rellena los valores locales.
+# Nunca pongas valores reales en este archivo: es público.
+# La spec 001 no usa secretos; las specs que los necesiten añaden aquí sus nombres
+# (p. ej. ANTHROPIC_API_KEY, MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET) sin valor.
