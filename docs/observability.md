@@ -1,20 +1,20 @@
 ---
 status: proposed
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 # Observabilidad y auditoría de Refaccionaria Web
 
 Estado de cada capacidad: **presente** (instalada o declarada) · **configurada** (configurada para
 este proyecto) · **en uso** (el código o la operación la ejercitan). Solo "en uso" cuenta como
-cubierta. Hoy no hay código: todo es **propuesto**.
+cubierta. Logs y correlación están **en uso** desde la spec 001; el resto sigue propuesto.
 
 ## Resumen
 | Capacidad | Herramienta | Estado | Evidencia |
 |---|---|---|---|
-| Logs de aplicación | `console` con JSON estructurado → Workers Logs | propuesta | — |
-| Agregación de logs | Workers Logs (plan gratuito) | propuesta | — |
-| Correlación por petición | middleware Hono `X-Request-Id` | propuesta | — |
+| Logs de aplicación | logger JSON (`src/server/observability/logger.ts`) → `console` → Workers Logs | en uso | `test/logger.test.ts`, `test/request-id.test.ts` (001) |
+| Agregación de logs | Workers Logs (plan gratuito; `observability.logs.enabled` en `wrangler.jsonc`) | configurada | sin entorno remoto todavía (RD1) |
+| Correlación por petición | middleware `src/server/middleware/request-id.ts` (`X-Request-Id`) | en uso | `test/request-id.test.ts` (001) |
 | Registro de auditoría | tabla `audit_events` solo anexada (D1 y SQLite) | propuesta | — |
 | Métricas | panel de Cloudflare (peticiones, errores, CPU) | propuesta | — |
 | Trazas distribuidas | — | no aplica (un solo Worker) | — |
@@ -28,12 +28,23 @@ cubierta. Hoy no hay código: todo es **propuesto**.
 - Qué **nunca** se registra: nombres, correos, teléfonos y direcciones de clientes; salarios;
   contraseñas, tokens, cookies, secretos, cuerpos completos de petición, contenido de los
   mensajes del chatbot, cabeceras de firma de Mercado Pago. Cómo se enmascara: el logger recibe
-  objetos y elimina claves de una lista negra compartida en `packages/shared`.
+  objetos y `redact()` (`src/shared/observability/redact.ts`) sustituye por `[redacted]` las
+  claves sensibles (contraseña, token, secreto, cookie, autorización, firma, CP…) y los correos
+  dentro de los textos.
+- Implementado (001): `createLogger()` escribe una línea JSON con `timestamp`, `level`,
+  `request_id`, `actor_id` (si se conoce), `message` y `context` enmascarado; el nivel sale de
+  `LOG_LEVEL` (`info` si falta o no es válido). Es el único punto con `console` permitido por lint.
+- Log por petición (`request-log.ts`): `request.completed` con método, ruta **sin query string**
+  (puede llevar datos personales), estado y duración. Los errores no controlados dejan un log
+  `error` saneado y la respuesta `{ error: { code, message } }` con `request_id`, sin trazas.
 
 ## Correlación
 - Identificador por petición: cabecera `X-Request-Id`; se acepta del cliente si es un UUID válido
   o se genera; se devuelve en la respuesta y se añade al contexto de todos los logs de la petición
   y de los procesos que dispare (webhook, chatbot).
+- En uso (001): `request-id.ts` valida con el esquema `RequestId` de `src/shared/schemas`, guarda
+  el id en el contexto de Hono y lo devuelve en toda respuesta, incluidos estáticos, 404 y errores
+  (`run_worker_first`).
 
 ## Registro de auditoría
 Separado de los logs técnicos: responde **quién hizo qué, sobre qué, cuándo y con qué resultado**.

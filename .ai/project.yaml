@@ -38,14 +38,14 @@ security:
   masvs_level: null
   sensitive_data: [personal, financial, credentials]
   tools:
-    secrets: { command: "gitleaks detect --no-banner", status: propuesta }
-    sast: { command: "semgrep scan --config p/typescript --config p/react --config p/nodejs --metrics=off --error", status: propuesta }
-    sca: { command: "pnpm audit --audit-level=high && osv-scanner scan source -r .", status: propuesta }
+    secrets: { command: "pnpm security (gitleaks en Docker, historial y árbol; .gitleaks.toml)", status: en-ci }
+    sast: { command: "pnpm security (semgrep en Docker, --config .semgrep/ --metrics=off)", status: en-ci }
+    sca: { command: "pnpm security (pnpm audit --audit-level=high + osv-scanner en Docker)", status: en-ci }
     containers: { command: null, status: no-aplica }   # no hay contenedores (Workers)
     dast: { command: null, status: propuesta }         # OWASP ZAP baseline contra staging, cuando exista
   agent:
     min_package_age_days: 7
-    protected_paths: [wrangler.toml]
+    protected_paths: [wrangler.jsonc]
 observability:
   log_level_prod: info
   correlation_header: X-Request-Id
@@ -90,4 +90,10 @@ template_hashes:
   review.md: b307b807a00f
   spec.md: e637a4225050
   tasks.md: 77ed236f954b
-verification: []               # proyecto base pendiente: lo crea la spec 001-proyecto-base
+verification:                  # spec 001-proyecto-base, 2026-12-08 (local y CI)
+  - { command: "pnpm install --frozen-lockfile", result: pass, note: "" }
+  - { command: "pnpm lint", result: pass, note: "check-deps + eslint + stylelint" }
+  - { command: "pnpm typecheck", result: pass, note: "" }
+  - { command: "pnpm test", result: pass, note: "Workers 97 + Node 80 (1 omitida fuera de CI); 61 s" }
+  - { command: "pnpm build", result: pass, note: "" }
+  - { command: "pnpm security", result: pass, note: "requiere Docker" }
