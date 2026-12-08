@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 # Despliegue de Refaccionaria Web
@@ -13,25 +13,49 @@ será (decisión del usuario, 2026-12-03).
 ## Entornos
 | Entorno | URL | Rama / disparador | Aprobación | Datos |
 |---|---|---|---|---|
-| local | `http://localhost:8787` (`wrangler dev`) + túnel `cloudflared` para webhooks | cualquier rama | ninguna | ficticios; Mercado Pago sandbox |
+| local | `http://localhost:5173` (`pnpm dev`: Vite + Worker, D1 local) + túnel `cloudflared` para webhooks | cualquier rama | ninguna | ficticios; Mercado Pago sandbox |
 | staging | TODO(init): `*.workers.dev` de staging | tag `vX.Y.Z-rc.N`, manual | el usuario | ficticios; Mercado Pago sandbox |
 | prod | TODO(init): dominio del cliente | tag `vX.Y.Z`, manual | **humana** | reales |
 
 ## Plataforma e infraestructura
 Cloudflare Workers + D1 + assets estáticos del Worker, plan gratuito. Configuración en
-`wrangler.toml` (ruta protegida), un entorno de Wrangler por staging y producción.
+`wrangler.jsonc` (ruta protegida), un entorno de Wrangler por staging y producción (se añaden al
+configurar el despliegue, RD1.a).
+
+- `run_worker_first: true`: todas las peticiones, incluidos los archivos estáticos, pasan por el
+  Worker para llevar cabeceras de seguridad, `request_id` y `noindex`. Cada archivo estático
+  cuenta como una invocación del Worker en el consumo del plan gratuito (RD2; /analyze A21).
+- Sin telemetría de Wrangler (`send_metrics: false`) ni mapas de código subidos
+  (`upload_source_maps: false`; Vite con `build.sourcemap: false`).
+- Fuera de la spec 001: el túnel y los webhooks de Mercado Pago (objetivo 3 del
+  [roadmap](roadmap.md)) y los eventos de login (objetivo 2).
 
 ## Pipeline
 ```mermaid
 flowchart LR
   PR --> CI[validate + lint + test + build + seguridad] --> Staging --> Aprob{Aprobación humana} --> Prod
 ```
-CI en GitHub Actions (`.github/workflows/ai-dd.yml`): se crea en la spec 001, cuando existan los
-comandos reales. El despliegue es manual desde la máquina del usuario con `/release`.
+CI en GitHub Actions (`.github/workflows/ai-dd.yml`) en cada `push` y `pull_request` a `main`, con
+tres jobs en paralelo (`timeout-minutes: 10`, `permissions: contents: read`, acciones fijadas por
+SHA):
+
+| Job | Qué corre |
+|---|---|
+| `validate` | `aidd.py validate` y `aidd.py drift` |
+| `quality` | `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` |
+| `security` | `pnpm security`: gitleaks, semgrep, `pnpm audit` y osv-scanner en Docker (imágenes por digest) |
+
+`main` está protegida: exige PR con los tres checks en verde y la rama al día, también para
+administradores; sin force-push ni borrado. El despliegue es manual desde la máquina del usuario
+con `/release`.
+
+En local, los mismos comandos: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`, y
+`pnpm security` con Docker encendido.
 
 ## Cómo desplegar
 ```bash
-# TODO(init): comandos reales en la spec 001. Propuesta:
+# Aún sin entornos remotos (RD1.a). Cuando existan:
+pnpm build
 pnpm exec wrangler deploy --env staging      # staging
 pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 ```
@@ -60,7 +84,9 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 | `MP_WEBHOOK_SECRET` | ✓ | ✓ | ✓ | `.dev.vars` · `wrangler secret` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | ✓ | ✓ | ✓ | `.dev.vars` · `wrangler secret` |
 | `SESSION_SECRET` | ✓ | ✓ | ✓ | `.dev.vars` · `wrangler secret` |
-| `PUBLIC_BASE_URL` | ✓ | ✓ | ✓ | `wrangler.toml` `[vars]` |
+| `ENVIRONMENT` | `local` | `staging` | `production` | `wrangler.jsonc` `vars` (en uso, 001) |
+| `LOG_LEVEL` | `debug` | `info` | `info` | `wrangler.jsonc` `vars` (en uso, 001) |
+| `SITE_URL` | vacío | vacío | URL canónica del dominio | `wrangler.jsonc` `vars` (en uso, 001): sin ella, la raíz lleva `noindex` también en producción |
 | `MAIL_API_KEY` | ✓ | ✓ | ✓ | TODO(init): según el proveedor elegido |
 
 (Solo nombres. Nunca valores.)
@@ -76,7 +102,7 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 ### RD1 · Alta — No existen staging ni producción todavía
 Los entornos remotos no se han creado; los webhooks solo se prueban vía túnel.
 Correcciones:
-- RD1.a Crear los entornos `staging` y `production` en `wrangler.toml` y sus bases D1 — estado: pendiente
+- RD1.a Crear los entornos `staging` y `production` en `wrangler.jsonc` y sus bases D1 — estado: pendiente
 - RD1.b Probar el flujo de pago sandbox completo en staging antes de la primera salida a producción — estado: pendiente
 
 ### RD2 · Media — Límites del plan gratuito de Cloudflare

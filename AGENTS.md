@@ -14,12 +14,13 @@ Pro · Google OIDC · Vercel AI SDK + Claude Haiku 5.5 · tipo: `fullstack`
 
 ## Comandos
 ```bash
-# TODO(init): los fija la spec 001-proyecto-base. Propuesta:
-pnpm install        # instalar
-pnpm dev            # wrangler dev con D1 local
-pnpm test           # tests (Vitest)
-pnpm lint && pnpm typecheck
-pnpm build          # build
+pnpm install        # instalar (pnpm 12; versiones exactas y ≥ 7 días, ADR 0004)
+pnpm dev            # aplica migraciones a D1 local y levanta Vite + Worker
+pnpm test           # Vitest: pruebas del Worker (test/) y de Node (test-node/)
+pnpm lint           # check-deps (ADR 0004) + ESLint + Stylelint
+pnpm typecheck      # wrangler types + tsc -b
+pnpm build          # build de producción (dist/)
+pnpm security       # gitleaks, semgrep, pnpm audit y osv-scanner en Docker (requiere Docker)
 ```
 
 ## Flujo de trabajo

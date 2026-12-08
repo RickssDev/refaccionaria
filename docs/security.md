@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 # Seguridad de Refaccionaria Web
@@ -51,22 +51,27 @@ updated: 2026-12-03
 ## Herramientas
 | Tipo | Herramienta | Comando | Estado | Cuándo corre |
 |---|---|---|---|---|
-| Secretos | gitleaks | `gitleaks detect --no-banner` | propuesta | /implement, CI |
-| SAST | semgrep (reglas fijadas, sin métricas) | `semgrep scan --config p/typescript --config p/react --config p/nodejs --metrics=off --error` | propuesta | /implement (archivos tocados), /review |
-| SCA (dependencias) | pnpm audit + osv-scanner | `pnpm audit --audit-level=high && osv-scanner scan source -r .` | propuesta | /review, /release |
+| Secretos | gitleaks v8.30.1 (Docker, por digest) | `pnpm security` (historial y árbol; `.gitleaks.toml`) | en-ci | /implement, CI (`security`) |
+| SAST | semgrep 1.187.0 (Docker, por digest) con reglas propias | `pnpm security` (`--config .semgrep/ --metrics=off`) | en-ci | /implement, /review, CI (`security`) |
+| SCA (dependencias) | pnpm audit + osv-scanner v2.7.1 (Docker, por digest) | `pnpm security` (`pnpm audit --audit-level=high` + `osv-scanner` sobre `pnpm-lock.yaml`) | en-ci | /review, /release, CI (`security`) |
 | Contenedores / IaC | — | — | no-aplica | no hay contenedores (Workers) |
 | DAST | OWASP ZAP baseline | TODO | propuesta | /release, solo contra staging |
 
-Ninguna herramienta envía código ni metadatos a un servicio no aprobado abajo ("Servicios externos
-aprobados"): `semgrep --config auto` exige métricas, así que se usan reglas fijadas con
-`--metrics=off`. Se instalan en la spec 001 (pasan a `instalada` / `en-ci`).
+Ninguna herramienta envía código a un servicio no aprobado abajo ("Servicios externos
+aprobados"): semgrep usa solo las reglas propias de `.semgrep/rules.yml` (SQL armado con texto,
+`dangerouslySetInnerHTML`, `innerHTML`, `eval`/`new Function`, `child_process` con texto
+interpolado) y `--metrics=off`. `pnpm security` exige Docker y falla con un mensaje claro si no
+responde; `.gitleaks.toml` añade una regla que falla con `.dev.vars` o `.env*` versionados (salvo
+`.example`) y solo permite la fixture `test-node/fixtures/secrets/`. Instaladas en la spec 001.
 
 ## Permisos del agente
 Reglas base en `shared/agent-security.md` del plugin. Específicas de este proyecto:
 - Antigüedad mínima de paquetes nuevos: 7 días (pnpm `minimumReleaseAge`)
-- Rutas protegidas adicionales: `wrangler.toml`
+- Rutas protegidas adicionales: `wrangler.jsonc`
 - Servicios externos aprobados para enviar código o datos: ninguno (la API de Anthropic recibe
-  solo mensajes del chatbot en tiempo de ejecución, no código)
+  solo mensajes del chatbot en tiempo de ejecución, no código). Para metadatos de dependencias
+  (nombres y versiones del lockfile, nunca código): el registro de npm (`pnpm audit`) y osv.dev
+  (osv-scanner).
 - Dominios de red que el agente necesita: registry.npmjs.org, github.com, developers.cloudflare.com, mercadopago.com.mx (docs)
 
 ## Excepciones aceptadas

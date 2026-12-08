@@ -30,17 +30,29 @@ flowchart LR
 ```
 
 ## Módulos
-| Módulo | Ruta | Responsabilidad | Depende de |
-|---|---|---|---|
-| Dominio | `src/shared/domain` | Productos, movimientos, ventas, gastos, nómina, promociones, envíos; cálculos en centavos (sin E/S) | — |
-| Esquemas | `src/shared/schemas` | Contrato zod entre cliente, servidor y D1 | Dominio |
-| API | `src/server/api` | Rutas Hono, sesión, roles, carrito, pedidos, pagos, envíos, auditoría | Dominio, D1 |
-| Páginas públicas | `src/server/pages` | Landing, catálogo, ficha, aviso de privacidad, robots y sitemap | API interna |
-| Chatbot | `src/server/chat` | Agente con herramientas de solo lectura + solicitar asesor | AI SDK, Anthropic |
-| SPA | `src/client` | Carrito, cuenta del cliente, paneles admin y empleado | Esquemas, sistema de diseño |
-| Migraciones | `migrations/` | SQL de D1 | — |
+| Módulo | Ruta | Responsabilidad | Depende de | Estado |
+|---|---|---|---|---|
+| Entrada del Worker | `src/server/index.ts`, `src/server/app.ts` | `createApp()`: orden de middlewares, rutas, 404/`onError` y estáticos | Middlewares, rutas | en uso (001) |
+| Middlewares | `src/server/middleware` | `request-id`, `request-log`, `security-headers`, `robots` (noindex y canónica) | Observabilidad | en uso (001) |
+| Errores | `src/server/errors.ts` | `{ error: { code, message } }` con `request_id`, sin trazas | Esquemas | en uso (001) |
+| Estáticos | `src/server/assets.ts` | Sirve `ASSETS` tras los middlewares (`run_worker_first`) | — | en uso (001) |
+| API | `src/server/routes` | Rutas Hono (`/api/health`) y registro de rutas públicas | Esquemas, D1 | en uso (001); sesión, carrito, pedidos, pagos y envíos en specs futuras |
+| Páginas públicas | `src/server/pages` | HTML del servidor: hoy la página "en construcción"; landing, catálogo y ficha después | Sistema de diseño | en uso (001) |
+| Observabilidad (servidor) | `src/server/observability` | Logger JSON con niveles y `request_id` | Redacción | en uso (001) |
+| Observabilidad (compartida) | `src/shared/observability` | Redacción de datos personales en logs | — | en uso (001) |
+| Esquemas | `src/shared/schemas` | Contrato zod entre cliente, servidor y D1 (P19) | — | en uso (001) |
+| Dominio | `src/shared/domain` | Cálculos en centavos sin E/S | — | futuro |
+| Chatbot | `src/server/chat` | Agente con herramientas de solo lectura + solicitar asesor | AI SDK, Anthropic | futuro |
+| SPA | `src/client` | Esqueleto React; carrito, cuenta y paneles después | Esquemas, sistema de diseño | esqueleto (001) |
+| Estilos | `public/styles` | `tokens.css` (sistema de diseño) y hojas por página | — | en uso (001) |
+| Migraciones | `migrations/` | SQL de D1 escrito a mano (`0001_app_meta.sql`) | — | en uso (001) |
+| Herramientas | `scripts/` | `check-deps.mjs` (dependencias contra el ADR 0004) y `security.mjs` (escaneos en Docker) | Docker | en uso (001) |
 
-Las rutas definitivas las fija la spec `001-proyecto-base`.
+Configuración: `wrangler.jsonc` (ruta protegida) con `assets.binding: ASSETS`,
+`run_worker_first: true` (cabeceras y `request_id` en toda respuesta, a costa de una invocación
+del Worker por archivo estático), `not_found_handling: none`, D1 `DB`, sin telemetría ni mapas de
+código subidos. Los comandos (`dev`, `test`, `lint`, `typecheck`, `build`, `security`) viven en
+`package.json` y se describen en `AGENTS.md`.
 
 ## Flujo principal
 El visitante navega por el catálogo (HTML del servidor) → elige su moto o busca por nº de parte
@@ -52,7 +64,9 @@ pedidos desde los paneles.
 
 ## Datos
 - Motor: Cloudflare D1 (SQLite). Migraciones SQL versionadas en `migrations/` (P8).
-- Acceso: SQL parametrizado; ORM o *query builder* (p. ej. Drizzle) se decide en la spec 001 con ADR.
+- Acceso: SQL directo con consultas preparadas de D1 (`prepare().bind()`), validación zod de las
+  filas en la frontera y sin ORM ([ADR 0004](adr/0004-stack-base.md)). Las reglas de ESLint y semgrep
+  rechazan SQL armado con texto.
 - Entidades: Producto (código, nº de parte, marca, categoría, medidas, precio y costo en
   centavos), Compatibilidad (marca/modelo/año), Proveedor, Movimiento de inventario,
   Pedido/Venta y líneas, Pago, Gasto, Empleado, Periodo y pago de nómina semanal,
@@ -86,10 +100,10 @@ pedidos desde los paneles.
 ## Contrato entre capas
 - Fuente de verdad: `src/shared/schemas` (zod) y los tipos que infiere.
 - Versionado: mismo repo y mismo despliegue; un cambio incompatible actualiza cliente y servidor en el mismo cambio.
-- Cómo se regenera: no se genera; `pnpm typecheck` detecta incompatibilidades (comando real: spec 001).
+- Cómo se regenera: no se genera; `pnpm typecheck` (`wrangler types` + `tsc -b`) detecta incompatibilidades.
 
 ## Despliegue
-Hoy todo corre en local con `wrangler dev` (D1 local) y un túnel para los webhooks. A futuro,
+Hoy todo corre en local con `pnpm dev` (Vite + Worker, D1 local); los webhooks usarán un túnel. A futuro,
 Cloudflare con staging y producción en el plan gratuito. Detalle en [deployment.md](deployment.md).
 
 ## Deuda técnica y riesgos observados
