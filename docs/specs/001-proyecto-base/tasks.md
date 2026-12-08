@@ -118,8 +118,9 @@ Todas fallan por la razón esperada antes de su tarea de implementación.
   - nota: `--leading-*` (interlineado de la tabla tipográfica) y `--shadow-1` se añaden además de los que lee la prueba; el corte de 900 px y el movimiento reducido van en `@media`. Comprobado cambiando un color → T025 falla.
 - [x] T051 Escribir los estilos de la página "en construcción" solo con `var(--…)` — `public/styles/construccion.css` — hecho cuando: `test-node/contrast.test.ts` pasa — cubre: CA14 — depende: T025, T038
   - nota: comprobado poniendo `--color-rule` como texto → `contrast.test.ts` falla.
-- [ ] T039 Implementar noindex, canónica y la ruta de la raíz según la regla del plan (`INDEXABLE_ROUTES = ['/']`, `ENVIRONMENT`, `SITE_URL`) — `src/server/middleware/robots.ts`, `src/server/pages/construccion.ts`, `src/server/app.ts` — hecho cuando: T016 pasa · verificación manual: Lighthouse Accesibilidad = 100 en Chrome sobre `pnpm dev`, a 390 y 1440 px — cubre: CA14 — depende: T016, T037, T051
-  - nota: T016 pasa; comprobado quitando la condición de producción → T016 falla. Verificación manual de Lighthouse pendiente (ver nota de cierre).
+- [x] T039 Implementar noindex, canónica y la ruta de la raíz según la regla del plan (`INDEXABLE_ROUTES = ['/']`, `ENVIRONMENT`, `SITE_URL`) — `src/server/middleware/robots.ts`, `src/server/pages/construccion.ts`, `src/server/app.ts` — hecho cuando: T016 pasa · verificación manual: Lighthouse Accesibilidad = 100 en Chrome sobre `pnpm dev`, a 390 y 1440 px — cubre: CA14 — depende: T016, T037, T051
+  - nota: T016 pasa; comprobado quitando la condición de producción → T016 falla.
+  - nota: verificación manual OK 2026-12-08 (agente, a petición del usuario) — Lighthouse 13.6.0 sobre Chrome 158 instalado, `pnpm dev` en `http://localhost:5173/`: Accesibilidad 100 a 390 px (móvil) y 100 a 1440 px (escritorio), sin auditorías fallidas. Lighthouse se instaló solo en el scratchpad, sin scripts y con dependencias de ≥ 7 días (`npm --before`).
 - [x] T040 Declarar las rutas públicas — `src/server/routes/public-routes.ts`, `src/server/app.ts` — hecho cuando: T017 pasa — depende: T017, T039
   - nota: comprobado quitando `/api/health` de la lista → T017 falla.
 - [x] T041 Añadir las reglas de lint de la constitución. ESLint: SQL en `prepare`/`exec`; `toFixed`, `parseFloat` y `Number.parseFloat`; `no-console` salvo en `logger.ts`; `style=` en JSX. Stylelint: `declaration-strict-value` para color, tamaños, espaciados, radios, sombras y duraciones, con `tokens.css` exento — `eslint.config.js`, `.stylelintrc.json` — hecho cuando: T021 pasa y `pnpm lint` sigue en verde sobre `src/` — cubre: CA5, CA6 — depende: T021, T039
@@ -156,7 +157,8 @@ Todas fallan por la razón esperada antes de su tarea de implementación.
   - nota: A21 — `deployment.md`: CI, protección de `main`, comandos, `ENVIRONMENT`/`LOG_LEVEL`/`SITE_URL`, `run_worker_first` suma una invocación por estático al plan gratuito, webhooks → objetivo 3 y login → objetivo 2. `observability.md`: logs y correlación en uso (`src/shared/observability`, `src/server/observability`). `security.md`: herramientas `en-ci` vía Docker con reglas propias, `wrangler.jsonc` protegido, osv.dev y registro de npm aprobados. A32: en `feat/001-cierre`.
   - nota: /analyze A21 — anotar en `docs/deployment.md` que `run_worker_first` suma una invocación del Worker por archivo estático al consumo del plan gratuito; webhooks fuera → objetivo 3; eventos de login fuera → objetivo 2.
   - nota: /analyze A32 — tras T048, se hace en la rama y el PR de T090.
-- [ ] T092 Marcar spec como `implemented`
+- [x] T092 Marcar spec como `implemented`
+  - nota: spec en `implemented` con CA1–CA14 marcados (todos con prueba en verde, tabla de Cobertura) y README actualizado; entra por PR hacia `main` (A32).
   - nota: /analyze A32 — tras T048, se hace en la rama y el PR de T090.
 
 ## Despliegue (lo ejecuta `/release`)
