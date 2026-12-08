@@ -58,8 +58,10 @@ Todas con repositorio público activo y mantenedores identificables.
   2026-12-07) para corregir GHSA-m6qr-m48x-3xhh (crítica) y GHSA-w3gc-668g-rf8f (alta), inyección
   de comandos en Windows, que llega por `eslint` (solo desarrollo). Se aplicó al cumplir los 7 días
   (decisión del usuario, 2026-12-04). Se retira cuando `eslint` traiga ≥ 7.1.1.
-- Pendiente: `minimatch` 11.0.9 (baja) vía herramientas de desarrollo; la corrección 11.0.10 cumple
-  los 7 días el 2026-12-07 a las 19:40 UTC.
+- **Override:** `minimatch` 11.0.10 (2026-11-30, BlueOak-1.0.0, sin scripts de instalación y con
+  las mismas dependencias que 11.0.9; verificado el 2026-12-07) para corregir GHSA-3924-r96c-gp9w
+  (baja), que llega por `eslint` (solo desarrollo). Se aplicó al cumplir los 7 días (decisión del
+  usuario, 2026-12-04). Se retira cuando `eslint` traiga ≥ 11.0.10.
 - Ajustes de versión comprobados: TypeScript 6.0 y no 7 (`typescript-eslint` exige < 6.1);
   `@cloudflare/vitest-plugin` en lugar de `@cloudflare/vitest-pool-workers`, que está obsoleto.
 
