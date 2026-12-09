@@ -8,6 +8,9 @@ const SENSITIVE_KEYS = [
   'calle', 'colonia', 'street', 'zip', 'codigoPostal', 'cp', 'card', 'cardNumber', 'tarjeta',
   'cvv', 'cvc', 'pan', 'salary', 'salario', 'body', 'customerName', 'full_name', 'firstName',
   'lastName', 'nombreCliente',
+  // R2: nombres, teléfonos, direcciones, salarios y credenciales en español e inglés.
+  'nombreCompleto', 'celular', 'movil', 'whatsapp', 'domicilio', 'sueldo', 'clave', 'privateKey',
+  'credential', 'session',
 ]
 const KEPT_KEYS = ['name', 'productName', 'company', 'span', 'status', 'path', 'method', 'description']
 
@@ -23,7 +26,20 @@ describe('redact (CA13, TM6)', () => {
   it('enmascara claves anidadas y dentro de arreglos', () => {
     const input = { pedido: { cliente: [{ email: 'a@b.mx', nombre: 'x' }], pago: { card: { cvv: '123' } } } }
     expect(redact(input)).toEqual({
-      pedido: { cliente: [{ email: REDACTED, nombre: 'x' }], pago: { card: REDACTED } },
+      pedido: { cliente: [{ email: REDACTED, nombre: REDACTED }], pago: { card: REDACTED } },
+    })
+  })
+
+  it('enmascara el nombre bajo un padre cliente* y lo conserva en otros objetos (R2)', () => {
+    const input = {
+      cliente: { nombre: 'Juan Pérez', celular: '5512345678', domicilio: 'Av 1', sueldo: 9000 },
+      clienteFrecuente: { nombre: 'Ana' },
+      producto: { nombre: 'Balata delantera' },
+    }
+    expect(redact(input)).toEqual({
+      cliente: { nombre: REDACTED, celular: REDACTED, domicilio: REDACTED, sueldo: REDACTED },
+      clienteFrecuente: { nombre: REDACTED },
+      producto: { nombre: 'Balata delantera' },
     })
   })
 

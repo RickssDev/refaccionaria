@@ -153,22 +153,30 @@ Todas fallan por la razón esperada antes de su tarea de implementación.
 ## Correcciones de /review (ronda 1)
 Test antes que la corrección (P2): cada corrección `depende:` de su prueba, que falla hoy.
 
-- [ ] T054 Probar el comando de desarrollo de punta a punta: levanta `pnpm dev` en un puerto libre, espera a que responda y exige `GET /api/health` → 200 `{ status: 'ok', db: 'ok' }`; cierra el proceso al terminar — `test-node/dev-server.test.ts` — hecho cuando: el test falla hoy con 503 — cubre: CA3
+- [x] T054 Probar el comando de desarrollo de punta a punta: levanta `pnpm dev` en un puerto libre, espera a que responda y exige `GET /api/health` → 200 `{ status: 'ok', db: 'ok' }`; cierra el proceso al terminar — `test-node/dev-server.test.ts` — hecho cuando: el test falla hoy con 503 — cubre: CA3
   - nota: añadida por /review: R1
-- [ ] T055 Hacer que el servidor de desarrollo use la base que migra `predev`: `cloudflare({ persistState })` apunta a la carpeta de estado de Wrangler en la raíz del repo — `vite.config.ts` — hecho cuando: T054 pasa y `src/client/.wrangler` ya no se crea — cubre: CA3 — depende: T054
+  - nota: falla antes de T055 con 503 (`health.db_unavailable`). Termina el árbol de procesos con `taskkill /T` en Windows y grupo de procesos en Linux.
+- [x] T055 Hacer que el servidor de desarrollo use la base que migra `predev`: `cloudflare({ persistState })` apunta a la carpeta de estado de Wrangler en la raíz del repo — `vite.config.ts` — hecho cuando: T054 pasa y `src/client/.wrangler` ya no se crea — cubre: CA3 — depende: T054
   - nota: añadida por /review: R1
-- [ ] T056 Ampliar las pruebas de enmascarado: claves `nombre` (bajo un padre `cliente*`), `nombreCompleto`, `celular`, `movil`, `whatsapp`, `domicilio`, `sueldo`, `clave`, `privateKey`, `credential` y `session`, también anidadas; la prueba anidada exige `cliente[].nombre` enmascarado — `test/logger.test.ts` — hecho cuando: los casos nuevos fallan hoy y los existentes siguen en verde — cubre: CA13
+  - nota: `persistState: { path: <raíz>/.wrangler/state }`; el plugin añade `v3`, igual que Wrangler. T054 pasa dos veces seguidas y `src/client/.wrangler` ya no se crea.
+- [x] T056 Ampliar las pruebas de enmascarado: claves `nombre` (bajo un padre `cliente*`), `nombreCompleto`, `celular`, `movil`, `whatsapp`, `domicilio`, `sueldo`, `clave`, `privateKey`, `credential` y `session`, también anidadas; la prueba anidada exige `cliente[].nombre` enmascarado — `test/logger.test.ts` — hecho cuando: los casos nuevos fallan hoy y los existentes siguen en verde — cubre: CA13
   - nota: añadida por /review: R2
-- [ ] T057 Ampliar la lista de claves sensibles de `redact` para cubrir T056 sin enmascarar `name`, `productName` ni `description` — `src/shared/observability/redact.ts` — hecho cuando: T056 pasa — cubre: CA13 — depende: T056
+  - nota: 12 casos nuevos fallan antes de T057 (10 claves, el anidado con `cliente[].nombre` y `cliente`/`clienteFrecuente` frente a `producto.nombre`).
+- [x] T057 Ampliar la lista de claves sensibles de `redact` para cubrir T056 sin enmascarar `name`, `productName` ni `description` — `src/shared/observability/redact.ts` — hecho cuando: T056 pasa — cubre: CA13 — depende: T056
   - nota: añadida por /review: R2
-- [ ] T058 Probar que el log de `request.failed` no contiene el mensaje del error: con la ruta que lanza `password = hunter2`, la línea lleva `error_name` y `stack`, y ninguna línea contiene `hunter2` — `test/errors.test.ts` — hecho cuando: el test falla hoy — cubre: CA13
+  - nota: `nombre`/`name` solo bajo un padre `cliente*`/`customer*` (los arreglos heredan la clave); `movil` como clave exacta para no tocar palabras como `automovil`. Comprobado rompiendo: sin la regla de cliente, 2 casos fallan; restaurado.
+- [x] T058 Probar que el log de `request.failed` no contiene el mensaje del error: con la ruta que lanza `password = hunter2`, la línea lleva `error_name` y `stack`, y ninguna línea contiene `hunter2` — `test/errors.test.ts` — hecho cuando: el test falla hoy — cubre: CA13
   - nota: añadida por /review: R3
-- [ ] T059 Registrar en `onError` solo `error_name` y la traza sin su primera línea (la que repite el mensaje), como define el plan — `src/server/errors.ts` — hecho cuando: T058 pasa — cubre: CA13 — depende: T058
+  - nota: falla antes de T059 (`name`/`message` en lugar de `error_name`; `hunter2` en el log).
+- [x] T059 Registrar en `onError` solo `error_name` y la traza sin su primera línea (la que repite el mensaje), como define el plan — `src/server/errors.ts` — hecho cuando: T058 pasa — cubre: CA13 — depende: T058
   - nota: añadida por /review: R3
-- [ ] T060 Ampliar la fixture de estilos con literales en `background`, `border`, `outline`, `font`, `line-height`, `width` y `max-height`, y la aserción de líneas — `test-node/fixtures/lint/bad.css`, `test-node/lint-rules.test.ts` — hecho cuando: las líneas nuevas fallan hoy (no se reportan) — cubre: CA6
+  - nota: `error_name` y solo los marcos `at …` de la traza (el encabezado repite el mensaje, aunque tenga saltos de línea). Comprobado rompiendo: sin el filtro de marcos, T058 falla; restaurado.
+- [x] T060 Ampliar la fixture de estilos con literales en `background`, `border`, `outline`, `font`, `line-height`, `width` y `max-height`, y la aserción de líneas — `test-node/fixtures/lint/bad.css`, `test-node/lint-rules.test.ts` — hecho cuando: las líneas nuevas fallan hoy (no se reportan) — cubre: CA6
   - nota: añadida por /review: R4
-- [ ] T061 Cubrir abreviadas y dimensiones en stylelint (`expandShorthand: true` y propiedades `background`, `border*`, `outline*`, `font`, `line-height`, anchos y altos) — `.stylelintrc.json` — hecho cuando: T060 pasa y `pnpm lint` sigue en verde sobre `public/styles` — cubre: CA6 — depende: T060
+  - nota: las líneas 6–12 (`background`, `border`, `outline`, `font`, `line-height`, `width`, `max-height`) fallan antes de T061; `.correcto` añade sus equivalentes con tokens y `width: 100%`.
+- [x] T061 Cubrir abreviadas y dimensiones en stylelint (`expandShorthand: true` y propiedades `background`, `border*`, `outline*`, `font`, `line-height`, anchos y altos) — `.stylelintrc.json` — hecho cuando: T060 pasa y `pnpm lint` sigue en verde sobre `public/styles` — cubre: CA6 — depende: T060
   - nota: añadida por /review: R4
+  - nota: `expandShorthand: true` con `line-height`, anchos de borde y contorno y dimensiones; `100%` y `fit/min/max-content` permitidos. `pnpm lint` en verde sobre `public/styles`.
 - [ ] T062 Fijar `assets.run_worker_first: true` y `assets.not_found_handling: "none"` en la auditoría de build — `test-node/build-audit.test.ts` — hecho cuando: pasa, y al cambiar cada valor en `wrangler.jsonc` su aserción falla (comprobado y restaurado) — cubre: CA10, CA11, CA14
   - nota: añadida por /review: R6
 - [ ] T063 Probar el error de tipos con la configuración del proyecto: la fixture se compila con un tsconfig temporal que extiende `tsconfig.worker.json` (`tsc -p`), no con `--ignoreConfig` — `test-node/lint-rules.test.ts` — hecho cuando: pasa, y al sacar `strict` del tsconfig del Worker el caso falla (comprobado y restaurado) — cubre: CA5

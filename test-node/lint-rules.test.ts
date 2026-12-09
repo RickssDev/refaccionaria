@@ -54,7 +54,8 @@ describe('reglas de la constitución en el lint (CA6, TM9)', () => {
 
   it('color, tamaño de fuente y espaciado literales (P21), con línea', async () => {
     const warnings = await stylelintFixture('bad.css')
-    expect(warnings.map((w) => w.line)).toEqual([3, 4, 5])
+    // Una línea por declaración literal, también en abreviadas y dimensiones (R4).
+    expect([...new Set(warnings.map((w) => w.line))].sort((x, y) => x - y)).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
   })
 })
 

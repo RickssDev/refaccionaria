@@ -3,9 +3,21 @@
   color: #ff0000;
   font-size: 18px;
   padding: 12px;
+  background: #fff;
+  border: 1px solid #000;
+  outline: 2px solid #00f;
+  font: 18px serif;
+  line-height: 22px;
+  width: 320px;
+  max-height: 40px;
 }
 
 .correcto {
   color: var(--color-text);
   padding: var(--space-3);
+  background: var(--color-bg);
+  border: var(--border-width) solid var(--color-border);
+  line-height: var(--leading-body);
+  max-width: var(--measure);
+  width: 100%;
 }
