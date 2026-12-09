@@ -1,9 +1,11 @@
 import { spawnSync } from 'node:child_process'
-import { resolve } from 'node:path'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { ESLint } from 'eslint'
 import stylelint from 'stylelint'
 import { describe, expect, it } from 'vitest'
-import { ROOT, read } from './helpers'
+import { ROOT, read, readJsonc } from './helpers'
 
 const FIX = 'test-node/fixtures/lint'
 
@@ -37,7 +39,7 @@ describe('reglas de la constitución en el lint (CA6, TM9)', () => {
 
   it('toFixed, parseFloat y Number.parseFloat (P11), con línea', async () => {
     const errors = await eslintAs('bad-money.ts', 'src/server/fixture-money.ts')
-    expect(errors.map((e) => e.line)).toEqual([5, 6, 7])
+    expect(errors.map((e) => e.line)).toEqual([5, 6, 7, 8])
   })
 
   it('console fuera del logger y style= en JSX (P14, P21), con línea', async () => {
@@ -60,21 +62,75 @@ describe('reglas de la constitución en el lint (CA6, TM9)', () => {
 })
 
 describe('revisión de tipos (CA5)', () => {
+  /**
+   * Compila un archivo con la configuración del Worker (`tsconfig.worker.json`), como `pnpm typecheck`,
+   * no con opciones sueltas: si el proyecto pierde `strict` u otra opción, estas pruebas lo notan (R7).
+   */
   function tsc(file: string) {
-    return spawnSync('pnpm', ['exec', 'tsc', '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', `${FIX}/${file}`], {
-      cwd: ROOT,
-      encoding: 'utf8',
-      shell: true,
-    })
+    // Dentro del repo (ignorado por git) para que `types` resuelva desde su `node_modules`.
+    const base = resolve(ROOT, 'node_modules/.tmp')
+    mkdirSync(base, { recursive: true })
+    const dir = mkdtempSync(join(base, 'tsc-ca5-'))
+    const slash = (p: string) => p.replaceAll('\\', '/')
+    // Las entradas relativas de `types` (`./worker-configuration.d.ts`) se resolverían desde este
+    // tsconfig temporal: se reescriben como absolutas, con los mismos valores del Worker.
+    const worker = readJsonc<{ compilerOptions: { types?: string[] } }>('tsconfig.worker.json')
+    const types = (worker.compilerOptions.types ?? []).map((t) => (t.startsWith('.') ? slash(resolve(ROOT, t)) : t))
+    try {
+      const config = join(dir, 'tsconfig.json')
+      writeFileSync(
+        config,
+        JSON.stringify({
+          extends: slash(resolve(ROOT, 'tsconfig.worker.json')),
+          compilerOptions: { noEmit: true, tsBuildInfoFile: null, types },
+          include: [slash(file)],
+        }),
+      )
+      return spawnSync('pnpm', ['exec', 'tsc', '-p', config], { cwd: ROOT, encoding: 'utf8', shell: true })
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+
+  /** Archivo temporal con código que solo falla bajo las opciones estrictas del proyecto. */
+  function scratch(name: string, code: string): { file: string; done: () => void } {
+    const dir = mkdtempSync(join(tmpdir(), 'tsc-src-'))
+    const file = join(dir, name)
+    writeFileSync(file, code)
+    return { file, done: () => rmSync(dir, { recursive: true, force: true }) }
   }
 
   it('un tipo incompatible hace fallar tsc indicando archivo y línea', () => {
-    const r = tsc('bad-types.ts')
+    const r = tsc(resolve(ROOT, FIX, 'bad-types.ts'))
     expect(r.status).not.toBe(0)
     expect(r.stdout).toMatch(/bad-types\.ts\(2,/)
   })
 
+  it('las opciones estrictas del proyecto aplican: parámetro sin tipo e índice sin comprobar fallan', () => {
+    const { file, done } = scratch(
+      'estricto.ts',
+      [
+        'export function f(x) {',
+        '  return x',
+        '}',
+        'const xs: number[] = []',
+        'export const n: number = xs[0]',
+        '',
+      ].join('\n'),
+    )
+    try {
+      const r = tsc(file)
+      expect(r.status).not.toBe(0)
+      expect(r.stdout).toMatch(/estricto\.ts\(1,\d+\): error TS7006/)
+      expect(r.stdout).toMatch(/estricto\.ts\(5,\d+\): error TS2322/)
+    } finally {
+      done()
+    }
+  })
+
   it('un archivo correcto pasa tsc', () => {
-    expect(tsc('good.ts').status).toBe(0)
+    const r = tsc(resolve(ROOT, FIX, 'good.ts'))
+    expect(r.stdout).toBe('')
+    expect(r.status).toBe(0)
   })
 })

@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 # SEO técnico de Refaccionaria Web
@@ -42,7 +42,7 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
 ## Inventario de rutas
 | Ruta | Indexable | Título | Descripción | Canónica | `h1` | Open Graph | Datos estructurados | Evidencia |
 |---|---|---|---|---|---|---|---|---|
-| `/` | sí | no determinado | no determinado | no determinado | no determinado | no determinado | no determinado | sin build |
+| `/` | sí, solo en producción con `SITE_URL`; si no, `noindex` | ✅ "Refaccionaria · Sitio en construcción" | ✅ propia | ✅ absoluta solo con `SITE_URL` | ✅ uno | ❌ (SE2) | ➖ `AutoRepair` llega con la portada | `test/robots.test.ts`, `test/construccion-page.test.ts`; respuesta de `pnpm dev` (2026-12-09) |
 | `/catalogo` | sí | no determinado | no determinado | no determinado | no determinado | no determinado | ➖ | sin build |
 | `/catalogo/[categoria]` | sí | no determinado | no determinado | no determinado | no determinado | no determinado | ➖ | sin build |
 | `/catalogo/marca/[marca]` | sí | no determinado | no determinado | no determinado | no determinado | no determinado | ➖ | sin build |
@@ -53,7 +53,27 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
 | `/cuenta/*`, `/admin/*`, `/empleado/*`, `/login` | no (tras inicio de sesión) | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | sin build |
 
 ## Brechas
-Ninguna: no hay build que auditar todavía.
+Verificadas sobre la respuesta de `pnpm dev` y las pruebas de la spec 001 (review 001/R25, 2026-12-09).
+
+### SE1 · baja — Sin íconos del sitio ni `theme-color`
+Evidencia: el HTML de `/` no tiene `<link rel="icon">`, `apple-touch-icon` ni `theme-color`, y
+`GET /favicon.ico` responde 404.
+Correcciones:
+- SE1.a Monograma provisional (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`) → objetivo 2 (portada) — estado: pendiente
+- SE1.b `theme-color` del sistema de diseño → objetivo 2 (portada) — estado: pendiente
+
+### SE2 · media — La raíz no tiene Open Graph
+Evidencia: el HTML de `/` no tiene `og:*`. La página "en construcción" no está pensada para
+compartirse (plan 001), pero la regla del sitio pide Open Graph en la landing.
+Correcciones:
+- SE2.a `og:title`, `og:description`, `og:url` e imagen 1200×630 en la landing → objetivo 2 (portada) — estado: pendiente
+
+### SE3 · media — `robots.txt` y `sitemap.xml` no existen
+Evidencia: `GET /robots.txt` y `GET /sitemap.xml` responden 404 (con `noindex`). La spec 001 los
+deja fuera de alcance; dependen del dominio.
+Correcciones:
+- SE3.a `robots.txt` generado por el Worker desde `SITE_URL` → objetivo 2 (catálogo) — estado: pendiente
+- SE3.b `sitemap.xml` con las rutas indexables y los productos activos → objetivo 2 (catálogo) — estado: pendiente
 
 ## Brechas por confirmar
 - URL canónica, `robots.txt` y `sitemap.xml` absolutos — depende de: dominio del cliente — cómo confirmarla: fijar `seo.site_url` y ejecutar `/seo audit` sobre la build.
@@ -78,4 +98,5 @@ Ninguna: no hay build que auditar todavía.
 ## Historial
 | Fecha | Cambio | Origen |
 |---|---|---|
+| 2026-12-09 | Inventario de `/` y brechas SE1–SE3 | review 001 (R25), T074 |
 | 2026-12-03 | Documento creado | /init |

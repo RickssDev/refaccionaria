@@ -15,8 +15,8 @@ const CONSTITUTION_SYNTAX = [
     message: 'P10: SQL armado por concatenación. Usa prepare(sql).bind(valores).',
   },
   {
-    selector: "CallExpression[callee.property.name='toFixed']",
-    message: 'P11: dinero en centavos enteros; formatea con el helper de dinero, no con toFixed.',
+    selector: "CallExpression[callee.property.name=/^(toFixed|toPrecision)$/]",
+    message: 'P11: dinero en centavos enteros; formatea con el helper de dinero, no con toFixed ni toPrecision.',
   },
   {
     selector: "CallExpression[callee.name='parseFloat']",

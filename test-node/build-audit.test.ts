@@ -12,7 +12,11 @@ function files(dir: string): string[] {
   )
 }
 
-type WranglerConfig = { send_metrics?: boolean; upload_source_maps?: boolean }
+type WranglerConfig = {
+  send_metrics?: boolean
+  upload_source_maps?: boolean
+  assets?: { run_worker_first?: boolean; not_found_handling?: string }
+}
 
 describe('auditoría de la plantilla sobre el build (CA10, TM11)', () => {
   let built: string[] = []
@@ -44,6 +48,12 @@ describe('auditoría de la plantilla sobre el build (CA10, TM11)', () => {
     expect(text).toContain('<html lang="es-MX">')
     expect(text).toContain('<meta name="robots" content="noindex">')
     expect(text).not.toMatch(/<title>\s*<\/title>/)
+  })
+
+  it('todo pasa por el Worker: los estáticos llevan cabeceras, noindex y request id (CA11, CA14, R6)', () => {
+    const config = readJsonc<WranglerConfig>('wrangler.jsonc')
+    expect(config.assets?.run_worker_first).toBe(true)
+    expect(config.assets?.not_found_handling).toBe('none')
   })
 
   it('Wrangler no envía telemetría ni sube mapas de código', () => {

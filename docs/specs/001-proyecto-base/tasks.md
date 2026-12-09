@@ -177,32 +177,45 @@ Test antes que la corrección (P2): cada corrección `depende:` de su prueba, qu
 - [x] T061 Cubrir abreviadas y dimensiones en stylelint (`expandShorthand: true` y propiedades `background`, `border*`, `outline*`, `font`, `line-height`, anchos y altos) — `.stylelintrc.json` — hecho cuando: T060 pasa y `pnpm lint` sigue en verde sobre `public/styles` — cubre: CA6 — depende: T060
   - nota: añadida por /review: R4
   - nota: `expandShorthand: true` con `line-height`, anchos de borde y contorno y dimensiones; `100%` y `fit/min/max-content` permitidos. `pnpm lint` en verde sobre `public/styles`.
-- [ ] T062 Fijar `assets.run_worker_first: true` y `assets.not_found_handling: "none"` en la auditoría de build — `test-node/build-audit.test.ts` — hecho cuando: pasa, y al cambiar cada valor en `wrangler.jsonc` su aserción falla (comprobado y restaurado) — cubre: CA10, CA11, CA14
+- [x] T062 Fijar `assets.run_worker_first: true` y `assets.not_found_handling: "none"` en la auditoría de build — `test-node/build-audit.test.ts` — hecho cuando: pasa, y al cambiar cada valor en `wrangler.jsonc` su aserción falla (comprobado y restaurado) — cubre: CA10, CA11, CA14
   - nota: añadida por /review: R6
-- [ ] T063 Probar el error de tipos con la configuración del proyecto: la fixture se compila con un tsconfig temporal que extiende `tsconfig.worker.json` (`tsc -p`), no con `--ignoreConfig` — `test-node/lint-rules.test.ts` — hecho cuando: pasa, y al sacar `strict` del tsconfig del Worker el caso falla (comprobado y restaurado) — cubre: CA5
+  - nota: comprobado rompiendo: `run_worker_first: false` y `not_found_handling: "404-page"` hacen fallar la aserción, cada uno; `wrangler.jsonc` restaurado sin diff.
+- [x] T063 Probar el error de tipos con la configuración del proyecto: la fixture se compila con un tsconfig temporal que extiende `tsconfig.worker.json` (`tsc -p`), no con `--ignoreConfig` — `test-node/lint-rules.test.ts` — hecho cuando: pasa, y al sacar `strict` del tsconfig del Worker el caso falla (comprobado y restaurado) — cubre: CA5
   - nota: añadida por /review: R7
-- [ ] T064 Probar que `pnpm security` no se cuelga: cada `docker run` lleva `--rm` e `--init`, y cada herramienta tiene un límite de tiempo que termina con un mensaje que nombra la herramienta — `test-node/security-config.test.ts` — hecho cuando: las aserciones fallan hoy — cubre: CA7
+  - nota: tsconfig temporal en `node_modules/.tmp` que extiende `tsconfig.worker.json` (`tsc -p`); las entradas relativas de `types` se reescriben como absolutas desde el propio tsconfig. Caso nuevo con parámetro sin tipo (TS7006) e índice sin comprobar (TS2322). Comprobado rompiendo: `strict: false` hace fallar el caso; restaurado sin diff.
+- [x] T064 Probar que `pnpm security` no se cuelga: cada `docker run` lleva `--rm` e `--init`, y cada herramienta tiene un límite de tiempo que termina con un mensaje que nombra la herramienta — `test-node/security-config.test.ts` — hecho cuando: las aserciones fallan hoy — cubre: CA7
   - nota: añadida por /review: R9
+  - nota: los 3 casos fallan antes de T065 (4 `['run'` en el script; sin `STEP_TIMEOUT_MS` ni `stepFailure`). Se prueban sin Docker, sobre los ayudantes exportados.
 - [ ] T065 Añadir `--rm`, `--init` y un límite de 5 min por herramienta con mensaje claro a los escaneos — `scripts/security.mjs` — hecho cuando: T064 pasa y `pnpm security` termina en local en < 5 min (sin hallazgos) o falla con el mensaje de tiempo excedido — cubre: CA7 — depende: T064
   - nota: añadida por /review: R9
-- [ ] T066 Probar `noindex` en errores y métodos no GET en producción con `SITE_URL`: un 500 en `/` y un `POST /` llevan `X-Robots-Tag: noindex` — `test/robots.test.ts` — hecho cuando: el test falla hoy — cubre: CA14
+  - bloqueo: 2026-12-09 — código hecho y T064 en verde; falta correr `pnpm security` en local con Docker Desktop encendido (estaba apagado) — /implement
+- [x] T066 Probar `noindex` en errores y métodos no GET en producción con `SITE_URL`: un 500 en `/` y un `POST /` llevan `X-Robots-Tag: noindex` — `test/robots.test.ts` — hecho cuando: el test falla hoy — cubre: CA14
   - nota: añadida por /review: R10
-- [ ] T067 Poner `noindex` cuando el estado es ≥ 400 o el método no es GET/HEAD — `src/server/middleware/robots.ts` — hecho cuando: T066 pasa — cubre: CA14 — depende: T066
+  - nota: POST / y un 500 en / fallaban antes de T067; el 500 se prueba con una app mínima que monta el middleware real (la página de la raíz no puede fallar a propósito). Caso de control: HEAD / sigue indexable.
+- [x] T067 Poner `noindex` cuando el estado es ≥ 400 o el método no es GET/HEAD — `src/server/middleware/robots.ts` — hecho cuando: T066 pasa — cubre: CA14 — depende: T066
   - nota: añadida por /review: R10
-- [ ] T068 Añadir `toPrecision` a la fixture de dinero y a la aserción de líneas — `test-node/fixtures/lint/bad-money.ts`, `test-node/lint-rules.test.ts` — hecho cuando: la línea nueva falla hoy — cubre: CA6
+  - nota: noindex si el método no es GET/HEAD o el estado es ≥ 400; T066 pasa dos veces.
+- [x] T068 Añadir `toPrecision` a la fixture de dinero y a la aserción de líneas — `test-node/fixtures/lint/bad-money.ts`, `test-node/lint-rules.test.ts` — hecho cuando: la línea nueva falla hoy — cubre: CA6
   - nota: añadida por /review: R12
-- [ ] T069 Prohibir `toPrecision` junto a `toFixed` — `eslint.config.js` — hecho cuando: T068 pasa — cubre: CA6 — depende: T068
+  - nota: la línea 8 (`toPrecision`) falla antes de T069.
+- [x] T069 Prohibir `toPrecision` junto a `toFixed` — `eslint.config.js` — hecho cuando: T068 pasa — cubre: CA6 — depende: T068
   - nota: añadida por /review: R12
-- [ ] T070 Probar la configuración de secretos: la excepción global de `.gitleaks.toml` es exactamente `test-node/fixtures/secrets/fake-key.env`, y `git check-ignore` reporta `.dev.vars.staging` ignorado y `.dev.vars.example` no — `test-node/security-config.test.ts` — hecho cuando: las aserciones fallan hoy — cubre: CA7
+  - nota: selector `/^(toFixed|toPrecision)$/`; T068 pasa dos veces y `pnpm lint` sigue en verde.
+- [x] T070 Probar la configuración de secretos: la excepción global de `.gitleaks.toml` es exactamente `test-node/fixtures/secrets/fake-key.env`, y `git check-ignore` reporta `.dev.vars.staging` ignorado y `.dev.vars.example` no — `test-node/security-config.test.ts` — hecho cuando: las aserciones fallan hoy — cubre: CA7
   - nota: añadida por /review: R15, R22
+  - nota: fallaban antes de T071: la excepción era la carpeta entera y `.dev.vars.staging`/`.production` no se ignoraban; `.dev.vars.example` y `.dev.vars` son casos de control.
 - [ ] T071 Limitar la excepción de gitleaks al archivo de la fixture e ignorar `.dev.vars.*` salvo `.dev.vars.example` — `.gitleaks.toml`, `.gitignore` — hecho cuando: T070 pasa y `pnpm security` no reporta la fixture — cubre: CA7 — depende: T070
   - nota: añadida por /review: R15, R22
-- [ ] T072 Exigir `Permissions-Policy` (cámara, micrófono y geolocalización desactivados) y `Cross-Origin-Opener-Policy: same-origin` en toda respuesta — `test/security-headers.test.ts` — hecho cuando: el test falla hoy — cubre: CA11
+  - bloqueo: 2026-12-09 — cambios hechos y T070 en verde; falta `pnpm security` en local con Docker encendido para confirmar que la fixture no se reporta — /implement
+- [x] T072 Exigir `Permissions-Policy` (cámara, micrófono y geolocalización desactivados) y `Cross-Origin-Opener-Policy: same-origin` en toda respuesta — `test/security-headers.test.ts` — hecho cuando: el test falla hoy — cubre: CA11
   - nota: añadida por /review: R23
-- [ ] T073 Añadir las dos cabeceras — `src/server/middleware/security-headers.ts` — hecho cuando: T072 pasa y Lighthouse sigue sin cambios en `/` — cubre: CA11 — depende: T072
+  - nota: fallaba antes de T073 en las 4 rutas (raíz, API, 404 y estático).
+- [x] T073 Añadir las dos cabeceras — `src/server/middleware/security-headers.ts` — hecho cuando: T072 pasa y Lighthouse sigue sin cambios en `/` — cubre: CA11 — depende: T072
   - nota: añadida por /review: R23
-- [ ] T074 Actualizar el inventario de `docs/seo.md`: fila de `/` con su evidencia (pruebas de robots y página), y como brechas favicon y `theme-color`, Open Graph, `robots.txt` y `sitemap.xml`, asignadas a la spec de portada; las fuentes del sistema sin `@font-face`, al roadmap — `docs/seo.md`, `docs/roadmap.md` — hecho cuando: `seo.md` no dice "no determinado" para `/` ni "Brechas: ninguna" — cubre: CA14
+  - nota: Lighthouse Accesibilidad sigue en 100 a 390 y 1440 px sobre `pnpm dev` (2026-12-09); cabeceras vistas en la respuesta real.
+- [x] T074 Actualizar el inventario de `docs/seo.md`: fila de `/` con su evidencia (pruebas de robots y página), y como brechas favicon y `theme-color`, Open Graph, `robots.txt` y `sitemap.xml`, asignadas a la spec de portada; las fuentes del sistema sin `@font-face`, al roadmap — `docs/seo.md`, `docs/roadmap.md` — hecho cuando: `seo.md` no dice "no determinado" para `/` ni "Brechas: ninguna" — cubre: CA14
   - nota: añadida por /review: R25
+  - nota: `/` con evidencia en el inventario; brechas SE1 (íconos y `theme-color`), SE2 (Open Graph) y SE3 (`robots.txt`, `sitemap.xml`) asignadas al objetivo 2 del roadmap; fuentes autoalojadas a "Pendientes y deuda".
 
 ## Integración y documentación
 - [x] T090 Actualizar `docs/architecture.md` si cambió la estructura (módulos con rutas reales, acceso a datos por SQL directo, `wrangler.jsonc` y `run_worker_first`) y los comandos reales de `AGENTS.md` (ruta protegida: confirmar con el usuario), en una rama y un PR hacia `main` — `docs/architecture.md`, `AGENTS.md` — hecho cuando: ningún `TODO(init)` de comandos queda en `AGENTS.md` y el PR queda en verde y se fusiona (verifica el PR en verde de CA8) — depende: T048

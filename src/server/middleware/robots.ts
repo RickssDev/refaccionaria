@@ -26,8 +26,13 @@ export function canonicalUrl(env: Pick<Bindings, 'SITE_URL'>, path: string): str
   return `${siteUrl(env.SITE_URL) ?? ''}${path}`
 }
 
-/** Toda respuesta no indexable lleva `X-Robots-Tag: noindex`. */
+/** Métodos cuya respuesta puede indexarse; el resto (POST, DELETE…) nunca. */
+const READ_METHODS = ['GET', 'HEAD']
+
+/** Toda respuesta no indexable lleva `X-Robots-Tag: noindex`, también los errores y los métodos de escritura (R10). */
 export const robots: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next()
-  if (!isIndexable(c.env, new URL(c.req.url).pathname)) c.res.headers.set('X-Robots-Tag', 'noindex')
+  const indexable =
+    READ_METHODS.includes(c.req.method) && c.res.status < 400 && isIndexable(c.env, new URL(c.req.url).pathname)
+  if (!indexable) c.res.headers.set('X-Robots-Tag', 'noindex')
 }
