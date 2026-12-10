@@ -1,7 +1,7 @@
 ---
 id: 001
 slug: proyecto-base
-status: implemented
+status: approved
 created: 2026-12-04
 extends: []
 ---
@@ -40,13 +40,13 @@ verificación de dependencias una clave filtrada o un paquete malicioso llegarí
 - [x] CA4 · Dada una base vacía y una base con el esquema de la migración anterior, cuando la suite de pruebas aplica todas las migraciones, entonces ambas terminan con el mismo esquema y sin errores.
 - [x] CA5 · Dado el proyecto recién instalado, cuando se ejecutan pruebas, lint, revisión de tipos y build, entonces cada uno termina con éxito; dado un error introducido a propósito en cada categoría (prueba que falla, regla de lint violada, tipo incompatible), el comando correspondiente termina con fallo.
 - [x] CA6 · Dado código que construye una consulta a la base concatenando o interpolando texto, que convierte un importe de dinero a decimal o lo redondea con conversión a texto, o un estilo con un color, tamaño o espaciado literal fuera del sistema de diseño, cuando se ejecuta el lint, entonces falla señalando archivo y línea.
-- [x] CA7 · (abuso) Dado un cambio que contiene algo con forma de secreto (una clave de API ficticia o un archivo de variables locales), cuando se ejecuta el escaneo de secretos en local o en la integración continua, entonces falla señalando el archivo y el cambio no puede integrarse en la rama principal.
+- [ ] CA7 · (abuso) Dado un cambio que contiene algo con forma de secreto (una clave de API ficticia o un archivo de variables locales), cuando se ejecuta el escaneo de secretos en local o en la integración continua, entonces falla señalando el archivo y el cambio no puede integrarse en la rama principal.
 - [x] CA8 · Dado un envío o una solicitud de integración hacia la rama principal, cuando corre la integración continua, entonces ejecuta validación del flujo, lint, revisión de tipos, pruebas, build, escaneo de secretos, análisis estático y análisis de dependencias; cualquier fallo la marca en rojo y el estado del primer envío del proyecto base es verde.
 - [x] CA9 · Dada cualquier dependencia directa del proyecto, cuando se revisa el ADR del stack base, entonces figura con versión exacta, fecha de publicación de esa versión, licencia, repositorio y scripts de instalación; una comprobación automática falla si existe una dependencia directa sin su fila en el ADR.
 - [x] CA10 · Dada la plantilla inicial del stack, cuando se audita contra la constitución, `docs/security.md` y `docs/seo.md`, entonces `docs/architecture.md` tiene la tabla de auditoría llena y el build de producción no contiene páginas, íconos ni textos de ejemplo de la plantilla, mapas de código fuente ni telemetría activada; cada valor marcado "corregir" tiene su prueba.
 - [x] CA11 · (abuso) Dada cualquier petición, cuando el servidor responde, entonces la respuesta lleva un identificador de petición que aparece también en todos los logs de esa petición; si el cliente envía un identificador con formato válido se conserva, y si envía uno inválido (texto arbitrario, demasiado largo, con caracteres de control) se descarta y se genera uno nuevo.
 - [x] CA12 · (abuso) Dado un error inesperado en el servidor o una ruta inexistente, cuando se responde, entonces el estado es 500 o 404 respectivamente y el cuerpo tiene solo código, mensaje genérico en español e identificador de petición, sin traza, rutas internas, consultas ni el mensaje original del error.
-- [x] CA13 · (abuso) Dado un log que incluye contraseñas, tokens, cookies, secretos, cabeceras de firma, correos, teléfonos, direcciones, nombres de clientes, salarios o cuerpos completos de petición, cuando se escribe, entonces esos valores aparecen enmascarados, también si van anidados dentro de otros objetos; cada línea de log es estructurada y lleva marca de tiempo, nivel e identificador de petición.
+- [ ] CA13 · (abuso) Dado un log que incluye contraseñas, tokens, cookies, secretos, cabeceras de firma, correos, teléfonos, direcciones, nombres de clientes, salarios o cuerpos completos de petición, cuando se escribe, entonces esos valores aparecen enmascarados, también si van anidados dentro de otros objetos; cada línea de log es estructurada y lleva marca de tiempo, nivel e identificador de petición.
 - [x] CA14 · Dada cualquier respuesta fuera de producción, cuando la recibe un buscador, entonces indica que no se debe indexar; en producción, la raíz es indexable solo si la URL del sitio está configurada, y entonces lleva título, descripción y una canónica absoluta construida desde esa URL, mientras que sin URL configurada también indica no indexar; cualquier otra ruta en producción (API, archivos, errores) indica no indexar; toda respuesta lleva las cabeceras de seguridad base (política de contenido restrictiva, prohibición de incrustar el sitio en otros, sin detección de tipo de contenido) y la raíz muestra en español un aviso breve de "sitio en construcción".
 
 ## Fuera de alcance

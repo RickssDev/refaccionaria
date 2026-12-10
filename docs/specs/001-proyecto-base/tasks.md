@@ -217,6 +217,19 @@ Test antes que la corrección (P2): cada corrección `depende:` de su prueba, qu
   - nota: añadida por /review: R25
   - nota: `/` con evidencia en el inventario; brechas de íconos y `theme-color`, Open Graph y `robots.txt`/`sitemap.xml` (ver `docs/seo.md`) asignadas al objetivo 2 del roadmap; fuentes autoalojadas a "Pendientes y deuda".
 
+## Correcciones de /review (ronda 2)
+
+- [ ] T075 Probar el enmascarado de nombres de clientes en todas sus formas: texto directo bajo `cliente`/`customer`, `clienteNombre`, `nombreDelCliente`, `apellido`/`apellidos`, `cliente.contacto.nombre`, `numeroMovil`, `teléfono` y `contraseña` (con acento) se enmascaran; `claveAcceso` también; `producto.nombre` y `claveProducto` se conservan — `test/logger.test.ts` — hecho cuando: los casos nuevos fallan hoy y los de control pasan — cubre: CA13
+  - nota: añadida por /review: R27, R29
+- [ ] T076 Ampliar el enmascarado: texto bajo una clave de cliente, apellidos y variantes, contexto de cliente heredado a los objetos anidados, normalización sin acentos y `clave` solo como clave exacta o de acceso — `src/shared/observability/redact.ts` — hecho cuando: T075 pasa, y comprobado rompiendo la herencia del contexto de cliente — cubre: CA13 — depende: T075
+  - nota: añadida por /review: R27, R29
+- [ ] T077 Probar el control de tiempo de `pnpm security` por comportamiento: `docker()` con un `spawn` falso pasa `timeout: STEP_TIMEOUT_MS` y, ante `ETIMEDOUT`, llama a `docker rm -f <nombre>`; y la copia temporal se borra aunque falle a medio copiar — `test-node/security-config.test.ts` — hecho cuando: las aserciones fallan hoy — cubre: CA7
+  - nota: añadida por /review: R28, R30
+- [ ] T078 Hacer `docker()` y la copia temporal comprobables: `spawn` inyectable, copia envuelta en `try` que borra la carpeta si falla, prefijo `refa-scan-` y comentarios que dicen "versionados y nuevos no ignorados" — `scripts/security.mjs` — hecho cuando: T077 pasa, comprobado quitando el `timeout` y el `rm -f`, y `pnpm security` sigue sin hallazgos — cubre: CA7 — depende: T077
+  - nota: añadida por /review: R28, R30
+- [ ] T079 Corregir las notas de T055 (`vite build` aún crea `src/client/.wrangler/deploy/config.json`) y de T065 (la copia incluye archivos nuevos no ignorados) — `docs/specs/001-proyecto-base/tasks.md` — hecho cuando: las dos notas dicen lo que hace el código
+  - nota: añadida por /review: R30, R32
+
 ## Integración y documentación
 - [x] T090 Actualizar `docs/architecture.md` si cambió la estructura (módulos con rutas reales, acceso a datos por SQL directo, `wrangler.jsonc` y `run_worker_first`) y los comandos reales de `AGENTS.md` (ruta protegida: confirmar con el usuario), en una rama y un PR hacia `main` — `docs/architecture.md`, `AGENTS.md` — hecho cuando: ningún `TODO(init)` de comandos queda en `AGENTS.md` y el PR queda en verde y se fusiona (verifica el PR en verde de CA8) — depende: T048
   - nota: cambio a `AGENTS.md` confirmado por el usuario el 2026-12-08; ya no quedan `TODO(init)` de comandos. `architecture.md`: módulos con rutas reales y estado, SQL directo (ADR 0004), `wrangler.jsonc` y `run_worker_first`; `aidd.py drift` sin huecos. Entra por el PR #2 hacia `main`, que se fusiona con los tres checks en verde (CA8).
@@ -224,7 +237,7 @@ Test antes que la corrección (P2): cada corrección `depende:` de su prueba, qu
   - nota: A21 — `deployment.md`: CI, protección de `main`, comandos, `ENVIRONMENT`/`LOG_LEVEL`/`SITE_URL`, `run_worker_first` suma una invocación por estático al plan gratuito, webhooks → objetivo 3 y login → objetivo 2. `observability.md`: logs y correlación en uso (`src/shared/observability`, `src/server/observability`). `security.md`: herramientas `en-ci` vía Docker con reglas propias, `wrangler.jsonc` protegido, osv.dev y registro de npm aprobados. A32: en `feat/001-cierre`.
   - nota: /analyze A21 — anotar en `docs/deployment.md` que `run_worker_first` suma una invocación del Worker por archivo estático al consumo del plan gratuito; webhooks fuera → objetivo 3; eventos de login fuera → objetivo 2.
   - nota: /analyze A32 — tras T048, se hace en la rama y el PR de T090.
-- [x] T092 Marcar spec como `implemented`
+- [ ] T092 Marcar spec como `implemented`
   - nota: desmarcada por /review ronda 1 (changes_requested, 2026-12-09).
   - nota: spec en `implemented` con CA1–CA14 marcados (todos con prueba en verde, tabla de Cobertura) y README actualizado; entra por PR hacia `main` (A32).
   - nota: /analyze A32 — tras T048, se hace en la rama y el PR de T090.
@@ -247,13 +260,13 @@ CHANGELOG. No hay verificaciones que exijan staging, dispositivo físico ni tien
 | CA4 | T011 | T006, T031 |
 | CA5 | T021, T022, T063 | T001, T003, T004, T005, T006, T007, T041, T047 |
 | CA6 | T021, T024, T060, T068 | T041, T053, T061, T069 |
-| CA7 | T024, T064, T070 | T045, T048, T065, T071 |
+| CA7 | T024, T064, T070, T077 | T045, T048, T065, T071, T078 |
 | CA8 | T024 | T046, T047, T048, T053 |
 | CA9 | T018 | T042 |
 | CA10 | T023, T062 | T043, T044, T050 |
 | CA11 | T012, T062, T072 | T030, T033, T035, T073 |
 | CA12 | T013 | T030, T036 |
-| CA13 | T014, T056, T058 | T034, T035, T057, T059 |
+| CA13 | T014, T056, T058, T075 | T034, T035, T057, T059, T076 |
 | CA14 | T015, T016, T025, T062, T066 | T037, T039, T051, T067, T074 |
 
 | Amenaza (TM#) | Tarea(s) de control | Tarea(s) de test |
