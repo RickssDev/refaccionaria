@@ -9,7 +9,7 @@ updated: 2026-12-03
 ## Objetivos
 | # | Objetivo | Criterio de éxito | Spec | Estado |
 |---|---|---|---|---|
-| 1 | Proyecto base | `pnpm install`, `dev`, `test`, `lint`, `typecheck` y `build` funcionan; Worker con D1 local; dependencias verificadas en un ADR; gitleaks, semgrep y SCA instalados; CI de GitHub en verde; auditoría de la plantilla hecha | [001](specs/001-proyecto-base/spec.md) | pendiente |
+| 1 | Proyecto base | `pnpm install`, `dev`, `test`, `lint`, `typecheck` y `build` funcionan; Worker con D1 local; dependencias verificadas en un ADR; gitleaks, semgrep y SCA instalados; CI de GitHub en verde; auditoría de la plantilla hecha | [001](specs/001-proyecto-base/spec.md) | cumplido (v0.1.0) |
 | 2 | Landing, catálogo y panel | Landing y catálogo con buscador por moto y nº de parte, indexables; login con correo o Google y recuperación por correo; paneles admin, empleado y cliente con inventario, precios, gastos, ganancias y nómina semanal. Riesgos: RS2.a, RS2.b, RS2.c; RS4.a, RS4.b, RS4.c; OB1.a, OB1.b; SE1.a, SE1.b, SE2.a, SE3.a, SE3.b | — | pendiente |
 | 3 | Carrito, promociones, envíos y pagos | Carrito ("nota"), cupones y promociones; envío por CP (centro gratis); pago con Checkout Pro en sandbox y "efectivo en tienda" con ticket; pedido pagado solo por webhook verificado. Riesgos: RS1.a, RS1.b, RS1.c; RD1.a, RD1.b | — | pendiente |
 | 4 | Chatbot de la tienda | Asistente que busca productos, consulta precio, existencias, promociones y carrito, y solicita asesor humano, sin inventar datos. Riesgos: RS3.a, RS3.b, RS3.c; RD2.a, RD2.b | — | pendiente |
@@ -26,3 +26,22 @@ registros acordada y dominio definido.
 - Facturación electrónica (CFDI): no se pidió; confirmar con el cliente.
 - Observaciones del evaluador de diseño para la spec de la portada (`docs/design/acta-sistema.md`).
 - Fuentes del sistema (Atkinson Hyperlegible) sin `@font-face` autoalojado: hoy la página cae a `system-ui`; llegan con la spec de la portada (review 001/R25).
+
+### Deuda aceptada en la review de 001 (v0.1.0)
+- **001/R5** → el SQL armado en una variable intermedia lo detecta semgrep (`pnpm security`, job `security`), no `pnpm lint`.
+- **001/R8** → excepción a P20 hasta la primera spec con pantallas: axe (con su ADR) llega ahí; hoy cubren Lighthouse 100 y `contrast.test.ts`.
+- **001/R11** → probar el `request_id` en una petición con varias líneas de log y con id inválido.
+- **001/R13** → comprobación de tokens de diseño en las dos direcciones.
+- **001/R14** → detectar la clave ficticia con `.gitleaks.toml`, no con la configuración por defecto.
+- **001/R16** → identificadores en inglés (`construccionPage`) en una ficha `/refactor`.
+- **001/R17** → usar `c.req.path` en lugar de parsear la URL.
+- **001/R18** → solo GET y HEAD hacia `ASSETS`; 405 para el resto.
+- **001/R19** → huella de migraciones publicadas y caso N-1 real cuando haya dos.
+- **001/R20** → `check-deps` contrasta los overrides con el ADR 0004.
+- **001/R21** → `vars` seguros por defecto al configurar el despliegue.
+- **001/R24** → `packageManager` con hash de integridad.
+- **001/R26** → `impl_base` con hash completo, aserciones extra del workflow y ayudas de prueba compartidas.
+- **001/R31** → mensaje propio y `taskkill /T` cuando `pnpm audit` excede el límite de `pnpm security`.
+- **001/R32** → comprobar dónde busca `wrangler deploy` la redirección `src/client/.wrangler/deploy/config.json` al configurar el despliegue.
+- **001/R33** → probar `predev` también en local, con un estado temporal compartido.
+- **001/R34** → enmascarar las listas de textos bajo `cliente`/`customer` en los logs.
