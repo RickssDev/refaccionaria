@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 import * as security from '../scripts/security.mjs'
@@ -127,10 +127,10 @@ describe('los escaneos no se cuelgan (CA7, R9)', () => {
 
   it('semgrep escanea una copia de los archivos del repo, no la carpeta montada (OneDrive)', () => {
     // Montar la carpeta del repo (sincronizada por OneDrive) cuelga a semgrep en Docker Desktop;
-    // sobre una copia temporal con solo lo versionado termina en segundos, como gitleaks (R9).
+    // sobre una copia temporal (versionados y nuevos no ignorados) termina en segundos, como gitleaks (R9).
     const step = securityScript.slice(securityScript.indexOf("['semgrep (reglas propias)'"))
     const body = step.slice(0, step.indexOf("['pnpm audit'"))
-    expect(body).toContain('workingTreeCopy()')
+    expect(body).toContain('workingTreeCopy(')
     expect(body).not.toContain('`${ROOT}:/repo:ro`')
     expect(body).toMatch(/'-w', '\/repo'/)
     expect(body).toMatch(/finally[\s\S]*rmSync\(dir/)
@@ -140,6 +140,53 @@ describe('los escaneos no se cuelgan (CA7, R9)', () => {
     expect(mod.STEP_TIMEOUT_MS).toEqual(expect.any(Number))
     expect(mod.STEP_TIMEOUT_MS as number).toBeGreaterThan(0)
     expect(mod.STEP_TIMEOUT_MS as number).toBeLessThanOrEqual(5 * 60 * 1000)
+  })
+
+  type Call = { cmd: string; args: string[]; opts: { timeout?: number } }
+  type Runner = (cmd: string, args: string[], opts?: { timeout?: number }) => { status: number | null; error?: { code?: string } }
+  type DockerStep = (tool: string, args: string[], runner: Runner) => unknown
+
+  function fakeRunner(first: { status: number | null; error?: { code?: string } }) {
+    const calls: Call[] = []
+    const runner: Runner = (cmd, args, opts = {}) => {
+      calls.push({ cmd, args, opts })
+      return calls.length === 1 ? first : { status: 0 }
+    }
+    return { calls, runner }
+  }
+
+  it('el contenedor corre con el límite de tiempo y se borra por nombre si lo excede (R28)', () => {
+    const docker = mod.docker as DockerStep | undefined
+    expect(typeof docker).toBe('function')
+    const { calls, runner } = fakeRunner({ status: null, error: { code: 'ETIMEDOUT' } })
+    docker?.('semgrep', ['imagen'], runner)
+    expect(calls[0]?.cmd).toBe('docker')
+    expect(calls[0]?.opts.timeout).toBe(mod.STEP_TIMEOUT_MS)
+    const name = calls[0]?.args[calls[0].args.indexOf('--name') + 1]
+    expect(name).toMatch(/^refa-semgrep-/)
+    expect(calls[1]).toMatchObject({ cmd: 'docker', args: ['rm', '-f', name] })
+  })
+
+  it('si la herramienta termina a tiempo, no se borra nada a mano (R28)', () => {
+    const docker = mod.docker as DockerStep | undefined
+    const { calls, runner } = fakeRunner({ status: 0 })
+    docker?.('osv', ['imagen'], runner)
+    expect(calls).toHaveLength(1)
+  })
+
+  it('la copia temporal se borra si falla a medio copiar (R30)', () => {
+    const copy = mod.workingTreeCopy as ((files: string[], copyFile: (src: string, dest: string) => void) => string) | undefined
+    expect(typeof copy).toBe('function')
+    const dests: string[] = []
+    expect(() =>
+      copy?.(['a.txt'], (_src, dest) => {
+        dests.push(dest)
+        throw Object.assign(new Error('disco lleno'), { code: 'ENOSPC' })
+      }),
+    ).toThrow('disco lleno')
+    expect(dests).toHaveLength(1)
+    expect(existsSync(dirname(dests[0] ?? ''))).toBe(false)
+    expect(basename(dirname(dests[0] ?? ''))).toMatch(/^refa-scan-/)
   })
 
   it('si se excede el límite, el mensaje nombra la herramienta y el tiempo', () => {

@@ -76,32 +76,54 @@ export function stepFailure(name, result) {
 }
 
 /**
+ * @typedef {{ status: number | null, error?: Error & { code?: string } }} StepResult
+ * @typedef {(cmd: string, args: string[], opts?: { capture?: boolean, timeout?: number }) => StepResult} Runner
+ */
+
+/**
  * Corre una herramienta en Docker con límite de tiempo. Matar el cliente de Docker no detiene el
  * contenedor (en Windows no se reenvían señales), así que al exceder el límite se borra por nombre.
+ * `runner` se sustituye en las pruebas (R28).
  * @param {string} tool
  * @param {string[]} args
+ * @param {Runner} [runner]
+ * @returns {StepResult}
  */
-function docker(tool, args) {
+export function docker(tool, args, runner = run) {
   const name = `refa-${tool}-${process.pid}-${Date.now()}`
-  const result = run('docker', dockerRun(name, args), { timeout: STEP_TIMEOUT_MS })
-  if (/** @type {Error & { code?: string } | undefined} */ (result.error)?.code === 'ETIMEDOUT') {
-    run('docker', ['rm', '-f', name], { capture: true })
-  }
+  const result = runner('docker', dockerRun(name, args), { timeout: STEP_TIMEOUT_MS })
+  if (result.error?.code === 'ETIMEDOUT') runner('docker', ['rm', '-f', name], { capture: true })
   return result
 }
 
-/** Archivos versionados y nuevos no ignorados, copiados a una carpeta para escanear el árbol actual. */
-function workingTreeCopy() {
+/** Archivos versionados y nuevos no ignorados del árbol de trabajo. */
+function trackedAndNewFiles() {
   const list = run('git', ['ls-files', '-co', '--exclude-standard', '-z'], { capture: true })
   if (list.status !== 0) throw new Error('git ls-files falló')
-  const dir = mkdtempSync(join(tmpdir(), 'refa-gitleaks-'))
-  for (const file of list.stdout.split('\0').filter(Boolean)) {
-    mkdirSync(dirname(join(dir, file)), { recursive: true })
-    try {
-      cpSync(join(ROOT, file), join(dir, file))
-    } catch {
-      // Archivo borrado en el árbol de trabajo: no hay nada que escanear.
+  return list.stdout.split('\0').filter(Boolean)
+}
+
+/**
+ * Copia los archivos (versionados y nuevos no ignorados) a una carpeta temporal para escanear el
+ * árbol actual. Si la copia falla, la carpeta se borra antes de propagar el error (R30).
+ * @param {string[]} [files]
+ * @param {(src: string, dest: string) => void} [copyFile]
+ */
+export function workingTreeCopy(files = trackedAndNewFiles(), copyFile = cpSync) {
+  const dir = mkdtempSync(join(tmpdir(), 'refa-scan-'))
+  try {
+    for (const file of files) {
+      mkdirSync(dirname(join(dir, file)), { recursive: true })
+      try {
+        copyFile(join(ROOT, file), join(dir, file))
+      } catch (error) {
+        // Archivo borrado en el árbol de trabajo: no hay nada que escanear.
+        if (/** @type {{ code?: string }} */ (error).code !== 'ENOENT') throw error
+      }
     }
+  } catch (error) {
+    rmSync(dir, { recursive: true, force: true })
+    throw error
   }
   return dir
 }
@@ -111,7 +133,7 @@ function main() {
     console.error('security: Docker no responde. Enciende Docker Desktop y vuelve a correr `pnpm security`.')
     process.exit(1)
   }
-  /** @type {[string, () => { status: number | null, error?: Error & { code?: string } }][]} */
+  /** @type {[string, () => StepResult][]} */
   const steps = [
     ['gitleaks (historial)', () =>
       docker('gitleaks', [...GIT_SAFE, '-v', `${ROOT}:/repo:ro`, IMAGES.gitleaks,

@@ -158,7 +158,7 @@ Test antes que la corrección (P2): cada corrección `depende:` de su prueba, qu
   - nota: falla antes de T055 con 503 (`health.db_unavailable`). Termina el árbol de procesos con `taskkill /T` en Windows y grupo de procesos en Linux.
 - [x] T055 Hacer que el servidor de desarrollo use la base que migra `predev`: `cloudflare({ persistState })` apunta a la carpeta de estado de Wrangler en la raíz del repo — `vite.config.ts` — hecho cuando: T054 pasa y `src/client/.wrangler` ya no se crea — cubre: CA3 — depende: T054
   - nota: añadida por /review: R1
-  - nota: `persistState: { path: <raíz>/.wrangler/state }`; el plugin añade `v3`, igual que Wrangler. T054 pasa dos veces seguidas y `src/client/.wrangler` ya no se crea.
+  - nota: `persistState: { path: <raíz>/.wrangler/state }`; el plugin añade `v3`, igual que Wrangler. T054 pasa dos veces seguidas y la base de D1 ya no se guarda en `src/client/.wrangler/state`. Corregido por T079 (R32): `vite build` sigue creando ahí `deploy/config.json`, la redirección hacia `dist/`.
 - [x] T056 Ampliar las pruebas de enmascarado: claves `nombre` (bajo un padre `cliente*`), `nombreCompleto`, `celular`, `movil`, `whatsapp`, `domicilio`, `sueldo`, `clave`, `privateKey`, `credential` y `session`, también anidadas; la prueba anidada exige `cliente[].nombre` enmascarado — `test/logger.test.ts` — hecho cuando: los casos nuevos fallan hoy y los existentes siguen en verde — cubre: CA13
   - nota: añadida por /review: R2
   - nota: 12 casos nuevos fallan antes de T057 (10 claves, el anidado con `cliente[].nombre` y `cliente`/`clienteFrecuente` frente a `producto.nombre`).
@@ -188,7 +188,7 @@ Test antes que la corrección (P2): cada corrección `depende:` de su prueba, qu
   - nota: los 3 casos fallan antes de T065 (4 `['run'` en el script; sin `STEP_TIMEOUT_MS` ni `stepFailure`). Se prueban sin Docker, sobre los ayudantes exportados.
 - [x] T065 Añadir `--rm`, `--init` y un límite de 5 min por herramienta con mensaje claro a los escaneos — `scripts/security.mjs` — hecho cuando: T064 pasa y `pnpm security` termina en local en < 5 min (sin hallazgos) o falla con el mensaje de tiempo excedido — cubre: CA7 — depende: T064
   - nota: añadida por /review: R9
-  - nota: desbloqueada 2026-12-09 — con Docker encendido, `pnpm security` terminaba por el límite de 5 min con un mensaje claro y sin contenedores huérfanos; la causa era montar la carpeta del repo (en OneDrive): semgrep ahora escanea una copia temporal con lo versionado (`workingTreeCopy()`, igual que gitleaks) y la prueba de la fixture SQL monta una copia de las reglas. `pnpm security` en 100 s, sin hallazgos.
+  - nota: desbloqueada 2026-12-09 — con Docker encendido, `pnpm security` terminaba por el límite de 5 min con un mensaje claro y sin contenedores huérfanos; la causa era montar la carpeta del repo (en OneDrive): semgrep ahora escanea una copia temporal con los archivos versionados y los nuevos no ignorados (`workingTreeCopy()`, igual que gitleaks) y la prueba de la fixture SQL monta una copia de las reglas. `pnpm security` en 100 s, sin hallazgos.
 - [x] T066 Probar `noindex` en errores y métodos no GET en producción con `SITE_URL`: un 500 en `/` y un `POST /` llevan `X-Robots-Tag: noindex` — `test/robots.test.ts` — hecho cuando: el test falla hoy — cubre: CA14
   - nota: añadida por /review: R10
   - nota: POST / y un 500 en / fallaban antes de T067; el 500 se prueba con una app mínima que monta el middleware real (la página de la raíz no puede fallar a propósito). Caso de control: HEAD / sigue indexable.
@@ -219,16 +219,21 @@ Test antes que la corrección (P2): cada corrección `depende:` de su prueba, qu
 
 ## Correcciones de /review (ronda 2)
 
-- [ ] T075 Probar el enmascarado de nombres de clientes en todas sus formas: texto directo bajo `cliente`/`customer`, `clienteNombre`, `nombreDelCliente`, `apellido`/`apellidos`, `cliente.contacto.nombre`, `numeroMovil`, `teléfono` y `contraseña` (con acento) se enmascaran; `claveAcceso` también; `producto.nombre` y `claveProducto` se conservan — `test/logger.test.ts` — hecho cuando: los casos nuevos fallan hoy y los de control pasan — cubre: CA13
+- [x] T075 Probar el enmascarado de nombres de clientes en todas sus formas: texto directo bajo `cliente`/`customer`, `clienteNombre`, `nombreDelCliente`, `apellido`/`apellidos`, `cliente.contacto.nombre`, `numeroMovil`, `teléfono` y `contraseña` (con acento) se enmascaran; `claveAcceso` también; `producto.nombre` y `claveProducto` se conservan — `test/logger.test.ts` — hecho cuando: los casos nuevos fallan hoy y los de control pasan — cubre: CA13
   - nota: añadida por /review: R27, R29
-- [ ] T076 Ampliar el enmascarado: texto bajo una clave de cliente, apellidos y variantes, contexto de cliente heredado a los objetos anidados, normalización sin acentos y `clave` solo como clave exacta o de acceso — `src/shared/observability/redact.ts` — hecho cuando: T075 pasa, y comprobado rompiendo la herencia del contexto de cliente — cubre: CA13 — depende: T075
+  - nota: 14 casos fallaban antes de T076 (variantes, acentos, texto directo, anidado y `claveProducto`/`claveSat`/`claveParte`); `claveAcceso`/`claveApi`/`clavePrivada` y `automovil` ya pasaban y quedan como control.
+- [x] T076 Ampliar el enmascarado: texto bajo una clave de cliente, apellidos y variantes, contexto de cliente heredado a los objetos anidados, normalización sin acentos y `clave` solo como clave exacta o de acceso — `src/shared/observability/redact.ts` — hecho cuando: T075 pasa, y comprobado rompiendo la herencia del contexto de cliente — cubre: CA13 — depende: T075
   - nota: añadida por /review: R27, R29
-- [ ] T077 Probar el control de tiempo de `pnpm security` por comportamiento: `docker()` con un `spawn` falso pasa `timeout: STEP_TIMEOUT_MS` y, ante `ETIMEDOUT`, llama a `docker rm -f <nombre>`; y la copia temporal se borra aunque falle a medio copiar — `test-node/security-config.test.ts` — hecho cuando: las aserciones fallan hoy — cubre: CA7
+  - nota: T075 pasa dos veces; comprobado rompiendo la herencia del contexto de cliente (falla el caso anidado) y la normalización sin acentos (fallan `teléfono`, `contraseña` y `dirección`); restaurado sin diferencias.
+- [x] T077 Probar el control de tiempo de `pnpm security` por comportamiento: `docker()` con un `spawn` falso pasa `timeout: STEP_TIMEOUT_MS` y, ante `ETIMEDOUT`, llama a `docker rm -f <nombre>`; y la copia temporal se borra aunque falle a medio copiar — `test-node/security-config.test.ts` — hecho cuando: las aserciones fallan hoy — cubre: CA7
   - nota: añadida por /review: R28, R30
-- [ ] T078 Hacer `docker()` y la copia temporal comprobables: `spawn` inyectable, copia envuelta en `try` que borra la carpeta si falla, prefijo `refa-scan-` y comentarios que dicen "versionados y nuevos no ignorados" — `scripts/security.mjs` — hecho cuando: T077 pasa, comprobado quitando el `timeout` y el `rm -f`, y `pnpm security` sigue sin hallazgos — cubre: CA7 — depende: T077
+  - nota: 3 casos fallaban antes de T078 (`docker` y `workingTreeCopy` no se exportaban); el caso "termina a tiempo" es el control: sin límite excedido no hay `rm -f`.
+- [x] T078 Hacer `docker()` y la copia temporal comprobables: `spawn` inyectable, copia envuelta en `try` que borra la carpeta si falla, prefijo `refa-scan-` y comentarios que dicen "versionados y nuevos no ignorados" — `scripts/security.mjs` — hecho cuando: T077 pasa, comprobado quitando el `timeout` y el `rm -f`, y `pnpm security` sigue sin hallazgos — cubre: CA7 — depende: T077
   - nota: añadida por /review: R28, R30
-- [ ] T079 Corregir las notas de T055 (`vite build` aún crea `src/client/.wrangler/deploy/config.json`) y de T065 (la copia incluye archivos nuevos no ignorados) — `docs/specs/001-proyecto-base/tasks.md` — hecho cuando: las dos notas dicen lo que hace el código
+  - nota: T077 pasa dos veces; comprobado quitando el `timeout`, el `rm -f` y el borrado de la copia (falla cada caso); restaurado sin diferencias. `pnpm security` en local: 121 s, sin hallazgos ni contenedores ni carpetas temporales.
+- [x] T079 Corregir las notas de T055 (`vite build` aún crea `src/client/.wrangler/deploy/config.json`) y de T065 (la copia incluye archivos nuevos no ignorados) — `docs/specs/001-proyecto-base/tasks.md` — hecho cuando: las dos notas dicen lo que hace el código
   - nota: añadida por /review: R30, R32
+  - nota: comprobado: tras `vite build` solo existe `src/client/.wrangler/deploy/config.json` (carpeta ignorada por git), sin `state`; notas de T055 y T065 corregidas.
 
 ## Integración y documentación
 - [x] T090 Actualizar `docs/architecture.md` si cambió la estructura (módulos con rutas reales, acceso a datos por SQL directo, `wrangler.jsonc` y `run_worker_first`) y los comandos reales de `AGENTS.md` (ruta protegida: confirmar con el usuario), en una rama y un PR hacia `main` — `docs/architecture.md`, `AGENTS.md` — hecho cuando: ningún `TODO(init)` de comandos queda en `AGENTS.md` y el PR queda en verde y se fusiona (verifica el PR en verde de CA8) — depende: T048
@@ -237,7 +242,7 @@ Test antes que la corrección (P2): cada corrección `depende:` de su prueba, qu
   - nota: A21 — `deployment.md`: CI, protección de `main`, comandos, `ENVIRONMENT`/`LOG_LEVEL`/`SITE_URL`, `run_worker_first` suma una invocación por estático al plan gratuito, webhooks → objetivo 3 y login → objetivo 2. `observability.md`: logs y correlación en uso (`src/shared/observability`, `src/server/observability`). `security.md`: herramientas `en-ci` vía Docker con reglas propias, `wrangler.jsonc` protegido, osv.dev y registro de npm aprobados. A32: en `feat/001-cierre`.
   - nota: /analyze A21 — anotar en `docs/deployment.md` que `run_worker_first` suma una invocación del Worker por archivo estático al consumo del plan gratuito; webhooks fuera → objetivo 3; eventos de login fuera → objetivo 2.
   - nota: /analyze A32 — tras T048, se hace en la rama y el PR de T090.
-- [ ] T092 Marcar spec como `implemented`
+- [x] T092 Marcar spec como `implemented`
   - nota: desmarcada por /review ronda 1 (changes_requested, 2026-12-09).
   - nota: spec en `implemented` con CA1–CA14 marcados (todos con prueba en verde, tabla de Cobertura) y README actualizado; entra por PR hacia `main` (A32).
   - nota: /analyze A32 — tras T048, se hace en la rama y el PR de T090.
