@@ -125,8 +125,15 @@ function main() {
         rmSync(dir, { recursive: true, force: true })
       }
     }],
-    ['semgrep (reglas propias)', () =>
-      docker('semgrep', ['-v', `${ROOT}:/repo:ro`, IMAGES.semgrep, ...SEMGREP_ARGS])],
+    // Sobre una copia temporal: montar la carpeta del repo (en OneDrive) cuelga a semgrep (R9).
+    ['semgrep (reglas propias)', () => {
+      const dir = workingTreeCopy()
+      try {
+        return docker('semgrep', ['-v', `${dir}:/repo:ro`, '-w', '/repo', IMAGES.semgrep, ...SEMGREP_ARGS])
+      } finally {
+        rmSync(dir, { recursive: true, force: true })
+      }
+    }],
     ['pnpm audit', () => run('pnpm', ['audit', '--audit-level=high'], { timeout: STEP_TIMEOUT_MS })],
     ['osv-scanner', () =>
       docker('osv-scanner', ['-v', `${ROOT}:/repo:ro`, IMAGES.osvScanner,

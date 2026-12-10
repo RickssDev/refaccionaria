@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -125,6 +125,17 @@ describe('los escaneos no se cuelgan (CA7, R9)', () => {
     expect(args.slice(-2)).toEqual(['imagen', 'scan'])
   })
 
+  it('semgrep escanea una copia de los archivos del repo, no la carpeta montada (OneDrive)', () => {
+    // Montar la carpeta del repo (sincronizada por OneDrive) cuelga a semgrep en Docker Desktop;
+    // sobre una copia temporal con solo lo versionado termina en segundos, como gitleaks (R9).
+    const step = securityScript.slice(securityScript.indexOf("['semgrep (reglas propias)'"))
+    const body = step.slice(0, step.indexOf("['pnpm audit'"))
+    expect(body).toContain('workingTreeCopy()')
+    expect(body).not.toContain('`${ROOT}:/repo:ro`')
+    expect(body).toMatch(/'-w', '\/repo'/)
+    expect(body).toMatch(/finally[\s\S]*rmSync\(dir/)
+  })
+
   it('cada herramienta tiene un límite de tiempo de 5 minutos como máximo', () => {
     expect(mod.STEP_TIMEOUT_MS).toEqual(expect.any(Number))
     expect(mod.STEP_TIMEOUT_MS as number).toBeGreaterThan(0)
@@ -176,12 +187,16 @@ describe('escaneos reales en Docker (CA7)', () => {
   })
 
   it.skipIf(!dockerUp)('semgrep con las reglas propias detecta SQL armado con texto', () => {
+    // Copia de las reglas y la fixture fuera del repo: montar la carpeta en OneDrive cuelga a semgrep (R9).
+    const scan = join(tmp, 'semgrep')
+    cpSync(join(ROOT, '.semgrep'), join(scan, '.semgrep'), { recursive: true })
+    cpSync(join(ROOT, 'test-node', 'fixtures', 'lint', 'bad-sql.ts'), join(scan, 'bad-sql.ts'))
     const r = docker([
-      '-v', `${ROOT}:/repo:ro`, IMAGES.semgrep, 'semgrep', 'scan', '--config', '/repo/.semgrep',
-      '--metrics=off', '--error', '--json', '/repo/test-node/fixtures/lint/bad-sql.ts',
+      '-v', `${scan}:/repo:ro`, '-w', '/repo', IMAGES.semgrep, 'semgrep', 'scan', '--config', '/repo/.semgrep',
+      '--metrics=off', '--error', '--json', '/repo/bad-sql.ts',
     ])
     expect(r.status, r.stderr).not.toBe(0)
     const lines = (JSON.parse(r.stdout) as { results: { start: { line: number } }[] }).results.map((x) => x.start.line)
     expect(lines).toEqual(expect.arrayContaining([5, 6, 8]))
-  })
+  }, 240_000)
 })
