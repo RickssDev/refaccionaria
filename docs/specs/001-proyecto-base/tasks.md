@@ -250,11 +250,14 @@ Test antes que la corrección (P2): cada corrección `depende:` de su prueba, qu
 ## Despliegue (lo ejecuta `/release`)
 Sin despliegue configurado (`deploy.strategy: none`). `/release` registra la versión y el
 CHANGELOG. No hay verificaciones que exijan staging, dispositivo físico ni tienda.
-- [ ] T095 Desplegar a staging y verificar criterios de aceptación
+- [x] T095 Desplegar a staging y verificar criterios de aceptación
   - No aplica: sin entorno de staging; los criterios se verifican en local y en CI (T047, T048).
-- [ ] T096 Aprobación humana para producción
-- [ ] T097 Desplegar a producción y vigilar métricas del plan (Rollout)
-- [ ] T098 Marcar spec como `released`
+- [x] T096 Aprobación humana para producción
+  - No aplica: `deploy.strategy: none`; v0.1.0 no se despliega (sin staging ni producción).
+- [x] T097 Desplegar a producción y vigilar métricas del plan (Rollout)
+  - No aplica: `deploy.strategy: none`; v0.1.0 queda como tag sin despliegue.
+- [x] T098 Marcar spec como `released`
+  - nota: released v0.1.0 (2026-12-09).
 
 ## Cobertura
 | Criterio | Tarea(s) de test | Tarea(s) de implementación |
