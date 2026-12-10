@@ -16,4 +16,4 @@ paths = ['''\.example$''']
 # Única excepción: la clave ficticia con la que se prueba el escaneo.
 [[allowlists]]
 description = "Fixture de prueba con una clave ficticia"
-paths = ['''(^|/)test-node/fixtures/secrets/''']
+paths = ['''(^|/)test-node/fixtures/secrets/fake-key\.env$''']

@@ -1,6 +1,12 @@
 {
-  "ignoreFiles": ["dist/**", "node_modules/**", "test-node/fixtures/**"],
-  "plugins": ["stylelint-declaration-strict-value"],
+  "ignoreFiles": [
+    "dist/**",
+    "node_modules/**",
+    "test-node/fixtures/**"
+  ],
+  "plugins": [
+    "stylelint-declaration-strict-value"
+  ],
   "rules": {
     "scale-unlimited/declaration-strict-value": [
       [
@@ -9,22 +15,44 @@
         "stroke",
         "font-size",
         "font-family",
+        "line-height",
         "/^(margin|padding)/",
         "/gap$/",
         "/radius$/",
+        "/^border(-(top|right|bottom|left))?-width$/",
+        "/^outline-(width|offset)$/",
+        "/^(min-|max-)?(width|height)$/",
         "box-shadow",
         "/duration$/",
         "/^(transition|animation)-timing-function$/"
       ],
       {
-        "ignoreValues": ["0", "auto", "inherit", "initial", "unset", "transparent", "currentColor", "none"]
+        "expandShorthand": true,
+        "ignoreValues": [
+          "0",
+          "auto",
+          "inherit",
+          "initial",
+          "unset",
+          "transparent",
+          "currentColor",
+          "none",
+          "100%",
+          "fit-content",
+          "min-content",
+          "max-content"
+        ]
       }
     ]
   },
   "overrides": [
     {
-      "files": ["**/styles/tokens.css"],
-      "rules": { "scale-unlimited/declaration-strict-value": null }
+      "files": [
+        "**/styles/tokens.css"
+      ],
+      "rules": {
+        "scale-unlimited/declaration-strict-value": null
+      }
     }
   ]
 }

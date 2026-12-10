@@ -150,6 +150,91 @@ Todas fallan por la razón esperada antes de su tarea de implementación.
   - nota: /analyze A33 — `vite.config.ts` (T043, T050) cuenta en la fila "Raíz (config)" de la trazabilidad.
 - [x] T053 [P] Escribir las reglas propias de semgrep: SQL interpolado o armado en una variable que llega a `prepare`/`exec`; `dangerouslySetInnerHTML`; asignación a `innerHTML`; `eval`/`new Function`; `child_process` con texto interpolado — `.semgrep/rules.yml` — hecho cuando: semgrep (Docker) con esas reglas falla sobre `test-node/fixtures/lint/bad-sql.ts` y pasa sobre `src/` — cubre: CA6, CA8 — depende: T019, T024
   - nota: semgrep (Docker, reglas propias) detecta las líneas 5, 6 y 8 de `bad-sql.ts` y no reporta nada en el repo (`pnpm security`). Las reglas con `metavariable-regex` van dentro de `patterns:`.
+## Correcciones de /review (ronda 1)
+Test antes que la corrección (P2): cada corrección `depende:` de su prueba, que falla hoy.
+
+- [x] T054 Probar el comando de desarrollo de punta a punta: levanta `pnpm dev` en un puerto libre, espera a que responda y exige `GET /api/health` → 200 `{ status: 'ok', db: 'ok' }`; cierra el proceso al terminar — `test-node/dev-server.test.ts` — hecho cuando: el test falla hoy con 503 — cubre: CA3
+  - nota: añadida por /review: R1
+  - nota: falla antes de T055 con 503 (`health.db_unavailable`). Termina el árbol de procesos con `taskkill /T` en Windows y grupo de procesos en Linux.
+- [x] T055 Hacer que el servidor de desarrollo use la base que migra `predev`: `cloudflare({ persistState })` apunta a la carpeta de estado de Wrangler en la raíz del repo — `vite.config.ts` — hecho cuando: T054 pasa y `src/client/.wrangler` ya no se crea — cubre: CA3 — depende: T054
+  - nota: añadida por /review: R1
+  - nota: `persistState: { path: <raíz>/.wrangler/state }`; el plugin añade `v3`, igual que Wrangler. T054 pasa dos veces seguidas y la base de D1 ya no se guarda en `src/client/.wrangler/state`. Corregido por T079 (R32): `vite build` sigue creando ahí `deploy/config.json`, la redirección hacia `dist/`.
+- [x] T056 Ampliar las pruebas de enmascarado: claves `nombre` (bajo un padre `cliente*`), `nombreCompleto`, `celular`, `movil`, `whatsapp`, `domicilio`, `sueldo`, `clave`, `privateKey`, `credential` y `session`, también anidadas; la prueba anidada exige `cliente[].nombre` enmascarado — `test/logger.test.ts` — hecho cuando: los casos nuevos fallan hoy y los existentes siguen en verde — cubre: CA13
+  - nota: añadida por /review: R2
+  - nota: 12 casos nuevos fallan antes de T057 (10 claves, el anidado con `cliente[].nombre` y `cliente`/`clienteFrecuente` frente a `producto.nombre`).
+- [x] T057 Ampliar la lista de claves sensibles de `redact` para cubrir T056 sin enmascarar `name`, `productName` ni `description` — `src/shared/observability/redact.ts` — hecho cuando: T056 pasa — cubre: CA13 — depende: T056
+  - nota: añadida por /review: R2
+  - nota: `nombre`/`name` solo bajo un padre `cliente*`/`customer*` (los arreglos heredan la clave); `movil` como clave exacta para no tocar palabras como `automovil`. Comprobado rompiendo: sin la regla de cliente, 2 casos fallan; restaurado.
+- [x] T058 Probar que el log de `request.failed` no contiene el mensaje del error: con la ruta que lanza `password = hunter2`, la línea lleva `error_name` y `stack`, y ninguna línea contiene `hunter2` — `test/errors.test.ts` — hecho cuando: el test falla hoy — cubre: CA13
+  - nota: añadida por /review: R3
+  - nota: falla antes de T059 (`name`/`message` en lugar de `error_name`; `hunter2` en el log).
+- [x] T059 Registrar en `onError` solo `error_name` y la traza sin su primera línea (la que repite el mensaje), como define el plan — `src/server/errors.ts` — hecho cuando: T058 pasa — cubre: CA13 — depende: T058
+  - nota: añadida por /review: R3
+  - nota: `error_name` y solo los marcos `at …` de la traza (el encabezado repite el mensaje, aunque tenga saltos de línea). Comprobado rompiendo: sin el filtro de marcos, T058 falla; restaurado.
+- [x] T060 Ampliar la fixture de estilos con literales en `background`, `border`, `outline`, `font`, `line-height`, `width` y `max-height`, y la aserción de líneas — `test-node/fixtures/lint/bad.css`, `test-node/lint-rules.test.ts` — hecho cuando: las líneas nuevas fallan hoy (no se reportan) — cubre: CA6
+  - nota: añadida por /review: R4
+  - nota: las líneas 6–12 (`background`, `border`, `outline`, `font`, `line-height`, `width`, `max-height`) fallan antes de T061; `.correcto` añade sus equivalentes con tokens y `width: 100%`.
+- [x] T061 Cubrir abreviadas y dimensiones en stylelint (`expandShorthand: true` y propiedades `background`, `border*`, `outline*`, `font`, `line-height`, anchos y altos) — `.stylelintrc.json` — hecho cuando: T060 pasa y `pnpm lint` sigue en verde sobre `public/styles` — cubre: CA6 — depende: T060
+  - nota: añadida por /review: R4
+  - nota: `expandShorthand: true` con `line-height`, anchos de borde y contorno y dimensiones; `100%` y `fit/min/max-content` permitidos. `pnpm lint` en verde sobre `public/styles`.
+- [x] T062 Fijar `assets.run_worker_first: true` y `assets.not_found_handling: "none"` en la auditoría de build — `test-node/build-audit.test.ts` — hecho cuando: pasa, y al cambiar cada valor en `wrangler.jsonc` su aserción falla (comprobado y restaurado) — cubre: CA10, CA11, CA14
+  - nota: añadida por /review: R6
+  - nota: comprobado rompiendo: `run_worker_first: false` y `not_found_handling: "404-page"` hacen fallar la aserción, cada uno; `wrangler.jsonc` restaurado sin diff.
+- [x] T063 Probar el error de tipos con la configuración del proyecto: la fixture se compila con un tsconfig temporal que extiende `tsconfig.worker.json` (`tsc -p`), no con `--ignoreConfig` — `test-node/lint-rules.test.ts` — hecho cuando: pasa, y al sacar `strict` del tsconfig del Worker el caso falla (comprobado y restaurado) — cubre: CA5
+  - nota: añadida por /review: R7
+  - nota: tsconfig temporal en `node_modules/.tmp` que extiende `tsconfig.worker.json` (`tsc -p`); las entradas relativas de `types` se reescriben como absolutas desde el propio tsconfig. Caso nuevo con parámetro sin tipo (TS7006) e índice sin comprobar (TS2322). Comprobado rompiendo: `strict: false` hace fallar el caso; restaurado sin diff.
+- [x] T064 Probar que `pnpm security` no se cuelga: cada `docker run` lleva `--rm` e `--init`, y cada herramienta tiene un límite de tiempo que termina con un mensaje que nombra la herramienta — `test-node/security-config.test.ts` — hecho cuando: las aserciones fallan hoy — cubre: CA7
+  - nota: añadida por /review: R9
+  - nota: los 3 casos fallan antes de T065 (4 `['run'` en el script; sin `STEP_TIMEOUT_MS` ni `stepFailure`). Se prueban sin Docker, sobre los ayudantes exportados.
+- [x] T065 Añadir `--rm`, `--init` y un límite de 5 min por herramienta con mensaje claro a los escaneos — `scripts/security.mjs` — hecho cuando: T064 pasa y `pnpm security` termina en local en < 5 min (sin hallazgos) o falla con el mensaje de tiempo excedido — cubre: CA7 — depende: T064
+  - nota: añadida por /review: R9
+  - nota: desbloqueada 2026-12-09 — con Docker encendido, `pnpm security` terminaba por el límite de 5 min con un mensaje claro y sin contenedores huérfanos; la causa era montar la carpeta del repo (en OneDrive): semgrep ahora escanea una copia temporal con los archivos versionados y los nuevos no ignorados (`workingTreeCopy()`, igual que gitleaks) y la prueba de la fixture SQL monta una copia de las reglas. `pnpm security` en 100 s, sin hallazgos.
+- [x] T066 Probar `noindex` en errores y métodos no GET en producción con `SITE_URL`: un 500 en `/` y un `POST /` llevan `X-Robots-Tag: noindex` — `test/robots.test.ts` — hecho cuando: el test falla hoy — cubre: CA14
+  - nota: añadida por /review: R10
+  - nota: POST / y un 500 en / fallaban antes de T067; el 500 se prueba con una app mínima que monta el middleware real (la página de la raíz no puede fallar a propósito). Caso de control: HEAD / sigue indexable.
+- [x] T067 Poner `noindex` cuando el estado es ≥ 400 o el método no es GET/HEAD — `src/server/middleware/robots.ts` — hecho cuando: T066 pasa — cubre: CA14 — depende: T066
+  - nota: añadida por /review: R10
+  - nota: noindex si el método no es GET/HEAD o el estado es ≥ 400; T066 pasa dos veces.
+- [x] T068 Añadir `toPrecision` a la fixture de dinero y a la aserción de líneas — `test-node/fixtures/lint/bad-money.ts`, `test-node/lint-rules.test.ts` — hecho cuando: la línea nueva falla hoy — cubre: CA6
+  - nota: añadida por /review: R12
+  - nota: la línea 8 (`toPrecision`) falla antes de T069.
+- [x] T069 Prohibir `toPrecision` junto a `toFixed` — `eslint.config.js` — hecho cuando: T068 pasa — cubre: CA6 — depende: T068
+  - nota: añadida por /review: R12
+  - nota: selector `/^(toFixed|toPrecision)$/`; T068 pasa dos veces y `pnpm lint` sigue en verde.
+- [x] T070 Probar la configuración de secretos: la excepción global de `.gitleaks.toml` es exactamente `test-node/fixtures/secrets/fake-key.env`, y `git check-ignore` reporta `.dev.vars.staging` ignorado y `.dev.vars.example` no — `test-node/security-config.test.ts` — hecho cuando: las aserciones fallan hoy — cubre: CA7
+  - nota: añadida por /review: R15, R22
+  - nota: fallaban antes de T071: la excepción era la carpeta entera y `.dev.vars.staging`/`.production` no se ignoraban; `.dev.vars.example` y `.dev.vars` son casos de control.
+- [x] T071 Limitar la excepción de gitleaks al archivo de la fixture e ignorar `.dev.vars.*` salvo `.dev.vars.example` — `.gitleaks.toml`, `.gitignore` — hecho cuando: T070 pasa y `pnpm security` no reporta la fixture — cubre: CA7 — depende: T070
+  - nota: añadida por /review: R15, R22
+  - nota: desbloqueada 2026-12-09 — `pnpm security` en local: gitleaks no reporta la fixture (excepción solo para `fake-key.env`), sin hallazgos.
+- [x] T072 Exigir `Permissions-Policy` (cámara, micrófono y geolocalización desactivados) y `Cross-Origin-Opener-Policy: same-origin` en toda respuesta — `test/security-headers.test.ts` — hecho cuando: el test falla hoy — cubre: CA11
+  - nota: añadida por /review: R23
+  - nota: fallaba antes de T073 en las 4 rutas (raíz, API, 404 y estático).
+- [x] T073 Añadir las dos cabeceras — `src/server/middleware/security-headers.ts` — hecho cuando: T072 pasa y Lighthouse sigue sin cambios en `/` — cubre: CA11 — depende: T072
+  - nota: añadida por /review: R23
+  - nota: Lighthouse Accesibilidad sigue en 100 a 390 y 1440 px sobre `pnpm dev` (2026-12-09); cabeceras vistas en la respuesta real.
+- [x] T074 Actualizar el inventario de `docs/seo.md`: fila de `/` con su evidencia (pruebas de robots y página), y como brechas favicon y `theme-color`, Open Graph, `robots.txt` y `sitemap.xml`, asignadas a la spec de portada; las fuentes del sistema sin `@font-face`, al roadmap — `docs/seo.md`, `docs/roadmap.md` — hecho cuando: `seo.md` no dice "no determinado" para `/` ni "Brechas: ninguna" — cubre: CA14
+  - nota: añadida por /review: R25
+  - nota: `/` con evidencia en el inventario; brechas de íconos y `theme-color`, Open Graph y `robots.txt`/`sitemap.xml` (ver `docs/seo.md`) asignadas al objetivo 2 del roadmap; fuentes autoalojadas a "Pendientes y deuda".
+
+## Correcciones de /review (ronda 2)
+
+- [x] T075 Probar el enmascarado de nombres de clientes en todas sus formas: texto directo bajo `cliente`/`customer`, `clienteNombre`, `nombreDelCliente`, `apellido`/`apellidos`, `cliente.contacto.nombre`, `numeroMovil`, `teléfono` y `contraseña` (con acento) se enmascaran; `claveAcceso` también; `producto.nombre` y `claveProducto` se conservan — `test/logger.test.ts` — hecho cuando: los casos nuevos fallan hoy y los de control pasan — cubre: CA13
+  - nota: añadida por /review: R27, R29
+  - nota: 14 casos fallaban antes de T076 (variantes, acentos, texto directo, anidado y `claveProducto`/`claveSat`/`claveParte`); `claveAcceso`/`claveApi`/`clavePrivada` y `automovil` ya pasaban y quedan como control.
+- [x] T076 Ampliar el enmascarado: texto bajo una clave de cliente, apellidos y variantes, contexto de cliente heredado a los objetos anidados, normalización sin acentos y `clave` solo como clave exacta o de acceso — `src/shared/observability/redact.ts` — hecho cuando: T075 pasa, y comprobado rompiendo la herencia del contexto de cliente — cubre: CA13 — depende: T075
+  - nota: añadida por /review: R27, R29
+  - nota: T075 pasa dos veces; comprobado rompiendo la herencia del contexto de cliente (falla el caso anidado) y la normalización sin acentos (fallan `teléfono`, `contraseña` y `dirección`); restaurado sin diferencias.
+- [x] T077 Probar el control de tiempo de `pnpm security` por comportamiento: `docker()` con un `spawn` falso pasa `timeout: STEP_TIMEOUT_MS` y, ante `ETIMEDOUT`, llama a `docker rm -f <nombre>`; y la copia temporal se borra aunque falle a medio copiar — `test-node/security-config.test.ts` — hecho cuando: las aserciones fallan hoy — cubre: CA7
+  - nota: añadida por /review: R28, R30
+  - nota: 3 casos fallaban antes de T078 (`docker` y `workingTreeCopy` no se exportaban); el caso "termina a tiempo" es el control: sin límite excedido no hay `rm -f`.
+- [x] T078 Hacer `docker()` y la copia temporal comprobables: `spawn` inyectable, copia envuelta en `try` que borra la carpeta si falla, prefijo `refa-scan-` y comentarios que dicen "versionados y nuevos no ignorados" — `scripts/security.mjs` — hecho cuando: T077 pasa, comprobado quitando el `timeout` y el `rm -f`, y `pnpm security` sigue sin hallazgos — cubre: CA7 — depende: T077
+  - nota: añadida por /review: R28, R30
+  - nota: T077 pasa dos veces; comprobado quitando el `timeout`, el `rm -f` y el borrado de la copia (falla cada caso); restaurado sin diferencias. `pnpm security` en local: 121 s, sin hallazgos ni contenedores ni carpetas temporales.
+- [x] T079 Corregir las notas de T055 (`vite build` aún crea `src/client/.wrangler/deploy/config.json`) y de T065 (la copia incluye archivos nuevos no ignorados) — `docs/specs/001-proyecto-base/tasks.md` — hecho cuando: las dos notas dicen lo que hace el código
+  - nota: añadida por /review: R30, R32
+  - nota: comprobado: tras `vite build` solo existe `src/client/.wrangler/deploy/config.json` (carpeta ignorada por git), sin `state`; notas de T055 y T065 corregidas.
+
 ## Integración y documentación
 - [x] T090 Actualizar `docs/architecture.md` si cambió la estructura (módulos con rutas reales, acceso a datos por SQL directo, `wrangler.jsonc` y `run_worker_first`) y los comandos reales de `AGENTS.md` (ruta protegida: confirmar con el usuario), en una rama y un PR hacia `main` — `docs/architecture.md`, `AGENTS.md` — hecho cuando: ningún `TODO(init)` de comandos queda en `AGENTS.md` y el PR queda en verde y se fusiona (verifica el PR en verde de CA8) — depende: T048
   - nota: cambio a `AGENTS.md` confirmado por el usuario el 2026-12-08; ya no quedan `TODO(init)` de comandos. `architecture.md`: módulos con rutas reales y estado, SQL directo (ADR 0004), `wrangler.jsonc` y `run_worker_first`; `aidd.py drift` sin huecos. Entra por el PR #2 hacia `main`, que se fusiona con los tres checks en verde (CA8).
@@ -158,6 +243,7 @@ Todas fallan por la razón esperada antes de su tarea de implementación.
   - nota: /analyze A21 — anotar en `docs/deployment.md` que `run_worker_first` suma una invocación del Worker por archivo estático al consumo del plan gratuito; webhooks fuera → objetivo 3; eventos de login fuera → objetivo 2.
   - nota: /analyze A32 — tras T048, se hace en la rama y el PR de T090.
 - [x] T092 Marcar spec como `implemented`
+  - nota: desmarcada por /review ronda 1 (changes_requested, 2026-12-09).
   - nota: spec en `implemented` con CA1–CA14 marcados (todos con prueba en verde, tabla de Cobertura) y README actualizado; entra por PR hacia `main` (A32).
   - nota: /analyze A32 — tras T048, se hace en la rama y el PR de T090.
 
@@ -175,28 +261,28 @@ CHANGELOG. No hay verificaciones que exijan staging, dispositivo físico ni tien
 |---|---|---|
 | CA1 | T018 | T001, T002, T042 |
 | CA2 | T018 | T001, T042 |
-| CA3 | T010 | T030, T031, T032 |
+| CA3 | T010, T054 | T030, T031, T032, T055 |
 | CA4 | T011 | T006, T031 |
-| CA5 | T021, T022 | T001, T003, T004, T005, T006, T007, T041, T047 |
-| CA6 | T021, T024 | T041, T053 |
-| CA7 | T024 | T045, T048 |
+| CA5 | T021, T022, T063 | T001, T003, T004, T005, T006, T007, T041, T047 |
+| CA6 | T021, T024, T060, T068 | T041, T053, T061, T069 |
+| CA7 | T024, T064, T070, T077 | T045, T048, T065, T071, T078 |
 | CA8 | T024 | T046, T047, T048, T053 |
 | CA9 | T018 | T042 |
-| CA10 | T023 | T043, T044, T050 |
-| CA11 | T012 | T030, T033, T035 |
+| CA10 | T023, T062 | T043, T044, T050 |
+| CA11 | T012, T062, T072 | T030, T033, T035, T073 |
 | CA12 | T013 | T030, T036 |
-| CA13 | T014 | T034, T035 |
-| CA14 | T015, T016, T025 | T037, T039, T051 |
+| CA13 | T014, T056, T058, T075 | T034, T035, T057, T059, T076 |
+| CA14 | T015, T016, T025, T062, T066 | T037, T039, T051, T067, T074 |
 
 | Amenaza (TM#) | Tarea(s) de control | Tarea(s) de test |
 |---|---|---|
 | TM1 | T001, T042 | T018 |
 | TM2 | T001 | T018 |
-| TM3 | T045, T048 | T024 |
+| TM3 | T045, T048, T071 | T024, T070 |
 | TM4 | T033 | T012 |
 | TM5 | T036 | T013 |
-| TM6 | T034, T041 | T014, T021 |
-| TM7 | T037 | T015 |
+| TM6 | T034, T041, T057, T059 | T014, T021, T056, T058 |
+| TM7 | T037, T073 | T015, T072 |
 | TM8 | T032 | T010 |
 | TM9 | T041, T053 | T021, T024 |
 | TM10 | T046 | T024 |
@@ -205,21 +291,21 @@ CHANGELOG. No hay verificaciones que exijan staging, dispositivo físico ni tien
 
 | Cambio del plan (módulo) | Tarea(s) |
 |---|---|
-| Raíz (config) | T001, T002, T003, T004, T006, T007 |
+| Raíz (config) | T001, T002, T003, T004, T006, T007, T055, T061, T069, T071 |
 | `wrangler.jsonc` | T005, T050 |
-| `src/server` | T008, T032, T033, T035, T036, T037, T039, T040 |
+| `src/server` | T008, T032, T033, T035, T036, T037, T039, T040, T059, T067, T073 |
 | `src/shared/schemas` | T030 |
-| `src/shared/observability` | T034 |
+| `src/shared/observability` | T034, T057 |
 | `src/client` | T043, T050 |
 | `public/styles` | T038, T051 |
 | `migrations/` | T031 |
-| `scripts/` | T042, T045 |
+| `scripts/` | T042, T045, T065 |
 | Seguridad (config: `.gitleaks.toml`, `.semgrep/rules.yml`) | T045, T053 |
 | `.github/workflows/ai-dd.yml` | T046 |
-| `test/` (Workers) | T010–T017 |
-| `test-node/` (Node) | T018–T025 |
+| `test/` (Workers) | T010–T017, T056, T058, T066, T072 |
+| `test-node/` (Node) | T018–T025, T054, T060, T062, T063, T064, T068, T070 |
 | GitHub (protección de `main`) | T047, T048 |
-| Impacto en arquitectura (docs, `AGENTS.md`, `project.yaml`) | T044, T049, T090, T091 |
+| Impacto en arquitectura (docs, `AGENTS.md`, `project.yaml`) | T044, T049, T074, T090, T091 |
 
 | Requisito no funcional | Tarea(s) de test o verificación manual (T095) |
 |---|---|

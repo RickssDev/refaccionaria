@@ -11,5 +11,12 @@ export default defineConfig({
   publicDir: resolve(here, 'public'),
   // Sin mapas de código en lo publicado (CA10, TM11).
   build: { outDir: resolve(here, 'dist'), emptyOutDir: true, sourcemap: false },
-  plugins: [react(), cloudflare({ configPath: resolve(here, 'wrangler.jsonc') })],
+  plugins: [
+    react(),
+    cloudflare({
+      configPath: resolve(here, 'wrangler.jsonc'),
+      // Misma base local que migra `predev` (`.wrangler/state/v3`), no una bajo `src/client` (CA3).
+      persistState: { path: resolve(here, '.wrangler/state') },
+    }),
+  ],
 })

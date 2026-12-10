@@ -9,9 +9,18 @@ export function errorResponse(c: Context<AppEnv>, status: ContentfulStatusCode, 
   return c.json(body, status)
 }
 
-/** Error inesperado: el detalle va solo al log; el cliente recibe un 500 genérico (TM5). */
+/** Solo los marcos `at …` de la traza: el encabezado repite el mensaje, que puede llevar datos (TM6). */
+function stackFrames(stack: string | undefined): string | undefined {
+  if (stack === undefined) return undefined
+  return stack
+    .split('\n')
+    .filter((line) => /^\s+at /.test(line))
+    .join('\n')
+}
+
+/** Error inesperado: el log lleva el tipo y la traza, sin el mensaje; el cliente recibe un 500 genérico (TM5). */
 export const onError: ErrorHandler<AppEnv> = (err, c) => {
-  c.get('log').error('request.failed', { name: err.name, message: err.message, stack: err.stack })
+  c.get('log').error('request.failed', { error_name: err.name, stack: stackFrames(err.stack) })
   return errorResponse(c, 500, 'internal_error')
 }
 

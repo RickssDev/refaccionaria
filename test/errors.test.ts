@@ -53,4 +53,20 @@ describe('errores comunes (CA12, TM5)', () => {
     expect(failed?.level).toBe('error')
     expect(failed?.request_id).toBe(res.headers.get('X-Request-Id'))
   })
+
+  it('el log del error lleva error_name y la traza, pero nunca el mensaje original (CA13, R3)', async () => {
+    const lines: string[] = []
+    vi.spyOn(console, 'log').mockImplementation((line: unknown) => {
+      lines.push(String(line))
+    })
+    await appWithThrowingRoute().request(`${BASE}/__prueba/lanza`, {}, testEnv())
+    const failed = lines
+      .map((l) => JSON.parse(l) as { message: string; context?: Record<string, unknown> })
+      .find((e) => e.message === 'request.failed')
+    expect(failed?.context).toMatchObject({ error_name: 'Error', stack: expect.any(String) })
+    expect(failed?.context).not.toHaveProperty('message')
+    const all = lines.join('\n')
+    expect(all).not.toContain('hunter2')
+    expect(all).not.toContain('SELECT * FROM clientes')
+  })
 })

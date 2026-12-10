@@ -8,8 +8,18 @@ const SENSITIVE_KEYS = [
   'calle', 'colonia', 'street', 'zip', 'codigoPostal', 'cp', 'card', 'cardNumber', 'tarjeta',
   'cvv', 'cvc', 'pan', 'salary', 'salario', 'body', 'customerName', 'full_name', 'firstName',
   'lastName', 'nombreCliente',
+  // R2: nombres, teléfonos, direcciones, salarios y credenciales en español e inglés.
+  'nombreCompleto', 'celular', 'movil', 'whatsapp', 'domicilio', 'sueldo', 'clave', 'privateKey',
+  'credential', 'session',
+  // R27, R29: variantes de nombre de cliente, apellidos, claves con acento y claves de acceso.
+  'clienteNombre', 'nombreDelCliente', 'apellido', 'apellidos', 'apellidoPaterno', 'numeroMovil',
+  'teléfono', 'contraseña', 'dirección', 'claveAcceso', 'claveApi', 'clavePrivada',
 ]
-const KEPT_KEYS = ['name', 'productName', 'company', 'span', 'status', 'path', 'method', 'description']
+const KEPT_KEYS = [
+  'name', 'productName', 'company', 'span', 'status', 'path', 'method', 'description',
+  // R29: la clave o el número de parte son datos del catálogo, no credenciales.
+  'claveProducto', 'claveSat', 'claveParte', 'automovil',
+]
 
 describe('redact (CA13, TM6)', () => {
   it.each(SENSITIVE_KEYS)('enmascara la clave %s', (key) => {
@@ -23,7 +33,36 @@ describe('redact (CA13, TM6)', () => {
   it('enmascara claves anidadas y dentro de arreglos', () => {
     const input = { pedido: { cliente: [{ email: 'a@b.mx', nombre: 'x' }], pago: { card: { cvv: '123' } } } }
     expect(redact(input)).toEqual({
-      pedido: { cliente: [{ email: REDACTED, nombre: 'x' }], pago: { card: REDACTED } },
+      pedido: { cliente: [{ email: REDACTED, nombre: REDACTED }], pago: { card: REDACTED } },
+    })
+  })
+
+  it('enmascara el nombre bajo un padre cliente* y lo conserva en otros objetos (R2)', () => {
+    const input = {
+      cliente: { nombre: 'Juan Pérez', celular: '5512345678', domicilio: 'Av 1', sueldo: 9000 },
+      clienteFrecuente: { nombre: 'Ana' },
+      producto: { nombre: 'Balata delantera' },
+    }
+    expect(redact(input)).toEqual({
+      cliente: { nombre: REDACTED, celular: REDACTED, domicilio: REDACTED, sueldo: REDACTED },
+      clienteFrecuente: { nombre: REDACTED },
+      producto: { nombre: 'Balata delantera' },
+    })
+  })
+
+  it('enmascara el texto directo bajo una clave de cliente (R27)', () => {
+    expect(redact({ cliente: 'Juan Pérez', customer: 'Ana', clienteId: 42 })).toEqual({
+      cliente: REDACTED,
+      customer: REDACTED,
+      clienteId: 42,
+    })
+  })
+
+  it('el contexto de cliente se hereda a los objetos anidados (R27)', () => {
+    const input = { cliente: { contacto: { nombre: 'Juan', apellidos: 'Pérez' } }, producto: { nombre: 'Llanta' } }
+    expect(redact(input)).toEqual({
+      cliente: { contacto: { nombre: REDACTED, apellidos: REDACTED } },
+      producto: { nombre: 'Llanta' },
     })
   })
 

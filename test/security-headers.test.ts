@@ -17,6 +17,12 @@ describe('cabeceras de seguridad (CA14, TM7)', () => {
     expect(res.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin')
   })
 
+  it.each(PATHS)('%s lleva Permissions-Policy y Cross-Origin-Opener-Policy (R23)', async (path) => {
+    const res = await createApp().request(`${BASE}${path}`, {}, testEnv())
+    expect(res.headers.get('Permissions-Policy')).toBe('camera=(), microphone=(), geolocation=()')
+    expect(res.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin')
+  })
+
   it('el estático conserva su contenido', async () => {
     const res = await createApp().request(`${BASE}${STATIC_PATH}`, {}, testEnv())
     expect(res.status).toBe(200)

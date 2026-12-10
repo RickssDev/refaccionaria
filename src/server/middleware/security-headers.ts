@@ -17,6 +17,9 @@ export const CONTENT_SECURITY_POLICY = [
 
 const HSTS = 'max-age=31536000; includeSubDomains'
 
+/** Sin cámara, micrófono ni ubicación: la tienda no los usa (R23). */
+const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=()'
+
 /** Cabeceras de seguridad en toda respuesta, también en estáticos y errores. Sin CORS. */
 export const securityHeaders: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next()
@@ -25,5 +28,7 @@ export const securityHeaders: MiddlewareHandler<AppEnv> = async (c, next) => {
   h.set('X-Frame-Options', 'DENY')
   h.set('X-Content-Type-Options', 'nosniff')
   h.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  h.set('Permissions-Policy', PERMISSIONS_POLICY)
+  h.set('Cross-Origin-Opener-Policy', 'same-origin')
   if (c.env.ENVIRONMENT === 'production') h.set('Strict-Transport-Security', HSTS)
 }
