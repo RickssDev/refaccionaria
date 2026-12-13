@@ -134,6 +134,7 @@ vistazo (imagen, nº de parte en letra mono, sello de compatibilidad e importe),
 tarjetas con "Comprar". La ficha es la hoja de remisión completa de una pieza: precio y
 compatibilidad son lo primero que se entiende. Sistema: [docs/design/system.md](../../design/system.md)
 (renglón de remisión, sello, índice de catálogo, hoja de remisión).
+Diseño aceptado: [design.md](design.md) (candidato c3, 80/100).
 
 - **Pantallas:**
   - Catálogo y sus variantes por categoría, marca y moto (modo operar).
@@ -156,22 +157,30 @@ compatibilidad son lo primero que se entiende. Sistema: [docs/design/system.md](
     producto).
 
 ## Criterios de diseño
-Modo: operar en catálogo y resultados, persuadir en la ficha · umbral 80 · mínimo por punto 3 ·
-presupuesto 5 candidatos.
+Cada candidato son cuatro páginas medidas por separado con su archivo de criterios
+(`design/criterios-*.json`), a 390, 900 y 1440 px. Umbral 80 · mínimo por punto 3 · presupuesto 5
+candidatos. Rúbrica: pesos por defecto (aprobado por el usuario el 2026-12-13).
 
-| ID | Qué se mide | Objetivo | Sale de |
-|---|---|---|---|
-| K1 | Precio y compatibilidad en la primera pantalla de la ficha | importe y sello (o "Universal") a la vista a 390 y 1440 px | CA5 |
-| K2 | Filtro por moto visible en el catálogo | encabezado "Para tu …" y "Quitar filtro" a la vista con filtro activo | CA2 |
-| K3 | Renglones por pantalla en el catálogo | ≥ 4 a 390 px y ≥ 8 a 1440 px | brief: densidad media |
-| K4 | Agotados al final | ningún "Agotado" antes de un disponible | CA1 |
-| K5 | JavaScript por ruta | ≤ 100 KB | P22 · `docs/seo.md` |
-| K6 | Peso de la primera visita al catálogo | ≤ 450 KB con fuentes e imágenes | brief: datos móviles |
-| K7 | Estabilidad visual | CLS ≤ 0.1 con imágenes | CA6 · criterios §4 |
-| K8 | Imágenes de muestra | 0 (todas dibujadas para el proyecto) | criterios §7 · CA10 |
+| ID | Página (modo) | Qué se mide | Objetivo | Sale de |
+|---|---|---|---|---|
+| C1 | Catálogo filtrado por moto (operar) | Filtro a la vista | "Para tu Italika FT150 2020" y "Quitar filtro" en la primera pantalla a 390 y 1440 px | CA2 |
+| C2 | Catálogo | Agotados al final | "Agotado" aparece después del último disponible | CA1 |
+| C3 | Catálogo | Universales y precio de cuatro cifras | "Universal" y "$1,290.00" visibles | CA1, CA7 |
+| F1 | Ficha (persuadir) | Lo que decide la compra, a la vista | "$185.00", "Italika FT150 2019–2024" y "Disponible" en la primera pantalla a 390 y 1440 px | CA5 |
+| F2 | Ficha | Contacto y motos compatibles | "Pregunta por WhatsApp", "Motos en las que entra" y la lista con años | CA5 |
+| B1 | Resultados de búsqueda (operar) | Texto buscado a la vista | "Resultados para «bd ft150»" en la primera pantalla | CA3 |
+| B2 | Resultados | Nº de parte exacto primero | BD-FT150 antes que KBDT-FT150 | CA3 |
+| S1 | Sin resultados (operar) | Mensaje y salida a la vista | "No encontramos «valero»" y "Elige tu moto" en la primera pantalla | CA3 |
+| S2 | Sin resultados | Contacto | "Escríbenos por WhatsApp" | CA3 |
+| X1–X6 | Las cuatro | JavaScript ≤ 100 KB, peso ≤ 450 KB, CLS ≤ 0.1, titulares ≤ 2 líneas (≤ 3 en la ficha), fuentes de marca cargadas, 0 imágenes de muestra | — | P22, brief, CA6, CA10 |
+
+Sin KPI medible en el diseño; se verifican en `/implement` con la misma plantilla:
+- páginas de categoría y de marca (CA4);
+- 404 y catálogo no disponible (CA13);
+- renglones por pantalla (no hay un tipo de KPI que los cuente).
 
 Puertas: las de `design-spec/references/criterios.md` §2, con contraste 4.5:1 y objetivos de toque
-de 44 px (P20). Rúbrica: pesos por defecto.
+de 44 px (P20).
 
 ## Requisitos no funcionales
 - Accesibilidad WCAG 2.2 AA (P20) en todas las pantallas, con navegación por teclado del filtro y
@@ -206,6 +215,7 @@ de 44 px (P20). Rúbrica: pesos por defecto.
 | 2026-12-13 | implícita | Precios | Centavos enteros; se formatean sin redondeos | `docs/constitution.md` P11 |
 | 2026-12-13 | implícita | Existencia | Solo se lee como disponible o agotado; se calcula por movimientos | `docs/constitution.md` P12 |
 | 2026-12-13 | implícita | Categorías y marcas de los datos de prueba | Llantas, balatas, baleros, aceites, piezas de motor y tornillería; Italika, Honda, Yamaha, Suzuki, Vento y Bajaj | `docs/design/brief.md` |
+| 2026-12-13 | diseño | ¿Qué diseño siguen el catálogo, la ficha y la búsqueda? | Candidato c3, aceptado con 80/100 tras 3 candidatos | [design.md](design.md) |
 
 ## Notas para /plan
 - Primera spec con modelo de datos de negocio: productos, categorías, motos (marca, modelo y
