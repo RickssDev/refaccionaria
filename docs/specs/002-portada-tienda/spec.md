@@ -17,8 +17,12 @@ parcialmente las brechas de SEO de `docs/seo.md`: SE1 y SE2 completas; SE3 queda
 catálogo.
 
 ## Historias de usuario
-- Como motociclista que llega desde el celular, quiero elegir mi moto o escribir el nº de parte en
-  cuanto abro la página, para llegar rápido a la pieza que le queda.
+- Como dueño del taller, quiero que la portada presente primero mi refaccionaria (quiénes somos,
+  dónde estamos, qué vendemos y cómo cobramos), para que se vea como un negocio y no como un
+  buscador.
+- Como motociclista que llega desde el celular, quiero elegir mi moto o escribir el nº de parte
+  desde la portada, para llegar a la pieza que le queda.
+- Como cliente, quiero saber qué servicios hacen en el taller, para ir directo en su horario.
 - Como motociclista que no sabe qué buscar, quiero ver lo que más se pide con su precio y para qué
   moto es, para decidir sin preguntar.
 - Como cliente que duda, quiero ver el horario, la dirección y escribir por WhatsApp, para
@@ -28,8 +32,10 @@ catálogo.
 
 ## Criterios de aceptación
 - [ ] CA1 · Dado un visitante que abre la raíz en un celular de 390 px o en una pantalla de
-  1440 px, cuando carga la página, entonces, sin desplazarse, ve el nombre del negocio, "Elige tu
-  moto" con marca, modelo y año, y el botón "Buscar refacción".
+  1440 px, cuando carga la página, entonces, sin desplazarse, ve el nombre del negocio, qué es, la
+  imagen del local, el horario, la dirección y "Escríbenos por WhatsApp". El buscador no está en esa
+  primera pantalla: viene después de lo que vende el negocio y de sus promesas. "Catálogo" está a la
+  vista en el menú en los dos anchos.
 - [ ] CA2 · Dado el selector de moto, cuando el visitante elige una marca, entonces solo puede
   elegir modelos de esa marca y, después, solo los años registrados para ese modelo. Al pulsar
   "Buscar refacción" llega a los resultados del catálogo filtrados por esa moto. Lo mismo funciona
@@ -65,10 +71,15 @@ catálogo.
   costos, existencias exactas, cantidades vendidas ni datos de clientes, y las variantes de la
   dirección no crean una portada distinta para los buscadores.
 - [ ] CA10 · Dado que la base de datos no responde, cuando un visitante abre la portada, entonces
-  la ve igual, con selector vacío, buscador, promesas y contacto, sin la sección de productos y sin
-  mensajes técnicos. El fallo queda en el log con su identificador de petición.
+  la ve igual, con la presentación del negocio, selector vacío, buscador, promesas, servicios y
+  contacto, sin la sección de productos y sin mensajes técnicos. El fallo queda en el log con su identificador de petición.
+- [ ] CA11 · Dada la portada, cuando el visitante baja hasta "Servicios del taller", entonces ve la
+  lista de servicios que se hacen en el local y el aviso de que no se agendan por internet y hay que
+  ir al taller en su horario. La sección no tiene precios, formularios ni botones de reserva. La
+  lista sale de la configuración del negocio; si está vacía, la sección no aparece.
 
 ## Fuera de alcance
+- Citas, reservas o venta de servicios e instalación: la web solo vende refacciones.
 - Catálogo, resultados de búsqueda, ficha de producto y el modelo de productos, motos y
   compatibilidad: los crea la spec del catálogo, de la que depende esta.
 - `robots.txt` y `sitemap.xml` (SE3): spec del catálogo.
@@ -78,8 +89,9 @@ catálogo.
   cambian en la configuración.
 - Chatbot (objetivo 4), aviso de privacidad (requiere el texto legal del cliente), logo definitivo,
   analítica, tarjetas `twitter:*` y otros idiomas.
-- Banners de ofertas, carruseles, fotos de producto y entradas animadas (descartados en el
-  brief de diseño).
+- Banners de ofertas y carruseles (descartados en el brief de diseño). Fotos de producto: las
+  aporta el panel. Las fotos de muestra de la portada no representan al negocio y se sustituyen
+  antes de publicar.
 
 ## Seguridad y privacidad
 - Datos sensibles involucrados: ninguno se muestra. La portada lee datos públicos (catálogo y
@@ -111,18 +123,20 @@ ni borra nada, no mueve dinero ni inventario y no usa sesión, así que no gener
 eventos obligatorios de `docs/observability.md`. El fallo de lectura queda en el log normal (CA10).
 
 ## Diseño
-La portada debe sentirse como un **mostrador honesto**: en cinco segundos, quien llega entiende que
-es un taller de motos que vende refacciones, elige su moto o escribe el nº de parte, y confía en el
-precio porque lo ve escrito como en una nota de remisión. Sistema:
-[docs/design/system.md](../../design/system.md), portada aceptada en el ciclo del sistema
-(`docs/design/candidatos/c2-pagina.html`, acta en `docs/design/acta-sistema.md`).
+La portada debe sentirse como **llegar al local**: en cinco segundos se entiende que es una
+refaccionaria con taller de motos, dónde está y a qué hora abre. Después cuenta qué vende y cómo
+cobra, y entonces ayuda a encontrar la pieza, con el precio escrito como en una nota de remisión.
+Orden: negocio → lo que vendemos → cuenta clara → buscador → lo que más se pide → servicios y
+ubicación. Sistema: [docs/design/system.md](../../design/system.md).
+Acta: [design.md](design.md).
 
 - **Pantalla:** portada de la tienda (modo persuadir), a 390 y 1440 px, y estados: sin productos
   destacados, base de datos sin responder, búsqueda vacía y sin JavaScript.
-- **Recursos de marca:** no hay logo. Logotipo tipográfico "Refaccionaria" y monograma provisional
+- **Recursos de marca:** no hay logo ni fotos. El local se dibuja con el estilo de las piezas, en un
+  espacio que después recibe una foto real. Logotipo tipográfico "Refaccionaria" y monograma provisional
   del sistema, en `system.md` → Íconos.
-- **Qué debe diseñarse:** la portada final sobre el candidato c2, corrigiendo las observaciones del
-  acta:
+- **Qué debe diseñarse:** la portada con ese orden, resolviendo las observaciones del acta del
+  sistema:
   1. Separación distinta entre "¿No sabes cuál le queda?" y "Cuenta clara".
   2. Entre 900 y ~1100 px, "Año" en su propio renglón para que no se corte.
   3. A ≥ 1200 px, los renglones de "Lo que más se pide" en columnas con encabezado discreto o en un
@@ -136,20 +150,27 @@ Modo: persuadir · umbral 80 · mínimo por punto 3 · presupuesto 5 candidatos.
 
 | ID | Qué se mide | Objetivo | Sale de |
 |---|---|---|---|
-| K1 | Acción principal en la primera pantalla | "Buscar refacción" visible entero a 390 y 1440 px | CA1 |
-| K2 | Qué es y cómo elegir la moto en la primera pantalla | "Refaccionaria" y "Elige tu moto" a la vista | CA1 |
+| K1 | Contacto en la primera pantalla | "Escríbenos por WhatsApp" visible entero a 390 y 1440 px | CA1 |
+| K2 | El negocio en la primera pantalla | qué es, horario y dirección a la vista a 390 y 1440 px | CA1 |
 | K3 | Promesas del negocio | las tres de CA5 presentes | CA5 |
-| K4 | Orden | "Buscar refacción" → "Lo que más se pide" → "Envío gratis en zona centro" | brief |
+| K4 | Orden | "Escríbenos por WhatsApp" → "Envío gratis en zona centro" → "Elige tu moto" → "Buscar refacción" → "Lo que más se pide" → "Servicios del taller" | CA1 · usuario |
 | K5 | JavaScript de la ruta | ≤ 100 KB | P22 · `docs/seo.md` |
 | K6 | Peso de la primera visita | ≤ 450 KB con fuentes | brief: datos móviles |
 | K7 | Estabilidad visual | CLS ≤ 0.1 | criterios §4 |
 | K8 | Titulares | ≤ 3 líneas | criterios §4 |
 | K9 | Fuentes de marca cargadas | Atkinson Hyperlegible Next y Mono | sistema → Tipografía |
-| K10 | Imágenes de muestra | 0 | criterios §7 |
+| K10 | Imágenes de muestra | como máximo 2 en el diseño; 0 al publicar | criterios §7 · usuario |
 | K11 | "Año" sin cortar entre 900 y 1100 px | campo entero a 900 y 1024 px | acta, observación 2 |
+| K12 | Servicios informativos | "Servicios del taller" y el aviso de que no se agendan por internet | CA11 |
+| K13 | Buscador fuera de la primera pantalla | empieza debajo del pliegue a 390×844, 900×900, 1024×900 y 1440×900 (medido aparte con Playwright) | CA1 |
+| E1 | Búsqueda vacía | el mensaje de CA3 presente junto al campo | CA3 |
+| K14 | Movimiento al cargar y al recorrer | ≥ 8 elementos que se mueven | usuario |
+| K15 | Fondos propios | ≥ 2 regiones | usuario |
+| K16 | Escena de scroll | ≥ 2 que de verdad se mueven, a todos los anchos | usuario |
 
 Puertas: las de `design-spec/references/criterios.md` §2, con contraste 4.5:1 y objetivos de toque
-de 44 px (P20). Rúbrica: pesos por defecto.
+de 44 px (P20). Rúbrica: jerarquía 20, primera pantalla 20, sistema 20, lectura 10, plantilla 15 y
+riqueza visual y movimiento 15 (usuario, 2026-12-14).
 
 ## Requisitos no funcionales
 - Accesibilidad WCAG 2.2 AA (P20): todo se usa con teclado, foco visible y contraste ≥ 4.5:1. Los
@@ -176,6 +197,11 @@ de 44 px (P20). Rúbrica: pesos por defecto.
 | 2026-12-13 | implícita | Observaciones del evaluador de diseño | Se corrigen en esta spec (sección Diseño, K11) | `docs/design/acta-sistema.md`, `docs/roadmap.md` |
 | 2026-12-13 | implícita | Fuentes del sistema | Autoalojadas, cierra la deuda 001/R25 | `docs/roadmap.md` |
 | 2026-12-13 | implícita | Cambio respecto a 001 | La página "en construcción" de la raíz se sustituye por la portada. 001 CA14 se mantiene | `docs/specs/001-proyecto-base/spec.md` |
+| 2026-12-13 | contradicción | CA1 ponía el buscador en la primera pantalla y el dueño ve la portada como "full una búsqueda de piezas" | Primero el negocio, después el buscador. Nada de búsqueda en la primera pantalla. Se aparta del objetivo del brief (buscar primero) solo en la portada | usuario |
+| 2026-12-13 | brecha | ¿Qué imagen representa al negocio? | Dibujo del local ahora, fotos reales después | usuario |
+| 2026-12-13 | brecha | ¿La portada ofrece servicios? | Solo informativos: la web solo vende, no hay citas, y para instalar se va directo al taller (CA11) | usuario |
+| 2026-12-13 | supuesto | ¿Qué servicios se listan? | Instalación, cambio de aceite, balatas y llantas, rotulados "Servicios de ejemplo" hasta tener la lista real | /design-spec |
+| 2026-12-14 | contradicción | El brief descarta fotos y entradas animadas y limita el movimiento a los controles; el usuario pide "imágenes relacionadas" y "que se vea llamativo, quizá con animaciones" | Fotos de muestra (máximo 2, sin representar al negocio, se sustituyen antes de publicar) y movimiento: apertura del local, entradas de sección, sellos que se estampan y una escena de scroll, siempre con versión reducida y sin JavaScript. Solo en la portada | usuario |
 
 ## Notas para /plan
 - Depende de la spec del catálogo (productos, motos, compatibilidad, búsqueda y ficha). Esta spec
@@ -194,3 +220,5 @@ de 44 px (P20). Rúbrica: pesos por defecto.
 |---|---|---|
 | 2026-12-13 | Creada en `draft` | /specify |
 | 2026-12-13 | Aprobada | usuario |
+| 2026-12-13 | Vuelve a `draft`: cambian CA1, CA10, K1, K2 y K4; nuevos CA11, K12, K13 y E1 | Petición del usuario al revisar el diseño c1 |
+| 2026-12-14 | Fotos de muestra, movimiento y peso de la riqueza en la rúbrica (K10, K14–K16) | Petición del usuario al revisar el diseño c3 |

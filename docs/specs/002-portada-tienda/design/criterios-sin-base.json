@@ -1,0 +1,192 @@
+{
+  "spec": "002-portada-tienda",
+  "mode": "persuadir",
+  "widths": [
+    390,
+    900,
+    1024,
+    1440
+  ],
+  "threshold": 80,
+  "floor": 3,
+  "budget": 5,
+  "tokens": {
+    "colors": [
+      "#F5EFE3",
+      "#FFFDF7",
+      "#1D1B17",
+      "#5B554A",
+      "#1F45A0",
+      "#FFFFFF",
+      "#8A8273",
+      "#D9CFBC",
+      "#A42A1F",
+      "#1F6B3A",
+      "#8A5A00",
+      "#FBEFD0"
+    ]
+  },
+  "gates": {
+    "contrast": 4.5,
+    "touch": 44,
+    "external_hosts": []
+  },
+  "kpis": [
+    {
+      "id": "K1",
+      "name": "Contacto en la primera pantalla",
+      "type": "above_fold",
+      "text": "Escríbenos por WhatsApp",
+      "widths": [
+        390,
+        1440
+      ],
+      "ca": "CA1"
+    },
+    {
+      "id": "K2",
+      "name": "El negocio en la primera pantalla",
+      "type": "above_fold_all",
+      "texts": [
+        "Refacciones y taller para motos y cuatrimotos.",
+        "Lunes a viernes de 9:00 a 18:00",
+        "Calle de Prueba 123, Centro"
+      ],
+      "widths": [
+        390,
+        1440
+      ],
+      "ca": "CA1"
+    },
+    {
+      "id": "K3",
+      "name": "Promesas del negocio",
+      "type": "visible",
+      "texts": [
+        "Envío gratis en zona centro",
+        "Paga con tarjeta o en efectivo en tienda",
+        "Escríbenos por WhatsApp"
+      ],
+      "ca": "CA5"
+    },
+    {
+      "id": "K4",
+      "name": "Primero el negocio, después el buscador y los productos",
+      "type": "order",
+      "texts": [
+        "Escríbenos por WhatsApp",
+        "Envío gratis en zona centro",
+        "Elige tu moto",
+        "Buscar refacción",
+        "Servicios del taller"
+      ],
+      "ca": "usuario, 2026-12-13"
+    },
+    {
+      "id": "K5",
+      "name": "JavaScript de la ruta",
+      "type": "max_js_bytes",
+      "value": 102400,
+      "ca": "P22"
+    },
+    {
+      "id": "K6",
+      "name": "Peso de la primera visita",
+      "type": "max_bytes",
+      "value": 460800,
+      "ca": "nicho"
+    },
+    {
+      "id": "K7",
+      "name": "Estabilidad visual",
+      "type": "max_cls",
+      "value": 0.1,
+      "ca": "criterios §4"
+    },
+    {
+      "id": "K8",
+      "name": "Titulares",
+      "type": "max_heading_lines",
+      "value": 3,
+      "ca": "criterios §4"
+    },
+    {
+      "id": "K9",
+      "name": "Fuentes de marca",
+      "type": "fonts_loaded",
+      "families": [
+        "Atkinson Hyperlegible Next",
+        "Atkinson Hyperlegible Mono"
+      ],
+      "ca": "§2.4"
+    },
+    {
+      "id": "K10",
+      "name": "Imágenes de muestra: como máximo 2 en el diseño, 0 al publicar",
+      "type": "max_samples",
+      "value": 2,
+      "ca": "criterios §7"
+    },
+    {
+      "id": "K12",
+      "name": "Servicios informativos, sin citas",
+      "type": "visible",
+      "texts": [
+        "Servicios del taller",
+        "No se agendan por internet: ven directo al taller en nuestro horario."
+      ],
+      "ca": "CA11"
+    },
+    {
+      "id": "K14",
+      "name": "Elementos que se mueven al cargar y al recorrer",
+      "type": "moving_elements",
+      "value": 8,
+      "ca": "usuario, 2026-12-14"
+    },
+    {
+      "id": "K15",
+      "name": "Regiones con fondo propio",
+      "type": "custom_background",
+      "value": 2,
+      "ca": "usuario, 2026-12-14"
+    },
+    {
+      "id": "K16",
+      "name": "Escenas de scroll que se mueven",
+      "type": "scenes",
+      "value": 2,
+      "ca": "usuario, 2026-12-14"
+    },
+    {
+      "id": "K11",
+      "name": "Año presente; que no se corte entre 900 y 1100 px se mide aparte",
+      "type": "visible",
+      "texts": [
+        "Año"
+      ],
+      "ca": "acta, observación 2"
+    },
+    {
+      "id": "K13",
+      "name": "Buscador después de la presentación; el pliegue se mide aparte",
+      "type": "order",
+      "texts": [
+        "Escríbenos por WhatsApp",
+        "Buscar refacción"
+      ],
+      "ca": "CA1"
+    }
+  ],
+  "rubric": {
+    "weights": {
+      "jerarquia": 20,
+      "primera_pantalla": 20,
+      "sistema": 20,
+      "lectura": 10,
+      "plantilla": 15,
+      "riqueza": 15
+    }
+  },
+  "page": "base sin responder"
+}
