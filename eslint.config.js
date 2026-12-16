@@ -50,7 +50,7 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['src/**/*.{ts,tsx}', 'test/**/*.ts'],
+    files: ['src/**/*.{ts,tsx}', 'test/**/*.{ts,tsx}'],
     rules: { 'no-restricted-syntax': ['error', ...CONSTITUTION_SYNTAX] },
   },
   {

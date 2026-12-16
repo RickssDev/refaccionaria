@@ -1,4 +1,38 @@
 /* Tokens del sistema de diseño (docs/design/system.md). Única fuente de valores visuales (P21). */
+/* Fuentes autoalojadas (@fontsource 5.3.0, OFL-1.1: /fonts/OFL.txt). Solo el subconjunto latino. */
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') format('woff2'), url('/fonts/atkinson-hyperlegible-next-latin-400-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2') format('woff2'), url('/fonts/atkinson-hyperlegible-next-latin-700-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2') format('woff2'), url('/fonts/atkinson-hyperlegible-mono-latin-400-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-600-normal.woff2') format('woff2'), url('/fonts/atkinson-hyperlegible-mono-latin-600-normal.woff') format('woff');
+}
+
 :root {
   /* Color */
   --color-bg: #F5EFE3;

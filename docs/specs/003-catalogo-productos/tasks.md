@@ -1,6 +1,7 @@
 ---
 spec: 003-catalogo-productos
 plan: plan.md
+impl_base: d0bd5b8
 status: approved   # aprobado por el usuario el 2026-12-15 (tras /analyze r1)
 ---
 
@@ -48,14 +49,20 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 | P22 SEO técnico | ✅ | T036, T037 y T046 dependen de T017 y T018 | test: T017, T018, T023 |
 
 ## Preparación
-- [ ] T001 Incorporar al sistema los cambios del acta 003 (migas, lámina de producto, sellos universal, agotado y disponible, encabezado de lista desde 900 px, retícula del catálogo) — `docs/design/system.md`, `docs/design/system.html` — hecho cuando: las 7 filas de "Cambios a incorporar al sistema" de `design.md` están en `system.md` con su valor y `system.html` muestra cada componente; `pnpm lint` pasa
-- [ ] T002 Escribir el test de las dependencias del ADR 0006 (satori 0.64.3, @resvg/resvg-wasm 2.6.2, lighthouse 13.7.0, chrome-launcher 1.2.3 en `devDependencies`, versión exacta) — `test-node/deps.test.ts` — hecho cuando: falla porque no están instaladas — cubre: TM9
-- [ ] T003 Instalar las dependencias de desarrollo del ADR 0006 y añadirlas a la lista permitida — `package.json`, `pnpm-lock.yaml`, `scripts/check-deps.mjs` (lee también la tabla del ADR 0006) — hecho cuando: T002 pasa, `pnpm install` pasa con `strictDepBuilds` y `pnpm lint` (check-deps) pasa — cubre: TM9 — depende: T002
-- [ ] T004 Copiar las fuentes latinas de `@fontsource` 5.3.0 (Next 400/700 y Mono 400/600, woff2 y woff) con `OFL.txt` y declarar sus `@font-face` — `public/fonts/`, `public/styles/tokens.css` — hecho cuando: `GET /fonts/<archivo>.woff2` responde 200 con `pnpm dev` y stylelint pasa
-- [ ] T005 Configurar JSX de Hono en el Worker — `tsconfig.worker.json`, `eslint.config.js` — hecho cuando: `pnpm typecheck` y `pnpm lint` pasan con un `.tsx` de prueba en `src/server` (que se borra al terminar)
-- [ ] T006 Escribir los tests del esquema del catálogo: 0001+0002 sobre base vacía y sobre la base con 0001; ninguna columna de existencia en `products`; `UPDATE`/`DELETE` en `inventory_movements` fallan; una venta con cantidad positiva, una entrada negativa y un ajuste en 0 se rechazan; `price_cents` y `cost_cents` rechazan negativos y 12.5 — `test/migrations.test.ts`, `test/catalog-schema.test.ts` — hecho cuando: fallan porque no existe la migración 0002
-- [ ] T007 Escribir la migración `0002_catalogo.sql` (tablas, índices y disparadores del plan → Contratos y datos) — `migrations/0002_catalogo.sql` — hecho cuando: T006 pasa — depende: T006
-- [ ] T008 Ignorar las imágenes al compartir generadas — `.gitignore` — hecho cuando: `git check-ignore public/og/catalogo.png public/og/productos/x.png` lo confirma
+- [x] T001 Incorporar al sistema los cambios del acta 003 (migas, lámina de producto, sellos universal, agotado y disponible, encabezado de lista desde 900 px, retícula del catálogo) — `docs/design/system.md`, `docs/design/system.html` — hecho cuando: las 7 filas de "Cambios a incorporar al sistema" de `design.md` están en `system.md` con su valor y `system.html` muestra cada componente; `pnpm lint` pasa
+- [x] T002 Escribir el test de las dependencias del ADR 0006 (satori 0.64.3, @resvg/resvg-wasm 2.6.2, lighthouse 13.7.0, chrome-launcher 1.2.3 en `devDependencies`, versión exacta) — `test-node/deps.test.ts` — hecho cuando: falla porque no están instaladas — cubre: TM9
+  - nota: A16 — `check-deps` lee también el ADR 0006; T002 prueba que una versión distinta o una fila incompleta en su tabla hacen fallar `checkDeps`
+- [x] T003 Instalar las dependencias de desarrollo del ADR 0006 y añadirlas a la lista permitida — `package.json`, `pnpm-lock.yaml`, `scripts/check-deps.mjs` (lee también la tabla del ADR 0006) — hecho cuando: T002 pasa, `pnpm install` pasa con `strictDepBuilds` y `pnpm lint` (check-deps) pasa — cubre: TM9 — depende: T002
+  - nota: A16 — `adrRows` toma las secciones "Dependencias directas" (0004) y "Dependencias de desarrollo" (0006); `pnpm install` pasó con `strictDepBuilds` sin nuevos `allowBuilds`
+- [x] T004 Copiar las fuentes latinas de `@fontsource` 5.3.0 (Next 400/700 y Mono 400/600, woff2 y woff) con `OFL.txt` y declarar sus `@font-face` — `public/fonts/`, `public/styles/tokens.css` — hecho cuando: `GET /fonts/<archivo>.woff2` responde 200 con `pnpm dev` y stylelint pasa
+  - nota: fuentes copiadas del paquete de la prueba de concepto (@fontsource 5.3.0); `GET /fonts/*.woff2` → 200 `font/woff2` con `vite dev` (2026-12-15)
+- [x] T005 Configurar JSX de Hono en el Worker — `tsconfig.worker.json`, `eslint.config.js` — hecho cuando: `pnpm typecheck` y `pnpm lint` pasan con un `.tsx` de prueba en `src/server` (que se borra al terminar)
+  - nota: comprobado con un `.tsx` temporal: `pnpm typecheck`, ESLint y `pnpm build` pasan sin pragma; el build usa `jsxDEV` de `hono/jsx` (runtime de desarrollo de Hono, mismo escape). Archivo borrado
+- [x] T006 Escribir los tests del esquema del catálogo: 0001+0002 sobre base vacía y sobre la base con 0001; ninguna columna de existencia en `products`; `UPDATE`/`DELETE` en `inventory_movements` fallan; una venta con cantidad positiva, una entrada negativa y un ajuste en 0 se rechazan; `price_cents` y `cost_cents` rechazan negativos y 12.5 — `test/migrations.test.ts`, `test/catalog-schema.test.ts` — hecho cuando: fallan porque no existe la migración 0002
+- [x] T007 Escribir la migración `0002_catalogo.sql` (tablas, índices y disparadores del plan → Contratos y datos) — `migrations/0002_catalogo.sql` — hecho cuando: T006 pasa — depende: T006
+  - nota: comprobado rompiendo el disparador de solo anexar y el `typeof` de `price_cents`: los casos de T006 fallan
+  - nota: archivo extra justificado: `test/health.test.ts` reaplicaba todas las migraciones tras cada caso y chocaba con las tablas de la 0002; ahora solo reaplica la 0001. Sin cambios en sus aserciones
+- [x] T008 Ignorar las imágenes al compartir generadas — `.gitignore` — hecho cuando: `git check-ignore public/og/catalogo.png public/og/productos/x.png` lo confirma
 
 ## Tests (antes de implementar)
 - [ ] T010 [P] Escribir los tests del formato de precio: 123450 → "$1,234.50", 18500 → "$185.00", 0, 1 centavo, 1,000,000.00; rechaza no enteros — `test/money.test.ts` — hecho cuando: falla porque no existe `money.ts` — cubre: CA7

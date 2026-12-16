@@ -1,4 +1,4 @@
-// Comprueba package.json y pnpm-workspace.yaml contra el registro de dependencias del ADR 0004 (P3).
+// Comprueba package.json y pnpm-workspace.yaml contra el registro de dependencias de los ADR 0004 y 0006 (P3).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,14 +8,15 @@ const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 
 /**
- * Filas de la tabla "Dependencias directas" del ADR.
- * @param {string} adrText
+ * Filas de las tablas "Dependencias directas" (ADR 0004) y "Dependencias de desarrollo" (ADR 0006).
+ * @param {string} adrText texto de los ADR, concatenados
  * @returns {{ name: string, cells: string[] }[]}
  */
 function adrRows(adrText) {
-  const section = adrText.split(/^### /m).find((s) => s.startsWith('Dependencias directas')) ?? ''
-  return section
-    .split('\n')
+  return adrText
+    .split(/^### /m)
+    .filter((s) => s.startsWith('Dependencias directas') || s.startsWith('Dependencias de desarrollo'))
+    .flatMap((section) => section.split('\n'))
     .filter((line) => line.startsWith('| ') && !line.startsWith('| Paquete') && !line.startsWith('|---'))
     .map((line) => {
       const cells = line.split('|').slice(1, -1).map((c) => c.trim())
@@ -52,9 +53,9 @@ export function checkDeps({ pkg, workspace, adrText }) {
   for (const { name, cells } of rows) {
     const [, version, date, license, repo, scripts] = cells
     if (cells.length !== 6 || !version || !date || !license || !repo || !scripts) {
-      errors.push(`ADR 0004: la fila de ${name} está incompleta (versión, fecha, licencia, repositorio y scripts)`)
+      errors.push(`ADR: la fila de ${name} está incompleta (versión, fecha, licencia, repositorio y scripts)`)
     } else if (!DATE.test(date)) {
-      errors.push(`ADR 0004: la fecha de ${name} no es AAAA-MM-DD`)
+      errors.push(`ADR: la fecha de ${name} no es AAAA-MM-DD`)
     }
   }
 
@@ -62,11 +63,11 @@ export function checkDeps({ pkg, workspace, adrText }) {
   for (const [name, version] of Object.entries(deps)) {
     const row = byName.get(name)
     if (!EXACT_VERSION.test(version)) errors.push(`${name}: "${version}" no es una versión exacta`)
-    if (!row) errors.push(`${name}: no está registrada en el ADR 0004`)
-    else if (row.cells[1] !== version) errors.push(`${name}: ${version} en package.json, ${row.cells[1]} en el ADR 0004`)
+    if (!row) errors.push(`${name}: no está registrada en los ADR 0004 o 0006`)
+    else if (row.cells[1] !== version) errors.push(`${name}: ${version} en package.json, ${row.cells[1]} en el ADR`)
   }
   for (const { name } of rows) {
-    if (!(name in deps)) errors.push(`${name}: está en el ADR 0004 pero no en package.json`)
+    if (!(name in deps)) errors.push(`${name}: está en el ADR pero no en package.json`)
   }
 
   const approved = approvedBuilds(adrText)
@@ -82,11 +83,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const errors = checkDeps({
     pkg: JSON.parse(read('package.json')),
     workspace: parse(read('pnpm-workspace.yaml')),
-    adrText: read('docs/adr/0004-stack-base.md'),
+    adrText: `${read('docs/adr/0004-stack-base.md')}\n${read('docs/adr/0006-dependencias-catalogo.md')}`,
   })
   if (errors.length > 0) {
     console.error(`check-deps: ${errors.length} error(es)\n${errors.map((e) => `  - ${e}`).join('\n')}`)
     process.exit(1)
   }
-  console.log('check-deps: dependencias de acuerdo con el ADR 0004')
+  console.log('check-deps: dependencias de acuerdo con los ADR 0004 y 0006')
 }

@@ -13,3 +13,6 @@ out/
 *.sqlite
 *.db
 worker-configuration.d.ts
+
+# Imágenes al compartir: las dibuja scripts/og-images.ts en cada dev y build (spec 003)
+public/og/
