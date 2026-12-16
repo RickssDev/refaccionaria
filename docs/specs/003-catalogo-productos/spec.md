@@ -3,7 +3,7 @@ id: 003
 slug: catalogo-productos
 status: approved
 created: 2026-12-13
-extends: []
+extends: [001]
 ---
 
 # 003 · Catálogo de productos
@@ -70,8 +70,8 @@ roadmap y atiende la brecha SE3 de `docs/seo.md` (`robots.txt` y `sitemap.xml`).
   privadas y la búsqueda, y enlaza el sitemap. El sitemap lista con direcciones absolutas la
   portada, el catálogo, cada categoría, cada marca y cada ficha de producto activo. Fuera de
   producción o sin URL configurada, `robots.txt` no permite indexar nada.
-- [ ] CA10 · Dado el entorno local o de staging, cuando arranca con la base vacía, entonces el
-  catálogo tiene los datos de prueba marcados como tales. Son al menos 6 categorías, las 6 marcas
+- [ ] CA10 · Dado el entorno local cuando arranca con la base vacía, o el de staging cuando se
+  despliega, entonces el catálogo tiene los datos de prueba marcados como tales. Son al menos 6 categorías, las 6 marcas
   del brief con modelos y rangos de años, y 30 productos, que incluyen agotados, universales,
   productos sin imagen propia y precios de cuatro cifras. Todos tienen imágenes dibujadas para el
   proyecto. En producción esos datos nunca aparecen.
@@ -216,6 +216,9 @@ de 44 px (P20).
 | 2026-12-13 | implícita | Existencia | Solo se lee como disponible o agotado; se calcula por movimientos | `docs/constitution.md` P12 |
 | 2026-12-13 | implícita | Categorías y marcas de los datos de prueba | Llantas, balatas, baleros, aceites, piezas de motor y tornillería; Italika, Honda, Yamaha, Suzuki, Vento y Bajaj | `docs/design/brief.md` |
 | 2026-12-13 | diseño | ¿Qué diseño siguen el catálogo, la ficha y la búsqueda? | Candidato c3, aceptado con 80/100 tras 3 candidatos | [design.md](design.md) |
+| 2026-12-15 | contradicción | 001 CA12 responde toda ruta inexistente con el error común en JSON; el catálogo pide una página 404 propia | Fuera de `/api`, la 404 es la página HTML propia (con `noindex`); `/api/*` conserva el JSON común de 001 CA12. Esta spec extiende la 001 | usuario |
+| 2026-12-15 | implícita | 001 CA14 solo permite indexar la raíz | Se suman las rutas del catálogo, las categorías, las marcas y las fichas, como indexables en producción | `docs/seo.md` → Reglas del sitio |
+| 2026-12-15 | diseño | Filtro por moto sin JavaScript, compartido con la portada (002 CA2) | En dos pasos: se elige la marca y la página se recarga con solo sus modelos, y después sus años; con JavaScript se acota al instante | usuario (/analyze A8) |
 
 ## Notas para /plan
 - Primera spec con modelo de datos de negocio: productos, categorías, motos (marca, modelo y
@@ -228,11 +231,13 @@ de 44 px (P20).
   herramienta y ADR en este plan.
 - Imágenes servidas desde el propio sitio. El almacenamiento para las fotos reales lo decide la
   spec del panel.
-- La portada (002) toma de aquí el selector de moto, la búsqueda, las fichas y el orden de "Lo que
-  más se pide".
+- La portada (002) toma de aquí el selector de moto, la búsqueda y las fichas. "Lo que más se pide"
+  (ventas y destacados) lo planea la 002.
 
 ## Historial
 | Fecha | Cambio | Motivo |
 |---|---|---|
 | 2026-12-13 | Creada en `draft` | /specify |
 | 2026-12-13 | Aprobada | usuario |
+| 2026-12-15 | `extends: [001]` con la 404 en HTML fuera de `/api`; CA10 en staging al desplegar; "Lo que más se pide" queda en la 002; filtro en dos pasos sin JavaScript. Vuelve a `draft` | /analyze A1, A8, B1, M5; decisión del usuario |
+| 2026-12-15 | Aprobada de nuevo tras /analyze r1 | usuario |

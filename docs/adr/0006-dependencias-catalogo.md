@@ -20,16 +20,25 @@ correr Lighthouse de forma automática en las pruebas.
 Versión exacta, la más alta con ≥ 7 días publicada. Ninguna con scripts de instalación (comprobado:
 la instalación pasa con `strictDepBuilds: true`).
 
-| Paquete | Versión | Fecha de la versión | Licencia | Repositorio | Uso |
+| Paquete | Versión | Fecha de la versión | Licencia | Repositorio | Scripts de instalación |
 |---|---|---|---|---|---|
-| satori | 0.64.3 | 2026-12-01 | MPL-2.0 | github.com/vercel/satori | Dibuja la tarjeta al compartir como SVG desde un árbol de elementos |
-| @resvg/resvg-wasm | 2.6.2 | anterior a 2026-01-28 | MPL-2.0 | github.com/yisibl/resvg-js | Convierte ese SVG en PNG (WebAssembly, sin binarios nativos) |
-| lighthouse | 13.7.0 | 2026-12-02 | Apache-2.0 | github.com/GoogleChrome/lighthouse | SEO y accesibilidad en `test-node/lighthouse.test.ts` |
-| chrome-launcher | 1.2.3 | 2026-11-05 | Apache-2.0 | github.com/GoogleChrome/chrome-launcher | Abre el Chrome del sistema para Lighthouse (puerto de depuración fijo: en Windows la detección automática falla) |
+| satori | 0.64.3 | 2026-12-01 | MPL-2.0 | github.com/vercel/satori | ninguno |
+| @resvg/resvg-wasm | 2.6.2 | 2024-03-26 | MPL-2.0 | github.com/yisibl/resvg-js | ninguno |
+| lighthouse | 13.7.0 | 2026-12-02 | Apache-2.0 | github.com/GoogleChrome/lighthouse | ninguno |
+| chrome-launcher | 1.2.3 | 2026-11-05 | Apache-2.0 | github.com/GoogleChrome/chrome-launcher | ninguno |
 
-Las cuatro son solo de desarrollo: ninguna llega al Worker ni a la build. `scripts/seed-catalog.ts`
-genera `public/og/productos/<slug>.png` (ignorado por git) al cargar los datos de prueba; el panel la
-regenerará al guardar un producto (spec futura).
+Uso:
+- **satori:** dibuja la tarjeta al compartir como SVG desde un árbol de elementos.
+- **@resvg/resvg-wasm:** convierte ese SVG en PNG (WebAssembly, sin binarios nativos).
+- **lighthouse:** SEO y accesibilidad en `test-node/lighthouse.test.ts`.
+- **chrome-launcher:** abre el Chrome del sistema para Lighthouse, con puerto de depuración fijo
+  (en Windows la detección automática falla).
+
+Las cuatro son solo de desarrollo: ninguna llega al código del Worker. `scripts/og-images.ts` dibuja
+`public/og/catalogo.png` y `public/og/productos/<slug>.png` (ignorados por git) en cada `pnpm dev` y
+`pnpm build`, así que viajan con los estáticos de cada despliegue; el panel regenerará la de cada
+producto al guardarlo (spec futura). Enmendado el 2026-12-15 por /analyze 003 (A4, M6): la imagen se
+dibuja en el build y no al cargar los datos, y la tabla lleva fecha exacta y scripts.
 
 ### Fuentes
 Archivos latinos de `@fontsource/atkinson-hyperlegible-next` y `@fontsource/atkinson-hyperlegible-mono`
