@@ -28,6 +28,10 @@ describe('migraciones versionadas (CA4, P8)', () => {
     expect(env.TEST_MIGRATIONS.length).toBeGreaterThan(0)
   })
 
+  it('la última migración es la del catálogo (spec 003)', () => {
+    expect(env.TEST_MIGRATIONS.at(-1)?.name).toBe('0002_catalogo.sql')
+  })
+
   it('sobre una base vacía, todas las migraciones dejan el esquema esperado', async () => {
     const expected = await schema()
     await wipe()

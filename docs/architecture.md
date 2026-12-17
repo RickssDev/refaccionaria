@@ -34,19 +34,21 @@ flowchart LR
 |---|---|---|---|---|
 | Entrada del Worker | `src/server/index.ts`, `src/server/app.ts` | `createApp()`: orden de middlewares, rutas, 404/`onError` y estáticos | Middlewares, rutas | en uso (001) |
 | Middlewares | `src/server/middleware` | `request-id`, `request-log`, `security-headers`, `robots` (noindex y canónica) | Observabilidad | en uso (001) |
-| Errores | `src/server/errors.ts` | `{ error: { code, message } }` con `request_id`, sin trazas | Esquemas | en uso (001) |
-| Estáticos | `src/server/assets.ts` | Sirve `ASSETS` tras los middlewares (`run_worker_first`) | — | en uso (001) |
-| API | `src/server/routes` | Rutas Hono (`/api/health`) y registro de rutas públicas | Esquemas, D1 | en uso (001); sesión, carrito, pedidos, pagos y envíos en specs futuras |
-| Páginas públicas | `src/server/pages` | HTML del servidor: hoy la página "en construcción"; landing, catálogo y ficha después | Sistema de diseño | en uso (001) |
+| Errores | `src/server/errors.ts` | `{ error: { code, message } }` con `request_id`, sin trazas; fuera de `/api`, la 404 es la página HTML propia (003) | Esquemas, Páginas | en uso (001, 003) |
+| Estáticos | `src/server/assets.ts` | Sirve `ASSETS` tras los middlewares (`run_worker_first`); un archivo que falta responde la 404 común | Errores | en uso (001, 003) |
+| Rutas | `src/server/routes` | `/api/health`, catálogo (`catalog.tsx`: `/catalogo`, categoría, marca, `/producto/:slug`, `/buscar`; 503 y log `catalog.unavailable` si D1 falla), `seo-files.ts` (`robots.txt`, `sitemap.xml`) y registro de rutas públicas | Esquemas, Catálogo, Páginas | en uso (001, 003); sesión, carrito, pedidos, pagos y envíos en specs futuras |
+| Catálogo | `src/server/catalog` | `repository.ts`: consultas preparadas de solo lectura (listado, filtro por moto, búsqueda normalizada, ficha, opciones del filtro, sitemap); solo activos, disponibilidad por suma de movimientos, sin costo; excluye datos de prueba en producción | D1, Esquemas, Dominio | en uso (003) |
+| Páginas públicas | `src/server/pages` | HTML del servidor con JSX de Hono ([ADR 0005](adr/0005-paginas-publicas-jsx-hono.md)): `layout.tsx` (metadatos, Open Graph, JSON-LD escapado), catálogo, ficha, búsqueda, 404 y 503, y piezas en `parts/`; la raíz sigue "en construcción" | Sistema de diseño, Configuración | en uso (001, 003) |
 | Observabilidad (servidor) | `src/server/observability` | Logger JSON con niveles y `request_id` | Redacción | en uso (001) |
 | Observabilidad (compartida) | `src/shared/observability` | Redacción de datos personales en logs | — | en uso (001) |
 | Esquemas | `src/shared/schemas` | Contrato zod entre cliente, servidor y D1 (P19) | — | en uso (001) |
-| Dominio | `src/shared/domain` | Cálculos en centavos sin E/S | — | futuro |
+| Dominio | `src/shared/domain` | Sin E/S: `money.ts` (formato de centavos enteros) y `normalize.ts` (clave de búsqueda) | — | en uso (003) |
+| Configuración del negocio | `src/shared/config` | `negocio.ts`: nombre, lema, número de WhatsApp (de prueba) y `whatsappUrl` | — | en uso (003) |
 | Chatbot | `src/server/chat` | Agente con herramientas de solo lectura + solicitar asesor | AI SDK, Anthropic | futuro |
 | SPA | `src/client` | Esqueleto React; carrito, cuenta y paneles después | Esquemas, sistema de diseño | esqueleto (001) |
-| Estilos | `public/styles` | `tokens.css` (sistema de diseño) y hojas por página | — | en uso (001) |
-| Migraciones | `migrations/` | SQL de D1 escrito a mano (`0001_app_meta.sql`) | — | en uso (001) |
-| Herramientas | `scripts/` | `check-deps.mjs` (dependencias contra el ADR 0004) y `security.mjs` (escaneos en Docker) | Docker | en uso (001) |
+| Estilos y recursos | `public/styles`, `public/fonts`, `public/img`, `public/js` | `tokens.css`, `catalogo.css`, fuentes propias, dibujos de categorías y productos, y `filtro-moto.js` (mejora progresiva, ~1 KB) | — | en uso (001, 003) |
+| Migraciones | `migrations/` | SQL de D1 escrito a mano (`0001_app_meta.sql`, `0002_catalogo.sql`) | — | en uso (001, 003) |
+| Herramientas | `scripts/` | `check-deps.mjs` (dependencias contra los ADR 0004 y 0006), `security.mjs` (escaneos en Docker), `seed-catalog.ts` (datos de prueba en la D1 local o de staging, nunca producción) y `og-images.ts` (imágenes al compartir con satori y resvg, [ADR 0006](adr/0006-dependencias-catalogo.md)) | Docker, wrangler | en uso (001, 003) |
 
 Configuración: `wrangler.jsonc` (ruta protegida) con `assets.binding: ASSETS`,
 `run_worker_first: true` (cabeceras y `request_id` en toda respuesta, a costa de una invocación
@@ -67,8 +69,10 @@ pedidos desde los paneles.
 - Acceso: SQL directo con consultas preparadas de D1 (`prepare().bind()`), validación zod de las
   filas en la frontera y sin ORM ([ADR 0004](adr/0004-stack-base.md)). Las reglas de ESLint y semgrep
   rechazan SQL armado con texto.
-- Entidades: Producto (código, nº de parte, marca, categoría, medidas, precio y costo en
-  centavos), Compatibilidad (marca/modelo/año), Proveedor, Movimiento de inventario,
+- Entidades: Producto (nº de parte y su marca, categoría, precio y costo en centavos, imagen,
+  universal, activo, de prueba), Categoría, Marca y Modelo de moto (con rango de años),
+  Compatibilidad (producto → modelo con años) — en uso desde la spec 003, sin existencia guardada:
+  la disponibilidad sale de la suma de los movimientos, que no se editan ni se borran (P12); Proveedor, Movimiento de inventario,
   Pedido/Venta y líneas, Pago, Gasto, Empleado, Periodo y pago de nómina semanal,
   Promoción/Cupón, Zona de envío (CP → costo), Usuario, Sesión, Evento de auditoría.
 - Identificadores: UUID v7.

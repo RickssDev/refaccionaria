@@ -29,61 +29,61 @@ roadmap y atiende la brecha SE3 de `docs/seo.md` (`robots.txt` y `sitemap.xml`).
   cargar los reales, para validar cómo se verá.
 
 ## Criterios de aceptación
-- [ ] CA1 · Dado el catálogo, cuando un visitante lo abre, entonces ve los productos activos en
+- [x] CA1 · Dado el catálogo, cuando un visitante lo abre, entonces ve los productos activos en
   páginas de 24. Primero van los disponibles y al final los agotados, con el sello "Agotado". Cada
   renglón muestra imagen, nombre, nº de parte, compatibilidad (o "Universal") y precio, y enlaza a
   su ficha. Nunca se muestra la existencia exacta.
-- [ ] CA2 · Dada una moto elegida (marca, modelo y año), cuando el visitante filtra por ella,
+- [x] CA2 · Dada una moto elegida (marca, modelo y año), cuando el visitante filtra por ella,
   entonces ve solo los productos registrados como compatibles con esa moto en ese año, más los
   universales marcados como tales. Ve también un encabezado del tipo "Para tu Italika FT150 2020"
   y un enlace para quitar el filtro. Si ningún producto le queda, ve "Aún no tenemos piezas
   registradas para esta moto" y un enlace a WhatsApp. Funciona sin JavaScript, y la dirección
   resultante se puede compartir.
-- [ ] CA3 · Dada una búsqueda por texto, cuando el visitante escribe un nº de parte o un nombre,
+- [x] CA3 · Dada una búsqueda por texto, cuando el visitante escribe un nº de parte o un nombre,
   entonces encuentra los productos sin importar mayúsculas, acentos, guiones ni espacios: "bd
   ft150" encuentra BD-FT150 y "balero" encuentra "Baleró". Las coincidencias exactas de nº de parte
   van primero. Sin resultados, ve "No encontramos «<texto>»", con sugerencias para elegir su moto o
   escribir por WhatsApp. Una búsqueda vacía lleva al catálogo completo.
-- [ ] CA4 · Dada una categoría (p. ej. llantas) o una marca de moto (p. ej. Italika), cuando el
+- [x] CA4 · Dada una categoría (p. ej. llantas) o una marca de moto (p. ej. Italika), cuando el
   visitante abre su página, entonces ve sus productos con el mismo orden y formato que CA1, y un
   título propio ("Llantas para moto", "Refacciones para Italika"). Una categoría o marca que no
   existe responde con la página 404 propia.
-- [ ] CA5 · Dado un producto activo, cuando el visitante abre su ficha, entonces ve el nombre, el
+- [x] CA5 · Dado un producto activo, cuando el visitante abre su ficha, entonces ve el nombre, el
   nº de parte, la marca de la pieza, la categoría, el precio, la disponibilidad ("Disponible" o
   "Agotado"), la imagen, la descripción y la lista de motos compatibles con sus rangos de años (o
   "Universal"). También ve un enlace a WhatsApp con el mensaje "Hola, me interesa <nombre>
   (<nº de parte>)". Un producto inexistente o inactivo responde con la página 404 propia.
-- [ ] CA6 · Dado cualquier producto, cuando aparece en el listado o en su ficha, entonces muestra
+- [x] CA6 · Dado cualquier producto, cuando aparece en el listado o en su ficha, entonces muestra
   su imagen con un texto alternativo que la describe. Si el producto no tiene imagen propia,
   muestra el dibujo de su categoría. Las imágenes no mueven el contenido al cargar.
-- [ ] CA7 · Dado un precio, cuando se muestra en cualquier lugar del catálogo, entonces se lee en
+- [x] CA7 · Dado un precio, cuando se muestra en cualquier lugar del catálogo, entonces se lee en
   pesos mexicanos con separador de miles y dos decimales, exactamente igual al registrado: $1,234.50.
-- [ ] CA8 · Dadas las páginas del catálogo, de categoría, de marca y de ficha en producción con la
+- [x] CA8 · Dadas las páginas del catálogo, de categoría, de marca y de ficha en producción con la
   URL del sitio configurada, cuando las lee un buscador, entonces cada una tiene título y
   descripción únicos, canónica absoluta, un solo encabezado principal y vista previa al compartir.
   La ficha lleva datos estructurados de producto con precio en MXN, disponibilidad, marca y nº de
   parte, y su imagen al compartir repite la hoja de remisión con su sello e importe. Las
   direcciones con filtros, búsqueda o paginación no se indexan y su canónica apunta a la página
   base.
-- [ ] CA9 · Dado el sitio en producción con la URL configurada, cuando un buscador pide
+- [x] CA9 · Dado el sitio en producción con la URL configurada, cuando un buscador pide
   `robots.txt` y `sitemap.xml`, entonces `robots.txt` permite las rutas públicas, bloquea las
   privadas y la búsqueda, y enlaza el sitemap. El sitemap lista con direcciones absolutas la
   portada, el catálogo, cada categoría, cada marca y cada ficha de producto activo. Fuera de
   producción o sin URL configurada, `robots.txt` no permite indexar nada.
-- [ ] CA10 · Dado el entorno local cuando arranca con la base vacía, o el de staging cuando se
+- [x] CA10 · Dado el entorno local cuando arranca con la base vacía, o el de staging cuando se
   despliega, entonces el catálogo tiene los datos de prueba marcados como tales. Son al menos 6 categorías, las 6 marcas
   del brief con modelos y rangos de años, y 30 productos, que incluyen agotados, universales,
   productos sin imagen propia y precios de cuatro cifras. Todos tienen imágenes dibujadas para el
   proyecto. En producción esos datos nunca aparecen.
-- [ ] CA11 · (abuso) Dada una búsqueda o un filtro con comillas, comodines, fragmentos de SQL,
+- [x] CA11 · (abuso) Dada una búsqueda o un filtro con comillas, comodines, fragmentos de SQL,
   marcado HTML, más de 100 caracteres o parámetros repetidos, cuando se envía, entonces la
   respuesta es una página normal (sin resultados o con el texto recortado) o un error genérico.
   Nunca es un error interno ni ejecuta lo enviado, y el texto se muestra literal.
-- [ ] CA12 · (abuso) Dado un visitante que manipula las direcciones (página fuera de rango o
+- [x] CA12 · (abuso) Dado un visitante que manipula las direcciones (página fuera de rango o
   negativa, ficha de un producto inactivo, moto o categoría inexistentes, parámetros ajenos),
   cuando las abre, entonces nunca ve productos inactivos, costos, existencias exactas ni datos
   internos. Las páginas fuera de rango responden con la 404 propia.
-- [ ] CA13 · Dado que la base de datos no responde, cuando un visitante abre cualquier página del
+- [x] CA13 · Dado que la base de datos no responde, cuando un visitante abre cualquier página del
   catálogo, entonces ve una página "No pudimos cargar el catálogo" con el enlace a WhatsApp, sin
   detalles técnicos, con estado de servicio no disponible y sin indexar. El fallo queda en el log
   con su identificador de petición.
@@ -219,6 +219,9 @@ de 44 px (P20).
 | 2026-12-15 | contradicción | 001 CA12 responde toda ruta inexistente con el error común en JSON; el catálogo pide una página 404 propia | Fuera de `/api`, la 404 es la página HTML propia (con `noindex`); `/api/*` conserva el JSON común de 001 CA12. Esta spec extiende la 001 | usuario |
 | 2026-12-15 | implícita | 001 CA14 solo permite indexar la raíz | Se suman las rutas del catálogo, las categorías, las marcas y las fichas, como indexables en producción | `docs/seo.md` → Reglas del sitio |
 | 2026-12-15 | diseño | Filtro por moto sin JavaScript, compartido con la portada (002 CA2) | En dos pasos: se elige la marca y la página se recarga con solo sus modelos, y después sus años; con JavaScript se acota al instante | usuario (/analyze A8) |
+| 2026-12-16 | implícita | 002 CA3 pide que una búsqueda vacía desde la portada vuelva a ella con un aviso; aquí la búsqueda vacía lleva al catálogo | Excepción: con `origen=portada`, `/buscar` sin texto vuelve a `/?busqueda=vacia#buscar`; cualquier otro `origen` se ignora y lleva a `/catalogo` | `docs/specs/002-portada-tienda/spec.md` CA3 (/analyze A14, A17) |
+| 2026-12-16 | brecha | Imagen al compartir de las fichas de productos reales, que el build no dibuja (solo las de prueba) | La ficha usa su tarjeta solo si el producto es de prueba; los productos reales usan la del catálogo hasta que la spec del panel dibuje la suya | usuario (/review R4) |
+| 2026-12-16 | brecha | Moto sin piezas específicas pero con universales (CA2) | Se muestra el aviso "Aún no tenemos piezas registradas para esta moto" con WhatsApp y, debajo, los universales; el aviso solo, sin lista, si no hay ninguno | usuario (/review R5) |
 
 ## Notas para /plan
 - Primera spec con modelo de datos de negocio: productos, categorías, motos (marca, modelo y
@@ -241,3 +244,5 @@ de 44 px (P20).
 | 2026-12-13 | Aprobada | usuario |
 | 2026-12-15 | `extends: [001]` con la 404 en HTML fuera de `/api`; CA10 en staging al desplegar; "Lo que más se pide" queda en la 002; filtro en dos pasos sin JavaScript. Vuelve a `draft` | /analyze A1, A8, B1, M5; decisión del usuario |
 | 2026-12-15 | Aprobada de nuevo tras /analyze r1 | usuario |
+| 2026-12-16 | Implementada; fila de Decisiones de `origen=portada` (A14) | /implement |
+| 2026-12-16 | Vuelve a `approved`: /review r1 pide cambios (T053–T070); decisiones de R4 y R5 | /review |

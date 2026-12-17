@@ -7,7 +7,9 @@ import { requestLog } from './middleware/request-log'
 import { robots } from './middleware/robots'
 import { securityHeaders } from './middleware/security-headers'
 import { construccionPage } from './pages/construccion'
+import { catalogRoutes } from './routes/catalog'
 import { health } from './routes/health'
+import { seoFileRoutes } from './routes/seo-files'
 
 export type CreateAppOptions = {
   /** Solo pruebas: rutas extra que se registran después de las de la app (p. ej. una que lanza). */
@@ -27,6 +29,8 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   // Rutas públicas: cada una declarada en routes/public-routes.ts (P9).
   app.get('/', construccionPage)
   app.get('/api/health', health)
+  catalogRoutes(app)
+  seoFileRoutes(app)
 
   options.extraRoutes?.(app)
   app.all('/*', serveAssets)

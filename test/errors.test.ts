@@ -33,8 +33,24 @@ describe('errores comunes (CA12, TM5)', () => {
     }
   })
 
-  it('una ruta inexistente responde 404 con el formato común', async () => {
-    const res = await createApp().request(`${BASE}/no-existe`, {}, testEnv())
+  // Spec 003 (extiende 001 CA12, decisión del usuario): fuera de /api, la 404 es la página HTML propia.
+  it.each(['/no-existe', '/img/no-existe.svg', '/catalogo/x/y/z'])(
+    'una ruta inexistente fuera de /api (%s) responde la página 404 propia en HTML',
+    async (path) => {
+      const res = await createApp().request(`${BASE}${path}`, {}, testEnv())
+      expect(res.status).toBe(404)
+      expect(res.headers.get('Content-Type')).toMatch(/text\/html/)
+      expect(res.headers.get('X-Robots-Tag')).toBe('noindex')
+      const html = await res.text()
+      expect(html).toMatch(/<meta name="robots" content="noindex">/)
+      expect(html).toMatch(/<h1\b[^>]*>[^<]+<\/h1>/)
+      expect(html).toMatch(/<a\b[^>]*href="\/catalogo"[^>]*>Ver el catálogo<\/a>/)
+      for (const leak of ['not_found', 'request_id', 'Error:', ' at ']) expect(html).not.toContain(leak)
+    },
+  )
+
+  it('una ruta inexistente bajo /api responde 404 con el formato común en JSON', async () => {
+    const res = await createApp().request(`${BASE}/api/no-existe`, {}, testEnv())
     expect(res.status).toBe(404)
     const body = ErrorResponse.parse(await res.json())
     expect(body.error).toEqual({ code: 'not_found', message: 'No encontrado' })

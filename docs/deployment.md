@@ -63,12 +63,25 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 ## Migraciones de base de datos
 - `wrangler d1 migrations apply <db> --env <entorno>` **antes** de desplegar el código nuevo.
 - Patrón: expand → migrate → contract (compatibles con la versión anterior, P8).
+- `0002_catalogo.sql` (spec 003) solo crea tablas, índices y disparadores (expand): la versión
+  anterior del Worker no las usa.
+
+## Datos de prueba del catálogo (spec 003)
+- Local: `pnpm dev` los carga solo (`predev`: migraciones → `scripts/seed-catalog.ts` →
+  `scripts/og-images.ts --demo`). La carga no hace nada si la base ya tiene productos.
+- Staging: `node scripts/seed-catalog.ts --remote --env staging` tras las migraciones, y la build
+  con `CLOUDFLARE_ENV=staging` para que lleve las imágenes al compartir de esos productos.
+- Producción: **nunca**. El script se niega con `--env production` y con `--remote` sin
+  `--env staging`; la build de producción solo deja `og/catalogo.png` y el Worker excluye las
+  filas `is_demo` aunque existieran.
 
 ## Rollback
 1. `wrangler rollback` a la versión anterior del Worker (o `wrangler deploy` del tag anterior).
 2. Las migraciones son compatibles hacia atrás, así que no se revierten; si una no lo fuera, se
    restaura con D1 Time Travel (`wrangler d1 time-travel restore`) al momento previo.
 - Tiempo estimado: < 5 minutos.
+- Spec 003: revertir el Worker basta (las tablas del catálogo quedan sin uso y no estorban); los
+  datos de prueba de staging se quedan, porque los movimientos de inventario no se borran.
 
 
 ## Hotfix
@@ -86,14 +99,17 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 | `SESSION_SECRET` | ✓ | ✓ | ✓ | `.dev.vars` · `wrangler secret` |
 | `ENVIRONMENT` | `local` | `staging` | `production` | `wrangler.jsonc` `vars` (en uso, 001) |
 | `LOG_LEVEL` | `debug` | `info` | `info` | `wrangler.jsonc` `vars` (en uso, 001) |
-| `SITE_URL` | vacío | vacío | URL canónica del dominio | `wrangler.jsonc` `vars` (en uso, 001): sin ella, la raíz lleva `noindex` también en producción |
+| `SITE_URL` | vacío | vacío | URL canónica del dominio | `wrangler.jsonc` `vars` (en uso, 001): sin ella, todo lleva `noindex` también en producción y `robots.txt` responde `Disallow: /` (003) |
+| `CLOUDFLARE_ENV` | — | `staging` | — | variable del comando `pnpm build`: con `staging`, la build lleva las imágenes al compartir de los datos de prueba (003) |
 | `MAIL_API_KEY` | ✓ | ✓ | ✓ | TODO(init): según el proveedor elegido |
 
 (Solo nombres. Nunca valores.)
 
 ## Verificación post-deploy
 - Health check: `GET /api/health` → 200 con versión.
-- Smoke tests: landing y catálogo responden con HTML; login; carrito; pago sandbox (solo staging).
+- Smoke tests: landing y catálogo responden con HTML; `GET /sitemap.xml` con URL absolutas
+  (producción con `SITE_URL`) y `GET` del `og:image` de una ficha → 200 (staging); login; carrito;
+  pago sandbox (solo staging).
 - Logs: Workers Logs / `wrangler tail` · Métricas: panel de Cloudflare · Alertas: TODO (ver [observability.md](observability.md)).
 - Trazabilidad: busca por `request_id` una petición de los smoke tests y confirma que sus logs
   y eventos de auditoría llegan al destino esperado.

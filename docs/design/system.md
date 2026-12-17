@@ -6,7 +6,7 @@ html: docs/design/system.html
 canvas: null
 widths: [390, 1440]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-15
 ---
 
 # Sistema de diseño de Refaccionaria
@@ -107,6 +107,30 @@ venta de mostrador, ticket impreso y tarjeta para compartir.
 ### Sello
 Texto en `--color-primary` con borde de 2 px. Variante "pagado": girado −4°, solo para estados
 confirmados. Nunca es el único indicador: siempre lleva texto.
+
+### Migas
+Ruta en catálogo, ficha y búsqueda: `--text-small` en `--color-text-muted`, separadas por "/" en
+`--color-border`. Cada enlace mide al menos `--touch-min` de alto y de ancho. La última miga es
+texto con `aria-current="page"` (spec 003).
+
+### Lámina de producto
+Cuadrado sobre `--color-surface` con borde `--color-rule` y `--radius-sm`. Dibujo de línea en
+`--color-text`, relleno `--color-rule` y acento `--color-primary`. 80 px en el renglón, 88 px desde
+900 px y grande en la ficha. Es el mismo marco para las fotos reales que suba el panel (spec 003).
+
+### Sello · variantes del catálogo
+- **Universal:** borde discontinuo de 2 px en `--color-primary` ("Universal: revisa la medida").
+- **Agotado:** `--color-danger`, girado −2°.
+- **Disponible:** `--color-success` (ficha).
+Siempre con texto; nunca solo el color (spec 003).
+
+### Encabezado de lista
+"Pieza y compatibilidad / Importe" sobre doble filete (`3px double --color-text`), en
+`--text-small` y `--color-text-muted`. Oculto en celular; visible desde 900 px (spec 003).
+
+### Retícula del catálogo
+Por debajo de 1200 px, la hoja "Tu moto" va debajo de la lista y el resumen muestra el enlace
+"Cambiar moto". Desde 1200 px, la hoja va a la derecha, de 320 px, fija al desplazar (spec 003).
 
 ### Índice de catálogo
 Enlaces con línea de puntos hasta la flecha, en 2 columnas; cada enlace ≥ `--touch-min`.
@@ -226,3 +250,4 @@ sistema; peso ≤ 300 kB.
 | 2026-12-03 | diseño | Tipografía | Atkinson Hyperlegible Next + Mono frente a Overpass + Overpass Mono y Public Sans, por la legibilidad de códigos | /design-spec |
 | 2026-12-03 | implícita | Contraste y toque | 4.5:1 y 44 px | docs/constitution.md (P20) |
 | 2026-12-03 | supuesto | Observaciones del evaluador no bloqueantes | Año en su propio renglón entre 900 y 1100 px; mismo intervalo entre secciones; renglones de catálogo en columnas con encabezado discreto a ≥ 1200 px. Se aplican en la spec de la portada | /design-spec · acta-sistema.md |
+| 2026-12-15 | diseño | Componentes del catálogo (acta 003, c3) | Migas, lámina de producto, sellos universal, agotado y disponible, encabezado de lista desde 900 px y retícula del catálogo; sin tokens nuevos | docs/specs/003-catalogo-productos/design.md |

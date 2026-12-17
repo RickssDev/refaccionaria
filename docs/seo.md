@@ -37,18 +37,23 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
   landing; `Product` + `Offer` (precio en MXN, disponibilidad, marca, SKU/nº de parte) en cada
   ficha (decisión del usuario, 2026-12-03).
 - Presupuesto: rutas indexables usables sin JavaScript; JS por ruta pública ≤ 100 KB gzip
-  (TODO(init): confirmar en la spec del catálogo) · Lighthouse SEO ≥ 90.
+  (confirmado por la spec 003: el catálogo carga solo `/js/filtro-moto.js`, ~1 KB, y funciona sin
+  él) · Lighthouse SEO ≥ 90 (`test-node/lighthouse.test.ts`).
 
 ## Inventario de rutas
 | Ruta | Indexable | Título | Descripción | Canónica | `h1` | Open Graph | Datos estructurados | Evidencia |
 |---|---|---|---|---|---|---|---|---|
 | `/` | sí, solo en producción con `SITE_URL`; si no, `noindex` | ✅ "Refaccionaria · Sitio en construcción" | ✅ propia | ✅ absoluta solo con `SITE_URL` | ✅ uno | ❌ (SE2) | ➖ `AutoRepair` llega con la portada | `test/robots.test.ts`, `test/construccion-page.test.ts`; respuesta de `pnpm dev` (2026-12-09) |
-| `/catalogo` | sí | no determinado | no determinado | no determinado | no determinado | no determinado | ➖ | sin build |
-| `/catalogo/[categoria]` | sí | no determinado | no determinado | no determinado | no determinado | no determinado | ➖ | sin build |
-| `/catalogo/marca/[marca]` | sí | no determinado | no determinado | no determinado | no determinado | no determinado | ➖ | sin build |
-| `/producto/[slug]` | sí | no determinado | no determinado | no determinado | no determinado | no determinado | no determinado | sin build |
+| `/catalogo` | sí, en producción y sin parámetros | ✅ "Catálogo de refacciones para moto · Refaccionaria" | ✅ propia | ✅ `SITE_URL/catalogo` | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts`, `test-node/lighthouse.test.ts` (SEO ≥ 90) |
+| `/catalogo?marca=…&modelo=…&anio=…`, `?pagina=N` | no (`noindex`) | ✅ propio | ✅ propia | ✅ a la base (`/catalogo`, o su categoría o marca) | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts` |
+| `/catalogo/[categoria]` | sí | ✅ "<Título> · Refaccionaria" | ✅ propia | ✅ absoluta | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts` |
+| `/catalogo/marca/[marca]` | sí | ✅ "Refacciones para <Marca> · Refaccionaria" | ✅ propia | ✅ absoluta | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts` |
+| `/producto/[slug]` | sí | ✅ "<Nombre> <nº de parte> · Refaccionaria" | ✅ propia con precio | ✅ absoluta | ✅ uno | ✅ imagen por producto | ✅ `Product` + `Offer` | `test/catalog-seo.test.ts`, `test/catalog-abuse.test.ts`, `test-node/lighthouse.test.ts` |
 | `/aviso-de-privacidad` | sí | no determinado | no determinado | no determinado | no determinado | no determinado | ➖ | sin build |
-| `/buscar?q=` | no (búsqueda interna) | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | sin build |
+| `/buscar?q=` | no (búsqueda interna, `noindex`; `Disallow` en `robots.txt`) | ✅ "Resultados para «…» · Refaccionaria" | ✅ propia | ✅ `SITE_URL/catalogo` | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts`, `test/catalog-search.test.ts` |
+| `/robots.txt` | archivo | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | `test/seo-files.test.ts`: en producción con `SITE_URL` permite lo público, bloquea `/api/` y `/buscar` y enlaza el sitemap; si no, `Disallow: /` |
+| `/sitemap.xml` | archivo | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | `test/seo-files.test.ts`: portada, catálogo, categorías, marcas y fichas activas; 503 en texto plano si D1 falla (`test/catalog-unavailable.test.ts`) |
+| 404 propia (fuera de `/api`) | no (`noindex`) | ✅ | ✅ | ➖ | ✅ uno | ➖ | ➖ | `test/errors.test.ts`, `test/catalog-abuse.test.ts` |
 | `/carrito`, `/checkout` | no (privada) | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | sin build |
 | `/cuenta/*`, `/admin/*`, `/empleado/*`, `/login` | no (tras inicio de sesión) | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | sin build |
 
@@ -72,8 +77,8 @@ Correcciones:
 Evidencia: `GET /robots.txt` y `GET /sitemap.xml` responden 404 (con `noindex`). La spec 001 los
 deja fuera de alcance; dependen del dominio.
 Correcciones:
-- SE3.a `robots.txt` generado por el Worker desde `SITE_URL` → objetivo 2 (catálogo) — estado: pendiente
-- SE3.b `sitemap.xml` con las rutas indexables y los productos activos → objetivo 2 (catálogo) — estado: pendiente
+- SE3.a `robots.txt` generado por el Worker desde `SITE_URL` → objetivo 2 (catálogo) — estado: implementada en la spec 003, pendiente de `/seo verify` en producción
+- SE3.b `sitemap.xml` con las rutas indexables y los productos activos → objetivo 2 (catálogo) — estado: implementada en la spec 003, pendiente de `/seo verify` en producción
 
 ## Brechas por confirmar
 - URL canónica, `robots.txt` y `sitemap.xml` absolutos — depende de: dominio del cliente — cómo confirmarla: fijar `seo.site_url` y ejecutar `/seo audit` sobre la build.
@@ -94,9 +99,13 @@ Correcciones:
 - Alta en Google Search Console y envío del sitemap al salir a producción.
 - Perfil de Google Business del taller (coherente con los datos de `AutoRepair`).
 - Logo definitivo para íconos e imagen al compartir.
+- Imagen al compartir de los productos reales: hoy solo se dibujan las de los datos de prueba
+  (`scripts/og-images.ts`); el panel de admin deberá generarla al dar de alta un producto, o la
+  ficha apuntará a una imagen que no existe (spec 003).
 
 ## Historial
 | Fecha | Cambio | Origen |
 |---|---|---|
+| 2026-12-16 | Inventario del catálogo, la ficha, `/buscar`, `robots.txt` y `sitemap.xml`; SE3.a y SE3.b implementadas; presupuesto de JS confirmado | spec 003, T050 |
 | 2026-12-09 | Inventario de `/` y brechas SE1–SE3 | review 001 (R25), T074 |
 | 2026-12-03 | Documento creado | /init |
