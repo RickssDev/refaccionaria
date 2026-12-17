@@ -139,11 +139,50 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: verificación manual OK 2026-12-16 (usuario)
 - [x] T052 Crear el módulo de datos del negocio con el número de WhatsApp de prueba (rotulado) y `whatsappUrl(mensaje)` — `src/shared/config/negocio.ts` — hecho cuando: `pnpm typecheck` pasa y `whatsappUrl('Hola, me interesa Balatas delanteras (BD-FT150)')` devuelve el `href` que esperan T015, T016 y T020 — cubre: CA2, CA3, CA5, CA13 — depende: T015
   - nota: A18 — el `href` coincide con el de T015, T016 y T020 (`https://wa.me/525500000000?text=…`), comprobado con `node`; el número se rotula DE PRUEBA en el módulo
+## Correcciones de /review r1
+Tests primero (P2): cada corrección de comportamiento depende de su tarea de test, que falla hoy.
+
+- [ ] T053 Añadir a la prueba de páginas que el nombre accesible del enlace "Ver pieza →" de cada renglón contiene su texto visible ("Ver pieza") y el nombre del producto — `test/catalog-pages.test.ts` — hecho cuando: el caso falla hoy (el `aria-label` es "Ver <nombre>") por esa aserción — cubre: CA1
+  - nota: añadida por /review: R1
+- [ ] T054 Corregir el enlace "Ver pieza →" para que su nombre accesible empiece con el texto visible (`aria-label="Ver pieza: <nombre>"`, flecha con `aria-hidden`) y corregir la misma indicación del acta — `src/server/pages/parts/renglon.tsx`, `docs/specs/003-catalogo-productos/design.md` — hecho cuando: T053 pasa y Lighthouse (T023) sigue en Accesibilidad 100 · verificación manual: con lector de pantalla, el enlace se anuncia "Ver pieza: <nombre>" — cubre: CA1 — depende: T053
+  - nota: añadida por /review: R1
+- [ ] T055 Registrar en el sistema de diseño las medidas propias del catálogo que hoy declara `catalogo.css` (barra y lema, renglón, importe, precio, botón grande, interlineados, lámina, filtro, dibujo, filetes, foco, dentado y los literales de subrayado, `letter-spacing`, gradiente del dentado, `opacity` y desplazamiento), cada una como token con su uso y una fila en Decisiones (fuente `/review R2`) — `docs/design/system.md`, `docs/design/system.html`, `public/styles/tokens.css` — hecho cuando: cada propiedad personalizada del `:root` de `catalogo.css` y cada literal de R2 tiene su token en `tokens.css` y su fila en `system.md`, y `test-node/tokens.test.ts` y `test-node/contrast.test.ts` pasan — cubre: CA1, CA5, CA6
+  - nota: añadida por /review: R2
+- [ ] T056 Añadir al lint de estilos una regla que falle si una hoja distinta de `tokens.css` declara propiedades personalizadas, con su fixture y su caso en la prueba de reglas — `.stylelintrc.json`, `test-node/fixtures/lint/custom-property.css`, `test-node/lint-rules.test.ts` — hecho cuando: el caso nuevo de `lint-rules.test.ts` pasa (el fixture falla con la regla) y `pnpm lint` falla hoy sobre `public/styles/catalogo.css` por esa regla — cubre: CA1, CA5, CA6 — depende: T055
+  - nota: añadida por /review: R2
+- [ ] T057 Dejar `catalogo.css` sin bloque `:root` propio ni literales, usando los tokens de T055, y poner "Elige tu moto" de sin resultados (`.vacio .moto`) en dos columnas entre 900 y 1199 px, con Año en su renglón — `public/styles/catalogo.css` — hecho cuando: `pnpm lint` pasa con la regla de T056, `evaluate.mjs` pasa con los cuatro `design/criterios-*.json` sobre la build servida en local y la captura de sin resultados a 900 px muestra completos los textos de Marca y Modelo · verificación manual: catálogo, ficha, resultados y sin resultados a 390, 900 y 1440 px contra `design/candidatos/c3-*.html` — cubre: CA1, CA2, CA3, CA5, CA6 — depende: T055, T056
+  - nota: añadida por /review: R2, R11
+- [ ] T058 Añadir a las pruebas del filtro por moto: (a) `?marca=bajaj&modelo=pulsar-ns200&anio=2020&pagina=99`, y una moto de modelo o año incoherente con `pagina=2`, responden la 404 propia; (b) una moto sin piezas específicas muestra "Aún no tenemos piezas registradas para esta moto", WhatsApp y debajo los universales visibles (renglones con "Universal"); (c) `?marca=honda&modelo=ft150&anio=2020` (modelo de otra marca) se muestra como el paso de la marca: sin `h1` "Para tu Honda FT150", con los modelos de Honda y modelo y año sin elegir; corregir el caso de `catalog-pages.test.ts` que daba por bueno el estado incoherente — `test/catalog-pages.test.ts`, `test/catalog-abuse.test.ts` — hecho cuando: los tres casos fallan hoy por sus aserciones — cubre: CA2, CA12 — TM7
+  - nota: añadida por /review: R3, R5, R6
+- [ ] T059 Corregir el filtro por moto: con `pagina > 1` y sin renglones, 404 propia; con piezas específicas en cero, el aviso con WhatsApp y el listado paginado de universales; modelo que no es de la marca → paso intermedio de la marca — `src/server/routes/catalog.tsx`, `src/server/pages/catalogo.tsx`, `src/server/catalog/repository.ts` — hecho cuando: T058 pasa y las pruebas de `test/catalog-*.test.ts` siguen en verde — cubre: CA2, CA12 — TM7 — depende: T058
+  - nota: añadida por /review: R3, R5, R6
+- [ ] T060 Añadir a la prueba de SEO que, en producción, la ficha de un producto real lleva `og:image` absoluta a `/og/catalogo.png` y la de un producto de prueba en local, a `/og/productos/<slug>.png` — `test/catalog-seo.test.ts` — hecho cuando: el caso de producción falla hoy (apunta a la tarjeta del producto) — cubre: CA8
+  - nota: añadida por /review: R4
+- [ ] T061 Usar la tarjeta del producto como imagen al compartir solo si el producto es de prueba (el build solo dibuja esas); en otro caso, `/og/catalogo.png` — `src/server/routes/catalog.tsx`, `src/server/catalog/repository.ts`, `src/shared/schemas/catalog.ts` — hecho cuando: T060 pasa y `test/catalog-seo.test.ts` sigue en verde — cubre: CA8 — depende: T060
+  - nota: añadida por /review: R4
+- [ ] T062 Endurecer la prueba del orden de búsqueda con una pieza del fixture cuyo nombre ordene antes y cuyo nº de parte contenga el texto sin ser exacto, y comprobar exacta → prefijo → resto — `test/helpers/catalog-fixture.ts`, `test/catalog-search.test.ts`, `test/catalog-repository.test.ts` — hecho cuando: las pruebas pasan y fallan si se quita del repositorio el orden por coincidencia exacta (comprobado rompiéndolo, con nota) — cubre: CA3
+  - nota: añadida por /review: R7
+- [ ] T063 Endurecer la prueba de "sin costos ni existencias": buscar en el HTML del listado y de la ficha el costo (`formatMxn(costCents)`) y la existencia exacta de los productos que la página muestra — `test/catalog-abuse.test.ts`, `test/catalog-pages.test.ts` — hecho cuando: las pruebas pasan y fallan si la ficha pinta el costo o la existencia (comprobado rompiéndolo, con nota) — cubre: CA1, CA12 — TM3 — depende: T058
+  - nota: añadida por /review: R8
+- [ ] T064 Acotar la prueba de la ficha a la lista "Motos en las que entra" (sus tres compatibilidades con años) y al dato "Tipo" — `test/catalog-pages.test.ts` — hecho cuando: la prueba pasa y falla si se quita la lista o el dato "Tipo" de la ficha (comprobado rompiéndolo, con nota) — cubre: CA5 — depende: T063
+  - nota: añadida por /review: R9
+- [ ] T065 Crear la prueba HTTP de visibilidad de los datos de prueba: en producción, sin marcar productos como reales, el sitemap, `/catalogo` y `/buscar` solo traen productos reales y la ficha de uno de prueba da la 404 propia; con `ENVIRONMENT` vacío o desconocido tampoco aparecen — `test/catalog-demo.test.ts` — hecho cuando: los casos de `ENVIRONMENT` vacío o desconocido fallan hoy por sus aserciones — cubre: CA10 — TM6
+  - nota: añadida por /review: R10
+- [ ] T066 Mostrar los datos de prueba solo con `ENVIRONMENT` `local` o `staging` — `src/server/pages/layout.tsx` — hecho cuando: T065 pasa y `test/catalog-*.test.ts` sigue en verde — cubre: CA10 — TM6 — depende: T065
+  - nota: añadida por /review: R10
+- [ ] T067 Añadir a la prueba de SEO que ninguna página lleva etiquetas `twitter:*` (exclusión de `docs/seo.md`) — `test/catalog-seo.test.ts` — hecho cuando: el caso falla hoy por `twitter:card` — cubre: CA8 — depende: T060
+  - nota: añadida por /review: R12
+- [ ] T068 Quitar `twitter:card` del layout — `src/server/pages/layout.tsx` — hecho cuando: T067 pasa — cubre: CA8 — depende: T066, T067
+  - nota: añadida por /review: R12
+- [ ] T069 Llevar `Category`, `CategoryCount`, `Brand` y `Model` a esquemas zod de `src/shared/schemas/catalog.ts` (`Model` derivado de `MotoOption`) e importarlos desde el repositorio, que los reexporta para las páginas — `src/shared/schemas/catalog.ts`, `src/server/catalog/repository.ts`, `test/catalog-schema.test.ts` — hecho cuando: `repository.ts` no declara esos tipos, `pnpm typecheck` pasa y `catalog-schema.test.ts` valida una categoría con conteo y un modelo con años — cubre: CA2, CA4 — depende: T061
+  - nota: añadida por /review: R13
+- [ ] T070 Añadir a la prueba de rendimiento comprobaciones deterministas: el plan de consulta (`EXPLAIN QUERY PLAN`) del listado, el filtro por moto y la búsqueda usa índices y no recorre `products` entera; el p95 se conserva como medida del RNF e informa el valor en el mensaje — `test/catalog-performance.test.ts` — hecho cuando: la prueba pasa dos veces y falla si se quita un índice usado por el listado (comprobado rompiéndolo, con nota) — cubre: CA1, CA2, CA3 — TM4
+  - nota: añadida por /review: R30
 ## Integración y documentación
 - [x] T050 Actualizar el inventario de rutas del catálogo, la ficha, `/buscar`, `robots.txt` y `sitemap.xml`; dejar SE3.a y SE3.b como implementadas, pendientes de `/seo verify` en producción; y cerrar el TODO de JS por ruta (≤ 100 KB, confirmado por X1) — `docs/seo.md` — hecho cuando: cada ruta del plan → Descubribilidad tiene su fila con la prueba que la cubre — cubre: CA8, CA9 — depende: T049
 - [x] T090 Actualizar `docs/architecture.md` si cambió la estructura: módulo Catálogo, páginas con JSX de Hono (ADR 0005), Dominio y configuración del negocio en uso, entidades del catálogo en uso (Producto sin "código" ni "medidas", como el esquema), herramientas `seed-catalog` y `og-images`
 - [x] T091 Actualizar `docs/deployment.md` y `docs/observability.md` si cambiaron variables, entornos, pasos de deploy, logs, eventos de auditoría o métricas: carga de datos de prueba solo en staging, rollback del plan, log `catalog.unavailable`
-- [x] T092 Marcar spec como `implemented`
+- [ ] T092 Marcar spec como `implemented`
   - nota: A14 — fila de Decisiones de la excepción `origen=portada` (002 CA3) añadida a la spec
 
 ## Despliegue (lo ejecuta `/release`)
@@ -156,59 +195,60 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 ## Cobertura
 | Criterio | Tarea(s) de test | Tarea(s) de implementación |
 |---|---|---|
-| CA1 | T014, T015 | T037, T039, T041, T042, T043 |
-| CA2 | T014, T015 | T037, T041, T042, T043, T048, T052 |
-| CA3 | T011, T014, T016 | T031, T037, T045, T052 |
-| CA4 | T015, T021 | T040, T042, T043 |
-| CA5 | T015, T021 | T039, T040, T044, T052 |
-| CA6 | T015, T025 | T033, T041, T043, T044 |
+| CA1 | T014, T015, T053, T063 | T037, T039, T041, T042, T043, T054, T057 |
+| CA2 | T014, T015, T058 | T037, T041, T042, T043, T048, T052, T057, T059, T069 |
+| CA3 | T011, T014, T016, T062 | T031, T037, T045, T052, T057, T070 |
+| CA4 | T015, T021 | T040, T042, T043, T069 |
+| CA5 | T015, T021, T064 | T039, T040, T044, T052, T054, T057 |
+| CA6 | T015, T025 | T033, T041, T043, T044, T057 |
 | CA7 | T010, T015 | T030, T041, T043, T044 |
-| CA8 | T017, T024, T025 | T036, T038, T044, T050, T051 |
+| CA8 | T017, T024, T025, T060, T067 | T036, T038, T044, T050, T051, T061, T068 |
 | CA9 | T018 | T047, T050 |
-| CA10 | T013, T014 | T033, T034, T035, T037 |
+| CA10 | T013, T014, T065 | T033, T034, T035, T037, T066 |
 | CA11 | T012, T019 | T032, T045 |
-| CA12 | T012, T019, T021 | T032, T040, T043, T044 |
+| CA12 | T012, T019, T021, T058, T063 | T032, T040, T043, T044, T059 |
 | CA13 | T020 | T046, T052 |
 
 | Amenaza (TM#) | Tarea(s) de control | Tarea(s) de test |
 |---|---|---|
 | TM1 | T032, T037, T043, T045 | T012, T019 |
 | TM2 | T038, T044, T045 | T019 |
-| TM3 | T037, T043, T044 | T014, T019 |
-| TM4 | T043 | T019, T022 |
+| TM3 | T037, T043, T044 | T014, T019, T063 |
+| TM4 | T043 | T019, T022, T070 |
 | TM5 | T046 | T020 |
-| TM6 | T035, T037 | T013, T014 |
-| TM7 | T032, T036, T043 | T012, T017, T019 |
+| TM6 | T035, T037, T066 | T013, T014, T065 |
+| TM7 | T032, T036, T043, T059 | T012, T017, T019, T058 |
 | TM8 | T047 | T018 |
 | TM9 | T003 | T002 |
 
 | Cambio del plan (módulo) | Tarea(s) |
 |---|---|
-| `docs/design/system.md`, `system.html` | T001 |
+| `docs/design/system.md`, `system.html` | T001, T055 |
 | `migrations/0002_catalogo.sql` | T006, T007 |
-| `src/shared/schemas/catalog.ts` | T032 |
+| `src/shared/schemas/catalog.ts` | T032, T061, T069 |
 | `src/shared/config/negocio.ts` | T052 |
 | `src/shared/domain/normalize.ts` | T031 |
 | `src/shared/domain/money.ts` | T030 |
-| `src/server/catalog/repository.ts` | T037 |
-| `src/server/pages/` | T038, T040, T041, T042, T044, T045, T046, T048 |
-| `src/server/routes/catalog.ts` | T043, T044, T045, T046 |
+| `src/server/catalog/repository.ts` | T037, T059, T061, T069 |
+| `src/server/pages/` | T038, T040, T041, T042, T044, T045, T046, T048, T054, T059, T066, T068 |
+| `src/server/routes/catalog.ts` | T043, T044, T045, T046, T059, T061 |
 | `src/server/routes/seo-files.ts` | T047 |
 | `src/server/routes/public-routes.ts` | T043, T044, T045, T047 |
 | `src/server/middleware/robots.ts` | T036 |
 | `src/server/errors.ts`, `src/server/assets.ts` | T040 |
 | `src/server/app.ts` | T043, T047 |
 | `tsconfig.worker.json`, `eslint.config.js` | T005 |
-| `public/styles/catalogo.css` | T039, T049 |
-| `public/fonts/`, `public/styles/tokens.css` | T004 |
+| `public/styles/catalogo.css` | T039, T049, T057 |
+| `public/fonts/`, `public/styles/tokens.css` | T004, T055 |
 | `public/img/categorias/`, `public/img/productos/` | T033 |
 | `public/js/filtro-moto.js` | T048 |
 | `scripts/seed-catalog.ts`, `scripts/seed/catalogo-demo.ts` | T034, T035 |
 | `scripts/og-images.ts` | T051 |
 | `package.json` | T003, T035, T051 |
 | `.gitignore` | T008 |
+| `.stylelintrc.json` | T056 |
 | `scripts/check-deps.mjs`, `test-node/deps.test.ts` | T002, T003 |
-| `test/`, `test-node/` | T006, T010–T025 |
+| `test/`, `test-node/` | T006, T010–T025, T053, T056, T058, T060, T062–T065, T067, T069, T070 |
 | `docs/seo.md` | T050 |
 
 | Requisito no funcional | Tarea(s) de test o verificación manual (T095) |
@@ -216,6 +256,6 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 | WCAG 2.2 AA con teclado en filtro y paginación | T023 (Accesibilidad 100 en todas las pantallas) · verificación manual en T048 |
 | Usable sin JavaScript | T015 |
 | Lighthouse SEO ≥ 90 y Accesibilidad 100 | T023, T049 |
-| p95 < 500 ms con 2,000 productos | T022, T049 |
+| p95 < 500 ms con 2,000 productos | T022, T049, T070 |
 | Sin recursos de terceros (P17) | T015 |
 | Descubribilidad | T017, T018 |

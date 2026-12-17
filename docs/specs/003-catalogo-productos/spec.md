@@ -1,7 +1,7 @@
 ---
 id: 003
 slug: catalogo-productos
-status: implemented
+status: approved
 created: 2026-12-13
 extends: [001]
 ---
@@ -220,6 +220,8 @@ de 44 px (P20).
 | 2026-12-15 | implícita | 001 CA14 solo permite indexar la raíz | Se suman las rutas del catálogo, las categorías, las marcas y las fichas, como indexables en producción | `docs/seo.md` → Reglas del sitio |
 | 2026-12-15 | diseño | Filtro por moto sin JavaScript, compartido con la portada (002 CA2) | En dos pasos: se elige la marca y la página se recarga con solo sus modelos, y después sus años; con JavaScript se acota al instante | usuario (/analyze A8) |
 | 2026-12-16 | implícita | 002 CA3 pide que una búsqueda vacía desde la portada vuelva a ella con un aviso; aquí la búsqueda vacía lleva al catálogo | Excepción: con `origen=portada`, `/buscar` sin texto vuelve a `/?busqueda=vacia#buscar`; cualquier otro `origen` se ignora y lleva a `/catalogo` | `docs/specs/002-portada-tienda/spec.md` CA3 (/analyze A14, A17) |
+| 2026-12-16 | brecha | Imagen al compartir de las fichas de productos reales, que el build no dibuja (solo las de prueba) | La ficha usa su tarjeta solo si el producto es de prueba; los productos reales usan la del catálogo hasta que la spec del panel dibuje la suya | usuario (/review R4) |
+| 2026-12-16 | brecha | Moto sin piezas específicas pero con universales (CA2) | Se muestra el aviso "Aún no tenemos piezas registradas para esta moto" con WhatsApp y, debajo, los universales; el aviso solo, sin lista, si no hay ninguno | usuario (/review R5) |
 
 ## Notas para /plan
 - Primera spec con modelo de datos de negocio: productos, categorías, motos (marca, modelo y
@@ -243,3 +245,4 @@ de 44 px (P20).
 | 2026-12-15 | `extends: [001]` con la 404 en HTML fuera de `/api`; CA10 en staging al desplegar; "Lo que más se pide" queda en la 002; filtro en dos pasos sin JavaScript. Vuelve a `draft` | /analyze A1, A8, B1, M5; decisión del usuario |
 | 2026-12-15 | Aprobada de nuevo tras /analyze r1 | usuario |
 | 2026-12-16 | Implementada; fila de Decisiones de `origen=portada` (A14) | /implement |
+| 2026-12-16 | Vuelve a `approved`: /review r1 pide cambios (T053–T070); decisiones de R4 y R5 | /review |
