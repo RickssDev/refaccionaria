@@ -8,13 +8,14 @@
   },
   "packageManager": "pnpm@12.9.1",
   "scripts": {
-    "predev": "wrangler d1 migrations apply DB --local",
+    "predev": "wrangler d1 migrations apply DB --local && node scripts/seed-catalog.ts && node scripts/og-images.ts --demo",
     "dev": "vite dev",
     "build": "vite build",
     "test": "vitest run && vitest run --config vitest.node.config.ts",
     "lint": "node scripts/check-deps.mjs && eslint . && stylelint \"**/*.css\" --allow-empty-input",
     "typecheck": "wrangler types && tsc -b",
-    "security": "node scripts/security.mjs"
+    "security": "node scripts/security.mjs",
+    "prebuild": "node scripts/og-images.ts"
   },
   "dependencies": {
     "hono": "4.13.23",

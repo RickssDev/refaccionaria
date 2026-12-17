@@ -37,6 +37,10 @@ cubierta. Logs y correlación están **en uso** desde la spec 001; el resto sigu
 - Log por petición (`request-log.ts`): `request.completed` con método, ruta **sin query string**
   (puede llevar datos personales), estado y duración. Los errores no controlados dejan un log
   `error` saneado y la respuesta `{ error: { code, message } }` con `request_id`, sin trazas.
+- Catálogo no disponible (spec 003): si D1 falla en una página del catálogo o en `/sitemap.xml`,
+  `catalog.unavailable` de nivel `error` con `request_id` y `context: { route, error_name }` (la
+  ruta registrada, p. ej. `/buscar`), nunca el mensaje del error, la consulta ni el texto buscado.
+  La página responde 503 con WhatsApp. Prueba: `test/catalog-unavailable.test.ts`.
 
 ## Correlación
 - Identificador por petición: cabecera `X-Request-Id`; se acepta del cliente si es un UUID válido
