@@ -26,6 +26,7 @@ registros acordada y dominio definido.
 - Facturación electrónica (CFDI): no se pidió; confirmar con el cliente.
 - Observaciones del evaluador de diseño para la spec de la portada (`docs/design/acta-sistema.md`).
 - Fuentes del sistema (Atkinson Hyperlegible) sin `@font-face` autoalojado: hoy la página cae a `system-ui`; llegan con la spec de la portada (review 001/R25).
+- **003/T057** → en la hoja lateral del catálogo a 1440 px se corta un modelo largo ya elegido ("Pulsar NS200"); aceptado por el usuario el 2026-12-21.
 
 ### Deuda aceptada en la review de 001 (v0.1.0)
 - **001/R5** → el SQL armado en una variable intermedia lo detecta semgrep (`pnpm security`, job `security`), no `pnpm lint`.

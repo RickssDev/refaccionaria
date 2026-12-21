@@ -1,7 +1,7 @@
 ---
 id: 003
 slug: catalogo-productos
-status: approved
+status: implemented
 created: 2026-12-13
 extends: [001]
 ---
