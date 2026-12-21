@@ -1,7 +1,8 @@
 ---
 id: 003
 slug: catalogo-productos
-status: implemented
+status: released
+released: v0.2.0 (2026-12-21)
 created: 2026-12-13
 extends: [001]
 ---
@@ -246,3 +247,5 @@ de 44 px (P20).
 | 2026-12-15 | Aprobada de nuevo tras /analyze r1 | usuario |
 | 2026-12-16 | Implementada; fila de Decisiones de `origen=portada` (A14) | /implement |
 | 2026-12-16 | Vuelve a `approved`: /review r1 pide cambios (T053–T070); decisiones de R4 y R5 | /review |
+| 2026-12-21 | Implementada de nuevo y /review r2 aprobada | /implement, /review |
+| 2026-12-21 | Liberada en v0.2.0, sin despliegue | /release |

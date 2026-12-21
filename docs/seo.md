@@ -77,8 +77,8 @@ Correcciones:
 Evidencia: `GET /robots.txt` y `GET /sitemap.xml` responden 404 (con `noindex`). La spec 001 los
 deja fuera de alcance; dependen del dominio.
 Correcciones:
-- SE3.a `robots.txt` generado por el Worker desde `SITE_URL` → objetivo 2 (catálogo) — estado: implementada en la spec 003, pendiente de `/seo verify` en producción
-- SE3.b `sitemap.xml` con las rutas indexables y los productos activos → objetivo 2 (catálogo) — estado: implementada en la spec 003, pendiente de `/seo verify` en producción
+- SE3.a `robots.txt` generado por el Worker desde `SITE_URL` → objetivo 2 (catálogo) — estado: implementada (v0.2.0), pendiente de `/seo verify` en producción
+- SE3.b `sitemap.xml` con las rutas indexables y los productos activos → objetivo 2 (catálogo) — estado: implementada (v0.2.0), pendiente de `/seo verify` en producción
 
 ## Brechas por confirmar
 - URL canónica, `robots.txt` y `sitemap.xml` absolutos — depende de: dominio del cliente — cómo confirmarla: fijar `seo.site_url` y ejecutar `/seo audit` sobre la build.

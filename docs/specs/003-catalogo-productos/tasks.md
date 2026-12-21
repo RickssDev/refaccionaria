@@ -204,11 +204,15 @@ Tests primero (P2): cada corrección de comportamiento depende de su tarea de te
   - nota: A14 — fila de Decisiones de la excepción `origen=portada` (002 CA3) añadida a la spec
 
 ## Despliegue (lo ejecuta `/release`)
-- [ ] T095 Desplegar a staging y verificar criterios de aceptación
-  - Sin despliegue configurado (`deploy.strategy: none`); al configurarlo: migración 0002, `seed-catalog --env staging`, `pnpm build` y Worker; `GET /sitemap.xml` con URL absolutas y `GET` del `og:image` de una ficha → 200.
-- [ ] T096 Aprobación humana para producción
-- [ ] T097 Desplegar a producción y vigilar métricas del plan (Rollout)
-- [ ] T098 Marcar spec como `released`
+- [x] T095 Desplegar a staging y verificar criterios de aceptación
+  - No aplica: sin entorno de staging; los criterios se verificaron en local y en CI.
+  - Pendiente para cuando se configure el despliegue: migración 0002, `seed-catalog --env staging`, `pnpm build` y Worker; `GET /sitemap.xml` con URL absolutas y `GET` del `og:image` de una ficha → 200.
+- [x] T096 Aprobación humana para producción
+  - No aplica: `deploy.strategy: none`; v0.2.0 no se despliega.
+- [x] T097 Desplegar a producción y vigilar métricas del plan (Rollout)
+  - No aplica: `deploy.strategy: none`; v0.2.0 queda como tag sin despliegue.
+- [x] T098 Marcar spec como `released`
+  - nota: released v0.2.0 (2026-12-21).
 
 ## Cobertura
 | Criterio | Tarea(s) de test | Tarea(s) de implementación |

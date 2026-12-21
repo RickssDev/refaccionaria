@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-03
+updated: 2026-12-21
 ---
 
 # Roadmap
@@ -46,3 +46,25 @@ registros acordada y dominio definido.
 - **001/R32** → comprobar dónde busca `wrangler deploy` la redirección `src/client/.wrangler/deploy/config.json` al configurar el despliegue.
 - **001/R33** → probar `predev` también en local, con un estado temporal compartido.
 - **001/R34** → enmascarar las listas de textos bajo `cliente`/`customer` en los logs.
+
+### Deuda aceptada en las reviews de 003 (v0.2.0)
+- **003/R14** → la 404 y la 503 sin canónica ni Open Graph.
+- **003/R15** → `og:url` igual a la canónica en `/buscar` y la 404.
+- **003/R16** → ayudas compartidas en `test-node` y directorio temporal en `beforeAll`.
+- **003/R17** → título "· Página N" en las páginas > 1, o quitarlo del plan.
+- **003/R18** → índice de tipos en 2 columnas como en c3.
+- **003/R19** → anunciar el cambio de opciones del filtro y deshabilitar Año sin modelo.
+- **003/R20** → origen y `alt` de la imagen según sea dibujo o foto propia (con el panel).
+- **003/R22** → manejador común de categoría y marca, y log `catalog.unavailable` compartido.
+- **003/R23** → casts acotados y `failingD1()` compartido.
+- **003/R24** → la prueba de comillas del seed compara el nombre guardado.
+- **003/R25** → casos unitarios de `isIndexable` para los patrones del catálogo.
+- **003/R26** → ancho y alto intrínsecos de las imágenes desde constantes compartidas.
+- **003/R27** → registrar en `security.md` la excepción de P10 del seed.
+- **003/R28** → registrar en el ADR 0006 las dependencias transitivas y su verificación.
+- **003/R29** → `/buscar` con `q` vacío y otros parámetros inválidos lleva al catálogo.
+- **003/R31** → pruebas de `pnpm dev` que detectan otro servidor abierto y no ensucian la D1 local.
+- **003/R32** → reintentar el borrado del perfil de Chrome en la prueba de Lighthouse (fallo intermitente en Windows: 2 de 5 corridas el 2026-12-21).
+- **003/R33** → actualizar en `docs/seo.md` el pendiente de la imagen al compartir de productos reales.
+- **003/R34** → sin JavaScript, un año fuera del rango del modelo vuelve al paso del modelo.
+- **003/R21** → resuelto en T055: `--pulsar` es 0 px con movimiento reducido.
