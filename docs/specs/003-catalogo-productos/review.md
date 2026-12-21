@@ -5,7 +5,7 @@ round: 2
 date: 2026-12-21
 base: d0bd5b8
 head: f738b21
-human_signoff: pending
+human_signoff: RickssDev 2026-12-21
 ---
 
 # Review · 003 Catálogo de productos
