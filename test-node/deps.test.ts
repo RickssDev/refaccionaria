@@ -12,7 +12,9 @@ type Workspace = Record<string, unknown> & { allowBuilds?: Record<string, boolea
 
 const pkg = JSON.parse(read('package.json')) as Pkg
 const workspace = parse(read('pnpm-workspace.yaml')) as Workspace
-const adrText = read('docs/adr/0004-stack-base.md')
+const adr0004 = read('docs/adr/0004-stack-base.md')
+const adr0006 = read('docs/adr/0006-dependencias-catalogo.md')
+const adrText = `${adr0004}\n${adr0006}`
 
 function check(p: Pkg = pkg, w: Workspace = workspace, adr = adrText): string[] {
   return checkDeps({ pkg: p, workspace: w, adrText: adr })
@@ -67,5 +69,38 @@ describe('configuración de pnpm y del runtime (CA1, CA2, P3)', () => {
   it('Node 24 LTS', () => {
     expect(pkg.engines?.node).toBe('>=24 <25')
     expect(read('.node-version').trim()).toBe('24')
+  })
+})
+
+describe('dependencias de desarrollo del ADR 0006 (spec 003, TM9)', () => {
+  const expected = {
+    satori: '0.64.3',
+    '@resvg/resvg-wasm': '2.6.2',
+    lighthouse: '13.7.0',
+    'chrome-launcher': '1.2.3',
+  }
+
+  it('están en devDependencies con versión exacta y no en dependencies', () => {
+    for (const [name, version] of Object.entries(expected)) {
+      expect(pkg.devDependencies?.[name], name).toBe(version)
+      expect(pkg.dependencies?.[name], name).toBeUndefined()
+    }
+  })
+
+  it('ninguna añade scripts de instalación permitidos', () => {
+    for (const name of Object.keys(expected)) expect(workspace.allowBuilds?.[name], name).toBeUndefined()
+  })
+
+  // /analyze A16: check-deps valida la tabla del ADR 0006 igual que la del 0004.
+  it('falla con una versión distinta en la tabla del ADR 0006', () => {
+    const adr = adrText.replace('| satori | 0.64.3 |', '| satori | 0.64.2 |')
+    expect(adr).not.toBe(adrText)
+    expect(check(pkg, workspace, adr).join('\n')).toMatch(/satori/)
+  })
+
+  it('falla con una fila incompleta en el ADR 0006', () => {
+    const adr = adrText.replace(/^\| lighthouse \| 13\.7\.0 \| [^|]+ \| Apache-2\.0 \|/m, '| lighthouse | 13.7.0 | 2026-12-02 |  |')
+    expect(adr).not.toBe(adrText)
+    expect(check(pkg, workspace, adr).join('\n')).toMatch(/lighthouse/)
   })
 })

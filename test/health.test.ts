@@ -6,10 +6,10 @@ import { HealthResponse } from '../src/shared/schemas/health'
 const URL_HEALTH = 'https://refaccionaria.test/api/health'
 const FORBIDDEN = /version|wrangler|miniflare|workerd|sqlite|d1_|stack|node_modules|\/src\/|app_meta/i
 
-// La base es compartida en el archivo: tras cada caso se vuelve a migrar desde cero.
+// La base es compartida en el archivo: tras cada caso se vuelve a crear `app_meta` con su migración.
 afterEach(async () => {
   await env.DB.exec('DROP TABLE IF EXISTS app_meta')
-  await env.DB.exec('DELETE FROM d1_migrations')
+  await env.DB.prepare('DELETE FROM d1_migrations WHERE name = ?').bind('0001_app_meta.sql').run()
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS)
 })
 

@@ -111,7 +111,8 @@ aceite, cable de clutch y juego de balatas. Son la base de las imágenes de los 
 
 ## Cambios a incorporar al sistema
 
-Sin tokens nuevos: todos los valores salen de los tokens de `system.md` 1.0.0.
+Los valores salen de los tokens de `system.md`; las medidas propias de estos componentes se registraron el
+2026-12-16 en "Medidas de los componentes del catálogo" (/review R2).
 
 | Token, componente o regla | Modo | Valor (menor) | Valor (mayor) | Motivo |
 |---|---|---|---|---|
@@ -138,7 +139,7 @@ Ninguno nuevo: solo el del sistema en controles (botón al presionar, foco).
   acciones del filtro, luego la lista y al final el filtro y el índice.
 - **Imágenes:** cada dibujo lleva `role="img"` y un nombre que lo describe ("Dibujo de balatas de
   disco"). En la implementación serán `<img>` con `alt`, ancho y alto (CA6).
-- **Enlaces repetidos:** "Ver pieza →" lleva `aria-label` con el nombre del producto.
+- **Enlaces repetidos:** "Ver pieza →" lleva `aria-label="Ver pieza: <nombre del producto>"`: el nombre accesible empieza con el texto visible (WCAG 2.5.3), y la flecha va con `aria-hidden` (/review R1).
 
 ## Decisiones
 

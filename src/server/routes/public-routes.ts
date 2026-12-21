@@ -2,4 +2,12 @@
 export const PUBLIC_ROUTES = [
   { method: 'GET', path: '/' },
   { method: 'GET', path: '/api/health' },
+  // Spec 003: catálogo, ficha, búsqueda y archivos para buscadores.
+  { method: 'GET', path: '/catalogo' },
+  { method: 'GET', path: '/catalogo/marca/:marca' },
+  { method: 'GET', path: '/catalogo/:categoria' },
+  { method: 'GET', path: '/producto/:slug' },
+  { method: 'GET', path: '/buscar' },
+  { method: 'GET', path: '/robots.txt' },
+  { method: 'GET', path: '/sitemap.xml' },
 ] as const satisfies readonly { method: string; path: string }[]

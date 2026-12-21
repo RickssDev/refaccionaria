@@ -6,7 +6,7 @@ html: docs/design/system.html
 canvas: null
 widths: [390, 1440]
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-16
 ---
 
 # Sistema de diseño de Refaccionaria
@@ -58,6 +58,8 @@ y bordes de control). Modo oscuro: no aplica (decisión del usuario, 2026-12-03)
 | `--text-body` | 17px | — | 1.5 | fijo |
 | `--text-small` | 15px | — | 1.4 | fijo |
 
+Interlineados: `--leading-h1` 1.15 · `--leading-h2` 1.2 · `--leading-body` 1.5 · `--leading-small` 1.4.
+
 Fuentes: autoalojadas desde `@fontsource/atkinson-hyperlegible-next` y
 `@fontsource/atkinson-hyperlegible-mono` 5.3.0 (OFL-1.1), subconjunto latino woff2; nunca desde un
 servicio externo (P17). En el ticket térmico se usa la fuente de la impresora.
@@ -77,6 +79,46 @@ Cada token de tamaño declara su **modo**: `fijo`, `fluido` o `corte N px`. `--s
 - Sombras: `--shadow-1` = `0 1px 0 --color-rule, 0 2px 6px` tinta al 8 % (solo la hoja).
 - Objetivo de toque mínimo: `--touch-min` 44px (botón de búsqueda principal: 52 px).
 - Medida de texto: `--measure` 34rem; ancho máximo de página `--page-max` 1200px.
+
+### Medidas de los componentes del catálogo
+
+Medidas propias de la barra, el renglón, la lámina, la ficha, la hoja "Tu moto" y el índice
+(acta 003, candidato c3). Todas son de modo `fijo`, salvo `--lamina` (`corte 900 px` →
+`--lamina-ancha`) y `--pulsar` (0px con movimiento reducido).
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--bar-min` | 60px | Barra: alto mínimo |
+| `--brand-text` | 20px | Barra: nombre del negocio |
+| `--brand-small` | 13px | Barra: lema |
+| `--brand-mark` | 32px | Barra: sello "R" |
+| `--brand-mark-text` | 18px | Barra: letra del sello |
+| `--leading-tight` | 1.1 | Interlineado de la marca y del precio |
+| `--line-strong` | 2px | Filetes, sellos y punteado del índice; grosor del subrayado de la página actual |
+| `--line-double` | 3px | Doble filete de encabezados y total |
+| `--focus-width` | 3px | Anillo de foco |
+| `--dentado` | 10px | Remate dentado de la hoja: alto |
+| `--dentado-paso` | 12px | Remate dentado: paso entre dientes |
+| `--dentado-radio` | 6px | Remate dentado: radio del diente |
+| `--dentado-borde` | 6.5px | Remate dentado: borde suavizado del diente |
+| `--lamina` | 80px | Lámina de producto en el renglón |
+| `--lamina-ancha` | 88px | Lámina del renglón desde 900 px |
+| `--lamina-ficha` | 160px | Lámina de la ficha a 390 px (observación 3 del acta 003) |
+| `--filtro-ancho` | 320px | Retícula del catálogo: hoja "Tu moto" |
+| `--text-renglon` | 18px | Nombre de la pieza en el renglón |
+| `--leading-renglon` | 1.3 | Interlineado del nombre en el renglón |
+| `--text-importe` | 20px | Importe del renglón (Mono) |
+| `--text-precio` | 34px | Precio de la ficha (Mono) |
+| `--text-boton-grande` | 18px | Botón grande de la ficha (WhatsApp) |
+| `--boton-grande` | 52px | Alto del botón grande y de la búsqueda principal |
+| `--dibujo` | 82% | Dibujo dentro de la lámina del renglón |
+| `--dibujo-ficha` | 92% | Dibujo dentro de la lámina de la ficha |
+| `--subrayado` | 3px | Separación del subrayado de los enlaces |
+| `--subrayado-nav` | 6px | Separación del subrayado de la página actual en la navegación |
+| `--tracking-h1` | -0.01em | Espaciado de letras del h1 |
+| `--opacity-agotado` | 0.55 | Lámina de una pieza agotada |
+| `--punteado-ajuste` | -4px | Altura de la guía de puntos del índice respecto al texto |
+| `--pulsar` | 1px | Desplazamiento del botón al pulsarlo (0px con movimiento reducido) |
 
 ## Componentes
 
@@ -107,6 +149,30 @@ venta de mostrador, ticket impreso y tarjeta para compartir.
 ### Sello
 Texto en `--color-primary` con borde de 2 px. Variante "pagado": girado −4°, solo para estados
 confirmados. Nunca es el único indicador: siempre lleva texto.
+
+### Migas
+Ruta en catálogo, ficha y búsqueda: `--text-small` en `--color-text-muted`, separadas por "/" en
+`--color-border`. Cada enlace mide al menos `--touch-min` de alto y de ancho. La última miga es
+texto con `aria-current="page"` (spec 003).
+
+### Lámina de producto
+Cuadrado sobre `--color-surface` con borde `--color-rule` y `--radius-sm`. Dibujo de línea en
+`--color-text`, relleno `--color-rule` y acento `--color-primary`. 80 px en el renglón, 88 px desde
+900 px y grande en la ficha. Es el mismo marco para las fotos reales que suba el panel (spec 003).
+
+### Sello · variantes del catálogo
+- **Universal:** borde discontinuo de 2 px en `--color-primary` ("Universal: revisa la medida").
+- **Agotado:** `--color-danger`, girado −2°.
+- **Disponible:** `--color-success` (ficha).
+Siempre con texto; nunca solo el color (spec 003).
+
+### Encabezado de lista
+"Pieza y compatibilidad / Importe" sobre doble filete (`3px double --color-text`), en
+`--text-small` y `--color-text-muted`. Oculto en celular; visible desde 900 px (spec 003).
+
+### Retícula del catálogo
+Por debajo de 1200 px, la hoja "Tu moto" va debajo de la lista y el resumen muestra el enlace
+"Cambiar moto". Desde 1200 px, la hoja va a la derecha, de 320 px, fija al desplazar (spec 003).
 
 ### Índice de catálogo
 Enlaces con línea de puntos hasta la flecha, en 2 columnas; cada enlace ≥ `--touch-min`.
@@ -226,3 +292,5 @@ sistema; peso ≤ 300 kB.
 | 2026-12-03 | diseño | Tipografía | Atkinson Hyperlegible Next + Mono frente a Overpass + Overpass Mono y Public Sans, por la legibilidad de códigos | /design-spec |
 | 2026-12-03 | implícita | Contraste y toque | 4.5:1 y 44 px | docs/constitution.md (P20) |
 | 2026-12-03 | supuesto | Observaciones del evaluador no bloqueantes | Año en su propio renglón entre 900 y 1100 px; mismo intervalo entre secciones; renglones de catálogo en columnas con encabezado discreto a ≥ 1200 px. Se aplican en la spec de la portada | /design-spec · acta-sistema.md |
+| 2026-12-15 | diseño | Componentes del catálogo (acta 003, c3) | Migas, lámina de producto, sellos universal, agotado y disponible, encabezado de lista desde 900 px y retícula del catálogo; sin tokens nuevos | docs/specs/003-catalogo-productos/design.md |
+| 2026-12-16 | corrección | Medidas del catálogo declaradas en `catalogo.css` fuera del sistema (P21) | Se registran como tokens en "Medidas de los componentes del catálogo" y en `tokens.css`; ninguna hoja distinta de `tokens.css` declara propiedades personalizadas (lint) | /review 003 R2 |

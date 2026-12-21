@@ -140,6 +140,26 @@
 .v-idea dt { font-weight: 600; }
 .v-idea dd { margin: 0; }
 @media (max-width: 640px) { .v-idea { grid-template-columns: 1fr; } .v-idea dd { margin-bottom: .6em; } }
+
+/* Catálogo (spec 003) */
+.migas { font-size: var(--text-small); color: var(--color-text-muted); }
+.migas ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; }
+.migas li + li::before { content: "/"; padding: 0 var(--space-2); color: var(--color-border); }
+.migas a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--touch-min); min-width: var(--touch-min); padding: 0 var(--space-1); color: var(--color-text-muted); }
+.foto { margin: 0; display: grid; place-items: center; aspect-ratio: 1; width: 88px; background: var(--color-surface);
+        border: var(--border-width) solid var(--color-rule); border-radius: var(--radius-sm); color: var(--color-text); }
+.foto svg { width: 82%; height: 82%; }
+.foto .relleno { fill: var(--color-rule); }
+.foto .acento { stroke: var(--color-primary); }
+.sello { display: inline-block; padding: 0 var(--space-2); font-size: var(--text-small); border: 2px solid var(--color-primary); color: var(--color-primary); border-radius: var(--radius-sm); }
+.sello-universal { border-style: dashed; }
+.sello-agotado { border-color: var(--color-danger); color: var(--color-danger); transform: rotate(-2deg); }
+.sello-disponible { border-color: var(--color-success); color: var(--color-success); }
+.lista-head { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; column-gap: var(--space-5); font-size: var(--text-small);
+              color: var(--color-text-muted); padding-bottom: var(--space-2); border-bottom: 3px double var(--color-text); }
+.lista-head span:first-child { grid-column: 2; }
+.reticula { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr) 120px; font-size: var(--text-small); }
+.reticula div { border: var(--border-width) dashed var(--color-border); padding: var(--space-3); }
 </style>
 
 <style id="fonts">
@@ -178,6 +198,38 @@
     --border-width: 1px;
     --shadow-1: 0 1px 0 #D9CFBC, 0 2px 6px rgb(29 27 23 / .08);
     --touch-min: 44px;
+    /* Componentes del catálogo (spec 003) */
+    --bar-min: 60px;
+    --brand-text: 20px;
+    --brand-small: 13px;
+    --brand-mark: 32px;
+    --brand-mark-text: 18px;
+    --leading-tight: 1.1;
+    --line-strong: 2px;
+    --line-double: 3px;
+    --focus-width: 3px;
+    --dentado: 10px;
+    --dentado-paso: 12px;
+    --dentado-radio: 6px;
+    --dentado-borde: 6.5px;
+    --lamina: 80px;
+    --lamina-ancha: 88px;
+    --lamina-ficha: 160px;
+    --filtro-ancho: 320px;
+    --text-renglon: 18px;
+    --leading-renglon: 1.3;
+    --text-importe: 20px;
+    --text-precio: 34px;
+    --text-boton-grande: 18px;
+    --boton-grande: 52px;
+    --dibujo: 82%;
+    --dibujo-ficha: 92%;
+    --subrayado: 3px;
+    --subrayado-nav: 6px;
+    --tracking-h1: -0.01em;
+    --opacity-agotado: 0.55;
+    --punteado-ajuste: -4px;
+    --pulsar: 1px;
 
     --duration-fast: 150ms; --duration-base: 250ms;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -442,6 +494,22 @@
             </li>
           </ul>
           <p class="t-small" style="margin-top:var(--space-2)">Precios de ejemplo.</p>
+        </div>
+
+        <div>
+          <span class="v-label">Catálogo (spec 003): migas, lámina, sellos y encabezado de lista</span>
+          <nav class="migas" aria-label="Ejemplo de migas"><ol><li><a href="#">Inicio</a></li><li><a href="#">Catálogo</a></li><li><span aria-current="page">Balatas</span></li></ol></nav>
+          <div class="c-row" style="align-items:center;margin-top:var(--space-3)">
+            <figure class="foto"><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="Dibujo de balatas de disco"><path class="relleno" d="M12 62a36 36 0 0 1 72 0H70a22 22 0 0 0-44 0z"/><path d="M12 62a36 36 0 0 1 72 0H70a22 22 0 0 0-44 0z"/><path d="M18 62a30 30 0 0 1 60 0" stroke-dasharray="3 4"/><path class="acento" d="M48 26v-8M44 20h8"/></svg></figure>
+            <span class="sello">Le queda a tu Italika FT150 2020</span>
+            <span class="sello sello-universal">Universal: revisa la medida</span>
+            <span class="sello sello-agotado">Agotado</span>
+            <span class="sello sello-disponible">Disponible</span>
+          </div>
+          <div class="lista-head" aria-hidden="true" style="margin-top:var(--space-4)"><span>Pieza y compatibilidad</span><span>Importe</span></div>
+          <p class="t-small">El encabezado de lista se muestra desde 900 px.</p>
+          <div class="reticula" aria-label="Retícula del catálogo desde 1200 px"><div>Lista de piezas</div><div>Tu moto (320 px, fija)</div></div>
+          <p class="t-small">Debajo de 1200 px, la hoja "Tu moto" va después de la lista.</p>
         </div>
         <div>
           <span class="v-label">Avisos y diálogo</span>

@@ -48,3 +48,13 @@ describe('tokens.css = sistema de diseño (P21)', () => {
     expect(norm(css.get(name) ?? '')).toBe(norm(value))
   })
 })
+
+// /review 003 R2: ningún token de tokens.css existe sin estar en el sistema.
+describe('sistema de diseño = tokens.css (P21)', () => {
+  const named = new Set([...system.matchAll(/`(--[\w-]+)`/g)].map((m) => m[1]))
+  for (let i = 1; i <= 8; i++) if (system.includes('`--space-1` … `--space-8`')) named.add(`--space-${i}`)
+
+  it.each([...cssTokens().keys()])('%s está en system.md', (name) => {
+    expect(named.has(name), `${name} no está en docs/design/system.md`).toBe(true)
+  })
+})
