@@ -9,6 +9,7 @@ import {
   get,
   h1s,
   loadCatalogFixture,
+  meta,
   options,
   renglones,
   tags,
@@ -70,6 +71,22 @@ describe('catálogo (CA1, CA6, CA7)', () => {
       expect(slugOf(r), r).toBeTruthy()
       expect(text(r), r).toMatch(/\$\d{1,3}(,\d{3})*\.\d{2}/)
       expect(text(r), r).toMatch(/Le queda a |Universal: revisa la medida/)
+    }
+  })
+
+  // /review R1: WCAG 2.5.3, el nombre accesible contiene el texto visible.
+  it('el enlace "Ver pieza" lleva su texto visible y el nombre de la pieza en su nombre accesible', async () => {
+    const { html } = await get('/catalogo')
+    const rows = renglones(html)
+    expect(rows.length).toBeGreaterThan(0)
+    for (const r of rows) {
+      const link = r.match(/<a\b[^>]*class="ver"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? ''
+      expect(text(link), r).toMatch(/^Ver pieza/)
+      const name = text(r.match(/<h2\b[^>]*>[\s\S]*?<\/h2>/)?.[0] ?? '')
+      expect(name, r).toBeTruthy()
+      const label = attr(link, 'aria-label') ?? text(link)
+      expect(label, r).toMatch(/^Ver pieza/)
+      expect(label, r).toContain(name)
     }
   })
 
@@ -136,20 +153,35 @@ describe('filtro por moto (CA2)', () => {
     expect(text(html)).toContain('Le queda a tu Italika FT150 2020')
   })
 
-  it('moto sin piezas registradas: el aviso y WhatsApp, sin renglones', async () => {
+  // /review R5 (decisión del usuario): sin piezas específicas, el aviso y debajo los universales.
+  it('moto sin piezas específicas: el aviso, WhatsApp y los universales (CA2)', async () => {
     const { res, html } = await get('/catalogo?marca=bajaj&modelo=pulsar-ns200&anio=2020')
     expect(res.status).toBe(200)
     expect(text(html)).toContain(SIN_PIEZAS)
-    expect(renglones(html)).toHaveLength(0)
     expect(tags(html, 'a').map((a) => attr(a, 'href'))).toContain(waLink(WA_GENERIC))
+    const rows = renglones(html)
+    expect(rows.length).toBeGreaterThan(0)
+    for (const r of rows) expect(text(r), r).toContain('Universal: revisa la medida')
+    expect(rows.map(slugOf)).toContain('llanta-trasera-130-70-17')
   })
 
-  it('combinación incoherente (modelo de otra marca o año fuera de rango) → 200 con el aviso', async () => {
-    for (const path of ['/catalogo?marca=honda&modelo=ft150&anio=2020', '/catalogo?marca=italika&modelo=ft150&anio=1990']) {
-      const { res, html } = await get(path)
-      expect(res.status, path).toBe(200)
-      expect(text(html), path).toContain(SIN_PIEZAS)
-    }
+  it('año fuera del rango del modelo → 200 con el aviso y sin piezas específicas', async () => {
+    const { res, html } = await get('/catalogo?marca=italika&modelo=ft150&anio=1990')
+    expect(res.status).toBe(200)
+    expect(text(html)).toContain(SIN_PIEZAS)
+    expect(renglones(html).map(slugOf)).not.toContain('balatas-delanteras-ft150')
+  })
+
+  // /review R6: sin JavaScript, cambiar solo la marca reenvía el modelo de la anterior.
+  it('modelo de otra marca: se muestra el paso de la marca, sin moto inexistente (CA2)', async () => {
+    const { res, html } = await get('/catalogo?marca=honda&modelo=ft150&anio=2020')
+    expect(res.status).toBe(200)
+    expect(h1s(html)).toEqual(['Catálogo de refacciones'])
+    expect(text(html)).not.toContain('Para tu Honda')
+    const honda = catalogoDemo.brands.find((b) => b.slug === 'honda')
+    expect(options(html, 'modelo').sort()).toEqual(honda?.models.map((m) => m.slug).sort())
+    expect(options(html, 'anio')).toEqual([])
+    expect(tags(html, 'option').filter((o) => /\sselected/.test(o)).map((o) => attr(o, 'value'))).toEqual(['honda'])
   })
 
   it('marca o modelo inexistentes → 404 propia', async () => {
@@ -234,10 +266,25 @@ describe('ficha de producto (CA5, CA6, CA7)', () => {
       expect(t, s).toContain(s)
     }
     expect(t).toContain(p.description ?? '')
+    // /review R9: acotado a su lugar; "Balatas", "Italika FT150" y los años salen también en el nombre,
+    // las migas y el sello.
+    const dl = html.match(/<dt>Tipo<\/dt>\s*<dd>([^<]*)<\/dd>/)?.[1]
+    expect(dl).toBe('Balatas')
+    const motos = html.match(/<ul class="motos">([\s\S]*?)<\/ul>/)?.[1] ?? ''
+    const items = [...motos.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => text(m[1] ?? ''))
+    expect(items).toEqual(['Italika FT150 2019–2024', 'Italika FT125 2018–2023', 'Vento Workman 150 2020–2024'])
     const img = tags(html, 'img').find((i) => attr(i, 'src')?.startsWith('/img/'))
     expect(attr(img ?? '', 'alt')).toBe(p.imageAlt)
     expect(attr(img ?? '', 'width')).toMatch(/^\d+$/)
     expect(attr(img ?? '', 'height')).toMatch(/^\d+$/)
+  })
+
+  // /review R4: solo los productos de prueba tienen tarjeta propia (las dibuja el build con --demo).
+  it('un producto de prueba comparte su tarjeta; uno real, la del catálogo (CA8)', async () => {
+    const demo = await get('/producto/balatas-delanteras-ft150')
+    expect(meta(demo.html, 'og:image')).toMatch(/\/og\/productos\/balatas-delanteras-ft150\.png$/)
+    const real = await get(`/producto/${EXTRA.real.slug}`)
+    expect(meta(real.html, 'og:image')).toMatch(/\/og\/catalogo\.png$/)
   })
 
   it('enlace a WhatsApp con el mensaje del producto', async () => {

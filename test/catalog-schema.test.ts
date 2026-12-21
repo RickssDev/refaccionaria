@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:test'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { CategoryCount, Model, MotoOption } from '../src/shared/schemas/catalog'
 
 // Esquema del catálogo (spec 003): P11 (dinero en centavos enteros) y P12 (existencias solo por movimientos).
 
@@ -80,5 +81,22 @@ describe('esquema del catálogo (spec 003, P11, P12)', () => {
     await expect(insertProduct('prod-cost-neg', 100, -1)).rejects.toThrow()
     await expect(insertProduct('prod-cost-dec', 100, 12.5)).rejects.toThrow()
     await insertProduct('prod-ok', 0, 9000)
+  })
+})
+
+// /review R13: las filas que cruzan de D1 a las páginas tienen su esquema compartido (P19).
+describe('esquemas compartidos de las filas del catálogo (P19)', () => {
+  it('una categoría con conteo', () => {
+    expect(CategoryCount.parse({ slug: 'balatas', name: 'Balatas', title: 'Balatas para moto', count: 7 }).count).toBe(7)
+    expect(CategoryCount.safeParse({ slug: 'Balatas', name: 'Balatas', title: 'x', count: 7 }).success).toBe(false)
+    expect(CategoryCount.safeParse({ slug: 'balatas', name: 'Balatas', title: 'x', count: -1 }).success).toBe(false)
+  })
+
+  it('un modelo con sus años, con la misma forma que el modelo del filtro más su id', () => {
+    const model = { id: 'm1', slug: 'ft150', name: 'FT150', yearFrom: 2015, yearTo: 2024 }
+    expect(Model.parse(model)).toEqual(model)
+    expect(Model.safeParse({ ...model, yearFrom: 2015.5 }).success).toBe(false)
+    const option = { slug: model.slug, name: model.name, yearFrom: model.yearFrom, yearTo: model.yearTo }
+    expect(MotoOption.parse({ slug: 'italika', name: 'Italika', models: [option] }).models[0]).toEqual(option)
   })
 })

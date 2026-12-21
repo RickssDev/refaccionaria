@@ -1,5 +1,5 @@
 import { searchKey } from '../../shared/domain/normalize'
-import type { Compat, MotoOption, ProductDetail, ProductListItem } from '../../shared/schemas/catalog'
+import type { Brand, Category, CategoryCount, Compat, Model, MotoOption, ProductDetail, ProductListItem } from '../../shared/schemas/catalog'
 
 // Consultas del catálogo (spec 003). Todas preparadas con valores enlazados (P10, TM1); las piezas
 // variables del SQL son fragmentos fijos de este archivo. Solo productos activos y columnas
@@ -9,16 +9,16 @@ export const PAGE_SIZE = 24
 
 export type Visibility = { includeDemo: boolean }
 export type Page<T> = { items: T[]; total: number; pageCount: number }
-export type Category = { id: string; slug: string; name: string; title: string; drawing: string }
-export type CategoryCount = { slug: string; name: string; title: string; count: number }
-export type Brand = { id: string; slug: string; name: string }
-export type Model = { id: string; slug: string; name: string; yearFrom: number; yearTo: number }
+// Los tipos de las filas viven en los esquemas compartidos (P19); se reexportan para las páginas.
+export type { Brand, Category, CategoryCount, Model }
 
 export type ListOptions = Visibility & {
   page: number
   categoryId?: string
   brandId?: string
   moto?: { modelId: string; year: number }
+  /** Solo los universales: moto sin piezas específicas (/review R5). */
+  universalOnly?: boolean
 }
 
 type ListRow = {
@@ -134,7 +134,7 @@ async function page(
   return { items: rows.map((r) => toItem(r, compat)), total, pageCount: Math.ceil(total / PAGE_SIZE) }
 }
 
-/** Listado (CA1), por categoría o marca (CA4) o por moto con los universales (CA2). */
+/** Listado (CA1), por categoría o marca (CA4), por moto con los universales o solo universales (CA2). */
 export function listCatalog(db: D1Database, opts: ListOptions): Promise<Page<ProductListItem>> {
   const where = [VISIBLE]
   const binds: unknown[] = [opts.includeDemo ? 1 : 0]
@@ -154,6 +154,7 @@ export function listCatalog(db: D1Database, opts: ListOptions): Promise<Page<Pro
     )
     binds.push(opts.moto.modelId, opts.moto.year)
   }
+  if (opts.universalOnly === true) where.push('p.is_universal = 1')
   return page(db, where, binds, { sql: 'available DESC, p.name_key, p.id', binds: [] }, opts.page)
 }
 
@@ -198,11 +199,11 @@ export function searchCatalog(db: D1Database, opts: Visibility & { q: string; pa
 
 /** Ficha (CA5): `null` si no existe, está inactivo o es de prueba en producción. */
 export async function findProduct(db: D1Database, slug: string, vis: Visibility): Promise<ProductDetail | null> {
-  const sql = ['SELECT', LIST_COLUMNS, ', p.description, p.part_brand, c.slug AS category_slug', FROM, `WHERE ${VISIBLE} AND p.slug = ?`].join(' ')
+  const sql = ['SELECT', LIST_COLUMNS, ', p.description, p.part_brand, p.is_demo, c.slug AS category_slug', FROM, `WHERE ${VISIBLE} AND p.slug = ?`].join(' ')
   const row = await db
     .prepare(sql)
     .bind(vis.includeDemo ? 1 : 0, slug)
-    .first<ListRow & { description: string | null; part_brand: string | null; category_slug: string }>()
+    .first<ListRow & { description: string | null; part_brand: string | null; is_demo: number; category_slug: string }>()
   if (!row) return null
   const compat = await compatOf(db, [row.id])
   return {
@@ -210,6 +211,7 @@ export async function findProduct(db: D1Database, slug: string, vis: Visibility)
     description: row.description,
     partBrand: row.part_brand,
     category: { slug: row.category_slug, name: row.category_name },
+    demo: row.is_demo === 1,
   }
 }
 

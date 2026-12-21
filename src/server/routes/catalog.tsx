@@ -43,7 +43,8 @@ function listado(page: Page<ProductListItem>, pageNumber: number, hrefFor: (p: n
 async function catalogo(c: Ctx): Promise<Response> {
   const parsed = parseCatalogQuery(new URL(c.req.url).searchParams)
   if (!parsed.success) return notFoundPage(c)
-  const { marca, modelo, anio, pagina } = parsed.data
+  const { marca, pagina } = parsed.data
+  let { modelo, anio } = parsed.data
   if ((modelo !== undefined && marca === undefined) || (anio !== undefined && modelo === undefined)) return notFoundPage(c)
 
   const db = c.env.DB
@@ -51,9 +52,14 @@ async function catalogo(c: Ctx): Promise<Response> {
   const [brands, categories] = await Promise.all([motoOptions(db), listCategories(db, vis)])
   const brandOption = brands.find((b) => b.slug === marca)
   if (marca !== undefined && brandOption === undefined) return notFoundPage(c)
-  // Un modelo que no existe en ninguna marca es una dirección inválida; uno de otra marca, una
-  // combinación incoherente que responde "sin piezas" (CA2).
+  // Un modelo que no existe en ninguna marca es una dirección inválida. Uno de otra marca llega sin
+  // JavaScript al cambiar solo la marca (el formulario reenvía los tres campos): se trata como el
+  // paso de la marca, sin modelo ni año (/review R6).
   if (modelo !== undefined && !brands.some((b) => b.models.some((m) => m.slug === modelo))) return notFoundPage(c)
+  if (modelo !== undefined && brandOption?.models.some((m) => m.slug === modelo) !== true) {
+    modelo = undefined
+    anio = undefined
+  }
 
   const selected = { marca, modelo, anio }
   const base = {
@@ -76,11 +82,16 @@ async function catalogo(c: Ctx): Promise<Response> {
     })
     const fits = model !== null && anio >= model.yearFrom && anio <= model.yearTo
     const count = fits ? await countForMoto(db, { modelId: model.id, year: anio }, vis) : 0
-    if (model === null || count === 0) return c.html(<CatalogoPage {...base} migas={MIGAS_MOTO} seo={seo} h1={h1} moto={moto} listado={null} />)
-    const page = await listCatalog(db, { ...vis, page: pagina, moto: { modelId: model.id, year: anio } })
+    // Sin piezas específicas: el aviso y, debajo, los universales (/review R5, decisión del usuario).
+    const sinPiezas = model === null || count === 0
+    const page = await listCatalog(
+      db,
+      sinPiezas ? { ...vis, page: pagina, universalOnly: true } : { ...vis, page: pagina, moto: { modelId: model.id, year: anio } },
+    )
+    // Fuera de rango → 404 propia, también sin piezas específicas (CA12, /review R3).
     const list = listado(page, pagina, (p) => pageHref('/catalogo', { marca, modelo, anio }, p))
     if (list === null) return notFoundPage(c)
-    return c.html(<CatalogoPage {...base} migas={MIGAS_MOTO} seo={seo} h1={h1} moto={moto} listado={list} />)
+    return c.html(<CatalogoPage {...base} migas={MIGAS_MOTO} seo={seo} h1={h1} moto={moto} sinPiezas={sinPiezas} listado={list} />)
   }
 
   // Catálogo completo o paso intermedio del filtro: listado completo, `noindex` con parámetros (A13).
@@ -182,7 +193,9 @@ async function producto(c: Ctx): Promise<Response> {
   if (p === null) return notFoundPage(c)
   const path = `/producto/${p.slug}`
   const origin = siteOrigin(c.env, c.req.url)
-  const imagePath = `/og/productos/${p.slug}.png`
+  // El build solo dibuja las tarjetas de los productos de prueba; los reales usan la del catálogo
+  // hasta que el panel dibuje la suya (/review R4, decisión del usuario).
+  const imagePath = p.demo ? `/og/productos/${p.slug}.png` : '/og/catalogo.png'
   const fit = p.universal
     ? 'Universal: revisa la medida.'
     : p.compat[0] === undefined
@@ -193,7 +206,7 @@ async function producto(c: Ctx): Promise<Response> {
     description: `${p.name}, nº de parte ${p.partNumber}: ${formatMxn(p.priceCents)}, ${p.available ? 'disponible' : 'agotado'}. ${fit}`,
     basePath: path,
     imagePath,
-    imageAlt: `${p.name} (${p.partNumber}) en ${NEGOCIO.nombre}`,
+    imageAlt: p.demo ? `${p.name} (${p.partNumber}) en ${NEGOCIO.nombre}` : undefined,
     type: 'product',
     jsonLd: productJsonLd(p, `${origin}${path}`, `${origin}${imagePath}`, NEGOCIO.nombre),
   })

@@ -1,0 +1,9 @@
+/* Fixture: propiedades personalizadas fuera de tokens.css (P21, /review 003 R2). No es código del proyecto. */
+:root {
+  --medida-propia: 18px;
+}
+
+.aviso {
+  --otra: var(--space-3);
+  padding: var(--medida-propia);
+}

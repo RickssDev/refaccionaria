@@ -10,7 +10,7 @@ import {
 } from '../src/server/catalog/repository'
 import { searchKey } from '../src/shared/domain/normalize'
 import { catalogoDemo } from '../scripts/seed/catalogo-demo'
-import { EXTRA, demoProduct, demoStock, loadCatalogFixture } from './helpers/catalog-fixture'
+import { EXTRA, SEARCH_ORDER, addSearchOrderFixture, demoProduct, demoStock, loadCatalogFixture } from './helpers/catalog-fixture'
 
 beforeAll(loadCatalogFixture)
 
@@ -201,5 +201,17 @@ describe('producción excluye los datos de prueba (CA10, TM6)', () => {
     expect((await searchCatalog(env.DB, { q: 'balata', page: 1, ...prod })).items.map((p) => p.slug)).toEqual([EXTRA.real.slug])
     expect(await findProduct(env.DB, 'balatas-delanteras-ft150', prod)).toBeNull()
     expect(await findProduct(env.DB, EXTRA.real.slug, prod)).not.toBeNull()
+  })
+})
+
+// /review R7: va al final porque añade piezas que cambiarían los conteos de las demás pruebas.
+describe('orden de la búsqueda: exacta, prefijo y el resto (CA3)', () => {
+  beforeAll(addSearchOrderFixture)
+
+  it('"bd ft150": BD-FT150, después BD-FT1500 y después XBD-FT150, aunque sus nombres ordenen antes', async () => {
+    const parts = (await searchCatalog(env.DB, { q: 'bd ft150', page: 1, ...demo })).items.map((p) => p.partNumber)
+    expect(parts[0]).toBe('BD-FT150')
+    expect(parts[1]).toBe(SEARCH_ORDER.prefix.part)
+    expect(parts.indexOf(SEARCH_ORDER.contains.part)).toBeGreaterThan(1)
   })
 })

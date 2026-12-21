@@ -30,7 +30,9 @@ const INDEXABLES = [
   ['/catalogo', 'Catálogo de refacciones para moto · Refaccionaria', `${SITE}/og/catalogo.png`],
   ['/catalogo/llantas', 'Llantas para moto · Refaccionaria', `${SITE}/og/catalogo.png`],
   ['/catalogo/marca/italika', 'Refacciones para Italika · Refaccionaria', `${SITE}/og/catalogo.png`],
-  ['/producto/balatas-delanteras-ft150', 'Balatas delanteras BD-FT150 · Refaccionaria', `${SITE}/og/productos/balatas-delanteras-ft150.png`],
+  // /review R4 (decisión del usuario): un producto real usa la tarjeta del catálogo; el build solo dibuja
+  // las de los productos de prueba.
+  ['/producto/balatas-delanteras-ft150', 'Balatas delanteras BD-FT150 · Refaccionaria', `${SITE}/og/catalogo.png`],
 ] as const
 
 describe('páginas indexables en producción (CA8, P22)', () => {
@@ -49,6 +51,14 @@ describe('páginas indexables en producción (CA8, P22)', () => {
     expect(meta(html, 'og:image')).toBe(image)
     expect(meta(html, 'og:image:alt')).toBeTruthy()
     expect(meta(html, 'og:locale')).toBe('es_MX')
+  })
+
+  // /review R12: docs/seo.md → Exclusiones deliberadas, "Sin etiquetas twitter:*" (decisión del usuario).
+  it('ninguna página lleva etiquetas twitter:*', async () => {
+    for (const path of [...INDEXABLES.map(([p]) => p), '/buscar?q=balatas', '/no-existe']) {
+      const { html } = await get(path, PROD)
+      expect(html, path).not.toMatch(/<meta[^>]+(name|property)="twitter:/i)
+    }
   })
 
   it('cada página tiene título y descripción únicos', async () => {

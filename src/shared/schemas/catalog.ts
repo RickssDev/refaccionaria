@@ -78,13 +78,37 @@ export const ProductDetail = ProductListItem.extend({
   description: z.string().nullable(),
   partBrand: z.string().nullable(),
   category: z.object({ slug: CatalogSlug, name: z.string() }),
+  /** Producto de prueba: solo esos tienen tarjeta para compartir propia (/review R4). */
+  demo: z.boolean(),
 })
 export type ProductDetail = z.infer<typeof ProductDetail>
+
+/** Modelo de moto con su rango de años, como lo ofrece el filtro. */
+export const MotoModelOption = z.object({ slug: CatalogSlug, name: z.string(), yearFrom: z.number().int(), yearTo: z.number().int() })
+export type MotoModelOption = z.infer<typeof MotoModelOption>
 
 /** Opción del filtro por moto: marca con sus modelos y rangos de años. */
 export const MotoOption = z.object({
   slug: CatalogSlug,
   name: z.string(),
-  models: z.array(z.object({ slug: CatalogSlug, name: z.string(), yearFrom: z.number().int(), yearTo: z.number().int() })),
+  models: z.array(MotoModelOption),
 })
 export type MotoOption = z.infer<typeof MotoOption>
+
+// Filas del catálogo que cruzan de D1 a las páginas (P19, /review R13).
+
+/** Categoría con su título de página y su dibujo. */
+export const Category = z.object({ id: z.string(), slug: CatalogSlug, name: z.string(), title: z.string(), drawing: z.string() })
+export type Category = z.infer<typeof Category>
+
+/** Categoría con la cantidad de productos visibles, para el índice "Por tipo de pieza". */
+export const CategoryCount = Category.pick({ slug: true, name: true, title: true }).extend({ count: z.number().int().nonnegative() })
+export type CategoryCount = z.infer<typeof CategoryCount>
+
+/** Marca de moto. */
+export const Brand = z.object({ id: z.string(), slug: CatalogSlug, name: z.string() })
+export type Brand = z.infer<typeof Brand>
+
+/** Modelo de moto con su id: el del filtro más el id de la base. */
+export const Model = MotoModelOption.extend({ id: z.string() })
+export type Model = z.infer<typeof Model>

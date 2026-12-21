@@ -43,7 +43,7 @@ export function FiltroMoto({ brands, selected, title = 'Tu moto', folio = 'Filtr
         <div class="field">
           <label for="modelo">Modelo</label>
           <select id="modelo" name="modelo">
-            <option value="">{brand === undefined ? 'Primero la marca' : 'Elige el modelo'}</option>
+            <option value="">{brand === undefined ? '—' : 'Elige'}</option>
             {(brand?.models ?? []).map((m) => (
               <option value={m.slug} selected={m.slug === selected.modelo}>
                 {m.name}

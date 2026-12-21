@@ -55,8 +55,8 @@ export function Renglon({ item, moto, exact = false }: RenglonProps) {
       </div>
       <div class="renglon-importe">
         <span class="importe mono">{formatMxn(item.priceCents)}</span>
-        <a class="ver" href={href} aria-label={`Ver ${item.name}`}>
-          Ver pieza →
+        <a class="ver" href={href} aria-label={`Ver pieza: ${item.name}`}>
+          Ver pieza <span aria-hidden="true">→</span>
         </a>
       </div>
     </li>

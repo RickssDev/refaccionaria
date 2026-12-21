@@ -57,8 +57,14 @@ export function pageSeo(env: Pick<Bindings, 'ENVIRONMENT' | 'SITE_URL'>, request
   }
 }
 
-/** Fuera de producción se muestran los datos de prueba, y se rotulan (CA10). */
-export const showsDemo = (env: Pick<Bindings, 'ENVIRONMENT'>) => env.ENVIRONMENT !== 'production'
+/** Entornos que muestran los datos de prueba, rotulados (CA10). */
+const DEMO_ENVIRONMENTS: ReadonlySet<string> = new Set(['local', 'staging'])
+
+/**
+ * Los datos de prueba solo se muestran en local y staging. Cualquier otro valor de `ENVIRONMENT`,
+ * también vacío o mal escrito, los oculta como en producción (/review R10, TM6).
+ */
+export const showsDemo = (env: Pick<Bindings, 'ENVIRONMENT'>) => DEMO_ENVIRONMENTS.has(env.ENVIRONMENT ?? '')
 
 export type LayoutProps = {
   seo: Seo
@@ -97,7 +103,6 @@ export function Layout({ seo, demo, current, scripts = [], children }: LayoutPro
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
           <meta property="og:image:alt" content={seo.image.alt} />
-          <meta name="twitter:card" content="summary_large_image" />
           <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
           <link rel="stylesheet" href="/styles/tokens.css" />
           <link rel="stylesheet" href="/styles/catalogo.css" />

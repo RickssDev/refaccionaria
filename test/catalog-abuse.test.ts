@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { EXTRA, attr, get, h1s, loadCatalogFixture, meta, renglones, tags, text } from './helpers/catalog-fixture'
+import { formatMxn } from '../src/shared/domain/money'
+import { EXTRA, attr, demoProduct, demoStock, get, h1s, loadCatalogFixture, meta, renglones, tags, text } from './helpers/catalog-fixture'
 
 beforeAll(loadCatalogFixture)
 
@@ -84,6 +85,10 @@ describe('direcciones manipuladas (CA12, TM1, TM3, TM4)', () => {
     '/catalogo/no-existe',
     '/catalogo/marca/no-existe',
     '/catalogo?marca=italika&modelo=no-existe&anio=2020',
+    // /review R3: fuera de rango también con una moto sin piezas específicas o con año incoherente.
+    '/catalogo?marca=bajaj&modelo=pulsar-ns200&anio=2020&pagina=99',
+    '/catalogo?marca=italika&modelo=ft150&anio=1990&pagina=2',
+    '/catalogo?marca=honda&modelo=ft150&anio=2020&pagina=99',
   ])('%s → 404 propia', async (path) => {
     const { res, html } = await get(path)
     expect(res.status, path).toBe(404)
@@ -126,6 +131,31 @@ describe('direcciones manipuladas (CA12, TM1, TM3, TM4)', () => {
       const { html } = await get(path)
       expectClean(html, path)
       expect(text(html), path).not.toMatch(/existencia/i)
+    }
+  })
+
+  // /review R8: el costo y la existencia de los productos que la página sí muestra.
+  it('la ficha no muestra el costo ni la existencia exacta de su producto (TM3)', async () => {
+    for (const slug of ['balatas-delanteras-ft150', 'balero-rueda-6204', 'aceite-20w50-1l']) {
+      const p = demoProduct(slug)
+      const { html } = await get(`/producto/${slug}`)
+      const t = text(html)
+      expect(t, slug).toContain(formatMxn(p.priceCents))
+      expect(t, slug).not.toContain(formatMxn(p.costCents ?? 0))
+      const stock = demoStock(slug)
+      expect(t, slug).not.toMatch(new RegExp(`(^|[^\\d.,×-])${stock}\\s*(piezas?|unidades?|disponibles?|en existencia|en stock)`, 'i'))
+      expect(t, slug).not.toMatch(new RegExp(`(quedan|hay|existencia|stock)\\W{0,3}${stock}(?!\\d)`, 'i'))
+    }
+  })
+
+  it('ningún renglón del listado muestra el costo de su producto (TM3)', async () => {
+    for (const path of ['/catalogo', '/catalogo?pagina=2']) {
+      for (const r of renglones((await get(path)).html)) {
+        const slug = r.match(/href="\/producto\/([a-z0-9-]+)"/)?.[1] ?? ''
+        if (slug === EXTRA.xss.slug || slug === EXTRA.real.slug) continue // sin costo en el fixture
+        const p = demoProduct(slug)
+        expect(text(r), slug).not.toContain(formatMxn(p.costCents ?? 0))
+      }
     }
   })
 

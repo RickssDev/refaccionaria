@@ -84,6 +84,39 @@
   --measure: 34rem;
   --page-max: 1200px;
 
+  /* Componentes del catálogo (spec 003, /review R2) */
+  --bar-min: 60px;
+  --brand-text: 20px;
+  --brand-small: 13px;
+  --brand-mark: 32px;
+  --brand-mark-text: 18px;
+  --leading-tight: 1.1;
+  --line-strong: 2px;
+  --line-double: 3px;
+  --focus-width: 3px;
+  --dentado: 10px;
+  --dentado-paso: 12px;
+  --dentado-radio: 6px;
+  --dentado-borde: 6.5px;
+  --lamina: 80px;
+  --lamina-ancha: 88px;
+  --lamina-ficha: 160px;
+  --filtro-ancho: 320px;
+  --text-renglon: 18px;
+  --leading-renglon: 1.3;
+  --text-importe: 20px;
+  --text-precio: 34px;
+  --text-boton-grande: 18px;
+  --boton-grande: 52px;
+  --dibujo: 82%;
+  --dibujo-ficha: 92%;
+  --subrayado: 3px;
+  --subrayado-nav: 6px;
+  --tracking-h1: -0.01em;
+  --opacity-agotado: 0.55;
+  --punteado-ajuste: -4px;
+  --pulsar: 1px;
+
   /* Movimiento */
   --duration-fast: 150ms;
   --duration-base: 250ms;
@@ -109,5 +142,6 @@
     --duration-base: 0ms;
     --duration-reveal: 0ms;
     --stagger: 0ms;
+    --pulsar: 0px;
   }
 }

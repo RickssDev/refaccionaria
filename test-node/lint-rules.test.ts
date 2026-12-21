@@ -59,6 +59,15 @@ describe('reglas de la constitución en el lint (CA6, TM9)', () => {
     // Una línea por declaración literal, también en abreviadas y dimensiones (R4).
     expect([...new Set(warnings.map((w) => w.line))].sort((x, y) => x - y)).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
   })
+
+  // /review 003 R2: un valor nuevo se añade primero al sistema, no a una hoja propia.
+  it('propiedades personalizadas declaradas fuera de tokens.css (P21), con línea', async () => {
+    const warnings = await stylelintFixture('custom-property.css')
+    expect(warnings.map((w) => [w.rule, w.line])).toEqual([
+      ['property-disallowed-list', 3],
+      ['property-disallowed-list', 7],
+    ])
+  })
 })
 
 describe('revisión de tipos (CA5)', () => {

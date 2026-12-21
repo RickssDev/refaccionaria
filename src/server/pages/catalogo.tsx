@@ -25,8 +25,9 @@ export type CatalogoPageProps = {
   h1: string
   /** Moto completa elegida en el filtro: encabezado, sello y "Quitar filtro" (CA2). */
   moto?: { brand: string; model: string; year: number }
-  /** Listado, o `null` si la moto no tiene piezas registradas. */
-  listado: Listado | null
+  /** La moto no tiene piezas específicas: el aviso y, en el listado, solo los universales (/review R5). */
+  sinPiezas?: boolean
+  listado: Listado
   brands: MotoOption[]
   selected: MotoSeleccion
   categories: CategoryCount[]
@@ -34,18 +35,18 @@ export type CatalogoPageProps = {
 
 const piezas = (n: number) => (n === 1 ? '1 pieza' : `${n} piezas`)
 
-function Resumen({ moto, listado }: Pick<CatalogoPageProps, 'moto' | 'listado'>): Child {
+function Resumen({ moto, listado, sinPiezas = false }: Pick<CatalogoPageProps, 'moto' | 'listado' | 'sinPiezas'>): Child {
   if (moto !== undefined) {
     return (
       <>
         <p class="resumen">
-          <span>{listado === null ? 'Sin piezas registradas' : `${piezas(listado.total)} le quedan`}</span>
+          <span>{sinPiezas ? 'Sin piezas registradas' : `${piezas(listado.total)} le quedan`}</span>
           <a href="/catalogo">Quitar filtro</a>
           <a class="cambiar-moto" href="#tu-moto">
             Cambiar moto
           </a>
         </p>
-        {listado !== null && (
+        {!sinPiezas && (
           <p class="sello-moto">
             <Sello>{`Le queda a tu ${moto.brand} ${moto.model} ${moto.year}`}</Sello>
           </p>
@@ -55,7 +56,7 @@ function Resumen({ moto, listado }: Pick<CatalogoPageProps, 'moto' | 'listado'>)
   }
   return (
     <p class="resumen">
-      <span>{piezas(listado?.total ?? 0)}</span>
+      <span>{piezas(listado.total)}</span>
       <a class="cambiar-moto" href="#tu-moto">
         Elegir mi moto
       </a>
@@ -65,7 +66,7 @@ function Resumen({ moto, listado }: Pick<CatalogoPageProps, 'moto' | 'listado'>)
 
 /** Catálogo, categoría y marca (CA1, CA2, CA4): lista de remisión con la hoja "Tu moto". */
 export function CatalogoPage(props: CatalogoPageProps) {
-  const { seo, demo, migas, h1, moto, listado, brands, selected, categories } = props
+  const { seo, demo, migas, h1, moto, sinPiezas = false, listado, brands, selected, categories } = props
   return (
     <Layout seo={seo} demo={demo} current="catalogo" scripts={['/js/filtro-moto.js']}>
       <div class="wrap">
@@ -74,9 +75,9 @@ export function CatalogoPage(props: CatalogoPageProps) {
           <div>
             <div class="page-head">
               <h1>{h1}</h1>
-              <Resumen moto={moto} listado={listado} />
+              <Resumen moto={moto} listado={listado} sinPiezas={sinPiezas} />
             </div>
-            {listado === null ? (
+            {sinPiezas && (
               <div class="aviso">
                 <p>
                   <strong>Aún no tenemos piezas registradas para esta moto.</strong> Escríbenos con el modelo y el año: revisamos si
@@ -91,7 +92,9 @@ export function CatalogoPage(props: CatalogoPageProps) {
                   </a>
                 </div>
               </div>
-            ) : (
+            )}
+            {sinPiezas && listado.items.length > 0 && <h2 class="lista-titulo">Piezas universales: revisa la medida</h2>}
+            {(!sinPiezas || listado.items.length > 0) && (
               <>
                 <div class="lista-head" aria-hidden="true">
                   <span>Pieza y compatibilidad</span>

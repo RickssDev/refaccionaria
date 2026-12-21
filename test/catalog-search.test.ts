@@ -1,5 +1,17 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { WA_GENERIC, attr, get, h1s, loadCatalogFixture, renglones, tags, text, waLink } from './helpers/catalog-fixture'
+import {
+  SEARCH_ORDER,
+  WA_GENERIC,
+  addSearchOrderFixture,
+  attr,
+  get,
+  h1s,
+  loadCatalogFixture,
+  renglones,
+  tags,
+  text,
+  waLink,
+} from './helpers/catalog-fixture'
 
 beforeAll(loadCatalogFixture)
 
@@ -58,5 +70,17 @@ describe('búsqueda por texto (CA3)', () => {
     const { res } = await get(`/buscar?q=&origen=${encodeURIComponent(origen)}`)
     expect(res.status).toBe(302)
     expect(res.headers.get('Location')).toBe('/catalogo')
+  })
+})
+
+// /review R7: al final, porque añade piezas a la base de este archivo.
+describe('orden de los resultados (CA3)', () => {
+  beforeAll(addSearchOrderFixture)
+
+  it('"bd ft150": la exacta, después la de prefijo y después la que lo contiene', async () => {
+    const parts = renglones((await get('/buscar?q=bd+ft150')).html).map(partOf)
+    expect(parts[0]).toBe('BD-FT150')
+    expect(parts[1]).toBe(SEARCH_ORDER.prefix.part)
+    expect(parts.indexOf(SEARCH_ORDER.contains.part)).toBeGreaterThan(1)
   })
 })

@@ -1,32 +1,9 @@
 /*
  * Spec 003: catálogo, ficha, búsqueda y páginas de error. Construido desde el candidato c3
  * (design/candidatos/c3-*.html) con las observaciones 1–3 del acta. Solo tokens (P21): las medidas
- * propias de estos componentes se nombran abajo, una vez, con su origen en docs/design/system.md.
+ * propias de estos componentes están en tokens.css y en system.md → "Medidas de los componentes del
+ * catálogo" (/review R2).
  */
-:root {
-  --bar-min: 60px;               /* Barra: alto mínimo */
-  --brand-text: 20px;            /* Barra: nombre del negocio */
-  --brand-small: 13px;           /* Barra: lema */
-  --brand-mark: 32px;            /* Barra: sello "R" */
-  --brand-mark-text: 18px;
-  --leading-tight: 1.1;
-  --line-strong: 2px;            /* Filetes y sellos de 2 px */
-  --line-double: 3px;            /* Doble filete de encabezados */
-  --focus-width: 3px;
-  --dentado: 10px;               /* Remate dentado de la hoja */
-  --lamina: 80px;                /* Lámina de producto en el renglón (system.md) */
-  --lamina-ancha: 88px;          /* … desde 900 px */
-  --lamina-ficha: 160px;         /* Ficha a 390 px, más baja (observación 3) */
-  --filtro-ancho: 320px;         /* Retícula del catálogo: hoja "Tu moto" (system.md) */
-  --text-renglon: 18px;
-  --leading-renglon: 1.3;
-  --text-importe: 20px;
-  --text-precio: 34px;
-  --text-boton-grande: 18px;
-  --boton-grande: 52px;
-  --dibujo: 82%;                 /* Dibujo dentro de la lámina */
-  --dibujo-ficha: 92%;
-}
 
 /* Base */
 * { box-sizing: border-box; }
@@ -39,7 +16,7 @@ body {
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
-a { color: var(--color-primary); text-underline-offset: 3px; }
+a { color: var(--color-primary); text-underline-offset: var(--subrayado); }
 :focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--line-strong); }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--space-gutter); }
@@ -109,7 +86,7 @@ a { color: var(--color-primary); text-underline-offset: 3px; }
   border-radius: var(--radius-md);
 }
 .nav a:hover { background: var(--color-surface); }
-.nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: var(--line-strong); text-underline-offset: var(--subrayado-nav); }
 .nav .nav-wide { display: none; }
 
 /* Migas */
@@ -128,7 +105,7 @@ a { color: var(--color-primary); text-underline-offset: 3px; }
 
 /* Encabezado de página */
 .page-head { padding: var(--space-2) 0 var(--space-4); }
-.page-head h1 { font-size: var(--text-h1); line-height: var(--leading-h1); margin: 0 0 var(--space-2); letter-spacing: -0.01em; }
+.page-head h1 { font-size: var(--text-h1); line-height: var(--leading-h1); margin: 0 0 var(--space-2); letter-spacing: var(--tracking-h1); }
 .page-head .lede { margin: 0; color: var(--color-text-muted); max-width: var(--measure); }
 .resumen { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); color: var(--color-text-muted); }
 /* Observación 2: a 390 px, la cuenta en su línea y "Quitar filtro" con "Cambiar moto" juntos debajo. */
@@ -152,7 +129,7 @@ a { color: var(--color-primary); text-underline-offset: 3px; }
   right: calc(var(--border-width) * -1);
   bottom: calc(var(--dentado) * -1);
   height: var(--dentado);
-  background: radial-gradient(circle at 6px 0, var(--color-surface) 6px, transparent 6.5px) 0 0 / 12px 10px repeat-x;
+  background: radial-gradient(circle at var(--dentado-radio) 0, var(--color-surface) var(--dentado-radio), transparent var(--dentado-borde)) 0 0 / var(--dentado-paso) var(--dentado) repeat-x;
 }
 .sheet-head {
   display: flex;
@@ -199,7 +176,7 @@ a { color: var(--color-primary); text-underline-offset: 3px; }
   text-decoration: none;
   transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
-.btn:active { transform: translateY(1px); }
+.btn:active { transform: translateY(var(--pulsar)); }
 .btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
 .btn-primary:hover { background: var(--color-text); }
 .btn-secondary { background: var(--color-surface); color: var(--color-text); border-color: var(--color-text); }
@@ -270,7 +247,7 @@ a { color: var(--color-primary); text-underline-offset: 3px; }
 .sello-universal { border-style: dashed; }
 .sello-agotado { border-color: var(--color-danger); color: var(--color-danger); transform: rotate(-2deg); }
 .sello-disponible { border-color: var(--color-success); color: var(--color-success); }
-.renglon.agotado .foto { opacity: 0.55; }
+.renglon.agotado .foto { opacity: var(--opacity-agotado); }
 .renglon.agotado .importe { color: var(--color-text-muted); }
 .exacto { margin-left: var(--space-2); font-family: var(--font-sans); font-size: var(--text-small); font-weight: 700; color: var(--color-primary); }
 .conteo { margin: var(--space-4) 0 var(--space-7); font-size: var(--text-small); color: var(--color-text-muted); }
@@ -282,7 +259,8 @@ a { color: var(--color-primary); text-underline-offset: 3px; }
 
 /* Filtro: hoja "Tu moto" e índice */
 .filtro .sheet { margin-top: var(--space-7); }
-.filtro .moto { grid-template-columns: 1fr 1fr; }
+.filtro .moto,
+.vacio .moto { grid-template-columns: 1fr 1fr; } /* Año en su renglón (system.md, /review R11) */
 .filtro nav { margin-top: var(--space-6); }
 .indice { list-style: none; margin: 0; padding: 0; }
 .indice a {
@@ -295,7 +273,7 @@ a { color: var(--color-primary); text-underline-offset: 3px; }
   text-decoration: none;
   border-bottom: var(--border-width) solid var(--color-rule);
 }
-.indice a::after { content: ""; flex: 1; border-bottom: var(--line-strong) dotted var(--color-border); order: 1; transform: translateY(-4px); }
+.indice a::after { content: ""; flex: 1; border-bottom: var(--line-strong) dotted var(--color-border); order: 1; transform: translateY(var(--punteado-ajuste)); }
 .indice a .cuenta-tipo { margin-left: auto; font-family: var(--font-mono); color: var(--color-text-muted); order: 3; }
 .indice a .flecha { order: 2; color: var(--color-primary); }
 .indice a:hover { color: var(--color-primary); }
@@ -345,6 +323,7 @@ a { color: var(--color-primary); text-underline-offset: 3px; }
 .acciones { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .aviso { padding: var(--space-5) 0 var(--space-7); }
 .aviso p { max-width: var(--measure); margin: 0 0 var(--space-4); }
+.lista-titulo { font-size: var(--text-h2); line-height: var(--leading-h2); margin: 0 0 var(--space-4); }
 
 /* Pie */
 .pie { border-top: var(--line-strong) solid var(--color-text); padding: var(--space-5) 0; font-size: var(--text-small); color: var(--color-text-muted); }

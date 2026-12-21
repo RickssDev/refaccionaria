@@ -8,6 +8,14 @@
     "stylelint-declaration-strict-value"
   ],
   "rules": {
+    "property-disallowed-list": [
+      [
+        "/^--/"
+      ],
+      {
+        "message": "Las propiedades personalizadas solo se declaran en tokens.css (P21): añade el valor primero al sistema de diseño"
+      }
+    ],
     "scale-unlimited/declaration-strict-value": [
       [
         "/color$/",
@@ -51,7 +59,8 @@
         "**/styles/tokens.css"
       ],
       "rules": {
-        "scale-unlimited/declaration-strict-value": null
+        "scale-unlimited/declaration-strict-value": null,
+        "property-disallowed-list": null
       }
     }
   ]

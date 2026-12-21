@@ -11,7 +11,7 @@ for (const form of document.querySelectorAll('form[data-motos]')) {
   }
   const models = () => (data.find(([slug]) => slug === marca.value) || ['', []])[1]
   marca.addEventListener('change', () => {
-    fill(modelo, marca.value ? 'Elige el modelo' : 'Primero la marca', models().map(([s, n]) => [s, n]))
+    fill(modelo, marca.value ? 'Elige' : '—', models().map(([s, n]) => [s, n]))
     fill(anio, '—', [])
   })
   modelo.addEventListener('change', () => {

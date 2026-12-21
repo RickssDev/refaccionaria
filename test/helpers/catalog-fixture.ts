@@ -151,6 +151,24 @@ export async function loadCatalogFixture(): Promise<void> {
   await env.DB.batch(stmts)
 }
 
+/**
+ * Piezas para probar el orden de la búsqueda "bd ft150" (/review R7): sus nombres ordenan antes que
+ * "Balatas delanteras", así que el orden alfabético no basta para dejar la exacta primero. Una tiene el
+ * texto como prefijo del nº de parte (BD-FT1500) y la otra, que ordena antes por nombre, lo contiene
+ * sin ser prefijo (XBD-FT150): solo el orden por prefijo pone BD-FT1500 delante.
+ */
+export const SEARCH_ORDER = {
+  prefix: { id: '019b2000-0000-7000-8000-00000000f004', slug: 'aab-prefijo', name: 'Aab pieza de prefijo', part: 'BD-FT1500' },
+  contains: { id: '019b2000-0000-7000-8000-00000000f005', slug: 'aaa-contiene', name: 'Aaa pieza que contiene', part: 'XBD-FT150' },
+} as const
+
+/** Añade las piezas de `SEARCH_ORDER`, disponibles y universales. Solo para las pruebas de orden. */
+export async function addSearchOrderFixture(): Promise<void> {
+  await env.DB.batch(
+    Object.values(SEARCH_ORDER).flatMap((p) => [productRow({ ...p, category: 'balatas', price: 10000, universal: true }), movement(p.id, 'entrada', 3)]),
+  )
+}
+
 /** Marca todos los productos como reales (no de prueba), para probar producción con muchos productos. */
 export async function markAllReal(): Promise<void> {
   await env.DB.prepare('UPDATE products SET is_demo = 0').run()
