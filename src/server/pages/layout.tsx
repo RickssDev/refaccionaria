@@ -57,6 +57,9 @@ export function pageSeo(env: Pick<Bindings, 'ENVIRONMENT' | 'SITE_URL'>, request
   }
 }
 
+/** `--color-bg` de tokens.css: el color de la barra del navegador (CA7; lo comprueba design-assets.test.ts). */
+const THEME_COLOR = '#F5EFE3'
+
 /** Entornos que muestran los datos de prueba, rotulados (CA10). */
 const DEMO_ENVIRONMENTS: ReadonlySet<string> = new Set(['local', 'staging'])
 
@@ -70,7 +73,11 @@ export type LayoutProps = {
   seo: Seo
   /** Hay datos de prueba en la página: se rotula (CA10). */
   demo: boolean
-  current?: 'catalogo'
+  current?: 'catalogo' | 'portada'
+  /** Hojas de estilos propias de la página, después de las comunes. */
+  styles?: string[]
+  /** Scripts que deben correr antes de pintar (marcan que hay JavaScript). */
+  headScripts?: string[]
   scripts?: string[]
   children?: Child
 }
@@ -80,7 +87,7 @@ export function jsonLdText(data: Record<string, unknown>): string {
   return JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
 }
 
-export function Layout({ seo, demo, current, scripts = [], children }: LayoutProps) {
+export function Layout({ seo, demo, current, styles = [], headScripts = [], scripts = [], children }: LayoutProps) {
   return (
     <>
       {raw('<!doctype html>')}
@@ -88,6 +95,10 @@ export function Layout({ seo, demo, current, scripts = [], children }: LayoutPro
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <meta name="theme-color" content={THEME_COLOR} />
+          {headScripts.map((src) => (
+            <script src={src} />
+          ))}
           <title>{seo.title}</title>
           <meta name="description" content={seo.description} />
           {/* Texto fijo, igual que en la portada; el JSX de Hono cerraría la etiqueta con "/>". */}
@@ -103,9 +114,15 @@ export function Layout({ seo, demo, current, scripts = [], children }: LayoutPro
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
           <meta property="og:image:alt" content={seo.image.alt} />
+          <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+          <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+          <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
           <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
           <link rel="stylesheet" href="/styles/tokens.css" />
           <link rel="stylesheet" href="/styles/catalogo.css" />
+          {styles.map((href) => (
+            <link rel="stylesheet" href={href} />
+          ))}
           {seo.jsonLd && <script type="application/ld+json">{raw(jsonLdText(seo.jsonLd))}</script>}
           {scripts.map((src) => (
             <script src={src} defer />
@@ -130,9 +147,22 @@ export function Layout({ seo, demo, current, scripts = [], children }: LayoutPro
                 <a href="/catalogo" aria-current={current === 'catalogo' ? 'page' : undefined}>
                   Catálogo
                 </a>
-                <a class="nav-wide" href={whatsappUrl(MENSAJE_GENERAL)}>
-                  Escríbenos
-                </a>
+                {current === 'portada' ? (
+                  <>
+                    {NEGOCIO.servicios.length > 0 && (
+                      <a class="nav-wide" href="#servicios">
+                        Servicios
+                      </a>
+                    )}
+                    <a class="nav-wide" href="#taller">
+                      Dónde estamos
+                    </a>
+                  </>
+                ) : (
+                  <a class="nav-wide" href={whatsappUrl(MENSAJE_GENERAL)}>
+                    Escríbenos
+                  </a>
+                )}
               </nav>
             </div>
           </header>
