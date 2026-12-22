@@ -123,7 +123,7 @@
     },
     {
       "id": "K10",
-      "name": "Imágenes de muestra: como máximo 2 en el diseño, 0 al publicar",
+      "name": "Imágenes de muestra: como máximo 2, rotuladas, también en producción hasta tener las propias",
       "type": "max_samples",
       "value": 2,
       "ca": "criterios §7"

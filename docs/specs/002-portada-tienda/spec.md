@@ -41,8 +41,8 @@ catálogo.
   "Buscar refacción" llega a los resultados del catálogo filtrados por esa moto. Lo mismo funciona
   con JavaScript desactivado.
 - [ ] CA3 · Dado el campo de búsqueda, cuando el visitante escribe un nº de parte o el nombre de una
-  pieza y busca, entonces llega a los resultados del catálogo para ese texto. Si busca con el campo
-  vacío o solo con espacios, no sale de la portada y ve el mensaje "Escribe un nº de parte o el
+  pieza y busca, entonces llega a los resultados del catálogo para ese texto. Si busca sin moto elegida y con el
+  campo vacío o solo con espacios, no sale de la portada y ve el mensaje "Escribe un nº de parte o el
   nombre de la pieza", anunciado a lectores de pantalla. Si además eligió su moto completa (marca,
   modelo y año), ve solo las piezas que coinciden con el texto y le quedan a esa moto, con un enlace
   para ver las de todas las motos.
@@ -52,8 +52,9 @@ catálogo.
   ventas ni destacados, la sección no aparece. Cada producto muestra nombre, nº de parte,
   compatibilidad y precio, y enlaza a su ficha.
 - [ ] CA5 · Dada la portada, cuando se carga, entonces muestra las tres promesas del negocio
-  ("Envío gratis en zona centro", "Paga con tarjeta o en efectivo en tienda" y "Escríbenos por
-  WhatsApp"), el horario, la dirección y el teléfono. El enlace de WhatsApp abre una conversación
+  ("Envío gratis en zona centro", "Paga con tarjeta o en efectivo en tienda" y "Pregunta antes
+  de comprar"), el horario, la dirección y el teléfono, y el botón "Escríbenos por
+  WhatsApp". El enlace de WhatsApp abre una conversación
   con el número del negocio y el mensaje "Hola, busco una refacción para mi moto". Esos datos salen
   de la configuración del negocio; cambiarlos no requiere tocar la página.
 - [ ] CA6 · Dada la portada en producción con la URL del sitio configurada, cuando la lee un
@@ -206,6 +207,7 @@ riqueza visual y movimiento 15 (usuario, 2026-12-14).
 | 2026-12-14 | contradicción | El brief descarta fotos y entradas animadas y limita el movimiento a los controles; el usuario pide "imágenes relacionadas" y "que se vea llamativo, quizá con animaciones" | Fotos de muestra (máximo 2, sin representar al negocio, se sustituyen antes de publicar) y movimiento: apertura del local, entradas de sección, sellos que se estampan y una escena de scroll, siempre con versión reducida y sin JavaScript. Solo en la portada | usuario |
 | 2026-12-22 | contradicción | La spec pedía 0 fotos de muestra al publicar y aún no hay fotos del negocio | Las 2 fotos de muestra salen también en producción, rotuladas, hasta tener las propias. Sustituye lo dicho el 2026-12-14 | usuario |
 | 2026-12-22 | brecha | ¿Qué ve quien elige su moto y además escribe una pieza? | Las piezas que coinciden y le quedan a esa moto (CA3). Amplía la búsqueda de 003 | usuario |
+| 2026-12-22 | contradicción | CA5 llamaba "Escríbenos por WhatsApp" a la tercera promesa y el diseño aprobado, "Pregunta antes de comprar" (/analyze A6) | La del diseño; el botón de WhatsApp sigue en la presentación | usuario |
 
 ## Notas para /plan
 - Depende de la spec del catálogo (productos, motos, compatibilidad, búsqueda y ficha). Esta spec
@@ -227,3 +229,4 @@ riqueza visual y movimiento 15 (usuario, 2026-12-14).
 | 2026-12-13 | Vuelve a `draft`: cambian CA1, CA10, K1, K2 y K4; nuevos CA11, K12, K13 y E1 | Petición del usuario al revisar el diseño c1 |
 | 2026-12-14 | Fotos de muestra, movimiento y peso de la riqueza en la rúbrica (K10, K14–K16) | Petición del usuario al revisar el diseño c3 |
 | 2026-12-22 | CA3 combina texto y moto, K10 admite las fotos de muestra en producción y `extends` incluye 003; sigue aprobada | Decisiones del usuario al planear, aprobadas con el plan |
+| 2026-12-22 | CA5 toma la tercera promesa del diseño y CA3 aclara "sin moto elegida" | /analyze r1 (A6, A8), decisión del usuario |

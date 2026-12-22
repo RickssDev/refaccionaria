@@ -35,28 +35,28 @@ dos a la vez.
 | P14 Logs | ✅ | El fallo de lectura se registra con `request_id`, ruta y tipo de error, sin parámetros | test: `test/home-unavailable.test.ts` |
 | P15 Pagos | ➖ | Sin pagos | — |
 | P16 Chatbot | ➖ | Sin chatbot | — |
-| P17 Costo cero | ✅ | Sin servicios ni recursos de terceros. El índice evita leer toda la tabla de movimientos en cada visita, que cuenta para el límite diario de D1 | test: `test/home-page.test.ts` (ningún recurso de otro origen), `test/home-top.test.ts` (la consulta usa el índice) |
+| P17 Costo cero | ✅ | Sin servicios ni recursos de terceros. El índice evita leer toda la tabla de movimientos en cada visita, que cuenta para el límite diario de D1; las categorías se leen sin contar productos | test: `test/home-page.test.ts` (ningún recurso de otro origen), `test/home-top.test.ts` (la consulta usa el índice), `test/home-unavailable.test.ts` (número de consultas) |
 | P18 Vulnerabilidades y amenazas | ✅ | Modelo de amenazas abajo; `pnpm audit` sin hallazgos altos (2026-12-22) | test: TM1–TM6; SCA en CI |
 | P19 Contrato | ✅ | Reutiliza `ProductListItem` y `CatalogQuery`; `HomeQuery` va en `src/shared/schemas` | test: `pnpm typecheck` |
-| P20 Accesibilidad | ✅ | axe sin violaciones serias ni críticas y Lighthouse 100 en portada y catálogo | test: `test-node/lighthouse.test.ts`; manual: `evaluate.mjs` y recorrido con teclado |
-| P21 Solo el sistema de diseño | ✅ | Los cambios del acta entran primero en `system.md` y `tokens.css`; los íconos y la tarjeta usan solo colores del sistema | lint: stylelint; test: `test-node/design-assets.test.ts`, `test-node/tokens.test.ts` |
+| P20 Accesibilidad | ✅ | axe sin violaciones serias ni críticas, Lighthouse 100 en portada y catálogo, y contraste ≥ 4.5:1 contando la opacidad en toda la escena de "Cuenta clara" | test: `test-node/lighthouse.test.ts`; manual: `evaluate.mjs` y recorrido con teclado |
+| P21 Solo el sistema de diseño | ✅ | Los cambios del acta entran primero en `system.md` y `tokens.css`; los íconos, los dibujos en JSX y la tarjeta usan solo colores del sistema; ningún retraso literal | lint: stylelint; test: `test-node/design-assets.test.ts`, `test-node/tokens.test.ts` |
 | P22 SEO técnico | ✅ | HTML completo sin JS, título y descripción propios, canónica absoluta, `noindex` fuera de producción y con parámetros | test: `test/home-seo.test.ts`, `test/robots.test.ts`, `test-node/lighthouse.test.ts` (SEO ≥ 90) |
 
 ## Cambios por módulo
 | Módulo | Cambio | Riesgo |
 |---|---|---|
 | `docs/design/system.md`, `docs/design/system.html` | Primera tarea: tabla "Cambios a incorporar al sistema" de [design.md](design.md) | bajo |
-| `public/styles/tokens.css` | `--text-display`, su interlineado y las duraciones 360, 700, 900 y 1400 ms; las medidas propias de la portada que stylelint exija como token | bajo |
+| `public/styles/tokens.css` | `--text-display`, su interlineado, las duraciones 160, 360, 500, 700, 900 y 1400 ms, la opacidad 0.65 y todas las medidas propias de c7 que stylelint no admite como literal (láminas de 48 y 72 px, columnas, alturas de foto y de escena, anchos máximos) | bajo |
 | `migrations/0003_ventas_por_fecha.sql` (nuevo) | Índice `inventory_movements(kind, created_at)` | bajo |
 | `src/shared/config/negocio.ts` | Descripción, dirección por partes, horario, teléfono, servicios, promesas, slugs destacados y anaquel, y la marca `datosDePrueba` | bajo |
 | `src/shared/schemas/catalog.ts` | `HomeQuery` (`busqueda`: solo `vacia`; lo demás se ignora) | bajo |
-| `src/server/catalog/repository.ts` | `topProducts()` (nuevo); `searchCatalog()` acepta `moto`; la condición por moto se comparte con `listCatalog()` | medio: toca la búsqueda de la 003 |
+| `src/server/catalog/repository.ts` | `topProducts()` y `homeCategories()` (nuevos; la segunda no cuenta productos); `searchCatalog()` acepta `moto`; la condición por moto se comparte con `listCatalog()` | medio: toca la búsqueda de la 003 |
 | `src/server/routes/catalog.tsx` | `/buscar` atiende texto, moto o ambos (tabla de Contratos); la resolución de la moto se comparte con `/catalogo` | medio: cambia el contrato de la 003 |
-| `src/server/pages/buscar.tsx` | Encabezado y enlace cuando la búsqueda lleva moto; aviso si la moto quedó a medias | medio |
+| `src/server/pages/buscar.tsx` | Encabezado y enlace cuando la búsqueda lleva moto; aviso si la moto quedó a medias; el campo "Buscar otra vez" conserva la moto | medio |
 | `src/server/routes/home.tsx` (nuevo) | `GET /`: lee motos, categorías y más pedidos; si la base falla, responde 200 sin ellos y lo registra | medio |
 | `src/server/pages/portada.tsx` (nuevo) y `parts/local.tsx`, `parts/busca-portada.tsx` (nuevos) | Pantalla del candidato c7 y sus estados | medio |
 | `src/server/pages/parts/filtro-moto.tsx`, `parts/renglon.tsx` | Extraer los tres campos de moto; nivel de encabezado del renglón (`h2` o `h3`) y variante de la portada | bajo |
-| `src/server/pages/layout.tsx` | Íconos y `theme-color` en todas las páginas; hoja de estilos y script de cabecera por página; imagen general de la portada; menú con Servicios y Dónde estamos en la portada | medio: lo usan todas las páginas |
+| `src/server/pages/layout.tsx` | Íconos y `theme-color` en todas las páginas; hoja de estilos y script de cabecera por página; imagen general de la portada; menú con Servicios (solo si hay lista) y Dónde estamos en la portada; dirección del pie rotulada mientras sea de prueba | medio: lo usan todas las páginas |
 | `src/server/app.ts` | `/` pasa a la portada | bajo |
 | `src/server/pages/construccion.ts`, `public/styles/construccion.css`, `test/construccion-page.test.ts` | Se eliminan; lo que siga vigente de su prueba pasa a `test/home-page.test.ts` | bajo |
 | `public/styles/portada.css`, `public/js/portada.js` (nuevos) | Estilos y movimiento M-1 a M-6 del candidato c7 | medio |
@@ -64,6 +64,7 @@ dos a la vez.
 | `public/favicon.svg`, `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png` (nuevos) y `scripts/icons.ts` (nuevo) | Íconos dibujados desde el SVG del diseño con resvg y guardados en el repositorio | bajo |
 | `scripts/og-images.ts` | Variante `portada` (`public/og/portada.png`) y relleno lateral de 72 px en todas las tarjetas | bajo |
 | `package.json`, `scripts/check-deps.mjs`, `test-node/deps.test.ts` | `axe-core` y el ADR 0007 | bajo |
+| `vite.config.ts` | `SIN_BASE=1` arranca el servidor de desarrollo con una base vacía en memoria, para ver los estados de base caída | bajo |
 | `test-node/browser.ts` (nuevo), `test-node/lighthouse.test.ts` | Pestañas de Chrome para axe y para las pruebas de la portada en navegador | medio: necesita antes la ficha `fix/limpieza-lighthouse` |
 | `test/`, `test-node/` | Pruebas nuevas y ajuste de `robots`, `migrations`, `catalog-search`, `catalog-performance`, `contrast`, `design-assets` y `og-images` | bajo |
 
@@ -86,9 +87,11 @@ dos a la vez.
 | con texto | completa | Piezas que coinciden **y** le quedan a esa moto, incluidas las universales; "Resultados para «balatas»", "Para tu Italika FT150 2020" y enlace "Ver para todas las motos". Sin coincidencias: "No encontramos «balatas» para tu Italika FT150 2020" con el mismo enlace |
 | con texto | a medias | Resultados del texto, con el aviso "Mostramos piezas de todas las motos" y enlace para terminar de elegir en `/catalogo` |
 
-- La moto se valida como en `/catalogo`: marca o modelo inexistente, o modelo sin marca → 404 propia; un
-  modelo de otra marca se ignora.
-- La paginación conserva la moto. `/buscar` sigue con `noindex` siempre.
+- La moto se valida como en `/catalogo`: marca o modelo inexistente, modelo sin marca o año sin modelo → 404
+  propia; un modelo de otra marca se ignora.
+- Un año fuera del rango del modelo cuenta como moto a medias: resultados del texto con el aviso.
+- "Buscar otra vez" y la paginación conservan la moto; el enlace "Ver para todas las motos" la quita.
+- `/buscar` sigue con `noindex` siempre.
 
 ### "Lo que más se pide"
 `topProducts(db, { includeDemo, featured, now })` → hasta 6 `ProductListItem`:
@@ -106,13 +109,19 @@ CREATE INDEX inventory_movements_kind_date ON inventory_movements (kind, created
 
 ### Configuración del negocio
 ```ts
-datosDePrueba: true            // rotula "Datos de prueba" en cualquier entorno mientras sea true
+datosDePrueba: true            // rotula los datos del negocio en cualquier entorno mientras sea true
 descripcion, direccion { calle, colonia, … }, telefono { texto, internacional }
 horario: [{ dias: ['Monday', …], texto: 'Lunes a viernes', abre: '09:00', cierra: '18:00' }, …]
 promesas: [{ titulo, detalle }], servicios: string[], destacados: string[]
 anaquel: [{ slug, nombre, dibujo }]
 ```
-La página y los datos estructurados `AutoRepair` leen el mismo objeto, así que no pueden diferir.
+La página y los datos estructurados `AutoRepair` leen el mismo objeto; una prueba comprueba que el texto
+visible de días y teléfono equivale a su valor para buscadores. Las promesas son las tres de c7: "Envío gratis
+en zona centro", "Paga con tarjeta o en efectivo en tienda" y "Pregunta antes de comprar".
+
+Rótulos: en la portada, "Datos de prueba" junto a los datos del taller. En el pie de todas las páginas, la
+dirección lleva "(dato de prueba)", como hoy. El aviso "Datos de prueba: productos, precios…" del catálogo
+sigue saliendo solo en local y staging (003 CA10).
 
 ### Pantalla
 Sigue el candidato [c7](design/candidatos/c7-portada.html) y sus estados, con estas precisiones:
@@ -123,7 +132,9 @@ Sigue el candidato [c7](design/candidatos/c7-portada.html) y sus estados, con es
 - **Búsqueda vacía:** `portada.js` pone el foco en el campo. Sin JavaScript la página abre en `#buscar` con
   el mensaje visible. No se usa `autofocus`, que los navegadores ignoran si la dirección trae `#`.
 - **Movimiento:** `portada.js` va en la cabecera sin `defer`: marca la página al instante (sin parpadeo) y
-  prepara el resto al terminar de cargar el HTML. No hay estilos ni scripts en línea (CSP).
+  prepara el resto al terminar de cargar el HTML. No hay estilos ni scripts en línea (CSP). El avance de cada
+  renglón y sello lo escribe el script; la hoja de estilos no declara propiedades propias (regla de P21).
+- **"Cuenta clara":** los renglones empiezan con opacidad 0.65 y ningún texto baja de 4.5:1 en la escena.
 
 ## Estrategia de pruebas
 - **Worker (Vitest):** `test/home-page.test.ts`, `test/home-seo.test.ts`, `test/home-abuse.test.ts`,
@@ -134,10 +145,13 @@ Sigue el candidato [c7](design/candidatos/c7-portada.html) y sus estados, con es
   `test-node/og-images.test.ts`, `test-node/design-assets.test.ts` (colores; en `portada.css` solo se
   animan `transform`, `opacity` y `clip-path`, y hay versión reducida).
 - **Navegador (Chrome del sistema, en `test-node/lighthouse.test.ts`):** axe en portada (reposo, búsqueda vacía
-  y sin base) y en las páginas del catálogo a 390 y 1440 px; primera pantalla (CA1); selector en cadena
+  y sin base) y en las páginas del catálogo a 390 y 1440 px; primera pantalla a 390, 900, 1024 y
+  1440 px (CA1) y campo "Año" entero a 900 y 1024 px; contraste con opacidad en "Cuenta clara" al inicio y a la
+  mitad de la escena; selector en cadena
   (CA2); foco del error (CA3); Lighthouse en `/`. Comparte servidor y Chrome con lo que ya existe.
 - **Diseño:** `evaluate.mjs` con los tres archivos `design/criterios*.json` sobre la página servida, y
-  comparación con c7.
+  comparación con c7. El estado sin base se sirve con `SIN_BASE=1 pnpm exec vite dev` (comprobado el
+  2026-12-22: `/catalogo` responde su 503).
 
 ## Modelo de amenazas
 La portada no pide datos ni sesión. Entradas externas: la dirección de `/`, los parámetros de `/buscar` y
@@ -155,7 +169,7 @@ los textos de productos que escribirá el panel.
 ## Trazabilidad
 | Criterio de aceptación | Cambio(s) | Test(s) |
 |---|---|---|
-| CA1: primera pantalla con el negocio, sin buscador, y "Catálogo" en el menú | `portada.tsx`, `local.tsx`, `portada.css` | `test-node/lighthouse.test.ts` (posiciones a 390 y 1440 px), `test/home-page.test.ts` (orden) · verificación manual: `evaluate.mjs` con `criterios.json` contra `c7-portada.html` a 390, 900, 1024 y 1440 px |
+| CA1: primera pantalla con el negocio, sin buscador, y "Catálogo" en el menú | `portada.tsx`, `local.tsx`, `portada.css` | `test-node/lighthouse.test.ts` (posiciones a 390, 900, 1024 y 1440 px), `test/home-page.test.ts` (orden) · verificación manual: `evaluate.mjs` con `criterios.json` contra `c7-portada.html` a 390, 900, 1024 y 1440 px |
 | CA2: selector en cadena y resultados por moto, también sin JavaScript | `busca-portada.tsx`, `filtro-moto.js`, `catalog.tsx` | `test-node/lighthouse.test.ts` (en navegador), `test/catalog-search.test.ts` (redirecciones sin JS) |
 | CA3: búsqueda por texto, sola o con la moto elegida; vacía, se queda en la portada con el mensaje anunciado | `busca-portada.tsx`, `portada.js`, `home.tsx` | `test/home-page.test.ts`, `test/catalog-search.test.ts`, `test-node/lighthouse.test.ts` (foco) · verificación manual: `evaluate.mjs` con `criterios-busqueda-vacia.json` |
 | CA4: hasta 6 más vendidos en 30 días, completados con destacados; sin ellos, no hay sección | `repository.ts`, `negocio.ts`, `portada.tsx` | `test/home-top.test.ts`, `test/home-page.test.ts` |
@@ -174,6 +188,8 @@ los textos de productos que escribirá el panel.
 | TM6 | `home.tsx`, `catalog.tsx`, `robots.ts` | `test/home-abuse.test.ts`, `test/catalog-search.test.ts` |
 | CA3, búsqueda combinada de texto y moto | `catalog.tsx`, `repository.ts`, `buscar.tsx` | `test/catalog-search.test.ts`, `test-node/lighthouse.test.ts` (axe) · verificación manual: `evaluate.mjs` con los `criterios-resultados.json` de la 003 |
 | Movimiento M-1, M-2, M-3, M-5 y M-6, con versión reducida y sin JavaScript | `portada.css`, `portada.js` | `test-node/design-assets.test.ts` · verificación manual: `evaluate.mjs` K14 y K16, y capturas reducida y sin JS contra las de c7 |
+| K11: campo "Año" entero a 900 y 1024 px | `portada.css` | `test-node/lighthouse.test.ts` |
+| Contraste ≥ 4.5:1 durante la escena de "Cuenta clara" (P20) | `portada.css`, `portada.js` | `test-node/lighthouse.test.ts` |
 | Movimiento M-4 (solo puntero fino) | `portada.css` | `test-node/design-assets.test.ts` · verificación manual: apuntar al anaquel a 1440 px |
 | RNF: WCAG 2.2 AA con teclado | páginas | `test-node/lighthouse.test.ts` (axe) · verificación manual: recorrido con teclado a 390 y 1440 px |
 | RNF: usable sin JavaScript | páginas, formulario `GET` | `test/home-page.test.ts`, `test/catalog-search.test.ts` |
@@ -238,11 +254,11 @@ La spec no toca datos sensibles, autenticación ni permisos; reutiliza un log ex
 - **Línea base de dependencias:** `pnpm audit --audit-level=high` sin vulnerabilidades (2026-12-22).
 
 ## Impacto en arquitectura
-- `docs/architecture.md`: Páginas públicas (la raíz es la portada), Rutas (`home.tsx`), Catálogo (más pedidos y
+- `docs/architecture.md`: la fila `lang="es-MX"` deja de citar la prueba de la página provisional; Páginas públicas (la raíz es la portada), Rutas (`home.tsx`), Catálogo (más pedidos y
   búsqueda con moto), Configuración del negocio, Estilos y recursos, Migraciones y Herramientas (`icons.ts`).
 - `docs/seo.md`: inventario de `/`, SE1 y SE2 implementadas y las líneas sin actualizar de 003/R33.
 - `docs/deployment.md`: migración `0003` y la lista "Antes de publicar".
-- `docs/roadmap.md`: se cierran 001/R8, 001/R25 y las observaciones del evaluador; se añade sustituir las dos
+- `docs/roadmap.md`: se cierran 001/R8, 001/R16, 001/R25 y las observaciones del evaluador; se añade sustituir las dos
   fotos de muestra.
 
 ## Riesgos y mitigaciones

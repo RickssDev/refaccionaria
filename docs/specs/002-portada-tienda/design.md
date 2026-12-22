@@ -165,10 +165,10 @@ las escenas, que se pausa fuera de pantalla).
 |---|---|---|---|---|
 | M-1 · El local abre | El toldo se despliega (`scaleY`, 700 ms), las piezas del anaquel dibujado aparecen escalonadas (500 ms, retrasos 250–450 ms) y la moto llega desde la derecha (`translateX(160px)` → 0, 1400 ms, `--ease-expo`, retraso 500 ms) | al cargar, una vez; termina antes de 2 s | dibujo completo y quieto | igual |
 | M-2 · Las hojas se imprimen | La hoja del buscador y la de "Lo que más se pide" se descubren de arriba abajo (`clip-path`, 900 ms, `--ease-expo`) | al entrar en pantalla, una vez | hojas completas | igual |
-| M-3 · Sellos de compatibilidad | Cada sello de la tabla se estampa (`scale(1.3) rotate(-6deg)` → reposo, 360 ms), escalonado 90 ms por renglón (máximo 4 pasos) tras 500 ms | al imprimirse su hoja | sellos puestos | igual |
+| M-3 · Sellos de compatibilidad | Cada sello de la tabla se estampa (`scale(1.3) rotate(-6deg)` → reposo, 360 ms), escalonado `--stagger` (80 ms) por renglón (máximo 4 pasos) tras 500 ms | al imprimirse su hoja | sellos puestos | igual |
 | M-4 · Anaquel al apuntar | El dibujo sube 6 px y gira −3° (`--duration-fast`) | `hover` con puntero fino | sin efecto | sin efecto (solo puntero fino) |
 | M-5 · Escena de la calle | La foto queda fija y pasa de recuadro a sangrado completo (`clip-path` y escala ligados a `--p`) mientras la nota sube | al recorrer, ~1 pantalla de recorrido | foto completa y estática | igual (sin capturar el gesto) |
-| M-6 · Escena "Cuenta clara" | La hoja se fija; cada promesa pasa de renglón preimpreso (opacidad 0.22) a tinta y recibe su sello "Así es"; el primer renglón ya está escrito al llegar | al recorrer, 0.8 pantallas de recorrido | hoja completa con sus sellos | igual |
+| M-6 · Escena "Cuenta clara" | La hoja se fija; cada promesa pasa de renglón preimpreso (opacidad 0.65, contraste 5.3:1) a tinta y, ya en tinta, recibe su sello "Así es", que se estampa entero (360 ms) y nunca queda a medias; el primer renglón ya está escrito al llegar | al recorrer, 0.8 pantallas de recorrido | hoja completa con sus sellos | igual |
 
 ## Cambios a incorporar al sistema
 
@@ -198,7 +198,7 @@ las escenas, que se pausa fuera de pantalla).
   el texto de al lado dice lo mismo. La foto del disco tiene texto alternativo. Los dibujos del
   anaquel van ocultos porque su nombre está escrito debajo.
 - **Movimiento:** respeta `prefers-reduced-motion`; ninguna escena captura la rueda ni el gesto, y
-  ningún texto depende de que la escena avance (los renglones preimpresos se leen, más tenues, y
+  ningún texto depende de que la escena avance (los renglones preimpresos cumplen 4.5:1, y
   quedan completos al bajar).
 - **Error de búsqueda:** junto al campo, con `role="alert"`, `aria-invalid` y `aria-describedby`; el
   texto dice qué hacer y no depende del color.
@@ -221,3 +221,5 @@ las escenas, que se pausa fuera de pantalla).
 | 2026-12-13 | implícita | Colores | Paleta provisional: al llegar la del negocio cambian los tokens y se vuelve a medir | spec 003 → design.md |
 | 2026-12-22 | contradicción | El acta pedía 0 fotos de muestra al publicar y aún no hay fotos del negocio | Las 2 fotos salen también en producción, rotuladas, hasta tener las propias | usuario |
 | 2026-12-22 | implícita | "Piezas de motor" y "Tornillería" del anaquel de c7 no existen en el catálogo | Se muestran Filtros y Bujías, con sus dibujos del catálogo | plan 002, aprobado por el usuario |
+| 2026-12-22 | contradicción | En M-6 las promesas sin recorrer quedaban a 1.59:1 y P20 pide 4.5:1 (/analyze A1) | Tenues pero legibles: opacidad 0.65 (5.3:1); el resto de la escena no cambia | usuario |
+| 2026-12-22 | implícita | El escalonado de M-3 era de 90 ms y `--stagger` mide 80 ms (/analyze A10) | Se usa el token, 80 ms | `docs/design/system.md` → Movimiento |
