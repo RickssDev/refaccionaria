@@ -112,7 +112,7 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [ ] T047 Dejar en verde las pruebas en navegador y de rendimiento, corrigiendo lo que señalen en la portada — `src/server/pages/portada.tsx`, `public/styles/portada.css`, `src/server/catalog/repository.ts` — hecho cuando: T022, T023 y T024 pasan dos veces seguidas — cubre: CA1, CA2, CA3, CA7 — depende: T022, T024, T034, T035, T036, T046
 
 ## Integración y documentación
-- [ ] T050 [P] Actualizar el inventario de `/`, marcar SE1.a, SE1.b y SE2.a como implementadas y corregir las líneas de 003/R33 — `docs/seo.md` — hecho cuando: el inventario coincide con T013 y el validador no da errores — cubre: CA6, CA7 — depende: T043
+- [x] T050 [P] Actualizar el inventario de `/`, marcar SE1.a, SE1.b y SE2.a como implementadas y corregir las líneas de 003/R33 — `docs/seo.md` — hecho cuando: el inventario coincide con T013 y el validador no da errores — cubre: CA6, CA7 — depende: T043
 - [ ] T051 [P] Cerrar 001/R8, 001/R16, 001/R25, 003/R33 y las observaciones del evaluador, y añadir "sustituir las 2 fotos de muestra" y "datos reales del negocio antes de publicar" — `docs/roadmap.md` — hecho cuando: cada punto está cerrado o añadido con su clave — depende: T047
 - [ ] T090 Actualizar `docs/architecture.md` según "Impacto en arquitectura" del plan, incluida la fila de `lang` que cita la prueba retirada
 - [ ] T091 Actualizar `docs/deployment.md` (migración 0003, rollback y lista "Antes de publicar") y `docs/observability.md` (`catalog.unavailable` también cubre `/`, que responde 200)

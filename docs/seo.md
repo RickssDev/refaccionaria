@@ -43,7 +43,7 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
 ## Inventario de rutas
 | Ruta | Indexable | Título | Descripción | Canónica | `h1` | Open Graph | Datos estructurados | Evidencia |
 |---|---|---|---|---|---|---|---|---|
-| `/` | sí, solo en producción con `SITE_URL`; si no, `noindex` | ✅ "Refaccionaria · Sitio en construcción" | ✅ propia | ✅ absoluta solo con `SITE_URL` | ✅ uno | ❌ (SE2) | ➖ `AutoRepair` llega con la portada | `test/robots.test.ts`, `test/construccion-page.test.ts`; respuesta de `pnpm dev` (2026-12-09) |
+| `/` | sí, solo en producción con `SITE_URL` y sin parámetros; si no, `noindex` | ✅ "Refaccionaria · Refacciones para tu moto" | ✅ propia | ✅ absoluta solo con `SITE_URL` | ✅ uno | ✅ `/og/portada.png` | ✅ `AutoRepair` (datos de prueba hasta tener los del negocio) | `test/home-seo.test.ts`, `test/home-abuse.test.ts`, `test-node/lighthouse.test.ts` |
 | `/catalogo` | sí, en producción y sin parámetros | ✅ "Catálogo de refacciones para moto · Refaccionaria" | ✅ propia | ✅ `SITE_URL/catalogo` | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts`, `test-node/lighthouse.test.ts` (SEO ≥ 90) |
 | `/catalogo?marca=…&modelo=…&anio=…`, `?pagina=N` | no (`noindex`) | ✅ propio | ✅ propia | ✅ a la base (`/catalogo`, o su categoría o marca) | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts` |
 | `/catalogo/[categoria]` | sí | ✅ "<Título> · Refaccionaria" | ✅ propia | ✅ absoluta | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts` |
@@ -61,17 +61,18 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
 Verificadas sobre la respuesta de `pnpm dev` y las pruebas de la spec 001 (review 001/R25, 2026-12-09).
 
 ### SE1 · baja — Sin íconos del sitio ni `theme-color`
-Evidencia: el HTML de `/` no tiene `<link rel="icon">`, `apple-touch-icon` ni `theme-color`, y
-`GET /favicon.ico` responde 404.
+Evidencia original (2026-12-09): el HTML de `/` no tenía `<link rel="icon">`, `apple-touch-icon` ni
+`theme-color`, y `GET /favicon.ico` respondía 404. Hoy: `test/home-seo.test.ts` y
+`test-node/icons.test.ts`.
 Correcciones:
-- SE1.a Monograma provisional (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`) → objetivo 2 (portada) — estado: pendiente
-- SE1.b `theme-color` del sistema de diseño → objetivo 2 (portada) — estado: pendiente
+- SE1.a Monograma provisional (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `favicon.ico`) → objetivo 2 (portada) — estado: implementada (spec 002), pendiente de liberar
+- SE1.b `theme-color` del sistema de diseño → objetivo 2 (portada) — estado: implementada (spec 002), pendiente de liberar
 
 ### SE2 · media — La raíz no tiene Open Graph
-Evidencia: el HTML de `/` no tiene `og:*`. La página "en construcción" no está pensada para
-compartirse (plan 001), pero la regla del sitio pide Open Graph en la landing.
+Evidencia original (2026-12-09): el HTML de `/` no tenía `og:*`; era la página "en construcción".
+Hoy: `test/home-seo.test.ts`.
 Correcciones:
-- SE2.a `og:title`, `og:description`, `og:url` e imagen 1200×630 en la landing → objetivo 2 (portada) — estado: pendiente
+- SE2.a `og:title`, `og:description`, `og:url` e imagen 1200×630 en la landing → objetivo 2 (portada) — estado: implementada (spec 002), pendiente de liberar
 
 ### SE3 · media — `robots.txt` y `sitemap.xml` no existen
 Evidencia: `GET /robots.txt` y `GET /sitemap.xml` responden 404 (con `noindex`). La spec 001 los
@@ -100,12 +101,13 @@ Correcciones:
 - Perfil de Google Business del taller (coherente con los datos de `AutoRepair`).
 - Logo definitivo para íconos e imagen al compartir.
 - Imagen al compartir de los productos reales: hoy solo se dibujan las de los datos de prueba
-  (`scripts/og-images.ts`); el panel de admin deberá generarla al dar de alta un producto, o la
-  ficha apuntará a una imagen que no existe (spec 003).
+  (`scripts/og-images.ts`) y las fichas reales usan la general del catálogo. El panel de admin podrá
+  generar la propia al dar de alta un producto (spec 003).
 
 ## Historial
 | Fecha | Cambio | Origen |
 |---|---|---|
+| 2026-12-22 | Inventario de `/` con la portada; SE1.a, SE1.b y SE2.a implementadas | spec 002, T050 |
 | 2026-12-16 | Inventario del catálogo, la ficha, `/buscar`, `robots.txt` y `sitemap.xml`; SE3.a y SE3.b implementadas; presupuesto de JS confirmado | spec 003, T050 |
 | 2026-12-09 | Inventario de `/` y brechas SE1–SE3 | review 001 (R25), T074 |
 | 2026-12-03 | Documento creado | /init |
