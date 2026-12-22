@@ -144,7 +144,10 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: comprobado escribiendo a mano el teléfono, un título de promesa y el teléfono del JSON-LD: falla en los tres
   - nota: toca también test/helpers/catalog-fixture.ts (datos del otro negocio)
   - nota: añadida por /review: R3
-- [ ] T059 Quitar de las pruebas los valores de prueba del negocio — `test/negocio.test.ts`, `src/shared/config/negocio.ts`, `test/helpers/catalog-fixture.ts` — hecho cuando: la suite del Worker pasa con los datos actuales y con otros válidos (`datosDePrueba: false`, sin servicios) — cubre: CA5, CA11 — depende: T058
+- [x] T059 Quitar de las pruebas los valores de prueba del negocio — `test/negocio.test.ts`, `src/shared/config/negocio.ts`, `test/helpers/catalog-fixture.ts` — hecho cuando: la suite del Worker pasa con los datos actuales y con otros válidos (`datosDePrueba: false`, sin servicios) — cubre: CA5, CA11 — depende: T058
+  - nota: comprobado con otros datos válidos (sin servicios, datosDePrueba en false, dirección completa): la suite del Worker pasa entera
+  - nota: toca también test/home-unavailable.test.ts, que daba por hecha la lista de servicios
+  - nota: nueva comprobación: si la calle, el teléfono o el WhatsApp siguen siendo los inventados, datosDePrueba debe ser true
   - nota: añadida por /review: R7
 - [x] T060 [P] Actualizar los íconos y la fila de la portada — `docs/design/system.md` — hecho cuando: los tres íconos figuran como hechos y la fila apunta al candidato c7
   - nota: añadida por /review: R18

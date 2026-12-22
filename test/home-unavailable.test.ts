@@ -29,6 +29,7 @@ function captureLogs() {
 
 describe.each(CASES)('base que %s (CA10)', (_label, DB, errorName) => {
   it('la portada sale completa, sin productos ni mensajes técnicos, en menos de 3 s', async () => {
+    vi.spyOn(NEGOCIO, 'servicios', 'get').mockReturnValue(['Un servicio'])
     captureLogs()
     const start = Date.now()
     const { res, html } = await get('/', { DB })

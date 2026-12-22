@@ -38,7 +38,11 @@ describe('configuración del negocio (CA5, CA6, CA11)', () => {
     }
     const dias = NEGOCIO.horario.flatMap((h) => h.dias)
     expect(new Set(dias).size).toBe(dias.length)
-    expect(NEGOCIO.horario.map(horarioTexto)).toEqual(['Lunes a viernes de 9:00 a 18:00', 'Sábado de 9:00 a 14:00'])
+  })
+
+  it('el horario se escribe sin el cero inicial', () => {
+    expect(horarioTexto({ dias: ['Monday', 'Tuesday'], texto: 'Lunes a martes', abre: '09:00', cierra: '18:30' })).toBe('Lunes a martes de 9:00 a 18:30')
+    expect(horarioTexto({ dias: ['Saturday'], texto: 'Sábado', abre: '10:00', cierra: '14:00' })).toBe('Sábado de 10:00 a 14:00')
   })
 
   it('el teléfono visible es el internacional sin el prefijo de México', () => {
@@ -49,16 +53,21 @@ describe('configuración del negocio (CA5, CA6, CA11)', () => {
   it('la dirección visible se arma con sus partes, sin las que falten', () => {
     expect(NEGOCIO.direccion.calle).not.toBe('')
     expect(NEGOCIO.direccion.colonia).not.toBe('')
-    expect(direccionTexto()).toBe('Calle de Prueba 123, Centro')
+    expect(direccionTexto()).toContain(`${NEGOCIO.direccion.calle}, ${NEGOCIO.direccion.colonia}`)
+    expect(direccionTexto({ calle: 'Calle 1', colonia: 'Centro', ciudad: '', estado: '', cp: '' })).toBe('Calle 1, Centro')
+    expect(direccionTexto({ calle: 'Calle 1', colonia: 'Centro', ciudad: 'Tijuana', estado: '', cp: '22000' })).toBe('Calle 1, Centro, Tijuana, C.P. 22000')
   })
 
-  it('los datos están marcados como de prueba mientras no lleguen los del negocio', () => {
-    expect(NEGOCIO.datosDePrueba).toBe(true)
+  it('mientras la calle o el teléfono sean los inventados, los datos van marcados como de prueba', () => {
+    const inventados = NEGOCIO.direccion.calle.includes('de Prueba') || NEGOCIO.telefono.texto === '555 000 0000' || NEGOCIO.whatsapp === '525500000000'
+    if (inventados) expect(NEGOCIO.datosDePrueba).toBe(true)
   })
 
   it('servicios y descripción', () => {
     expect(NEGOCIO.descripcion.length).toBeGreaterThan(20)
-    expect(NEGOCIO.servicios).toEqual(['Instalación de refacciones', 'Cambio de aceite y filtro', 'Cambio de balatas', 'Cambio de llantas'])
+    // Puede estar vacía (CA11); si no, sin repetidos ni textos en blanco.
+    expect(new Set(NEGOCIO.servicios).size).toBe(NEGOCIO.servicios.length)
+    for (const s of NEGOCIO.servicios) expect(s.trim().length).toBeGreaterThan(3)
   })
 
   it('los destacados existen en los datos de prueba, activos y disponibles, sin repetir', () => {
@@ -77,6 +86,10 @@ describe('configuración del negocio (CA5, CA6, CA11)', () => {
       const c = catalogoDemo.categories.find((x) => x.slug === a.slug)
       expect(c, a.slug).toMatchObject({ name: a.nombre, drawing: a.dibujo })
     }
+  })
+
+  it('el número de WhatsApp va en formato internacional', () => {
+    expect(NEGOCIO.whatsapp).toMatch(/^52\d{10}$/)
   })
 
   it('WhatsApp abre el número del negocio con el mensaje general', () => {

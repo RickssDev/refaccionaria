@@ -58,8 +58,7 @@ export const NEGOCIO: Negocio = {
 }
 
 /** Dirección en una línea, sin las partes que falten. */
-export function direccionTexto(): string {
-  const { calle, colonia, ciudad, estado, cp } = NEGOCIO.direccion
+export function direccionTexto({ calle, colonia, ciudad, estado, cp }: Direccion = NEGOCIO.direccion): string {
   return [calle, colonia, ciudad, estado, cp && `C.P. ${cp}`].filter(Boolean).join(', ')
 }
 
