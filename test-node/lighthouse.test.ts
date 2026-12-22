@@ -5,6 +5,7 @@ import { createServer as createNetServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { type Tab, type TabOptions, openTab } from './browser'
 import { ROOT, removeDir } from './helpers'
 
 // Lighthouse sobre el servidor de desarrollo con los datos de prueba (spec 003, P20, P22).
@@ -99,6 +100,8 @@ const A11Y_PAGES = [
   '/__404',
   '/__503',
 ]
+/** Páginas que revisa axe, además de Lighthouse. */
+const AXE_PAGES = [...A11Y_PAGES]
 const SEO_PAGES = ['/catalogo', '/producto/balatas-delanteras-ft150']
 const FORM_FACTORS = [
   { name: '390', formFactor: 'mobile' as const, screenEmulation: { mobile: true, width: 390, height: 844, deviceScaleFactor: 3, disabled: false } },
@@ -195,4 +198,34 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
       if (SEO_PAGES.includes(path)) expect(r.seo, `${path}: ${r.failing.join(', ')}`).toBeGreaterThanOrEqual(90)
     }, 120_000)
   }
+
+  /** Abre una pestaña, hace la prueba y la cierra siempre. */
+  async function withTab<T>(options: TabOptions, run: (tab: Tab) => Promise<T>): Promise<T> {
+    const tab = await openTab(DEBUG_PORT, options)
+    try {
+      return await run(tab)
+    } finally {
+      await tab.close()
+    }
+  }
+
+  // Spec 002, ADR 0007: axe sin violaciones serias ni críticas (P20).
+  describe('axe (002, P20)', () => {
+    it.each(AXE_PAGES.flatMap((path) => [390, 1440].map((width) => [width, path] as const)))('sin violaciones a %i px en %s', async (width, path) => {
+      const found = await withTab({ width }, async (tab) => {
+        await tab.goto(`${base}${path}`)
+        return tab.axe()
+      })
+      expect(found).toEqual([])
+    }, 60_000)
+
+    it('detecta un campo sin etiqueta (control de la prueba)', async () => {
+      const found = await withTab({ width: 390 }, async (tab) => {
+        await tab.goto(`${base}/catalogo`)
+        await tab.evaluate(`document.querySelector('label[for="marca"]').remove()`)
+        return tab.axe()
+      })
+      expect(found.map((v) => v.id)).toContain('select-name')
+    }, 60_000)
+  })
 })
