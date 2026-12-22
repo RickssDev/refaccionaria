@@ -1,11 +1,11 @@
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { type Server, createServer } from 'node:http'
 import { createServer as createNetServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { ROOT } from './helpers'
+import { ROOT, removeDir } from './helpers'
 
 // Lighthouse sobre el servidor de desarrollo con los datos de prueba (spec 003, P20, P22).
 // La 404 y la 503 se sirven con estado 200 desde una copia de su HTML, porque Lighthouse no mide
@@ -163,8 +163,8 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
     await chrome?.kill()
     proxy?.close()
     if (dev) stop(dev)
-    rmSync(userDataDir, { recursive: true, force: true })
-  })
+    await removeDir(userDataDir)
+  }, 30_000)
 
   async function audit(path: string, ff: (typeof FORM_FACTORS)[number]) {
     const result = await lighthouse(`${base}${path}`, {
