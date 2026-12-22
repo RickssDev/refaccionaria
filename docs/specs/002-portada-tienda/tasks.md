@@ -125,7 +125,8 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T052 Probar que el sello muestra el rango que contiene el año elegido — `test/catalog-search.test.ts`, `test/helpers/catalog-fixture.ts` — hecho cuando: una pieza con dos rangos del mismo modelo falla hoy en `/buscar` y en `/catalogo` porque muestra el otro rango — cubre: CA3
   - nota: falla hoy en /buscar y en /catalogo con la moto de 2020: muestra 2015–2017
   - nota: añadida por /review: R1
-- [ ] T053 Elegir la compatibilidad del sello también por año — `src/server/pages/parts/renglon.tsx` — hecho cuando: T052 pasa — cubre: CA3 — depende: T052
+- [x] T053 Elegir la compatibilidad del sello también por año — `src/server/pages/parts/renglon.tsx` — hecho cuando: T052 pasa — cubre: CA3 — depende: T052
+  - nota: T052 y las pruebas de /catalogo pasan. De paso, el enlace al candidato c7 de T060 apunta a su archivo real (c7-portada.html)
   - nota: añadida por /review: R1
 - [ ] T054 Probar la regla de SQL con consultas armadas por partes — `test-node/lint-rules.test.ts`, `test-node/fixtures/lint/bad-sql-parts.ts`, `test-node/fixtures/lint/good-sql.ts` — hecho cuando: cada caso malo falla hoy porque el lint no lo señala, y el bueno no da errores
   - nota: añadida por /review: R4 (P10)

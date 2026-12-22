@@ -12,9 +12,9 @@ export function imageOf(item: Pick<ProductListItem, 'image' | 'imageAlt' | 'cate
   return { src: `/img/categorias/${item.categoryDrawing}.svg`, alt: drawingAlt }
 }
 
-/** Sello de compatibilidad del renglón: la moto elegida si está en la lista, si no la primera. */
-function compatText(compat: Compat[], prefer?: { brand: string; model: string }): string {
-  const first = compat.find((c) => prefer !== undefined && c.brand === prefer.brand && c.model === prefer.model) ?? compat[0]
+/** Sello de compatibilidad del renglón: el rango de la moto elegida que incluye su año, si no el primero. */
+function compatText(compat: Compat[], prefer?: RenglonProps['moto']): string {
+  const first = compat.find((c) => prefer !== undefined && c.brand === prefer.brand && c.model === prefer.model && prefer.year >= c.yearFrom && prefer.year <= c.yearTo) ?? compat[0]
   if (first === undefined) return 'Pregunta en qué moto entra'
   const more = compat.length > 1 ? ` y ${compat.length - 1} más` : ''
   return `Le queda a ${first.brand} ${first.model} ${years(first.yearFrom, first.yearTo)}${more}`
@@ -23,7 +23,7 @@ function compatText(compat: Compat[], prefer?: { brand: string; model: string })
 export type RenglonProps = {
   item: ProductListItem
   /** Moto elegida en el filtro, para mostrar su compatibilidad. */
-  moto?: { brand: string; model: string }
+  moto?: { brand: string; model: string; year: number }
   /** Búsqueda: el nº de parte coincide exacto. */
   exact?: boolean
   /** "Lo que más se pide" (002): nombre en `h3` y datos en columnas. */

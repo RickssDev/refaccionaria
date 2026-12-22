@@ -325,7 +325,7 @@ sistema; peso ≤ 300 kB.
 
 | Pantalla | Móvil | Escritorio | Componentes |
 |---|---|---|---|
-| Portada de la tienda (persuadir) | [candidato c7](../specs/002-portada-tienda/design/candidatos/c7.html) a 390 px | el mismo, a 1440 px | Barra, dibujo del local, anaquel, foto de la calle con nota, "Cuenta clara", hoja "Elige tu moto", renglones, servicios y datos del taller |
+| Portada de la tienda (persuadir) | [candidato c7](../specs/002-portada-tienda/design/candidatos/c7-portada.html) a 390 px | el mismo, a 1440 px | Barra, dibujo del local, anaquel, foto de la calle con nota, "Cuenta clara", hoja "Elige tu moto", renglones, servicios y datos del taller |
 | Carrito "Nota" (operar) | `system.html#nota-m` | — | Hoja, líneas de nota, total, botones |
 | Mostrador de escritorio (operar) | — | `system.html#mostrador-d` | Campo de búsqueda, renglones con existencia, nota de venta, atajos `<kbd>` |
 
