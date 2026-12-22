@@ -93,6 +93,7 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
       (objetivo 3 del [roadmap](roadmap.md)).
 - [ ] Fotos propias en lugar de las dos de muestra, o volver a leer su licencia
       (`docs/specs/002-portada-tienda/design/img/LICENCIAS.md`).
+- [ ] Límite de visitas en Cloudflare o caché corta de `/`: un abuso podría gastar la cuota diaria de D1 (002/R21).
 
 ## Hotfix
 - Rama: `hotfix/<slug>` desde el tag de producción `vX.Y.Z`.

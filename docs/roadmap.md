@@ -70,3 +70,20 @@ registros acordada y dominio definido.
 - **003/R33** → resuelto en la spec 002 (T050).
 - **003/R34** → sin JavaScript, un año fuera del rango del modelo vuelve al paso del modelo.
 - **003/R21** → resuelto en T055: `--pulsar` es 0 px con movimiento reducido.
+
+### Deuda aceptada en la review de 002
+- **002/R8** → fijar en una prueba que una devolución resta por su fecha en "Lo que más se pide".
+- **002/R9** → prueba del aviso de moto a medias sin resultados.
+- **002/R10** → ciudad, estado y CP en su campo del JSON-LD.
+- **002/R11** → la prueba de recursos pide también `/og/portada.png`.
+- **002/R12** → medir peso, JS y CLS de la portada en la prueba de navegador.
+- **002/R14** → sin JavaScript, M-1 y M-4 quietas como dice el acta, o corregir el acta.
+- **002/R15** → sin JavaScript, anunciar el error de búsqueda vacía (`autofocus`).
+- **002/R16** → nombres de "Lo que más se pide" en menos líneas entre 900 y 1199 px.
+- **002/R19** → título y `alt` de la imagen al compartir según `system.md`, o anotar la excepción.
+- **002/R20** → probar título, descripción y canónica completos en `/?…` y `/buscar` con moto.
+- **002/R21** → límite de visitas o caché antes de publicar, y límite de tiempo en `/buscar`.
+- **002/R22** → no lanzar más lecturas en `/` tras el límite de 2 s.
+- **002/R23** → regla de semgrep que prohíba `raw()` fuera de `layout.tsx`.
+- **002/R24** → una sola función para resolver la moto en `/catalogo` y `/buscar`.
+- **002/R25** → leer de la configuración el rótulo del dibujo del local.

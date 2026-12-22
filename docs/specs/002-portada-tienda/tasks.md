@@ -140,7 +140,7 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: añadida por /review: R7
 - [x] T060 [P] Actualizar los íconos y la fila de la portada — `docs/design/system.md` — hecho cuando: los tres íconos figuran como hechos y la fila apunta al candidato c7
   - nota: añadida por /review: R18
-- [ ] T061 [P] Llevar al roadmap los menores aceptados — `docs/roadmap.md`, `docs/deployment.md` — hecho cuando: los 15 figuran con su clave y el límite de visitas está en "Antes de publicar"
+- [x] T061 [P] Llevar al roadmap los menores aceptados — `docs/roadmap.md`, `docs/deployment.md` — hecho cuando: los 15 figuran con su clave y el límite de visitas está en "Antes de publicar"
   - nota: añadida por /review: R8–R12, R14–R16, R19–R25
 
 ## Integración y documentación
