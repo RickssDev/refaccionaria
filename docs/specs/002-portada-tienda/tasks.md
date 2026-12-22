@@ -115,7 +115,7 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T050 [P] Actualizar el inventario de `/`, marcar SE1.a, SE1.b y SE2.a como implementadas y corregir las líneas de 003/R33 — `docs/seo.md` — hecho cuando: el inventario coincide con T013 y el validador no da errores — cubre: CA6, CA7 — depende: T043
 - [ ] T051 [P] Cerrar 001/R8, 001/R16, 001/R25, 003/R33 y las observaciones del evaluador, y añadir "sustituir las 2 fotos de muestra" y "datos reales del negocio antes de publicar" — `docs/roadmap.md` — hecho cuando: cada punto está cerrado o añadido con su clave — depende: T047
 - [x] T090 Actualizar `docs/architecture.md` según "Impacto en arquitectura" del plan, incluida la fila de `lang` que cita la prueba retirada
-- [ ] T091 Actualizar `docs/deployment.md` (migración 0003, rollback y lista "Antes de publicar") y `docs/observability.md` (`catalog.unavailable` también cubre `/`, que responde 200)
+- [x] T091 Actualizar `docs/deployment.md` (migración 0003, rollback y lista "Antes de publicar") y `docs/observability.md` (`catalog.unavailable` también cubre `/`, que responde 200)
 - [ ] T092 Marcar spec como `implemented`
 
 ## Despliegue (lo ejecuta `/release`)

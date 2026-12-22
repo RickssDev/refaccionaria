@@ -40,7 +40,9 @@ cubierta. Logs y correlación están **en uso** desde la spec 001; el resto sigu
 - Catálogo no disponible (spec 003): si D1 falla en una página del catálogo o en `/sitemap.xml`,
   `catalog.unavailable` de nivel `error` con `request_id` y `context: { route, error_name }` (la
   ruta registrada, p. ej. `/buscar`), nunca el mensaje del error, la consulta ni el texto buscado.
-  La página responde 503 con WhatsApp. Prueba: `test/catalog-unavailable.test.ts`.
+  La página responde 503 con WhatsApp. Prueba: `test/catalog-unavailable.test.ts`. La portada (`/`,
+  spec 002) deja el mismo log, también si la base tarda más de 2 s (`TimeoutError`), pero responde 200
+  sin productos: una alerta por 5xx no la detecta. Prueba: `test/home-unavailable.test.ts`.
 
 ## Correlación
 - Identificador por petición: cabecera `X-Request-Id`; se acepta del cliente si es un UUID válido
