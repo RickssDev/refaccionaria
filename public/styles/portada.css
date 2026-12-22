@@ -1,0 +1,178 @@
+/*
+ * Spec 002: portada, construida desde el candidato c7 (design/candidatos/c7-portada.html). Se carga
+ * después de catalogo.css, solo en `/`. Primero la composición quieta: es la que se ve sin JavaScript
+ * y con movimiento reducido. Solo tokens (P21): las medidas propias están en system.md → "Portada".
+ */
+
+.negocio p,
+.negocio dd,
+.busca-grid p,
+.claras dd { text-wrap: pretty; }
+h1,
+h2 { text-wrap: balance; }
+
+/* Presentación del negocio */
+.negocio { padding: var(--space-5) 0 var(--space-6); }
+.negocio-grid { display: grid; gap: var(--space-4); grid-template-areas: "nombre" "local" "datos"; }
+.negocio-nombre { grid-area: nombre; }
+.negocio-local { grid-area: local; margin: 0; }
+.negocio-datos { grid-area: datos; }
+.negocio h1 { font-size: var(--text-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display); margin: 0 0 var(--space-2); }
+.negocio .lema { margin: 0; font-size: var(--text-lema); line-height: var(--leading-small); max-width: var(--lema-medida); }
+.local { display: block; width: 100%; height: auto; color: var(--color-text); font-family: var(--font-sans); }
+.local .relleno { fill: var(--color-rule); }
+.local .acento { stroke: var(--color-primary); }
+.datos-negocio { margin: 0 0 var(--space-4); border-top: var(--line-strong) solid var(--color-text); }
+.datos-negocio > div {
+  display: grid;
+  grid-template-columns: var(--datos-etiqueta) minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) solid var(--color-rule);
+}
+.datos-negocio dt { color: var(--color-text-muted); }
+.datos-negocio dd { margin: 0; font-weight: 700; }
+.negocio .btn { width: 100%; min-height: var(--boton-grande); font-size: var(--text-boton-grande); }
+
+/* Anaquel: lo que vendemos */
+.section { padding: 0 0 var(--space-8); }
+.anaquel { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); row-gap: var(--space-4); }
+.anaquel a { display: block; text-align: center; text-decoration: none; color: var(--color-text); min-height: var(--touch-min); }
+.anaquel img { display: block; width: var(--anaquel-dibujo); height: var(--anaquel-dibujo); margin: 0 auto; }
+.anaquel span { display: block; border-top: var(--repisa) solid var(--color-text); padding-top: var(--space-2); font-size: var(--text-small); font-weight: 700; }
+.anaquel a:hover span { color: var(--color-primary); text-decoration: underline; text-underline-offset: var(--subrayado); }
+
+/* Escenas: la composición terminada; el recorrido lo añade el movimiento */
+[data-scene],
+.scene-stage { position: relative; }
+
+/* Franja de la calle: foto de muestra con la nota encima */
+.calle { padding: 0 0 var(--space-8); }
+.calle .scene-stage { display: grid; }
+.calle .scene-stage > * { grid-area: 1 / 1; }
+.calle-foto { position: relative; margin: 0; overflow: hidden; border-top: var(--line-strong) solid var(--color-text); border-bottom: var(--line-strong) solid var(--color-text); }
+.calle-foto img { display: block; width: 100%; height: var(--calle-alto); object-fit: cover; }
+.calle-foto figcaption {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-gutter);
+  padding: 0 var(--space-2);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+.calle-texto { align-self: end; justify-self: start; margin: 0 var(--space-gutter) var(--space-5); max-width: var(--calle-nota); }
+.calle-texto .sheet-head { margin-bottom: var(--space-3); }
+.calle-texto p { margin: 0; }
+.calle-texto .sheet-head h2,
+.cuenta-nota .sheet-head h2,
+.lista-sheet .section-head h2,
+.busca-grid h2 { font-size: var(--text-h1); line-height: var(--leading-h1); }
+
+/* "Cuenta clara": renglones de promesa y detalle con su sello */
+.cuenta-escena { padding: var(--space-6) 0 var(--space-8); }
+.claras { margin: 0; }
+.claras > div { display: grid; gap: var(--space-1); padding: var(--space-4) 0; border-bottom: var(--border-width) solid var(--color-rule); }
+.claras > div:last-child { border-bottom: var(--line-double) double var(--color-text); }
+.claras dt { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); font-weight: 700; font-size: var(--text-lema); line-height: var(--leading-renglon); }
+.claras dd { margin: 0; }
+.claras dt::after {
+  content: "Así es";
+  flex: none;
+  padding: 0 var(--space-2);
+  border: var(--line-strong) solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  font-size: var(--text-small);
+  font-weight: 400;
+  transform: rotate(-4deg);
+}
+
+/* Buscador */
+.busca-grid { display: grid; gap: var(--space-5); }
+.busca-grid h2 { margin: 0 0 var(--space-2); }
+.busca-grid p { margin: 0 0 var(--space-3); max-width: var(--measure); }
+.busca-grid p.or { max-width: none; }
+.busca-grid .sheet { align-self: start; }
+.sheet-head h3 { margin: 0; font-size: var(--text-h2); line-height: var(--leading-h2); }
+.enlace { display: inline-flex; align-items: center; min-height: var(--touch-min); font-weight: 700; }
+.busca-grid .moto .field:last-child { grid-column: 1 / -1; }
+.busca-foto { display: none; }
+.field input[aria-invalid="true"] { border: var(--line-strong) solid var(--color-danger); }
+.busca-grid .error { margin: 0; font-size: var(--text-small); font-weight: 700; color: var(--color-danger); }
+
+/* Rótulo a la derecha del título: "Precios de ejemplo", "Datos de prueba" */
+.section-head p { margin: 0; font-size: var(--text-small); color: var(--color-text-muted); }
+
+/* Lo que más se pide */
+.lista-sheet { padding-left: var(--space-2); padding-right: var(--space-2); }
+.lista-sheet .section-head { margin-bottom: 0; }
+.lista-sheet > .enlace { margin-top: var(--space-3); }
+.portada-lista .renglon { grid-template-columns: var(--lamina-portada) minmax(0, 1fr); column-gap: var(--space-3); }
+.portada-lista .foto { width: var(--lamina-portada); background: var(--color-bg); }
+.portada-lista .pieza { display: grid; gap: var(--space-3); justify-items: start; }
+.portada-lista .sello { margin-top: 0; }
+.portada-lista .ver { gap: var(--space-1); }
+.renglon h3 { margin: 0; font-size: var(--text-renglon); line-height: var(--leading-renglon); }
+.renglon h3 a { display: inline-flex; align-items: center; min-height: var(--touch-min); color: var(--color-text); text-decoration: none; }
+.renglon h3 a:hover { color: var(--color-primary); text-decoration: underline; }
+
+/* Servicios y datos del taller */
+.final { display: grid; gap: var(--space-7); }
+.final p { margin: 0; }
+.servicios { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
+.servicios li { padding: var(--space-3) 0; border-bottom: var(--border-width) solid var(--color-rule); }
+#taller .datos-negocio { border-top: 0; }
+#taller .datos-negocio a { display: inline-flex; align-items: center; min-height: var(--touch-min); }
+
+@media (min-width: 900px) {
+  .negocio { padding: var(--space-6) 0; }
+  .negocio-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "nombre local" "datos local";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-7);
+    row-gap: var(--space-5);
+    align-items: start;
+  }
+  .negocio .btn { width: auto; }
+  .anaquel { grid-template-columns: repeat(6, 1fr); }
+  .anaquel span { font-size: var(--text-body); }
+  .calle-texto { margin: 0 0 var(--space-7) max(var(--space-gutter), calc((100vw - var(--page-max)) / 2 + var(--space-gutter))); }
+  .claras > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-7); align-items: baseline; }
+  .claras dt { justify-content: flex-start; }
+
+  /* La foto del disco toma la altura que le deja la hoja, sin empujarla. */
+  .busca-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-7); align-items: stretch; }
+  .busca-grid > div:first-child { display: flex; flex-direction: column; align-items: flex-start; }
+  .busca-foto { display: flex; flex-direction: column; flex: 1; width: 100%; min-height: var(--busca-foto-min); margin: var(--space-5) 0 0; }
+  .busca-foto img { flex: 1 1 0px; width: 100%; height: 0; min-height: 0; object-fit: cover; border: var(--border-width) solid var(--color-border); }
+  .busca-foto figcaption { padding-top: var(--space-1); font-size: var(--text-small); color: var(--color-text-muted); }
+  .busca-grid .moto { grid-template-columns: 1fr 1fr; }
+
+  .lista-sheet { padding-left: var(--space-6); padding-right: var(--space-6); }
+  .portada-lista .renglon,
+  .lista-head {
+    display: grid;
+    grid-template-columns: var(--lamina-portada-ancha) minmax(0, 1fr) var(--col-sello) var(--col-importe) var(--col-ver);
+    column-gap: var(--space-5);
+    align-items: center;
+  }
+  .lista-head { padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--color-rule); }
+  .lista-head span:first-child { grid-column: auto; }
+  .lista-head .der { text-align: right; }
+  .portada-lista .foto { width: var(--lamina-portada-ancha); }
+  .portada-lista .pieza,
+  .portada-lista .renglon-importe { display: contents; }
+  .portada-lista .sello { justify-self: start; white-space: normal; }
+  .portada-lista .importe,
+  .portada-lista .ver { justify-self: end; }
+  .final { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 1200px) {
+  .busca-grid .moto { grid-template-columns: 1.2fr 1.2fr 0.8fr; }
+  .busca-grid .moto .field:last-child { grid-column: auto; }
+  .portada-lista .renglon,
+  .lista-head { grid-template-columns: var(--lamina-portada-ancha) minmax(0, 1fr) var(--col-sello-ancha) var(--col-importe-ancha) var(--col-ver-ancha); }
+}

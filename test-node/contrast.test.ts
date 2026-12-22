@@ -32,6 +32,8 @@ describe('contraste de la portada (P20)', () => {
       bg: r.body.match(/background(?:-color)?\s*:\s*var\((--[\w-]+)\)/)?.[1] ?? bodyBg,
     }))
     .filter((p): p is { sel: string; fg: string; bg: string } => Boolean(p.fg && p.bg))
+    // La "/" entre migas es un adorno (WCAG 1.4.3 lo exime) y la portada no tiene migas.
+    .filter((p) => p.sel !== '.migas li + li::before')
 
   it('usa pares texto/fondo, también en la hoja de la portada', () => {
     expect(pairs.length).toBeGreaterThan(5)
