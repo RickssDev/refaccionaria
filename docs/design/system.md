@@ -6,7 +6,7 @@ html: docs/design/system.html
 canvas: null
 widths: [390, 1440]
 created: 2026-12-03
-updated: 2026-12-16
+updated: 2026-12-22
 ---
 
 # Sistema de diseño de Refaccionaria
@@ -53,12 +53,13 @@ y bordes de control). Modo oscuro: no aplica (decisión del usuario, 2026-12-03)
 
 | Nivel | Móvil | Escritorio | Interlineado | Modo |
 |---|---|---|---|---|
+| `--text-display` | 44px | 68px | 1.05 | fluido (`clamp(44px, 4.6vw, 68px)`); solo el nombre del negocio en la portada |
 | `--text-h1` | 28px | 44px | 1.15 | fluido (`clamp(28px, 2.2vw + 20px, 44px)`) |
 | `--text-h2` | 22px | — | 1.2 | fijo |
 | `--text-body` | 17px | — | 1.5 | fijo |
 | `--text-small` | 15px | — | 1.4 | fijo |
 
-Interlineados: `--leading-h1` 1.15 · `--leading-h2` 1.2 · `--leading-body` 1.5 · `--leading-small` 1.4.
+Interlineados: `--leading-display` 1.05 · `--leading-h1` 1.15 · `--leading-h2` 1.2 · `--leading-body` 1.5 · `--leading-small` 1.4. Espaciado de letras de la portada: `--tracking-display` -0.02em.
 
 Fuentes: autoalojadas desde `@fontsource/atkinson-hyperlegible-next` y
 `@fontsource/atkinson-hyperlegible-mono` 5.3.0 (OFL-1.1), subconjunto latino woff2; nunca desde un
@@ -68,7 +69,7 @@ Cifras siempre tabulares (`font-variant-numeric: tabular-nums`) en importes y ca
 ## Modo de los tokens
 
 Cada token de tamaño declara su **modo**: `fijo`, `fluido` o `corte N px`. `--space-gutter` es
-`corte 900 px` (16 px → 32 px); `--text-h1` es fluido; el resto, fijo.
+`corte 900 px` (16 px → 32 px); `--text-display` y `--text-h1` son fluidos; el resto, fijo.
 
 ## Espaciado, radios, bordes y sombras
 
@@ -119,6 +120,32 @@ Medidas propias de la barra, el renglón, la lámina, la ficha, la hoja "Tu moto
 | `--opacity-agotado` | 0.55 | Lámina de una pieza agotada |
 | `--punteado-ajuste` | -4px | Altura de la guía de puntos del índice respecto al texto |
 | `--pulsar` | 1px | Desplazamiento del botón al pulsarlo (0px con movimiento reducido) |
+
+### Medidas de la portada
+
+Medidas propias de la portada (acta 002, candidato c7). Modo `fijo`, salvo lo que dice su uso.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--text-lema` | 20px | Frase bajo el nombre del negocio y título de cada promesa |
+| `--lema-medida` | 24em | Ancho máximo de la frase |
+| `--datos-etiqueta` | 84px | Columna de la etiqueta en horario, dirección y teléfono |
+| `--anaquel-dibujo` | 72px | Dibujo de cada pieza del anaquel |
+| `--repisa` | 4px | Grosor de la repisa del anaquel |
+| `--lamina-portada` | 48px | Lámina de "Lo que más se pide" en celular |
+| `--lamina-portada-ancha` | 72px | La misma desde 900 px |
+| `--col-sello` | 272px | Columna de compatibilidad desde 900 px |
+| `--col-importe` | 100px | Columna de importe desde 900 px |
+| `--col-ver` | 96px | Columna "Ver pieza" desde 900 px |
+| `--col-sello-ancha` | 320px | Compatibilidad desde 1200 px |
+| `--col-importe-ancha` | 140px | Importe desde 1200 px |
+| `--col-ver-ancha` | 120px | "Ver pieza" desde 1200 px |
+| `--calle-alto` | min(78svh, 640px) | Alto de la foto de la calle, quieta |
+| `--calle-nota` | 30rem | Ancho máximo de la nota sobre la foto |
+| `--escena-alto` | 100svh | Alto de la foto mientras corre la escena |
+| `--escena-tope` | calc(50svh - 220px) | Tope de la hoja "Cuenta clara" mientras corre la escena |
+| `--busca-foto-min` | 160px | Alto mínimo de la foto junto al buscador |
+| `--opacity-preimpreso` | 0.65 | Promesa aún no escrita de "Cuenta clara": 5.3:1 sobre `--color-surface` (P20) |
 
 ## Componentes
 
@@ -189,7 +216,19 @@ Vacío con acción ("Tu nota está vacía" → "Elegir mi moto"), cargando (`ari
 ### Componentes exclusivos
 | Componente | Pantalla o sección | Spec |
 |---|---|---|
-| — | — | — |
+| Presentación del negocio: nombre en `--text-display`, frase, dibujo del local y datos en renglones bajo regla de 2 px | Portada | 002 |
+| Dibujo del local: 600×420, línea de 2.5 en `--color-text`, rellenos `--color-surface`, `--color-rule` y `--color-primary`; ocupa el lugar de la foto del negocio mientras no la haya | Portada | 002 |
+| Anaquel: tipos de pieza dibujados sobre una repisa, con su nombre debajo; 3 columnas en celular y 6 desde 900 px | Portada | 002 |
+| Franja de la calle: foto a todo el ancho entre filetes de tinta, con una hoja encima | Portada | 002 |
+| Sello "Así es": como el de compatibilidad, girado −4°; marca cada promesa de "Cuenta clara" | Portada | 002 |
+
+### Fotos en dos tonos
+Toda foto va en tinta `--color-text` sobre papel `--color-bg`, con esquina recta. Mientras sea de
+muestra lleva el rótulo "Foto de muestra" y `data-origen="muestra"` (spec 002).
+
+### Hoja "Elige tu moto" en la portada
+Marca y Modelo comparten fila y Año va en la siguiente; desde 1200 px, los tres en una fila. El
+encabezado de "Lo que más se pide" ("Pieza · Compatibilidad · Importe") aparece desde 900 px (spec 002).
 
 ## Iconografía
 
@@ -207,16 +246,33 @@ Vacío con acción ("Tu nota está vacía" → "Elegir mi moto"), cargando (`ari
 |---|---|---|
 | `--duration-fast` | 150ms | Pulsar, hover |
 | `--duration-base` | 250ms | El renglón entra en la nota, avisos |
-| `--duration-reveal` | 800ms | No se usa (sin entradas de sección) |
-| `--stagger` | 80ms | No se usa |
-| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Todo lo anterior |
-| `--ease-expo` | `cubic-bezier(0.16, 1, 0.3, 1)` | Reservado |
+| `--duration-tinta` | 160ms | Portada: opacidad del sello al estamparse |
+| `--duration-sello` | 360ms | Portada: el sello se asienta (M-3, M-6) |
+| `--duration-pieza` | 500ms | Portada: piezas del anaquel dibujado (M-1) |
+| `--duration-toldo` | 700ms | Portada: el toldo se despliega (M-1) |
+| `--duration-reveal` | 800ms | Entrada de sección en la portada |
+| `--duration-hoja` | 900ms | Portada: la hoja se imprime (M-2) |
+| `--duration-llegada` | 1400ms | Portada: la moto llega (M-1) |
+| `--delay-pieza-1` | 250ms | Portada: primer grupo de piezas (M-1) |
+| `--delay-pieza-2` | 350ms | Portada: segundo grupo (M-1) |
+| `--delay-pieza-3` | 450ms | Portada: tercer grupo (M-1) |
+| `--delay-sello` | 300ms | Portada: el sello "Así es" espera a que su renglón se imprima |
+| `--delay-llegada` | 500ms | Portada: espera de la moto (M-1) y del primer sello (M-3) |
+| `--stagger` | 80ms | Portada: paso entre franjas del toldo y entre sellos (M-1, M-3) |
+| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Controles, toldo, piezas y sellos |
+| `--ease-expo` | `cubic-bezier(0.16, 1, 0.3, 1)` | Portada: llegada de la moto e impresión de hojas |
 | `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Reservado |
 | `--ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` | Cierre de avisos |
 
-Solo respuesta en controles (decisión del usuario, 2026-12-03). Con `prefers-reduced-motion:
-reduce` las duraciones son 0 y no hay desplazamiento. Se anima solo `transform` y `opacity`; sigue
-`design-spec/references/movimiento.md`.
+Fuera de la portada, solo respuesta en controles (decisión del usuario, 2026-12-03). La portada tiene
+además las fichas M-1 a M-6 de su [acta](../specs/002-portada-tienda/design.md) (decisión del usuario,
+2026-12-14), siempre con versión reducida y sin JavaScript. Con `prefers-reduced-motion: reduce` las
+duraciones y esperas son 0 y no hay desplazamiento. Se anima solo `transform`, `opacity` y `clip-path`;
+sigue `design-spec/references/movimiento.md`. Las distancias, giros y recortes de cada ficha se anotan
+en el acta y van junto a su animación: no son medidas de la composición.
+
+Escena ligada al scroll: el avance usa la altura real del escenario y su tope, para que una hoja corta no
+deje pantallas vacías. Ningún texto baja de 4.5:1 en ningún punto de la escena.
 
 ## Marca en el navegador y al compartir
 
@@ -249,7 +305,7 @@ sistema; peso ≤ 300 kB.
 | Elemento | Posición y tamaño | Tipografía | Tokens |
 |---|---|---|---|
 | Lienzo | 1200×630, margen seguro 60 px | — | `--color-bg` |
-| Hoja | 760 px de ancho, centrada; padding 40/48/56; dentado de 14 px | — | `--color-surface`, `--color-border`, `--shadow-1` |
+| Hoja | 760 px de ancho, centrada; padding 40/72/56 (con 48 a los lados, marca y título salían del cuadrado central); dentado de 14 px | — | `--color-surface`, `--color-border`, `--shadow-1` |
 | Marca | arriba a la izquierda de la hoja; monograma 48 px + nombre | Atkinson Next 700, 30 px | `--color-primary`, `--color-text` |
 | Título | debajo de la marca, máx. 2 líneas | Atkinson Next 700, 50/55 px | `--color-text` |
 | Contexto | debajo del título | Atkinson Next 400 26 px (Mono en nº de parte) | `--color-text-muted` |
@@ -275,12 +331,12 @@ sistema; peso ≤ 300 kB.
 
 ## Reglas de uso
 
-- Momento protagonista: uno por página (la hoja de búsqueda en la portada; la nota en carrito y mostrador); escenas ligadas al scroll: ninguna; lo de alta frecuencia (atajos, navegación) no se anima.
+- Momento protagonista: uno por página (la presentación del negocio en la portada; la nota en carrito y mostrador); escenas ligadas al scroll: solo en la portada, dos (la calle y "Cuenta clara"); lo de alta frecuencia (atajos, navegación) no se anima.
 - Efecto firma (remate dentado de la hoja): solo en hojas que son "una nota"; como máximo dos visibles por pantalla.
 - Azul de sello: nunca en párrafos; solo acción principal, enlaces, foco, sellos y estado "pagado".
 - Mono solo para datos (nº de parte, medidas, folios, importes, cantidades); etiquetas y títulos en Atkinson Next. Sin mayúsculas espaciadas.
 - Colores semánticos siempre acompañados de texto.
-- Una acción principal por pantalla.
+- Una acción principal por pantalla visible. En la portada son dos, nunca juntas en la primera pantalla: WhatsApp en la presentación y "Buscar refacción" en el buscador.
 - Productos y precios de ejemplo se rotulan "Precios de ejemplo" hasta tener datos reales.
 - Ningún valor literal de color, tamaño o espaciado fuera de los tokens (P21, verificado por lint).
 
@@ -294,3 +350,4 @@ sistema; peso ≤ 300 kB.
 | 2026-12-03 | supuesto | Observaciones del evaluador no bloqueantes | Año en su propio renglón entre 900 y 1100 px; mismo intervalo entre secciones; renglones de catálogo en columnas con encabezado discreto a ≥ 1200 px. Se aplican en la spec de la portada | /design-spec · acta-sistema.md |
 | 2026-12-15 | diseño | Componentes del catálogo (acta 003, c3) | Migas, lámina de producto, sellos universal, agotado y disponible, encabezado de lista desde 900 px y retícula del catálogo; sin tokens nuevos | docs/specs/003-catalogo-productos/design.md |
 | 2026-12-16 | corrección | Medidas del catálogo declaradas en `catalogo.css` fuera del sistema (P21) | Se registran como tokens en "Medidas de los componentes del catálogo" y en `tokens.css`; ninguna hoja distinta de `tokens.css` declara propiedades personalizadas (lint) | /review 003 R2 |
+| 2026-12-22 | diseño | Portada (acta 002, c7) | Nombre en `--text-display`, medidas de la portada, fotos en dos tonos, sello "Así es", movimiento M-1 a M-6 solo en la portada, tarjeta con 72 px a los lados | docs/specs/002-portada-tienda/design.md |

@@ -2,6 +2,7 @@
 spec: 002-portada-tienda
 plan: plan.md
 status: approved   # aprobado por el usuario el 2026-12-22 (tras /analyze r2)
+impl_base: 628abd4
 ---
 
 # Tareas · 002 Portada de la tienda
@@ -47,7 +48,10 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 | P22 SEO técnico | ✅ | T038 y T043 dependen de T013 | test: T013, T023 |
 
 ## Preparación
-- [ ] T001 Incorporar al sistema los cambios del acta 002: `--text-display` y su interlineado, duraciones 160, 360, 500, 700, 900 y 1400 ms, opacidad 0.65 de "Cuenta clara", todas las medidas de `<style id="portada">` y `<style id="ajustes">` de c7 que stylelint no admite como literal (láminas de 48 y 72 px, columnas, alturas de foto y escena, anchos máximos), uso de `--duration-reveal`, `--stagger` y `--ease-expo`, movimiento solo en la portada, sello "Así es", fotos en dos tonos, dibujo del local, acción principal por pantalla, campos de "Elige tu moto", encabezado de lista en la portada y relleno de 72 px en la tarjeta para compartir — `docs/design/system.md`, `docs/design/system.html` — hecho cuando: cada fila de "Cambios a incorporar al sistema" de `design.md` está en `system.md`, cada medida y duración literal de c7 tiene token o una razón anotada, y `test-node/tokens.test.ts` falla solo por los tokens que aún no tiene `tokens.css`
+- [x] T001 Incorporar al sistema los cambios del acta 002: `--text-display` y su interlineado, duraciones 160, 360, 500, 700, 900 y 1400 ms, opacidad 0.65 de "Cuenta clara", todas las medidas de `<style id="portada">` y `<style id="ajustes">` de c7 que stylelint no admite como literal (láminas de 48 y 72 px, columnas, alturas de foto y escena, anchos máximos), uso de `--duration-reveal`, `--stagger` y `--ease-expo`, movimiento solo en la portada, sello "Así es", fotos en dos tonos, dibujo del local, acción principal por pantalla, campos de "Elige tu moto", encabezado de lista en la portada y relleno de 72 px en la tarjeta para compartir — `docs/design/system.md`, `docs/design/system.html` — hecho cuando: cada fila de "Cambios a incorporar al sistema" de `design.md` está en `system.md`, cada medida y duración literal de c7 tiene token o una razón anotada, y `test-node/tokens.test.ts` falla solo por los tokens que aún no tiene `tokens.css`
+  - nota: A17 — las esperas de M-1, M-3 y M-6 son tokens: 80 ms (`--stagger`), 250, 350 y 450 ms (`--delay-pieza-*`), 300 ms (`--delay-sello`) y 500 ms (`--delay-llegada`).
+  - nota: sin token, con razón anotada en system.md: distancias, giros y recortes de cada ficha de movimiento van junto a su animación.
+  - nota: línea base antes de empezar: rendimiento 7/7, Worker 351/351, Node 236 y 1 omitida, dev 1/1, lint y tipos sin errores.
 - [ ] T002 Añadir los tokens nuevos — `public/styles/tokens.css` — hecho cuando: `test-node/tokens.test.ts` pasa en las dos direcciones — depende: T001
 - [ ] T003 [P] Escribir el test de `axe-core` y del ADR 0007 en el registro de dependencias — `test-node/deps.test.ts` — hecho cuando: falla porque `check-deps` no lee el ADR 0007 y falta la dependencia
 - [ ] T004 Instalar `axe-core` 4.14.1 exacta y leer el ADR 0007 en `check-deps` — `package.json`, `pnpm-lock.yaml`, `scripts/check-deps.mjs` — hecho cuando: T003 y `pnpm lint` pasan y el lockfile sigue con una sola versión de `axe-core` — depende: T003
