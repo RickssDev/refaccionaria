@@ -14,7 +14,7 @@ async function get(path: string, vars: Partial<Bindings>) {
 }
 
 const META_NOINDEX = /<meta name="robots" content="noindex">/
-const CANONICAL = /<link rel="canonical" href="([^"]*)">/
+const CANONICAL = /<link rel="canonical" href="([^"]*)"\/?>/
 
 describe('noindex (CA14, P22)', () => {
   it.each(['local', 'staging'])('fuera de producción (%s) todo lleva noindex', async (ENVIRONMENT) => {
