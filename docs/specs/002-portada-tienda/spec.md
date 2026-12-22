@@ -1,7 +1,7 @@
 ---
 id: 002
 slug: portada-tienda
-status: approved
+status: implemented
 created: 2026-12-13
 extends: [001, 003]
 ---
@@ -31,52 +31,52 @@ catálogo.
   que lleguen clientes nuevos.
 
 ## Criterios de aceptación
-- [ ] CA1 · Dado un visitante que abre la raíz en un celular de 390 px o en una pantalla de
+- [x] CA1 · Dado un visitante que abre la raíz en un celular de 390 px o en una pantalla de
   1440 px, cuando carga la página, entonces, sin desplazarse, ve el nombre del negocio, qué es, la
   imagen del local, el horario, la dirección y "Escríbenos por WhatsApp". El buscador no está en esa
   primera pantalla: viene después de lo que vende el negocio y de sus promesas. "Catálogo" está a la
   vista en el menú en los dos anchos.
-- [ ] CA2 · Dado el selector de moto, cuando el visitante elige una marca, entonces solo puede
+- [x] CA2 · Dado el selector de moto, cuando el visitante elige una marca, entonces solo puede
   elegir modelos de esa marca y, después, solo los años registrados para ese modelo. Al pulsar
   "Buscar refacción" llega a los resultados del catálogo filtrados por esa moto. Lo mismo funciona
   con JavaScript desactivado.
-- [ ] CA3 · Dado el campo de búsqueda, cuando el visitante escribe un nº de parte o el nombre de una
+- [x] CA3 · Dado el campo de búsqueda, cuando el visitante escribe un nº de parte o el nombre de una
   pieza y busca, entonces llega a los resultados del catálogo para ese texto. Si busca sin moto elegida y con el
   campo vacío o solo con espacios, no sale de la portada y ve el mensaje "Escribe un nº de parte o el
   nombre de la pieza", anunciado a lectores de pantalla. Si además eligió su moto completa (marca,
   modelo y año), ve solo las piezas que coinciden con el texto y le quedan a esa moto, con un enlace
   para ver las de todas las motos.
-- [ ] CA4 · Dados productos activos con existencia, cuando se muestra "Lo que más se pide",
+- [x] CA4 · Dados productos activos con existencia, cuando se muestra "Lo que más se pide",
   entonces aparecen hasta 6 productos ordenados por unidades vendidas en los últimos 30 días. Si
   hay menos de 6 con ventas, se completa con los que el admin marcó como destacados. Si no hay ni
   ventas ni destacados, la sección no aparece. Cada producto muestra nombre, nº de parte,
   compatibilidad y precio, y enlaza a su ficha.
-- [ ] CA5 · Dada la portada, cuando se carga, entonces muestra las tres promesas del negocio
+- [x] CA5 · Dada la portada, cuando se carga, entonces muestra las tres promesas del negocio
   ("Envío gratis en zona centro", "Paga con tarjeta o en efectivo en tienda" y "Pregunta antes
   de comprar"), el horario, la dirección y el teléfono, y el botón "Escríbenos por
   WhatsApp". El enlace de WhatsApp abre una conversación
   con el número del negocio y el mensaje "Hola, busco una refacción para mi moto". Esos datos salen
   de la configuración del negocio; cambiarlos no requiere tocar la página.
-- [ ] CA6 · Dada la portada en producción con la URL del sitio configurada, cuando la lee un
+- [x] CA6 · Dada la portada en producción con la URL del sitio configurada, cuando la lee un
   buscador o se comparte, entonces tiene título y descripción propios, canónica absoluta, un solo
   encabezado principal, vista previa al compartir (título, descripción, URL e imagen general de
   1200×630 con texto alternativo) y datos estructurados de negocio local. El nombre, la
   dirección, el horario y el teléfono de esos datos coinciden con los que se ven en la página.
   Sigue cumpliendo 001 CA14 fuera de producción.
-- [ ] CA7 · Dado cualquier navegador, cuando abre el sitio, entonces la pestaña muestra el
+- [x] CA7 · Dado cualquier navegador, cuando abre el sitio, entonces la pestaña muestra el
   monograma provisional del sistema de diseño (vectorial y de 32 px), hay ícono para la pantalla de
   inicio de iOS y color de tema, y la petición clásica del ícono del sitio no responde 404.
-- [ ] CA8 · (abuso) Dado un producto cuyo nombre, nº de parte o compatibilidad contiene marcado o
+- [x] CA8 · (abuso) Dado un producto cuyo nombre, nº de parte o compatibilidad contiene marcado o
   código (p. ej. `<script>` o `<img onerror>`), cuando aparece en la portada o en su vista previa
   al compartir, entonces se muestra como texto literal y no se ejecuta nada.
-- [ ] CA9 · (abuso) Dado un visitante que manipula la dirección de la portada (parámetros,
+- [x] CA9 · (abuso) Dado un visitante que manipula la dirección de la portada (parámetros,
   mayúsculas, barra final), cuando la carga, entonces nunca ve productos inactivos o agotados,
   costos, existencias exactas, cantidades vendidas ni datos de clientes, y las variantes de la
   dirección no crean una portada distinta para los buscadores.
-- [ ] CA10 · Dado que la base de datos no responde, cuando un visitante abre la portada, entonces
+- [x] CA10 · Dado que la base de datos no responde, cuando un visitante abre la portada, entonces
   la ve igual, con la presentación del negocio, selector vacío, buscador, promesas, servicios y
   contacto, sin la sección de productos y sin mensajes técnicos. El fallo queda en el log con su identificador de petición.
-- [ ] CA11 · Dada la portada, cuando el visitante baja hasta "Servicios del taller", entonces ve la
+- [x] CA11 · Dada la portada, cuando el visitante baja hasta "Servicios del taller", entonces ve la
   lista de servicios que se hacen en el local y el aviso de que no se agendan por internet y hay que
   ir al taller en su horario. La sección no tiene precios, formularios ni botones de reserva. La
   lista sale de la configuración del negocio; si está vacía, la sección no aparece.
@@ -230,3 +230,4 @@ riqueza visual y movimiento 15 (usuario, 2026-12-14).
 | 2026-12-14 | Fotos de muestra, movimiento y peso de la riqueza en la rúbrica (K10, K14–K16) | Petición del usuario al revisar el diseño c3 |
 | 2026-12-22 | CA3 combina texto y moto, K10 admite las fotos de muestra en producción y `extends` incluye 003; sigue aprobada | Decisiones del usuario al planear, aprobadas con el plan |
 | 2026-12-22 | CA5 toma la tercera promesa del diseño y CA3 aclara "sin moto elegida" | /analyze r1 (A6, A8), decisión del usuario |
+| 2026-12-22 | `implemented`: T001–T092 hechas | /implement |
