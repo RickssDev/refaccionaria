@@ -1,9 +1,10 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { NEGOCIO, direccionTexto, horarioTexto } from '../src/shared/config/negocio'
-import { PROD, SITE, attr, canonical, get, h1s, loadCatalogFixture, meta, tags, text, title } from './helpers/catalog-fixture'
+import { OTRO_NEGOCIO, PROD, SITE, attr, canonical, get, h1s, loadCatalogFixture, meta, tags, text, title } from './helpers/catalog-fixture'
 
 // SEO técnico de la portada e íconos en todas las páginas (spec 002, CA6, CA7, P22).
 beforeAll(loadCatalogFixture)
+afterEach(() => vi.restoreAllMocks())
 
 const NOINDEX = /<meta name="robots" content="noindex">/
 
@@ -47,6 +48,19 @@ describe('portada en producción (CA6)', () => {
     })
     const visible = text(html.replace(/<head>[\s\S]*?<\/head>/, ''))
     for (const s of [data.name as string, direccionTexto(), NEGOCIO.telefono.texto, ...NEGOCIO.horario.map(horarioTexto)]) expect(visible).toContain(s)
+  })
+
+  // /review 002 R3
+  it('AutoRepair cambia con la configuración', async () => {
+    for (const k of Object.keys(OTRO_NEGOCIO) as (keyof typeof OTRO_NEGOCIO)[]) vi.spyOn(NEGOCIO, k, 'get').mockReturnValue(OTRO_NEGOCIO[k])
+    const { html } = await get('/', PROD)
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? 'null') as Record<string, unknown>
+    expect(data).toMatchObject({
+      telephone: '+526640001133',
+      openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday'], opens: '07:30', closes: '12:15' }],
+    })
+    // Sin fijar en qué campo va cada parte: separarlas es la deuda 002/R10.
+    for (const s of ['Avenida Ejemplo 45', 'Las Lomas', 'Tijuana', 'Baja California', '22000']) expect(JSON.stringify(data.address)).toContain(s)
   })
 })
 

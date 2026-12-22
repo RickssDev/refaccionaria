@@ -4,6 +4,7 @@ import { formatMxn } from '../src/shared/domain/money'
 import { catalogoDemo } from '../scripts/seed/catalogo-demo'
 import {
   EXTRA,
+  OTRO_NEGOCIO,
   PROD,
   WA_GENERIC,
   addSales,
@@ -70,8 +71,9 @@ describe('documento (sustituye a la página "en construcción", 001 CA14)', () =
 
 describe('orden y contenido (CA1, CA5)', () => {
   it('primero el negocio, después las promesas, el buscador, los productos y los servicios (K4)', async () => {
+    vi.spyOn(NEGOCIO, 'servicios', 'get').mockReturnValue(['Un servicio'])
     const t = text((await get('/')).html)
-    const orden = ['Escríbenos por WhatsApp', 'Envío gratis en zona centro', 'Elige tu moto', 'Buscar refacción', 'Lo que más se pide', 'Servicios del taller', 'Dónde estamos']
+    const orden = ['Escríbenos por WhatsApp', NEGOCIO.promesas[0]?.titulo ?? '', 'Elige tu moto', 'Buscar refacción', 'Lo que más se pide', 'Servicios del taller', 'Dónde estamos']
     const main = t.slice(t.indexOf(NEGOCIO.descripcion))
     const pos = orden.map((s) => main.indexOf(s))
     expect(pos.every((p) => p >= 0), JSON.stringify(pos)).toBe(true)
@@ -79,6 +81,7 @@ describe('orden y contenido (CA1, CA5)', () => {
   })
 
   it('el menú lleva a Catálogo, Servicios y Dónde estamos', async () => {
+    vi.spyOn(NEGOCIO, 'servicios', 'get').mockReturnValue(['Un servicio'])
     const { html } = await get('/')
     expect(hrefs(nav(html))).toEqual(['/catalogo', '#servicios', '#taller'])
     expect(text(nav(html))).toBe('Catálogo Servicios Dónde estamos')
@@ -105,6 +108,40 @@ describe('orden y contenido (CA1, CA5)', () => {
     const datos = taller(html)
     for (const s of [direccionTexto(), ...NEGOCIO.horario.map(horarioTexto), NEGOCIO.telefono.texto]) expect(text(datos)).toContain(s)
     expect(hrefs(datos)).toContain(`tel:${NEGOCIO.telefono.internacional}`)
+  })
+
+  // /review 002 R3: con los valores actuales, un texto escrito a mano en la página pasaría.
+  it('con otros datos en la configuración, la página cambia y no queda ninguno de los anteriores', async () => {
+    const anteriores = [
+      direccionTexto(),
+      NEGOCIO.direccion.calle,
+      ...NEGOCIO.horario.map(horarioTexto),
+      NEGOCIO.telefono.texto,
+      NEGOCIO.telefono.internacional,
+      NEGOCIO.whatsapp,
+      ...NEGOCIO.promesas.flatMap((p) => [p.titulo, p.detalle]),
+    ]
+    const antes = (await get('/')).html
+    for (const s of anteriores) expect(antes, s).toContain(s)
+
+    for (const k of Object.keys(OTRO_NEGOCIO) as (keyof typeof OTRO_NEGOCIO)[]) vi.spyOn(NEGOCIO, k, 'get').mockReturnValue(OTRO_NEGOCIO[k])
+    const { html } = await get('/')
+    for (const s of anteriores) expect(html, s).not.toContain(s)
+    const direccion = 'Avenida Ejemplo 45, Las Lomas, Tijuana, Baja California, C.P. 22000'
+    for (const parte of [between(html, 'class="negocio"', '</section>'), taller(html)]) {
+      expect(text(parte)).toContain(direccion)
+      expect(text(parte)).toContain('Martes a miércoles de 7:30 a 12:15')
+    }
+    expect(text(footer(html))).toContain(direccion)
+    expect(text(taller(html))).toContain('664 000 1133')
+    expect(hrefs(taller(html))).toContain('tel:+526640001133')
+    for (const p of OTRO_NEGOCIO.promesas) {
+      expect(text(html)).toContain(p.titulo)
+      expect(text(html)).toContain(p.detalle)
+    }
+    const wa = hrefs(html).filter((h) => h?.startsWith('https://wa.me/'))
+    expect(wa.length).toBeGreaterThan(0)
+    for (const h of wa) expect(h).toMatch(/^https:\/\/wa\.me\/526640001122\?text=/)
   })
 
   it('el anaquel enlaza solo categorías que existen', async () => {
@@ -192,8 +229,10 @@ describe('servicios del taller (CA11)', () => {
   const servicios = (html: string) => between(html, 'id="servicios"', 'id="taller"')
 
   it('la lista de la configuración y el aviso, sin precios, formularios ni botones', async () => {
+    const lista = ['Cambio de prueba uno', 'Cambio de prueba dos']
+    vi.spyOn(NEGOCIO, 'servicios', 'get').mockReturnValue(lista)
     const s = servicios((await get('/')).html)
-    for (const x of NEGOCIO.servicios) expect(text(s)).toContain(x)
+    for (const x of lista) expect(text(s)).toContain(x)
     expect(text(s)).toContain('No se agendan por internet: ven directo al taller en nuestro horario.')
     expect(s).not.toMatch(/<form|<button|<input|<a\b|class="btn/)
     expect(text(s)).not.toMatch(/\$|MXN/)
@@ -211,6 +250,8 @@ describe('servicios del taller (CA11)', () => {
 
 describe('rótulos de prueba y de muestra (CA5, K10)', () => {
   it.each([['local', {}], ['producción', PROD]] as const)('%s: los datos del taller y los servicios van rotulados', async (_l, vars) => {
+    vi.spyOn(NEGOCIO, 'datosDePrueba', 'get').mockReturnValue(true)
+    vi.spyOn(NEGOCIO, 'servicios', 'get').mockReturnValue(['Un servicio'])
     const { html } = await get('/', vars)
     expect(text(taller(html))).toContain('Datos de prueba')
     expect(text(html)).toContain('Servicios de ejemplo')

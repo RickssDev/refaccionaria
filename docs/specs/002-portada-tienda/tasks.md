@@ -140,7 +140,9 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: añadida por /review: R2, R5, R6, R13, R17
 - [ ] T057 Mostrar al cargar lo que ya está dentro de la ventana y separar la flecha de "Ver pieza" — `public/js/portada.js`, `public/styles/catalogo.css`, `public/styles/portada.css` — hecho cuando: T056 pasa dos veces seguidas · verificación manual: `evaluate.mjs` con `criterios.json` en verde — cubre: CA1 — depende: T056
   - nota: añadida por /review: R13, R17
-- [ ] T058 Probar que la portada y sus datos para buscadores cambian con la configuración — `test/home-page.test.ts`, `test/home-seo.test.ts` — hecho cuando: con otros datos del negocio aparecen los nuevos y ninguno de los anteriores, y falla al escribir uno a mano — cubre: CA5, CA6
+- [x] T058 Probar que la portada y sus datos para buscadores cambian con la configuración — `test/home-page.test.ts`, `test/home-seo.test.ts` — hecho cuando: con otros datos del negocio aparecen los nuevos y ninguno de los anteriores, y falla al escribir uno a mano — cubre: CA5, CA6
+  - nota: comprobado escribiendo a mano el teléfono, un título de promesa y el teléfono del JSON-LD: falla en los tres
+  - nota: toca también test/helpers/catalog-fixture.ts (datos del otro negocio)
   - nota: añadida por /review: R3
 - [ ] T059 Quitar de las pruebas los valores de prueba del negocio — `test/negocio.test.ts`, `src/shared/config/negocio.ts`, `test/helpers/catalog-fixture.ts` — hecho cuando: la suite del Worker pasa con los datos actuales y con otros válidos (`datosDePrueba: false`, sin servicios) — cubre: CA5, CA11 — depende: T058
   - nota: añadida por /review: R7

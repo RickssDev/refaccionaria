@@ -3,6 +3,7 @@ import { createApp } from '../../src/server/app'
 import type { Bindings } from '../../src/server/env'
 import { searchKey } from '../../src/shared/domain/normalize'
 import { catalogoDemo } from '../../scripts/seed/catalogo-demo'
+import { NEGOCIO, type Negocio } from '../../src/shared/config/negocio'
 import { BASE, testEnv } from './test-env'
 
 // Datos de prueba del catálogo (spec 003) cargados en la D1 de las pruebas, más tres productos
@@ -17,10 +18,23 @@ export const EXTRA = {
   real: { id: '019b2000-0000-7000-8000-00000000f003', slug: 'pieza-real', name: 'Balata de la tienda', part: 'REAL-1' },
 } as const
 
-/** Número de WhatsApp de prueba (src/shared/config/negocio.ts) y el enlace que deben llevar las páginas. */
-export const WHATSAPP_NUMBER = '525500000000'
+/** Número de WhatsApp de la configuración y el enlace que deben llevar las páginas. */
+export const WHATSAPP_NUMBER = NEGOCIO.whatsapp
 export const waLink = (message: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
 export const WA_GENERIC = 'Hola, busco una refacción para mi moto'
+
+/** Otro negocio válido, sin ningún dato en común con la configuración: lo que se vea de aquí salió de ella (002 CA5). */
+export const OTRO_NEGOCIO = {
+  whatsapp: '526640001122',
+  telefono: { texto: '664 000 1133', internacional: '+526640001133' },
+  direccion: { calle: 'Avenida Ejemplo 45', colonia: 'Las Lomas', ciudad: 'Tijuana', estado: 'Baja California', cp: '22000' },
+  horario: [{ dias: ['Tuesday', 'Wednesday'], texto: 'Martes a miércoles', abre: '07:30', cierra: '12:15' }],
+  promesas: [
+    { titulo: 'Primera promesa distinta', detalle: 'Detalle distinto de la primera promesa.' },
+    { titulo: 'Segunda promesa distinta', detalle: 'Detalle distinto de la segunda promesa.' },
+    { titulo: 'Tercera promesa distinta', detalle: 'Detalle distinto de la tercera promesa.' },
+  ],
+} satisfies Partial<Negocio>
 
 export const SITE = 'https://refaccionaria.example'
 
