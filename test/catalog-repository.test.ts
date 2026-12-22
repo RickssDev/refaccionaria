@@ -215,3 +215,22 @@ describe('orden de la búsqueda: exacta, prefijo y el resto (CA3)', () => {
     expect(parts.indexOf(SEARCH_ORDER.contains.part)).toBeGreaterThan(1)
   })
 })
+
+describe('búsqueda por texto y moto (002 CA3, TM2)', () => {
+  it('cruza el texto con la compatibilidad o los universales', async () => {
+    const brand = await findBrand(env.DB, 'italika')
+    const model = await findModel(env.DB, brand?.id ?? '', 'ft150')
+    if (model === null) throw new Error('sin modelo')
+    const search = async (q: string, moto?: { modelId: string; year: number }) =>
+      (await searchCatalog(env.DB, { ...demo, q, page: 1, ...(moto && { moto }) })).items.map((p) => p.slug)
+    const all = await search('balero')
+    const mine = await search('balero', { modelId: model.id, year: 2020 })
+    expect(all).toContain('balero-rueda-trasera-boxer')
+    expect(mine).not.toContain('balero-rueda-trasera-boxer')
+    expect(mine).toEqual(all.filter((s) => { const p = demoProduct(s); return p.universal || p.compat.some((c) => c.model === 'italika/ft150' && c.yearFrom <= 2020 && 2020 <= c.yearTo) }))
+    expect(mine.length).toBeGreaterThan(1)
+    const r = await searchCatalog(env.DB, { ...demo, q: 'balatas', page: 1, moto: { modelId: model.id, year: 2020 } })
+    expect(r.total).toBe(r.items.length)
+    expect(await search('balatas', { modelId: model.id, year: 2016 })).toEqual([])
+  })
+})
