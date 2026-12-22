@@ -62,8 +62,8 @@ async function waitFor(url: string, ms: number): Promise<Response> {
   throw new Error(`sin respuesta de ${url}: ${String(last)}`)
 }
 
-/** HTML de la página 503: la app con una base que no responde. */
-async function unavailableHtml(): Promise<string> {
+/** HTML de una página con la base caída: la 503 del catálogo o la portada sin datos (200, 002 CA10). */
+async function unavailableHtml(path: string, status: number): Promise<string> {
   // Por URL: el proyecto de tipos de Node no incluye los tipos del Worker.
   const appUrl = new URL('../src/server/app.ts', import.meta.url).href
   const { createApp } = (await import(appUrl)) as {
@@ -75,21 +75,24 @@ async function unavailableHtml(): Promise<string> {
   const original = console.log
   console.log = () => {}
   try {
-    const res = await createApp().request('http://localhost/catalogo', {}, {
+    const res = await createApp().request(`http://localhost${path}`, {}, {
       DB: db,
       ASSETS: { fetch: () => Promise.resolve(new Response('', { status: 404 })) },
       ENVIRONMENT: 'local',
       LOG_LEVEL: 'error',
       SITE_URL: '',
     })
-    expect(res.status).toBe(503)
+    expect(res.status).toBe(status)
     return await res.text()
   } finally {
     console.log = original
   }
 }
 
+/** Portada (spec 002): en reposo, con la búsqueda vacía y con la base caída. */
+const HOME_PAGES = ['/', '/?busqueda=vacia', '/__sin-base']
 const A11Y_PAGES = [
+  ...HOME_PAGES,
   '/catalogo',
   '/catalogo?marca=italika&modelo=ft150&anio=2020',
   '/catalogo?marca=bajaj&modelo=pulsar-ns200&anio=2020',
@@ -101,8 +104,8 @@ const A11Y_PAGES = [
   '/__503',
 ]
 /** Páginas que revisa axe, además de Lighthouse. */
-const AXE_PAGES = [...A11Y_PAGES]
-const SEO_PAGES = ['/catalogo', '/producto/balatas-delanteras-ft150']
+const AXE_PAGES = [...A11Y_PAGES, '/buscar?q=balatas&marca=italika&modelo=ft150&anio=2020', '/buscar?q=balatas&marca=italika']
+const SEO_PAGES = ['/', '/catalogo', '/producto/balatas-delanteras-ft150']
 const FORM_FACTORS = [
   { name: '390', formFactor: 'mobile' as const, screenEmulation: { mobile: true, width: 390, height: 844, deviceScaleFactor: 3, disabled: false } },
   { name: '1440', formFactor: 'desktop' as const, screenEmulation: { mobile: false, width: 1440, height: 900, deviceScaleFactor: 1, disabled: false } },
@@ -113,6 +116,8 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
   let proxy: Server | undefined
   let chrome: Awaited<ReturnType<typeof launch>> | undefined
   let base = ''
+  /** Servidor directo: para navegar, porque el intermediario sigue las redirecciones. */
+  let direct = ''
   let output = ''
   const userDataDir = mkdtempSync(join(tmpdir(), 'lh-003-'))
 
@@ -128,12 +133,14 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
     dev.stdout?.on('data', (d: Buffer) => (output += d.toString()))
     dev.stderr?.on('data', (d: Buffer) => (output += d.toString()))
     const devUrl = `http://localhost:${devPort}`
+    direct = devUrl
     const catalog = await waitFor(`${devUrl}/catalogo`, 180_000)
     expect(catalog.status, output.slice(-2000)).toBe(200)
 
     const snapshots: Record<string, string> = {
       '/__404': await (await fetch(`${devUrl}/no-existe`)).text(),
-      '/__503': await unavailableHtml(),
+      '/__503': await unavailableHtml('/catalogo', 503),
+      '/__sin-base': await unavailableHtml('/', 200),
     }
     const proxyPort = await freePort()
     proxy = createServer((req, res) => {
@@ -219,6 +226,13 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
       expect(found).toEqual([])
     }, 60_000)
 
+    it('las páginas de la portada son la portada (control de la prueba)', async () => {
+      for (const path of HOME_PAGES) {
+        const html = await (await fetch(`${base}${path}`)).text()
+        expect(html, path).toMatch(/<h1\b[^>]*>Refaccionaria<\/h1>/)
+      }
+    })
+
     it('detecta un campo sin etiqueta (control de la prueba)', async () => {
       const found = await withTab({ width: 390 }, async (tab) => {
         await tab.goto(`${base}/catalogo`)
@@ -227,5 +241,121 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
       })
       expect(found.map((v) => v.id)).toContain('select-name')
     }, 60_000)
+  })
+
+  // Spec 002: lo que solo se comprueba con la página dibujada.
+  describe('portada en el navegador (002)', () => {
+    it.each([390, 900, 1024, 1440])('primera pantalla a %i px: el negocio completo y el buscador debajo (CA1)', async (width) => {
+      const r = await withTab({ width }, async (tab) => {
+        await tab.goto(`${direct}/`)
+        return tab.evaluate<{ missing: string[]; search: number; view: number }>(`(() => {
+          const view = innerHeight
+          const inside = (el) => { const b = el?.getBoundingClientRect(); return !!b && b.height > 0 && b.top >= 0 && b.bottom <= view && b.left >= 0 && b.right <= innerWidth }
+          const parts = { nombre: 'h1', frase: '.negocio .lema', local: '.negocio .local', horario: '.negocio .datos-negocio > div:nth-child(1)', direccion: '.negocio .datos-negocio > div:nth-child(2)', whatsapp: '.negocio .btn-primary', catalogo: '.nav a[href="/catalogo"]' }
+          return { view, search: document.querySelector('#buscar').getBoundingClientRect().top,
+            missing: Object.entries(parts).filter(([, sel]) => !inside(document.querySelector(sel))).map(([name]) => name) }
+        })()`)
+      })
+      expect(r.missing).toEqual([])
+      expect(r.search).toBeGreaterThanOrEqual(r.view)
+    }, 60_000)
+
+    it.each([900, 1024])('el campo "Año" se ve entero a %i px (K11)', async (width) => {
+      const r = await withTab({ width }, async (tab) => {
+        await tab.goto(`${direct}/`)
+        return tab.evaluate<{ width: number; inside: boolean }>(`(() => {
+          const f = document.querySelector('#anio').getBoundingClientRect(), s = document.querySelector('#buscar form').getBoundingClientRect()
+          return { width: f.width, inside: f.left >= s.left && f.right <= s.right }
+        })()`)
+      })
+      expect(r.inside).toBe(true)
+      expect(r.width).toBeGreaterThan(200)
+    }, 60_000)
+
+    it.each([390, 900, 1024, 1440])('ninguna página se desborda a lo ancho a %i px', async (width) => {
+      await withTab({ width }, async (tab) => {
+        for (const path of ['/', '/?busqueda=vacia', '/buscar?q=balatas&marca=italika&modelo=ft150&anio=2020']) {
+          await tab.goto(`${direct}${path}`)
+          expect(await tab.evaluate<number>('document.documentElement.scrollWidth - innerWidth'), path).toBeLessThanOrEqual(0)
+        }
+      })
+    }, 60_000)
+
+    // /analyze A1 y A18: en ningún punto de la escena un texto baja de 4.5:1 ni un sello queda a medias.
+    it.each([390, 1440])('"Cuenta clara" se lee en toda la escena a %i px (P20)', async (width) => {
+      const steps = await withTab({ width, reducedMotion: false }, async (tab) => {
+        await tab.goto(`${direct}/`)
+        return tab.evaluate<{ p: number; ratios: number[]; stamps: number[] }[]>(`(async () => {
+          const wait = (ms) => new Promise((ok) => setTimeout(ok, ms))
+          const rgb = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number)
+          const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+          const scene = document.querySelector('[data-scene="cuenta"]')
+          const paper = rgb(getComputedStyle(scene.querySelector('.sheet')).backgroundColor)
+          const alpha = (el) => { let a = 1; for (let e = el; e && e !== document.documentElement; e = e.parentElement) a *= Number(getComputedStyle(e).opacity); return a }
+          const ratio = (el) => { const a = alpha(el), ink = rgb(getComputedStyle(el).color).map((v, i) => v * a + paper[i] * (1 - a)); return (lum(paper) + 0.05) / (lum(ink) + 0.05) }
+          const top = scene.getBoundingClientRect().top + scrollY - innerHeight, end = scene.getBoundingClientRect().bottom + scrollY - innerHeight * 0.5
+          const out = []
+          for (let i = 0; i <= 12; i++) {
+            const p = i / 12
+            scrollTo({ top: top + (end - top) * p, behavior: 'instant' })
+            // Más que la transición del sello (360 ms) y su espera (300 ms).
+            await wait(800)
+            out.push({ p, ratios: [...scene.querySelectorAll('dt, dd')].map(ratio), stamps: [...scene.querySelectorAll('dt')].map((d) => Number(getComputedStyle(d, '::after').opacity)) })
+          }
+          return out
+        })()`)
+      })
+      expect(steps.length).toBe(13)
+      for (const { p, ratios, stamps } of steps) {
+        expect(ratios).toHaveLength(6)
+        expect(Math.min(...ratios), `avance ${p}`).toBeGreaterThanOrEqual(4.5)
+        for (const s of stamps) expect([0, 1], `sello a medias en ${p}`).toContain(s)
+      }
+      // La escena se mueve de verdad: al principio faltan sellos y al final están todos.
+      expect(steps[0]?.stamps).toContain(0)
+      expect(steps.at(-1)?.stamps).toEqual([1, 1, 1])
+      expect(steps.some(({ ratios }) => Math.min(...ratios) < 7)).toBe(true)
+    }, 60_000)
+
+    it('el selector se acota en cadena y lleva a los resultados de esa moto (CA2)', async () => {
+      const r = await withTab({ width: 390 }, async (tab) => {
+        await tab.goto(`${direct}/`)
+        const chain = await tab.evaluate<{ models: string[]; years: string[] }>(`(() => {
+          const f = document.querySelector('#buscar form').elements
+          const pick = (el, v) => { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })) }
+          const values = (el) => [...el.options].map((o) => o.value).filter(Boolean)
+          pick(f.marca, 'italika'); const models = values(f.modelo)
+          pick(f.modelo, 'ft150'); const years = values(f.anio)
+          f.anio.value = '2020'
+          return { models, years }
+        })()`)
+        await tab.navigate(`document.querySelector('#buscar form button').click()`)
+        return { ...chain, url: await tab.evaluate<string>('location.pathname + location.search'), h1: await tab.evaluate<string>(`document.querySelector('h1').textContent`) }
+      })
+      expect(r.models).toContain('ft150')
+      expect(r.models).not.toContain('gn-125')
+      expect(r.years).toContain('2020')
+      expect(r.years).not.toContain('1990')
+      expect(r.url).toBe('/catalogo?marca=italika&modelo=ft150&anio=2020')
+      expect(r.h1).toBe('Para tu Italika FT150 2020')
+    }, 60_000)
+
+    it('la búsqueda vacía vuelve a la portada con el foco en el campo y su mensaje a la vista (CA3)', async () => {
+      const r = await withTab({ width: 390 }, async (tab) => {
+        await tab.goto(`${direct}/`)
+        await tab.navigate(`document.querySelector('#buscar form button').click()`)
+        return tab.evaluate<{ url: string; focus: string; visible: boolean }>(`(() => {
+          const b = document.querySelector('#buscar [role="alert"]').getBoundingClientRect()
+          return { url: location.pathname + location.search + location.hash, focus: document.activeElement.id, visible: b.top >= 0 && b.bottom <= innerHeight }
+        })()`)
+      })
+      expect(r).toEqual({ url: '/?busqueda=vacia#buscar', focus: 'q', visible: true })
+    }, 60_000)
+
+    it.each(['/favicon.ico', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png'])('%s responde 200 con una imagen (CA7)', async (path) => {
+      const res = await fetch(`${direct}${path}`)
+      expect(res.status).toBe(200)
+      expect(res.headers.get('Content-Type')).toMatch(/^image\//)
+    })
   })
 })
