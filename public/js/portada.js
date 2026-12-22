@@ -6,12 +6,12 @@
   const moves = !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window
   if (moves) root.classList.add('js')
 
-  /** Entradas (anaquel, M-2 y M-3): una sola vez, al asomar el elemento o si ya quedó arriba (#buscar). */
+  /** Entradas (anaquel, M-2 y M-3): una sola vez, al asomar el elemento o si al cargar ya está a la vista o arriba (#buscar). */
   function reveals() {
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (!e.isIntersecting && e.boundingClientRect.top > 0) continue
+          if (!e.isIntersecting && e.boundingClientRect.top >= window.innerHeight) continue
           e.target.classList.add('is-in')
           io.unobserve(e.target)
         }

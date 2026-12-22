@@ -139,7 +139,10 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T056 Reforzar las pruebas de navegador: listas exactas del selector, ancho contra el pedido, todo lo que entra con movimiento termina visible, nada a la vista queda oculto y separación de "Ver pieza →" — `test-node/lighthouse.test.ts` — hecho cuando: las dos últimas fallan hoy por R13 y R17, y las demás fallan al romper lo que protegen — cubre: CA1, CA2
   - nota: fallan hoy las de R13 (Aceites, Filtros y Bujías ocultos a 390 × 932) y R17 (/catalogo); las de R2, R5 y R6 se comprueban rompiendo el código en T057
   - nota: añadida por /review: R2, R5, R6, R13, R17
-- [ ] T057 Mostrar al cargar lo que ya está dentro de la ventana y separar la flecha de "Ver pieza" — `public/js/portada.js`, `public/styles/catalogo.css`, `public/styles/portada.css` — hecho cuando: T056 pasa dos veces seguidas · verificación manual: `evaluate.mjs` con `criterios.json` en verde — cubre: CA1 — depende: T056
+- [x] T057 Mostrar al cargar lo que ya está dentro de la ventana y separar la flecha de "Ver pieza" — `public/js/portada.js`, `public/styles/catalogo.css`, `public/styles/portada.css` — hecho cuando: T056 pasa dos veces seguidas · verificación manual: `evaluate.mjs` con `criterios.json` en verde — cubre: CA1 — depende: T056
+  - nota: T056 pasa dos veces seguidas; evaluate.mjs: portada 11/11 y 16/16, /buscar con moto 11/11 y 8/8
+  - nota: toca también test-node/lighthouse.test.ts: dos pruebas de T056 esperan por condición y no por tiempo
+  - nota: comprobado rompiendo: entrada sin mostrar (R5), condición anterior (R13) y un año de más (R2); la de R6 fuerza un desborde y lo detecta
   - nota: añadida por /review: R13, R17
 - [x] T058 Probar que la portada y sus datos para buscadores cambian con la configuración — `test/home-page.test.ts`, `test/home-seo.test.ts` — hecho cuando: con otros datos del negocio aparecen los nuevos y ninguno de los anteriores, y falla al escribir uno a mano — cubre: CA5, CA6
   - nota: comprobado escribiendo a mano el teléfono, un título de promesa y el teléfono del JSON-LD: falla en los tres

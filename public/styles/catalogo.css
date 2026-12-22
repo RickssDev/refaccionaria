@@ -234,7 +234,7 @@ a { color: var(--color-primary); text-underline-offset: var(--subrayado); }
 .renglon .parte { margin: 0; font-size: var(--text-small); color: var(--color-text-muted); }
 .renglon-importe { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .importe { font-size: var(--text-importe); font-weight: 600; }
-.ver { display: inline-flex; align-items: center; min-height: var(--touch-min); font-weight: 700; }
+.ver { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--touch-min); font-weight: 700; }
 .sello {
   display: inline-block;
   margin-top: var(--space-1);

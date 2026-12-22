@@ -302,10 +302,15 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
           const all = [...document.querySelectorAll('[data-reveal]')]
           const isHidden = (el) => { const s = getComputedStyle(el); return s.opacity === '0' || s.clipPath.includes('100%') }
           const hidden = all.filter(isHidden).length
-          for (const el of all) { el.scrollIntoView({ block: 'center', behavior: 'instant' }); await wait(60) }
-          // Más que la entrada más larga (900 ms) y sus esperas.
-          await wait(1800)
-          return { hidden, shown: [...all, ...document.querySelectorAll('.lista-sheet .sello')].map((el) => { const s = getComputedStyle(el); return { id: el.className || el.textContent, opacity: Number(s.opacity), clip: s.clipPath } }) }
+          // Cada elemento se queda a la vista hasta terminar de entrar; en total espera hasta 15 s de más.
+          let left = 15_000
+          const done = (el) => { const s = getComputedStyle(el); return s.opacity === '1' && !s.clipPath.includes('100%') }
+          const shown = [...all, ...document.querySelectorAll('.lista-sheet .sello')]
+          for (const el of shown) {
+            el.scrollIntoView({ block: 'center', behavior: 'instant' })
+            for (; left > 0 && !done(el); left -= 50) await wait(50)
+          }
+          return { hidden, shown: shown.map((el) => { const s = getComputedStyle(el); return { id: el.className || el.textContent, opacity: Number(s.opacity), clip: s.clipPath } }) }
         })()`)
       })
       // Al cargar había algo por entrar: la prueba no pasa porque nada se mueva.
@@ -324,7 +329,7 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
         return tab.evaluate<{ inEdge: number; hidden: string[] }>(`(async () => {
           await new Promise((ok) => setTimeout(ok, 1500))
           const seen = [...document.querySelectorAll('[data-reveal]')].filter((el) => el.getBoundingClientRect().top < innerHeight)
-          return { inEdge: seen.filter((el) => el.getBoundingClientRect().top > innerHeight * 0.88).length, hidden: seen.filter((el) => getComputedStyle(el).opacity !== '1').map((el) => el.textContent) }
+          return { inEdge: seen.filter((el) => el.getBoundingClientRect().bottom > innerHeight * 0.88).length, hidden: seen.filter((el) => getComputedStyle(el).opacity !== '1').map((el) => el.textContent) }
         })()`)
       })
       expect(r.inEdge).toBeGreaterThan(0)

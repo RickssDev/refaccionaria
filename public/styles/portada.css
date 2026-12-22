@@ -112,7 +112,6 @@ h2 { text-wrap: balance; }
 .portada-lista .foto { width: var(--lamina-portada); background: var(--color-bg); }
 .portada-lista .pieza { display: grid; gap: var(--space-3); justify-items: start; }
 .portada-lista .sello { margin-top: 0; }
-.portada-lista .ver { gap: var(--space-1); }
 .renglon h3 { margin: 0; font-size: var(--text-renglon); line-height: var(--leading-renglon); }
 .renglon h3 a { display: inline-flex; align-items: center; min-height: var(--touch-min); color: var(--color-text); text-decoration: none; }
 .renglon h3 a:hover { color: var(--color-primary); text-decoration: underline; }
