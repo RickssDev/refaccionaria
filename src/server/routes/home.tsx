@@ -25,14 +25,15 @@ async function readHome(db: D1Database, includeDemo: boolean): Promise<HomeData>
 
 /** Rechaza con `TimeoutError` si `work` no termina a tiempo. */
 async function withLimit<T>(work: Promise<T>, ms: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let cancel = () => {}
   const limit = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(Object.assign(new Error('límite de lectura'), { name: 'TimeoutError' })), ms)
+    const timer = setTimeout(() => reject(Object.assign(new Error('límite de lectura'), { name: 'TimeoutError' })), ms)
+    cancel = () => clearTimeout(timer)
   })
   try {
     return await Promise.race([work, limit])
   } finally {
-    clearTimeout(timer)
+    cancel()
   }
 }
 
