@@ -136,7 +136,8 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: comprobado metiendo un valor de entrada en findProduct: el lint lo señala
   - nota: la regla nueva también señala bad-sql.ts:8, que la anterior dejaba pasar; se añade a lo esperado
   - nota: añadida por /review: R4 (P10)
-- [ ] T056 Reforzar las pruebas de navegador: listas exactas del selector, ancho contra el pedido, todo lo que entra con movimiento termina visible, nada a la vista queda oculto y separación de "Ver pieza →" — `test-node/lighthouse.test.ts` — hecho cuando: las dos últimas fallan hoy por R13 y R17, y las demás fallan al romper lo que protegen — cubre: CA1, CA2
+- [x] T056 Reforzar las pruebas de navegador: listas exactas del selector, ancho contra el pedido, todo lo que entra con movimiento termina visible, nada a la vista queda oculto y separación de "Ver pieza →" — `test-node/lighthouse.test.ts` — hecho cuando: las dos últimas fallan hoy por R13 y R17, y las demás fallan al romper lo que protegen — cubre: CA1, CA2
+  - nota: fallan hoy las de R13 (Aceites, Filtros y Bujías ocultos a 390 × 932) y R17 (/catalogo); las de R2, R5 y R6 se comprueban rompiendo el código en T057
   - nota: añadida por /review: R2, R5, R6, R13, R17
 - [ ] T057 Mostrar al cargar lo que ya está dentro de la ventana y separar la flecha de "Ver pieza" — `public/js/portada.js`, `public/styles/catalogo.css`, `public/styles/portada.css` — hecho cuando: T056 pasa dos veces seguidas · verificación manual: `evaluate.mjs` con `criterios.json` en verde — cubre: CA1 — depende: T056
   - nota: añadida por /review: R13, R17
