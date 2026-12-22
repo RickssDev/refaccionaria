@@ -98,7 +98,8 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: comprobado rompiendo el escape de comodines y la vuelta a la portada con campos vacíos.
 - [x] T035 [P] Dibujar los íconos desde el SVG del diseño — `scripts/icons.ts`, `public/favicon.svg`, `public/` (PNG e ICO generados por `node scripts/icons.ts`) — hecho cuando: T018 pasa · verificación manual: ícono legible en pestaña clara y oscura de Chrome — cubre: CA7 — depende: T002, T018
   - nota: verificación manual OK 2026-12-22 (usuario).
-- [ ] T036 [P] Añadir la tarjeta de la portada y el relleno de 72 px — `scripts/og-images.ts` — hecho cuando: T019 pasa · verificación manual: `public/og/portada.png` contra `design/compartir-general.html` — cubre: CA6 — depende: T002, T019, T030
+- [x] T036 [P] Añadir la tarjeta de la portada y el relleno de 72 px — `scripts/og-images.ts` — hecho cuando: T019 pasa · verificación manual: `public/og/portada.png` contra `design/compartir-general.html` — cubre: CA6 — depende: T002, T019, T030
+  - nota: verificación manual OK 2026-12-22 (usuario). El sello de la tarjeta de producto baja a 20 px y el importe pasa de renglón si no cabe (`docs/design/system.md`).
 - [x] T037 [P] Extraer los tres campos de moto para usarlos en los dos formularios — `src/server/pages/parts/filtro-moto.tsx` — hecho cuando: las pruebas de la 003 pasan sin cambios — cubre: CA2
 - [x] T038 Añadir a `Layout` íconos, `theme-color`, hoja y script de cabecera por página, imagen de la portada y menú con "Servicios" y "Dónde estamos" — `src/server/pages/layout.tsx` — hecho cuando: los casos de T013 sobre `/catalogo` y las pruebas de la 003 pasan — cubre: CA6, CA7 — depende: T013, T030
 - [x] T039 [P] Aceptar nivel de encabezado y variante de portada en el renglón — `src/server/pages/parts/renglon.tsx` — hecho cuando: las pruebas de la 003 pasan sin cambios y "Ver pieza" conserva su nombre accesible — cubre: CA4, CA8 — depende: T012
