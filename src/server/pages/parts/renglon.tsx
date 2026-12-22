@@ -26,25 +26,33 @@ export type RenglonProps = {
   moto?: { brand: string; model: string }
   /** Búsqueda: el nº de parte coincide exacto. */
   exact?: boolean
+  /** "Lo que más se pide" (002): nombre en `h3` y datos en columnas. */
+  portada?: boolean
 }
 
 /** Renglón del listado (system.md → Renglón de remisión): sin existencias ni costos (CA1, TM3). */
-export function Renglon({ item, moto, exact = false }: RenglonProps) {
+export function Renglon({ item, moto, exact = false, portada = false }: RenglonProps) {
   const img = imageOf(item)
   const href = `/producto/${item.slug}`
+  const Titulo = portada ? 'h3' : 'h2'
+  const nombre = (
+    <>
+      <Titulo>
+        <a href={href}>{item.name}</a>
+      </Titulo>
+      <p class="parte mono">
+        {item.partNumber}
+        {exact && <span class="exacto">Nº de parte exacto</span>}
+      </p>
+    </>
+  )
   return (
     <li class={item.available ? 'renglon' : 'renglon agotado'}>
       <figure class="foto">
         <img src={img.src} alt={img.alt} width="80" height="80" loading="lazy" decoding="async" data-origen="dibujada" />
       </figure>
-      <div>
-        <h2>
-          <a href={href}>{item.name}</a>
-        </h2>
-        <p class="parte mono">
-          {item.partNumber}
-          {exact && <span class="exacto">Nº de parte exacto</span>}
-        </p>
+      <div class={portada ? 'pieza' : undefined}>
+        {portada ? <div>{nombre}</div> : nombre}
         {item.universal ? <Sello tipo="universal">Universal: revisa la medida</Sello> : <Sello>{compatText(item.compat, moto)}</Sello>}
         {!item.available && (
           <>
