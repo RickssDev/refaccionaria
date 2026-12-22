@@ -1,7 +1,7 @@
 ---
 id: 002
 slug: portada-tienda
-status: approved
+status: implemented
 created: 2026-12-13
 extends: [001, 003]
 ---
