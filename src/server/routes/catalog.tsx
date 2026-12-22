@@ -1,5 +1,5 @@
 import type { Context, Hono } from 'hono'
-import { CatalogSlug, type ProductListItem, parseCatalogQuery } from '../../shared/schemas/catalog'
+import { CatalogSlug, type MotoModelOption, type MotoOption, type ProductListItem, parseCatalogQuery } from '../../shared/schemas/catalog'
 import { NEGOCIO } from '../../shared/config/negocio'
 import { formatMxn } from '../../shared/domain/money'
 import {
@@ -21,6 +21,7 @@ import { FichaPage, productJsonLd } from '../pages/ficha'
 import { pageSeo, showsDemo, siteOrigin } from '../pages/layout'
 import { unavailablePage } from '../pages/no-disponible'
 import { notFoundPage } from '../pages/no-encontrado'
+import type { MotoSeleccion } from '../pages/parts/filtro-moto'
 import type { Miga } from '../pages/parts/migas'
 import { pageHref } from '../pages/parts/paginacion'
 
@@ -39,29 +40,38 @@ function listado(page: Page<ProductListItem>, pageNumber: number, hrefFor: (p: n
   return { ...page, page: pageNumber, hrefFor }
 }
 
+type MotoElegida = { brand?: MotoOption; model?: MotoModelOption; selected: MotoSeleccion }
+
+/**
+ * Moto de la dirección, comprobada contra las que hay; `null` si es imposible (→ 404 propia, CA12):
+ * modelo sin marca, año sin modelo, o marca o modelo que no existen. Un modelo de otra marca llega
+ * sin JavaScript al cambiar solo la marca (el formulario reenvía los tres campos): se trata como el
+ * paso de la marca, sin modelo ni año (/review R6).
+ */
+function resolveMoto(brands: MotoOption[], { marca, modelo, anio }: MotoSeleccion): MotoElegida | null {
+  if ((modelo !== undefined && marca === undefined) || (anio !== undefined && modelo === undefined)) return null
+  if (marca === undefined) return { selected: {} }
+  const brand = brands.find((b) => b.slug === marca)
+  if (brand === undefined) return null
+  if (modelo === undefined) return { brand, selected: { marca } }
+  if (!brands.some((b) => b.models.some((m) => m.slug === modelo))) return null
+  const model = brand.models.find((m) => m.slug === modelo)
+  return model === undefined ? { brand, selected: { marca } } : { brand, model, selected: { marca, modelo, anio } }
+}
+
 /** `GET /catalogo`: listado completo, pasos del filtro y moto completa (CA1, CA2). */
 async function catalogo(c: Ctx): Promise<Response> {
   const parsed = parseCatalogQuery(new URL(c.req.url).searchParams)
   if (!parsed.success) return notFoundPage(c)
-  const { marca, pagina } = parsed.data
-  let { modelo, anio } = parsed.data
-  if ((modelo !== undefined && marca === undefined) || (anio !== undefined && modelo === undefined)) return notFoundPage(c)
+  const { pagina } = parsed.data
 
   const db = c.env.DB
   const vis = { includeDemo: showsDemo(c.env) }
   const [brands, categories] = await Promise.all([motoOptions(db), listCategories(db, vis)])
-  const brandOption = brands.find((b) => b.slug === marca)
-  if (marca !== undefined && brandOption === undefined) return notFoundPage(c)
-  // Un modelo que no existe en ninguna marca es una dirección inválida. Uno de otra marca llega sin
-  // JavaScript al cambiar solo la marca (el formulario reenvía los tres campos): se trata como el
-  // paso de la marca, sin modelo ni año (/review R6).
-  if (modelo !== undefined && !brands.some((b) => b.models.some((m) => m.slug === modelo))) return notFoundPage(c)
-  if (modelo !== undefined && brandOption?.models.some((m) => m.slug === modelo) !== true) {
-    modelo = undefined
-    anio = undefined
-  }
-
-  const selected = { marca, modelo, anio }
+  const elegida = resolveMoto(brands, parsed.data)
+  if (elegida === null) return notFoundPage(c)
+  const { brand: brandOption, selected } = elegida
+  const { marca, modelo, anio } = selected
   const base = {
     demo: vis.includeDemo,
     brands,
@@ -213,20 +223,46 @@ async function producto(c: Ctx): Promise<Response> {
   return c.html(<FichaPage seo={seo} demo={vis.includeDemo} product={p} />)
 }
 
+/** Id del modelo en la base; `null` si ya no está. */
+async function motoModelId(db: D1Database, marca: string, modelo: string): Promise<string | null> {
+  const brand = await findBrand(db, marca)
+  return brand === null ? null : ((await findModel(db, brand.id, modelo))?.id ?? null)
+}
+
 /**
  * `GET /buscar` (CA3). Sin texto: al catálogo, o de vuelta a la portada con su aviso si viene de
  * ella (002 CA3). `origen` solo acepta `portada`, así que nunca redirige fuera del sitio (A17).
+ * Con moto y sin texto, al catálogo con esa moto; con las dos cosas, lo que coincide y le queda; con
+ * la moto a medias, los resultados del texto y un aviso (002 CA2, CA3).
  */
 async function buscar(c: Ctx): Promise<Response> {
   const parsed = parseCatalogQuery(new URL(c.req.url).searchParams)
   if (!parsed.success) return notFoundPage(c)
   const { q = '', pagina, origen } = parsed.data
-  if (q === '') return c.redirect(origen === 'portada' ? '/?busqueda=vacia#buscar' : '/catalogo', 302)
+  const { marca, modelo, anio } = parsed.data
+  const conMoto = marca !== undefined || modelo !== undefined || anio !== undefined
+  if (q === '' && !conMoto) return c.redirect(origen === 'portada' ? '/?busqueda=vacia#buscar' : '/catalogo', 302)
 
   const db = c.env.DB
   const vis = { includeDemo: showsDemo(c.env) }
-  const [brands, categories, page] = await Promise.all([motoOptions(db), listCategories(db, vis), searchCatalog(db, { ...vis, q, page: pagina })])
-  const list = listado(page, pagina, (p) => pageHref('/buscar', { q }, p))
+  const brands = await motoOptions(db)
+  const elegida = resolveMoto(brands, { marca, modelo, anio })
+  if (elegida === null) return notFoundPage(c)
+  if (q === '') return c.redirect(pageHref('/catalogo', { marca, modelo, anio }, 1), 302)
+
+  const { brand, model } = elegida
+  const year = elegida.selected.anio
+  const fits = model !== undefined && year !== undefined && year >= model.yearFrom && year <= model.yearTo
+  // Un año que el modelo no tiene cuenta como no elegido (002, tabla de /buscar).
+  const selected: MotoSeleccion = fits ? elegida.selected : { ...elegida.selected, anio: undefined }
+  const modelId = fits && brand !== undefined ? await motoModelId(db, brand.slug, model.slug) : null
+  const moto = modelId === null || !fits || brand === undefined ? undefined : { brand: brand.name, model: model.name, year }
+
+  const [categories, page] = await Promise.all([
+    listCategories(db, vis),
+    searchCatalog(db, { ...vis, q, page: pagina, ...(modelId !== null && year !== undefined && { moto: { modelId, year } }) }),
+  ])
+  const list = listado(page, pagina, (p) => pageHref('/buscar', { q, ...selected }, p))
   if (list === null) return notFoundPage(c)
   const found = list.total > 0
   const seo = pageSeo(c.env, c.req.url, {
@@ -237,7 +273,9 @@ async function buscar(c: Ctx): Promise<Response> {
     basePath: '/catalogo',
     noindex: true,
   })
-  return c.html(<BuscarPage seo={seo} demo={vis.includeDemo} q={q} listado={list} brands={brands} categories={categories} />)
+  return c.html(
+    <BuscarPage seo={seo} demo={vis.includeDemo} q={q} listado={list} brands={brands} categories={categories} selected={selected} moto={moto} aMedias={conMoto && moto === undefined} />,
+  )
 }
 
 /**

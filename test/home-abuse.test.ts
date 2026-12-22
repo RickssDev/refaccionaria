@@ -83,7 +83,7 @@ describe('datos internos (CA9, TM3)', () => {
       expect(html).not.toContain('kit-arrastre-ft150')
       expect(html).not.toMatch(/Agotado/)
       expect(html).not.toMatch(/7319|7,319|4127|4,127/)
-      for (const slug of NEGOCIO.destacados) expect(html, slug).not.toContain(formatMxn(demoProduct(slug).costCents))
+      for (const slug of NEGOCIO.destacados) expect(html, slug).not.toContain(formatMxn(demoProduct(slug).costCents ?? 0))
       expect(html).not.toMatch(/cost_|costCents|stock|existencia|vendid|unidades/i)
     }
   })
