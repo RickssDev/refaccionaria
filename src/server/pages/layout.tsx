@@ -1,6 +1,6 @@
 import type { Child } from 'hono/jsx'
 import { raw } from 'hono/html'
-import { MENSAJE_GENERAL, NEGOCIO, whatsappUrl } from '../../shared/config/negocio'
+import { MENSAJE_GENERAL, NEGOCIO, direccionTexto, whatsappUrl } from '../../shared/config/negocio'
 import type { Bindings } from '../env'
 import { canonicalFor, isIndexable, siteUrl } from '../middleware/robots'
 
@@ -140,7 +140,8 @@ export function Layout({ seo, demo, current, scripts = [], children }: LayoutPro
           <footer class="pie">
             <div class="wrap">
               <p>
-                <strong>{NEGOCIO.nombre}</strong> · {NEGOCIO.lema} · {NEGOCIO.direccion}
+                <strong>{NEGOCIO.nombre}</strong> · {NEGOCIO.lema} · {direccionTexto()}
+                {NEGOCIO.datosDePrueba && ' (dato de prueba)'}
               </p>
               {demo && <p>Datos de prueba: productos, precios e imágenes inventados para probar la tienda.</p>}
             </div>

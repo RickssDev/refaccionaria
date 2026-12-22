@@ -87,7 +87,8 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T024 [P] Añadir `/` y la búsqueda combinada a la prueba de rendimiento con 2,000 productos y ventas: p95 < 500 ms — `test/catalog-performance.test.ts` — hecho cuando: el caso combinado falla porque la moto aún se ignora — cubre: CA3, CA4 — depende: T011
 
 ## Implementación
-- [ ] T030 Ampliar la configuración del negocio y usar la dirección por partes en el pie, rotulada "(dato de prueba)" mientras lo sea — `src/shared/config/negocio.ts`, `src/server/pages/layout.tsx` — hecho cuando: T010 y las pruebas de la 003 pasan — cubre: CA5, CA11 — depende: T010
+- [x] T030 Ampliar la configuración del negocio y usar la dirección por partes en el pie, rotulada "(dato de prueba)" mientras lo sea — `src/shared/config/negocio.ts`, `src/server/pages/layout.tsx` — hecho cuando: T010 y las pruebas de la 003 pasan — cubre: CA5, CA11 — depende: T010
+  - nota: el caso de WhatsApp de T010 se comprobó rompiendo el parámetro `text` del enlace.
 - [ ] T031 [P] Añadir `HomeQuery` — `src/shared/schemas/catalog.ts` — hecho cuando: T017 pasa — cubre: CA3, CA9 — depende: T017
 - [ ] T032 Compartir la condición por moto y aceptarla en `searchCatalog()` — `src/server/catalog/repository.ts` — hecho cuando: los casos del repositorio de T016 pasan — cubre: CA2, CA3 — depende: T016
 - [ ] T033 Añadir `topProducts()` y `homeCategories()`, que no cuenta productos — `src/server/catalog/repository.ts` — hecho cuando: T011 pasa — cubre: CA4, CA9 — depende: T011, T032
