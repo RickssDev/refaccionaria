@@ -37,6 +37,17 @@ describe('reglas de la constitución en el lint (CA6, TM9)', () => {
     ])
   })
 
+  // /review 002 R4: las consultas del repositorio se arman por partes antes de llegar a prepare.
+  it('SQL armado por partes con un valor de entrada (P10), con línea', async () => {
+    const errors = await eslintAs('bad-sql-parts.ts', 'src/server/fixture-sql-parts.ts')
+    expect(errors.every((e) => e.ruleId === 'no-restricted-syntax')).toBe(true)
+    expect([...new Set(errors.map((e) => e.line))]).toEqual([5, 6, 7, 8, 10, 11, 12, 14, 15])
+  })
+
+  it('SQL armado solo con fragmentos fijos y marcadores no tiene errores', async () => {
+    expect(await eslintAs('good-sql.ts', 'src/server/fixture-good-sql.ts')).toEqual([])
+  })
+
   it('toFixed, parseFloat y Number.parseFloat (P11), con línea', async () => {
     const errors = await eslintAs('bad-money.ts', 'src/server/fixture-money.ts')
     expect(errors.map((e) => e.line)).toEqual([5, 6, 7, 8])

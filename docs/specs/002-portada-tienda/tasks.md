@@ -128,7 +128,8 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T053 Elegir la compatibilidad del sello también por año — `src/server/pages/parts/renglon.tsx` — hecho cuando: T052 pasa — cubre: CA3 — depende: T052
   - nota: T052 y las pruebas de /catalogo pasan. De paso, el enlace al candidato c7 de T060 apunta a su archivo real (c7-portada.html)
   - nota: añadida por /review: R1
-- [ ] T054 Probar la regla de SQL con consultas armadas por partes — `test-node/lint-rules.test.ts`, `test-node/fixtures/lint/bad-sql-parts.ts`, `test-node/fixtures/lint/good-sql.ts` — hecho cuando: cada caso malo falla hoy porque el lint no lo señala, y el bueno no da errores
+- [x] T054 Probar la regla de SQL con consultas armadas por partes — `test-node/lint-rules.test.ts`, `test-node/fixtures/lint/bad-sql-parts.ts`, `test-node/fixtures/lint/good-sql.ts` — hecho cuando: cada caso malo falla hoy porque el lint no lo señala, y el bueno no da errores
+  - nota: falla hoy: el lint no señala ninguno de los nueve casos; el archivo bueno ya pasaba
   - nota: añadida por /review: R4 (P10)
 - [ ] T055 Ampliar la regla de SQL a las consultas armadas por partes — `eslint.config.js` — hecho cuando: T054 y `pnpm lint` pasan sin excepciones — depende: T054
   - nota: añadida por /review: R4 (P10)
