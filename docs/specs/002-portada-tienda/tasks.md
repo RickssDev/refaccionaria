@@ -122,7 +122,8 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: dos pasadas en verde: portada y axe 48/48 y 48/48; rendimiento 9/9 y 9/9. La primera segunda pasada la detuvo el sistema por falta de memoria y se repitió por tandas; Lighthouse 24/24.
 
 ## Correcciones de /review (ronda 1)
-- [ ] T052 Probar que el sello muestra el rango que contiene el año elegido — `test/catalog-search.test.ts`, `test/helpers/catalog-fixture.ts` — hecho cuando: una pieza con dos rangos del mismo modelo falla hoy en `/buscar` y en `/catalogo` porque muestra el otro rango — cubre: CA3
+- [x] T052 Probar que el sello muestra el rango que contiene el año elegido — `test/catalog-search.test.ts`, `test/helpers/catalog-fixture.ts` — hecho cuando: una pieza con dos rangos del mismo modelo falla hoy en `/buscar` y en `/catalogo` porque muestra el otro rango — cubre: CA3
+  - nota: falla hoy en /buscar y en /catalogo con la moto de 2020: muestra 2015–2017
   - nota: añadida por /review: R1
 - [ ] T053 Elegir la compatibilidad del sello también por año — `src/server/pages/parts/renglon.tsx` — hecho cuando: T052 pasa — cubre: CA3 — depende: T052
   - nota: añadida por /review: R1

@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   SEARCH_ORDER,
+  TWO_RANGES,
   WA_GENERIC,
   addSearchOrderFixture,
+  addTwoRangesFixture,
   attr,
   get,
   h1s,
@@ -193,5 +195,21 @@ describe('paginación con moto (002 CA3)', () => {
     expect(second.res.status).toBe(200)
     expect(renglones(second.html).length).toBeGreaterThan(0)
     expect(text(second.html)).toContain('Para tu Italika FT150 2020')
+  })
+})
+
+describe('sello de una pieza con dos rangos del mismo modelo (/review 002 R1)', () => {
+  beforeAll(addTwoRangesFixture)
+
+  it.each([
+    ['/buscar', 'q=manubrio&', '2020', '2019–2024'],
+    ['/buscar', 'q=manubrio&', '2016', '2015–2017'],
+    ['/catalogo', '', '2020', '2019–2024'],
+    ['/catalogo', '', '2016', '2015–2017'],
+  ])('%s con %sla moto de %s dice el rango que la incluye', async (path, q, anio, rango) => {
+    const { html } = await get(`${path}?${q}marca=italika&modelo=ft150&anio=${anio}`)
+    const own = renglones(html).filter((r) => r.includes(TWO_RANGES.slug))
+    expect(own).toHaveLength(1)
+    expect(text(own[0] ?? '')).toContain(`Le queda a Italika FT150 ${rango} y 1 más`)
   })
 })

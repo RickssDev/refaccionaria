@@ -169,6 +169,19 @@ export async function addSearchOrderFixture(): Promise<void> {
   )
 }
 
+/** Pieza con dos rangos de años del mismo modelo, el más viejo primero (/review 002 R1). */
+export const TWO_RANGES = { id: '019b2000-0000-7000-8000-00000000f007', slug: 'manubrio-dos-rangos', name: 'Manubrio de dos rangos', part: 'MAN-FT150' } as const
+
+/** Añade la pieza de `TWO_RANGES`. Aparte del resto: cambiaría los conteos del catálogo. */
+export async function addTwoRangesFixture(): Promise<void> {
+  const compat = (from: number, to: number) =>
+    env.DB.prepare(
+      `INSERT INTO product_compat (product_id, model_id, year_from, year_to)
+       VALUES (?, (SELECT m.id FROM moto_models m JOIN moto_brands b ON b.id = m.brand_id WHERE b.slug = 'italika' AND m.slug = 'ft150'), ?, ?)`,
+    ).bind(TWO_RANGES.id, from, to)
+  await env.DB.batch([productRow({ ...TWO_RANGES, category: 'cables', price: 10000 }), movement(TWO_RANGES.id, 'entrada', 3), compat(2015, 2017), compat(2019, 2024)])
+}
+
 export type Sale = { slug: string; units: number; kind?: 'venta' | 'cancelacion' | 'devolucion'; daysAgo?: number }
 
 /**
