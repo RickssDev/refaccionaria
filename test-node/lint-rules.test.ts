@@ -34,6 +34,8 @@ describe('reglas de la constitución en el lint (CA6, TM9)', () => {
     expect(errors.map((e) => [e.ruleId, e.line])).toEqual([
       ['no-restricted-syntax', 5],
       ['no-restricted-syntax', 6],
+      // El SQL llega en una variable que la regla no revisaría por su nombre (/review 002 R4).
+      ['no-restricted-syntax', 8],
     ])
   })
 

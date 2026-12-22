@@ -131,7 +131,10 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T054 Probar la regla de SQL con consultas armadas por partes — `test-node/lint-rules.test.ts`, `test-node/fixtures/lint/bad-sql-parts.ts`, `test-node/fixtures/lint/good-sql.ts` — hecho cuando: cada caso malo falla hoy porque el lint no lo señala, y el bueno no da errores
   - nota: falla hoy: el lint no señala ninguno de los nueve casos; el archivo bueno ya pasaba
   - nota: añadida por /review: R4 (P10)
-- [ ] T055 Ampliar la regla de SQL a las consultas armadas por partes — `eslint.config.js` — hecho cuando: T054 y `pnpm lint` pasan sin excepciones — depende: T054
+- [x] T055 Ampliar la regla de SQL a las consultas armadas por partes — `eslint.config.js` — hecho cuando: T054 y `pnpm lint` pasan sin excepciones — depende: T054
+  - nota: T054 y pnpm lint pasan sin excepciones ni cambios en el repositorio de datos
+  - nota: comprobado metiendo un valor de entrada en findProduct: el lint lo señala
+  - nota: la regla nueva también señala bad-sql.ts:8, que la anterior dejaba pasar; se añade a lo esperado
   - nota: añadida por /review: R4 (P10)
 - [ ] T056 Reforzar las pruebas de navegador: listas exactas del selector, ancho contra el pedido, todo lo que entra con movimiento termina visible, nada a la vista queda oculto y separación de "Ver pieza →" — `test-node/lighthouse.test.ts` — hecho cuando: las dos últimas fallan hoy por R13 y R17, y las demás fallan al romper lo que protegen — cubre: CA1, CA2
   - nota: añadida por /review: R2, R5, R6, R13, R17
