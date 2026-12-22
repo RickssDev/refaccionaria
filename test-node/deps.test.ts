@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 import { checkDeps } from '../scripts/check-deps.mjs'
@@ -14,7 +16,8 @@ const pkg = JSON.parse(read('package.json')) as Pkg
 const workspace = parse(read('pnpm-workspace.yaml')) as Workspace
 const adr0004 = read('docs/adr/0004-stack-base.md')
 const adr0006 = read('docs/adr/0006-dependencias-catalogo.md')
-const adrText = `${adr0004}\n${adr0006}`
+const adr0007 = read('docs/adr/0007-axe-accesibilidad.md')
+const adrText = `${adr0004}\n${adr0006}\n${adr0007}`
 
 function check(p: Pkg = pkg, w: Workspace = workspace, adr = adrText): string[] {
   return checkDeps({ pkg: p, workspace: w, adrText: adr })
@@ -49,6 +52,24 @@ describe('check-deps contra el ADR 0004 (CA9, TM1, TM2)', () => {
   it('falla con un allowBuilds que el ADR no aprueba', () => {
     const w = { ...workspace, allowBuilds: { ...workspace.allowBuilds, sharp: true } }
     expect(check(pkg, w).join('\n')).toMatch(/sharp/)
+  })
+})
+
+// Spec 002, ADR 0007: axe para medir accesibilidad en el navegador, solo en desarrollo.
+describe('axe-core y el ADR 0007 (P3, P20)', () => {
+  it('es dependencia de desarrollo, con la versión exacta del ADR', () => {
+    expect(pkg.devDependencies?.['axe-core']).toBe('4.14.1')
+    expect(pkg.dependencies ?? {}).not.toHaveProperty('axe-core')
+  })
+
+  it('el lockfile tiene una sola versión, la misma que usa Lighthouse', () => {
+    const versions = [...read('pnpm-lock.yaml').matchAll(/^ {2}axe-core@([^:]+):/gm)].map((m) => m[1])
+    expect([...new Set(versions)]).toEqual(['4.14.1'])
+  })
+
+  it('el comando check-deps, el que corre lint, también lee el ADR 0007', () => {
+    const script = resolve(import.meta.dirname, '../scripts/check-deps.mjs')
+    expect(execFileSync(process.execPath, [script], { encoding: 'utf8' })).toMatch(/0007/)
   })
 })
 
