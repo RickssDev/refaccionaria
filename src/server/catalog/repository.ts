@@ -12,11 +12,14 @@ export type Page<T> = { items: T[]; total: number; pageCount: number }
 // Los tipos de las filas viven en los esquemas compartidos (P19); se reexportan para las páginas.
 export type { Brand, Category, CategoryCount, Model }
 
+/** Moto elegida: modelo y año. */
+export type Moto = { modelId: string; year: number }
+
 export type ListOptions = Visibility & {
   page: number
   categoryId?: string
   brandId?: string
-  moto?: { modelId: string; year: number }
+  moto?: Moto
   /** Solo los universales: moto sin piezas específicas (/review R5). */
   universalOnly?: boolean
 }
@@ -43,6 +46,11 @@ const LIST_COLUMNS = [
 ].join(' ')
 const FROM = 'FROM products p JOIN categories c ON c.id = p.category_id'
 const VISIBLE = 'p.active = 1 AND (? = 1 OR p.is_demo = 0)'
+/** Piezas registradas para la moto en ese año. */
+const REGISTERED_FOR_MOTO =
+  'EXISTS (SELECT 1 FROM product_compat pc WHERE pc.product_id = p.id AND pc.model_id = ? AND ? BETWEEN pc.year_from AND pc.year_to)'
+/** Lo que le queda a la moto: sus piezas y las universales. Lo usan el listado y la búsqueda. */
+const FITS_MOTO = `(p.is_universal = 1 OR ${REGISTERED_FOR_MOTO})`
 
 /**
  * D1 limita un patrón de `LIKE` a 50 bytes ("pattern too complex"). Ningún nº de parte ni nombre
@@ -149,9 +157,7 @@ export function listCatalog(db: D1Database, opts: ListOptions): Promise<Page<Pro
     binds.push(opts.brandId)
   }
   if (opts.moto !== undefined) {
-    where.push(
-      '(p.is_universal = 1 OR EXISTS (SELECT 1 FROM product_compat pc WHERE pc.product_id = p.id AND pc.model_id = ? AND ? BETWEEN pc.year_from AND pc.year_to))',
-    )
+    where.push(FITS_MOTO)
     binds.push(opts.moto.modelId, opts.moto.year)
   }
   if (opts.universalOnly === true) where.push('p.is_universal = 1')
@@ -159,11 +165,11 @@ export function listCatalog(db: D1Database, opts: ListOptions): Promise<Page<Pro
 }
 
 /** Cantidad de piezas registradas (sin universales) para una moto en un año. */
-export async function countForMoto(db: D1Database, moto: { modelId: string; year: number }, vis: Visibility): Promise<number> {
+export async function countForMoto(db: D1Database, moto: Moto, vis: Visibility): Promise<number> {
   const sql = [
     'SELECT COUNT(*) AS n FROM products p',
     `WHERE ${VISIBLE} AND p.is_universal = 0`,
-    'AND EXISTS (SELECT 1 FROM product_compat pc WHERE pc.product_id = p.id AND pc.model_id = ? AND ? BETWEEN pc.year_from AND pc.year_to)',
+    `AND ${REGISTERED_FOR_MOTO}`,
   ].join(' ')
   const row = await db
     .prepare(sql)
@@ -174,9 +180,9 @@ export async function countForMoto(db: D1Database, moto: { modelId: string; year
 
 /**
  * Búsqueda (CA3): cada palabra, normalizada, debe aparecer en el nº de parte o en el nombre.
- * Orden: nº de parte exacto, nº de parte que empieza por el texto, el resto; luego disponibilidad y nombre.
+ * Con moto, solo lo que le queda (002 CA3). Orden: nº de parte exacto, nº de parte que empieza por el texto, el resto; luego disponibilidad y nombre.
  */
-export function searchCatalog(db: D1Database, opts: Visibility & { q: string; page: number }): Promise<Page<ProductListItem>> {
+export function searchCatalog(db: D1Database, opts: Visibility & { q: string; page: number; moto?: Moto }): Promise<Page<ProductListItem>> {
   const words = opts.q
     .split(/\s+/)
     .map(searchKey)
@@ -189,6 +195,10 @@ export function searchCatalog(db: D1Database, opts: Visibility & { q: string; pa
   for (const w of words) {
     where.push("(p.part_key LIKE ? ESCAPE '\\' OR p.name_key LIKE ? ESCAPE '\\')")
     binds.push(likeContains(w), likeContains(w))
+  }
+  if (opts.moto !== undefined) {
+    where.push(FITS_MOTO)
+    binds.push(opts.moto.modelId, opts.moto.year)
   }
   const order = {
     sql: "CASE WHEN p.part_key = ? THEN 0 WHEN p.part_key LIKE ? ESCAPE '\\' THEN 1 ELSE 2 END, available DESC, p.name_key, p.id",
