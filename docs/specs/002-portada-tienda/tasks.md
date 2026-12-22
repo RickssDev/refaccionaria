@@ -59,7 +59,8 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T005 [P] Escribir el test de la migración 0003: es la última, existe el índice y N-1 → N deja el mismo esquema — `test/migrations.test.ts` — hecho cuando: falla porque la última es `0002_catalogo.sql`
 - [x] T006 Crear el índice `inventory_movements_kind_date` sobre `(kind, created_at)` — `migrations/0003_ventas_por_fecha.sql` — hecho cuando: T005 pasa — depende: T005
 - [x] T007 [P] Copiar las dos fotos en dos tonos del diseño como `calle-motos.webp` y `rueda-freno.webp` — `public/img/portada/` (copiado de `design/img/tinta-*.webp`) — hecho cuando: hay exactamente dos archivos, idénticos a los del diseño
-- [ ] T008 [P] Permitir `SIN_BASE=1` en el servidor de desarrollo: base vacía en memoria — `vite.config.ts` — hecho cuando: con la variable `/catalogo` responde 503 y sin ella todo sigue igual (`test-node/dev-server.test.ts` pasa) — cubre: CA10
+- [x] T008 [P] Permitir `SIN_BASE=1` en el servidor de desarrollo: base vacía en memoria — `vite.config.ts` — hecho cuando: con la variable `/catalogo` responde 503 y sin ella todo sigue igual (`test-node/dev-server.test.ts` pasa) — cubre: CA10
+  - nota: comprobado: /catalogo responde 503 con SIN_BASE=1 y 200 sin ella.
 
 ## Tests (antes de implementar)
 - [ ] T010 [P] Escribir el test de la configuración: horario, dirección, teléfono, promesas, servicios, destacados y anaquel completos; los tres títulos exactos de las promesas ("Envío gratis en zona centro", "Paga con tarjeta o en efectivo en tienda", "Pregunta antes de comprar"); días y teléfono visibles equivalen a su valor para buscadores; destacados y anaquel existen en los datos de prueba; mensaje y número de WhatsApp — `test/negocio.test.ts` — hecho cuando: falla por los campos que faltan — cubre: CA5, CA6, CA11
