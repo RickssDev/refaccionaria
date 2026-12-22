@@ -121,12 +121,34 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T047 Dejar en verde las pruebas en navegador y de rendimiento, corrigiendo lo que señalen en la portada — `src/server/pages/portada.tsx`, `public/styles/portada.css`, `src/server/catalog/repository.ts` — hecho cuando: T022, T023 y T024 pasan dos veces seguidas — cubre: CA1, CA2, CA3, CA7 — depende: T022, T024, T034, T035, T036, T046
   - nota: dos pasadas en verde: portada y axe 48/48 y 48/48; rendimiento 9/9 y 9/9. La primera segunda pasada la detuvo el sistema por falta de memoria y se repitió por tandas; Lighthouse 24/24.
 
+## Correcciones de /review (ronda 1)
+- [ ] T052 Probar que el sello muestra el rango que contiene el año elegido — `test/catalog-search.test.ts`, `test/helpers/catalog-fixture.ts` — hecho cuando: una pieza con dos rangos del mismo modelo falla hoy en `/buscar` y en `/catalogo` porque muestra el otro rango — cubre: CA3
+  - nota: añadida por /review: R1
+- [ ] T053 Elegir la compatibilidad del sello también por año — `src/server/pages/parts/renglon.tsx` — hecho cuando: T052 pasa — cubre: CA3 — depende: T052
+  - nota: añadida por /review: R1
+- [ ] T054 Probar la regla de SQL con consultas armadas por partes — `test-node/lint-rules.test.ts`, `test-node/fixtures/lint/bad-sql-parts.ts`, `test-node/fixtures/lint/good-sql.ts` — hecho cuando: cada caso malo falla hoy porque el lint no lo señala, y el bueno no da errores
+  - nota: añadida por /review: R4 (P10)
+- [ ] T055 Ampliar la regla de SQL a las consultas armadas por partes — `eslint.config.js` — hecho cuando: T054 y `pnpm lint` pasan sin excepciones — depende: T054
+  - nota: añadida por /review: R4 (P10)
+- [ ] T056 Reforzar las pruebas de navegador: listas exactas del selector, ancho contra el pedido, todo lo que entra con movimiento termina visible, nada a la vista queda oculto y separación de "Ver pieza →" — `test-node/lighthouse.test.ts` — hecho cuando: las dos últimas fallan hoy por R13 y R17, y las demás fallan al romper lo que protegen — cubre: CA1, CA2
+  - nota: añadida por /review: R2, R5, R6, R13, R17
+- [ ] T057 Mostrar al cargar lo que ya está dentro de la ventana y separar la flecha de "Ver pieza" — `public/js/portada.js`, `public/styles/catalogo.css`, `public/styles/portada.css` — hecho cuando: T056 pasa dos veces seguidas · verificación manual: `evaluate.mjs` con `criterios.json` en verde — cubre: CA1 — depende: T056
+  - nota: añadida por /review: R13, R17
+- [ ] T058 Probar que la portada y sus datos para buscadores cambian con la configuración — `test/home-page.test.ts`, `test/home-seo.test.ts` — hecho cuando: con otros datos del negocio aparecen los nuevos y ninguno de los anteriores, y falla al escribir uno a mano — cubre: CA5, CA6
+  - nota: añadida por /review: R3
+- [ ] T059 Quitar de las pruebas los valores de prueba del negocio — `test/negocio.test.ts`, `src/shared/config/negocio.ts`, `test/helpers/catalog-fixture.ts` — hecho cuando: la suite del Worker pasa con los datos actuales y con otros válidos (`datosDePrueba: false`, sin servicios) — cubre: CA5, CA11 — depende: T058
+  - nota: añadida por /review: R7
+- [ ] T060 [P] Actualizar los íconos y la fila de la portada — `docs/design/system.md` — hecho cuando: los tres íconos figuran como hechos y la fila apunta al candidato c7
+  - nota: añadida por /review: R18
+- [ ] T061 [P] Llevar al roadmap los menores aceptados — `docs/roadmap.md`, `docs/deployment.md` — hecho cuando: los 15 figuran con su clave y el límite de visitas está en "Antes de publicar"
+  - nota: añadida por /review: R8–R12, R14–R16, R19–R25
+
 ## Integración y documentación
 - [x] T050 [P] Actualizar el inventario de `/`, marcar SE1.a, SE1.b y SE2.a como implementadas y corregir las líneas de 003/R33 — `docs/seo.md` — hecho cuando: el inventario coincide con T013 y el validador no da errores — cubre: CA6, CA7 — depende: T043
 - [x] T051 [P] Cerrar 001/R8, 001/R16, 001/R25, 003/R33 y las observaciones del evaluador, y añadir "sustituir las 2 fotos de muestra" y "datos reales del negocio antes de publicar" — `docs/roadmap.md` — hecho cuando: cada punto está cerrado o añadido con su clave — depende: T047
 - [x] T090 Actualizar `docs/architecture.md` según "Impacto en arquitectura" del plan, incluida la fila de `lang` que cita la prueba retirada
 - [x] T091 Actualizar `docs/deployment.md` (migración 0003, rollback y lista "Antes de publicar") y `docs/observability.md` (`catalog.unavailable` también cubre `/`, que responde 200)
-- [x] T092 Marcar spec como `implemented`
+- [ ] T092 Marcar spec como `implemented`
   - nota: gitleaks, semgrep y osv-scanner (`pnpm security`) no se corrieron: Docker estaba cerrado por falta de memoria. Los corre `/review`.
 
 ## Despliegue (lo ejecuta `/release`)
@@ -138,17 +160,17 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 ## Cobertura
 | Criterio | Tarea(s) de test | Tarea(s) de implementación |
 |---|---|---|
-| CA1 | T012, T020, T023 | T040, T042, T043, T045, T046, T047 |
-| CA2 | T016, T023 | T032, T034, T037, T041, T047 |
-| CA3 | T012, T016, T017, T023, T024 | T031, T032, T034, T041, T043, T046, T047 |
+| CA1 | T012, T020, T023, T056 | T040, T042, T043, T045, T046, T047, T057 |
+| CA2 | T016, T023, T056 | T032, T034, T037, T041, T047 |
+| CA3 | T012, T016, T017, T023, T024, T052 | T031, T032, T034, T041, T043, T046, T047, T053 |
 | CA4 | T011, T012, T024 | T033, T039, T042, T045 |
-| CA5 | T010, T012 | T030, T042, T045 |
-| CA6 | T010, T013, T019 | T036, T038, T043, T050 |
+| CA5 | T010, T012, T058 | T030, T042, T045, T059 |
+| CA6 | T010, T013, T019, T058 | T036, T038, T043, T050 |
 | CA7 | T013, T018, T023 | T035, T038, T047, T050 |
 | CA8 | T014 | T039, T042, T043 |
 | CA9 | T014, T017 | T031, T033, T043 |
 | CA10 | T015 | T008, T043, T046 |
-| CA11 | T010, T012 | T030, T042, T045 |
+| CA11 | T010, T012 | T030, T042, T045, T059 |
 
 | Amenaza (TM#) | Tarea(s) de control | Tarea(s) de test |
 |---|---|---|
@@ -164,26 +186,27 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 | `docs/design/system.md`, `docs/design/system.html` | T001 |
 | `public/styles/tokens.css` | T002 |
 | `migrations/0003_ventas_por_fecha.sql` | T006 |
-| `src/shared/config/negocio.ts` | T030 |
+| `src/shared/config/negocio.ts` | T030, T059 |
 | `src/shared/schemas/catalog.ts` | T031 |
 | `src/server/catalog/repository.ts` | T032, T033, T047 |
 | `src/server/routes/catalog.tsx` | T034 |
 | `src/server/pages/buscar.tsx` | T034 |
 | `src/server/routes/home.tsx` | T043 |
 | `src/server/pages/portada.tsx`, `parts/local.tsx`, `parts/busca-portada.tsx` | T040, T041, T042, T045, T047 |
-| `parts/filtro-moto.tsx`, `parts/renglon.tsx` | T037, T039 |
+| `parts/filtro-moto.tsx`, `parts/renglon.tsx` | T037, T039, T053 |
 | `src/server/pages/layout.tsx` | T030, T038 |
 | `src/server/app.ts` | T043 |
 | `construccion.ts`, `construccion.css`, `construccion-page.test.ts` | T044 |
-| `public/styles/portada.css`, `public/js/portada.js` | T045, T046, T047 |
+| `public/styles/portada.css`, `public/js/portada.js` | T045, T046, T047, T057 |
 | `public/img/portada/` | T007 |
 | Íconos y `scripts/icons.ts` | T035 |
 | `scripts/og-images.ts` | T036 |
 | `package.json`, `scripts/check-deps.mjs`, `test-node/deps.test.ts` | T003, T004 |
 | `vite.config.ts` | T008 |
 | `test-node/browser.ts`, `test-node/lighthouse.test.ts` | T021, T022, T023 |
-| `test/`, `test-node/` | T003, T005, T010–T020, T022–T024 |
-| `docs/seo.md`, `docs/roadmap.md` | T050, T051 |
+| `test/`, `test-node/` | T003, T005, T010–T020, T022–T024, T052, T054, T056, T058, T059 |
+| Regla de SQL (P10, /review R4) | T054, T055 |
+| `docs/seo.md`, `docs/roadmap.md` | T050, T051, T061 |
 
 | Requisito no funcional | Tarea(s) de test o verificación manual (T095) |
 |---|---|
