@@ -1,8 +1,8 @@
 # Imágenes de muestra de la portada (spec 002)
 
 Fotos de banco para ver la composición con fotos reales mientras no haya propias
-(`data-origen="muestra"`). No representan al negocio. Se sustituyen antes de publicar: `/review` y
-`/release` exigen 0 imágenes de muestra salvo decisión del usuario.
+(`data-origen="muestra"`). No representan al negocio. Se sustituyen en cuanto haya fotos propias;
+mientras tanto salen también en producción, rotuladas (decisión del usuario, 2026-12-22).
 
 | Archivo | Fuente | Autor | Licencia | Recorte | Qué la sustituye |
 |---|---|---|---|---|---|

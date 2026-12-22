@@ -3,7 +3,7 @@ id: 002
 slug: portada-tienda
 status: approved
 created: 2026-12-13
-extends: [001]
+extends: [001, 003]
 ---
 
 # 002 · Portada de la tienda
@@ -43,7 +43,9 @@ catálogo.
 - [ ] CA3 · Dado el campo de búsqueda, cuando el visitante escribe un nº de parte o el nombre de una
   pieza y busca, entonces llega a los resultados del catálogo para ese texto. Si busca con el campo
   vacío o solo con espacios, no sale de la portada y ve el mensaje "Escribe un nº de parte o el
-  nombre de la pieza", anunciado a lectores de pantalla.
+  nombre de la pieza", anunciado a lectores de pantalla. Si además eligió su moto completa (marca,
+  modelo y año), ve solo las piezas que coinciden con el texto y le quedan a esa moto, con un enlace
+  para ver las de todas las motos.
 - [ ] CA4 · Dados productos activos con existencia, cuando se muestra "Lo que más se pide",
   entonces aparecen hasta 6 productos ordenados por unidades vendidas en los últimos 30 días. Si
   hay menos de 6 con ventas, se completa con los que el admin marcó como destacados. Si no hay ni
@@ -90,8 +92,8 @@ catálogo.
 - Chatbot (objetivo 4), aviso de privacidad (requiere el texto legal del cliente), logo definitivo,
   analítica, tarjetas `twitter:*` y otros idiomas.
 - Banners de ofertas y carruseles (descartados en el brief de diseño). Fotos de producto: las
-  aporta el panel. Las fotos de muestra de la portada no representan al negocio y se sustituyen
-  antes de publicar.
+  aporta el panel. Las fotos de muestra de la portada no representan al negocio, van rotuladas y se
+  sustituyen en cuanto haya fotos propias.
 
 ## Seguridad y privacidad
 - Datos sensibles involucrados: ninguno se muestra. La portada lee datos públicos (catálogo y
@@ -159,7 +161,7 @@ Modo: persuadir · umbral 80 · mínimo por punto 3 · presupuesto 5 candidatos.
 | K7 | Estabilidad visual | CLS ≤ 0.1 | criterios §4 |
 | K8 | Titulares | ≤ 3 líneas | criterios §4 |
 | K9 | Fuentes de marca cargadas | Atkinson Hyperlegible Next y Mono | sistema → Tipografía |
-| K10 | Imágenes de muestra | como máximo 2 en el diseño; 0 al publicar | criterios §7 · usuario |
+| K10 | Imágenes de muestra | como máximo 2, rotuladas "Foto de muestra", también en producción hasta tener las propias | criterios §7 · usuario |
 | K11 | "Año" sin cortar entre 900 y 1100 px | campo entero a 900 y 1024 px | acta, observación 2 |
 | K12 | Servicios informativos | "Servicios del taller" y el aviso de que no se agendan por internet | CA11 |
 | K13 | Buscador fuera de la primera pantalla | empieza debajo del pliegue a 390×844, 900×900, 1024×900 y 1440×900 (medido aparte con Playwright) | CA1 |
@@ -202,6 +204,8 @@ riqueza visual y movimiento 15 (usuario, 2026-12-14).
 | 2026-12-13 | brecha | ¿La portada ofrece servicios? | Solo informativos: la web solo vende, no hay citas, y para instalar se va directo al taller (CA11) | usuario |
 | 2026-12-13 | supuesto | ¿Qué servicios se listan? | Instalación, cambio de aceite, balatas y llantas, rotulados "Servicios de ejemplo" hasta tener la lista real | /design-spec |
 | 2026-12-14 | contradicción | El brief descarta fotos y entradas animadas y limita el movimiento a los controles; el usuario pide "imágenes relacionadas" y "que se vea llamativo, quizá con animaciones" | Fotos de muestra (máximo 2, sin representar al negocio, se sustituyen antes de publicar) y movimiento: apertura del local, entradas de sección, sellos que se estampan y una escena de scroll, siempre con versión reducida y sin JavaScript. Solo en la portada | usuario |
+| 2026-12-22 | contradicción | La spec pedía 0 fotos de muestra al publicar y aún no hay fotos del negocio | Las 2 fotos de muestra salen también en producción, rotuladas, hasta tener las propias. Sustituye lo dicho el 2026-12-14 | usuario |
+| 2026-12-22 | brecha | ¿Qué ve quien elige su moto y además escribe una pieza? | Las piezas que coinciden y le quedan a esa moto (CA3). Amplía la búsqueda de 003 | usuario |
 
 ## Notas para /plan
 - Depende de la spec del catálogo (productos, motos, compatibilidad, búsqueda y ficha). Esta spec
@@ -222,3 +226,4 @@ riqueza visual y movimiento 15 (usuario, 2026-12-14).
 | 2026-12-13 | Aprobada | usuario |
 | 2026-12-13 | Vuelve a `draft`: cambian CA1, CA10, K1, K2 y K4; nuevos CA11, K12, K13 y E1 | Petición del usuario al revisar el diseño c1 |
 | 2026-12-14 | Fotos de muestra, movimiento y peso de la riqueza en la rúbrica (K10, K14–K16) | Petición del usuario al revisar el diseño c3 |
+| 2026-12-22 | CA3 combina texto y moto, K10 admite las fotos de muestra en producción y `extends` incluye 003; sigue aprobada | Decisiones del usuario al planear, aprobadas con el plan |

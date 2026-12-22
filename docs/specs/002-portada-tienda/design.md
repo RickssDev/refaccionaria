@@ -65,7 +65,7 @@ refacción" → "Lo que más se pide" → "Servicios del taller" y "Dónde estam
 | K7 · CLS | ≤ 0.1 | 0 | ✅ |
 | K8 · Titulares | ≤ 3 líneas | pasa | ✅ |
 | K9 · Fuentes de marca | Atkinson Hyperlegible Next y Mono | cargadas | ✅ |
-| K10 · Imágenes de muestra | como máximo 2 en el diseño; 0 al publicar | 2 | ✅ |
+| K10 · Imágenes de muestra | como máximo 2, rotuladas, también en producción hasta tener las propias | 2 | ✅ |
 | K11 · "Año" sin cortar | entero a 900 y 1024 px | 328, 390 y 428 px de ancho a 900, 1024 y 1100 px, dentro de la hoja (medido aparte) | ✅ |
 | K12 · Servicios sin citas (CA11) | la sección y su aviso | presentes | ✅ |
 | K13 · Buscador fuera de la primera pantalla (CA1) | empieza bajo el pliegue | y = 3981 a 390×844 · 3643, 3650, 3653 y 3688 a 900, 1024, 1100 y 1440 px (medido aparte) | ✅ |
@@ -97,8 +97,9 @@ la portada, con `evaluate.mjs` en verde):
 ## Imágenes de muestra
 
 Fotos de banco con licencia libre, en dos tonos (tinta sobre papel), rotuladas "Foto de muestra" y
-con `data-origen="muestra"`. **No representan al negocio** y se sustituyen por fotos propias antes de
-publicar: `/review` y `/release` exigen 0 imágenes de muestra. Detalle y licencias en
+con `data-origen="muestra"`. **No representan al negocio**. Por decisión del usuario
+(2026-12-22) salen también en producción, rotuladas, hasta tener fotos propias: `/review` y
+`/release` las admiten en esta spec, solo estas dos. Detalle y licencias en
 [`design/img/LICENCIAS.md`](design/img/LICENCIAS.md).
 
 | Archivo | Dónde | Fuente | Licencia | La sustituye |
@@ -218,3 +219,5 @@ las escenas, que se pausa fuera de pantalla).
 | 2026-12-13 | implícita | Elementos de la portada del sistema que no entran | Sin "Nota", "Agregar a la nota", "Mi cuenta", asistente ni aviso de privacidad: esta spec los deja fuera o aún no existen | spec 002 → Fuera de alcance |
 | 2026-12-13 | supuesto | Datos del taller | Horario, dirección y teléfono inventados para ver la composición, rotulados "Datos de prueba" | spec 002 → Decisiones |
 | 2026-12-13 | implícita | Colores | Paleta provisional: al llegar la del negocio cambian los tokens y se vuelve a medir | spec 003 → design.md |
+| 2026-12-22 | contradicción | El acta pedía 0 fotos de muestra al publicar y aún no hay fotos del negocio | Las 2 fotos salen también en producción, rotuladas, hasta tener las propias | usuario |
+| 2026-12-22 | implícita | "Piezas de motor" y "Tornillería" del anaquel de c7 no existen en el catálogo | Se muestran Filtros y Bujías, con sus dibujos del catálogo | plan 002, aprobado por el usuario |
