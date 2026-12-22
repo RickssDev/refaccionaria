@@ -160,7 +160,8 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T062 Probar la regla de SQL con el arreglo inicial de `where` y con constantes en mayúsculas — `test-node/lint-rules.test.ts`, `test-node/fixtures/lint/bad-sql-parts.ts` — hecho cuando: los dos casos fallan hoy porque el lint no los señala
   - nota: falla hoy en las líneas 17, 18 y 19
   - nota: añadida por /review: R4 (P10), incompleta tras T055
-- [ ] T063 Cerrar esos dos huecos de la regla — `eslint.config.js` — hecho cuando: T062 y `pnpm lint` pasan sin excepciones — depende: T062
+- [x] T063 Cerrar esos dos huecos de la regla — `eslint.config.js` — hecho cuando: T062 y `pnpm lint` pasan sin excepciones — depende: T062
+  - nota: sin excepciones: el servidor no tiene ninguna constante que la regla señale
   - nota: añadida por /review: R4 (P10)
 
 ## Integración y documentación
