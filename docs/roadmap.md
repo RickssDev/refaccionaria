@@ -64,7 +64,7 @@ registros acordada y dominio definido.
 - **003/R28** → registrar en el ADR 0006 las dependencias transitivas y su verificación.
 - **003/R29** → `/buscar` con `q` vacío y otros parámetros inválidos lleva al catálogo.
 - **003/R31** → pruebas de `pnpm dev` que detectan otro servidor abierto y no ensucian la D1 local.
-- **003/R32** → reintentar el borrado del perfil de Chrome en la prueba de Lighthouse (fallo intermitente en Windows: 2 de 5 corridas el 2026-12-21).
+- **003/R32** → resuelto en la ficha [2026-12-22-fix-limpieza-lighthouse](changes/2026-12-22-fix-limpieza-lighthouse.md).
 - **003/R33** → actualizar en `docs/seo.md` el pendiente de la imagen al compartir de productos reales.
 - **003/R34** → sin JavaScript, un año fuera del rango del modelo vuelve al paso del modelo.
 - **003/R21** → resuelto en T055: `--pulsar` es 0 px con movimiento reducido.
