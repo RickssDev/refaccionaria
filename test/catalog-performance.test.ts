@@ -1,8 +1,8 @@
 import { env } from 'cloudflare:test'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { countForMoto, findProduct, listCatalog, searchCatalog } from '../src/server/catalog/repository'
+import { countForMoto, findProduct, listCatalog, searchCatalog, topProducts } from '../src/server/catalog/repository'
 import { searchKey } from '../src/shared/domain/normalize'
-import { get, loadCatalogFixture } from './helpers/catalog-fixture'
+import { get, loadCatalogFixture, text } from './helpers/catalog-fixture'
 
 // RNF: p95 < 500 ms con 2,000 productos activos (TM4).
 const EXTRA_PRODUCTS = 2000
@@ -32,6 +32,15 @@ beforeAll(async () => {
       ),
     )
   }
+  // Ventas recientes de cada pieza, para "Lo que más se pide" (002 CA4).
+  const sold = new Date(Date.now() - 86_400_000).toISOString()
+  for (let i = 0; i < EXTRA_PRODUCTS; i++) {
+    stmts.push(
+      env.DB.prepare("INSERT INTO inventory_movements (id, product_id, kind, quantity, reason, is_demo, created_at) VALUES (?, ?, 'entrada', 1, NULL, 1, ?), (?, ?, 'venta', -1, NULL, 1, ?)").bind(
+        ...['2', '3'].flatMap((k) => [`019b300${k}-0000-7000-8000-${String(i).padStart(12, '0')}`, `019b3000-0000-7000-8000-${String(i).padStart(12, '0')}`, sold]),
+      ),
+    )
+  }
   for (let i = 0; i < stmts.length; i += 500) await env.DB.batch(stmts.slice(i, i + 500))
 }, 120_000)
 
@@ -48,8 +57,13 @@ describe('rendimiento con 2,000 productos (RNF, TM4)', () => {
     '/buscar?q=pieza+de+carga+19',
     '/buscar?q=bd+ft150',
     '/producto/pieza-carga-1500',
+    '/',
+    '/buscar?q=pieza+de+carga&marca=italika&modelo=ft150&anio=2020',
   ])('%s: p95 < 500 ms en 40 peticiones', async (path) => {
     const times: number[] = []
+    // La página que se mide es la que se cree: portada con productos y búsqueda con moto (002 CA3, CA4).
+    if (path === '/') expect(text((await get(path)).html)).toContain('Lo que más se pide')
+    if (path.includes('&marca=') && path.startsWith('/buscar')) expect(text((await get(path)).html)).toContain('Para tu Italika FT150 2020')
     for (let i = 0; i < REQUESTS; i++) {
       const start = performance.now()
       const { res } = await get(path)
@@ -102,6 +116,8 @@ describe('planes de consulta con 2,000 productos (RNF, TM4)', () => {
     await listCatalog(db, { ...vis, page: 1, universalOnly: true })
     await countForMoto(db, moto, vis)
     await searchCatalog(db, { ...vis, page: 1, q: 'pieza de carga 19' })
+    await searchCatalog(db, { ...vis, page: 1, q: 'pieza de carga', moto })
+    await topProducts(db, { ...vis, featured: ['pieza-carga-7'], now: new Date() })
     await findProduct(db, 'pieza-carga-1500', vis)
     expect(seen.length).toBeGreaterThanOrEqual(10)
     for (const { sql, binds } of seen) {
@@ -109,7 +125,8 @@ describe('planes de consulta con 2,000 productos (RNF, TM4)', () => {
         .bind(...binds)
         .all<{ detail: string }>()
       const plan = results.map((r) => r.detail)
-      expect(plan.filter((d) => /^SCAN /.test(d)), `${sql}\n${plan.join('\n')}`).toEqual([])
+      // `SCAN v`: el resumen de ventas ya agrupado, no una tabla (002).
+      expect(plan.filter((d) => /^SCAN (?!v$)/.test(d)), `${sql}\n${plan.join('\n')}`).toEqual([])
       if (/inventory_movements/.test(sql)) expect(plan.join('\n'), sql).toContain('inventory_movements_product')
     }
   })
