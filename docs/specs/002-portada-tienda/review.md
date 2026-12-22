@@ -5,7 +5,7 @@ round: 2
 date: 2026-12-22
 base: 628abd4
 head: 9daddd4
-human_signoff: pending
+human_signoff: RickssDev 2026-12-22
 ---
 
 # Review · 002 Portada de la tienda
