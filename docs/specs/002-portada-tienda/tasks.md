@@ -52,7 +52,7 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: A17 — las esperas de M-1, M-3 y M-6 son tokens: 80 ms (`--stagger`), 250, 350 y 450 ms (`--delay-pieza-*`), 300 ms (`--delay-sello`) y 500 ms (`--delay-llegada`).
   - nota: sin token, con razón anotada en system.md: distancias, giros y recortes de cada ficha de movimiento van junto a su animación.
   - nota: línea base antes de empezar: rendimiento 7/7, Worker 351/351, Node 236 y 1 omitida, dev 1/1, lint y tipos sin errores.
-- [ ] T002 Añadir los tokens nuevos — `public/styles/tokens.css` — hecho cuando: `test-node/tokens.test.ts` pasa en las dos direcciones — depende: T001
+- [x] T002 Añadir los tokens nuevos — `public/styles/tokens.css` — hecho cuando: `test-node/tokens.test.ts` pasa en las dos direcciones — depende: T001
 - [ ] T003 [P] Escribir el test de `axe-core` y del ADR 0007 en el registro de dependencias — `test-node/deps.test.ts` — hecho cuando: falla porque `check-deps` no lee el ADR 0007 y falta la dependencia
 - [ ] T004 Instalar `axe-core` 4.14.1 exacta y leer el ADR 0007 en `check-deps` — `package.json`, `pnpm-lock.yaml`, `scripts/check-deps.mjs` — hecho cuando: T003 y `pnpm lint` pasan y el lockfile sigue con una sola versión de `axe-core` — depende: T003
 - [ ] T005 [P] Escribir el test de la migración 0003: es la última, existe el índice y N-1 → N deja el mismo esquema — `test/migrations.test.ts` — hecho cuando: falla porque la última es `0002_catalogo.sql`
