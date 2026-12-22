@@ -6,9 +6,9 @@ import { requestId } from './middleware/request-id'
 import { requestLog } from './middleware/request-log'
 import { robots } from './middleware/robots'
 import { securityHeaders } from './middleware/security-headers'
-import { construccionPage } from './pages/construccion'
 import { catalogRoutes } from './routes/catalog'
 import { health } from './routes/health'
+import { home } from './routes/home'
 import { seoFileRoutes } from './routes/seo-files'
 
 export type CreateAppOptions = {
@@ -27,7 +27,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   app.notFound(notFound)
 
   // Rutas públicas: cada una declarada en routes/public-routes.ts (P9).
-  app.get('/', construccionPage)
+  app.get('/', home)
   app.get('/api/health', health)
   catalogRoutes(app)
   seoFileRoutes(app)

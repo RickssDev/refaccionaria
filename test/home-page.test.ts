@@ -111,7 +111,8 @@ describe('orden y contenido (CA1, CA5)', () => {
     const { html } = await get('/')
     const links = hrefs(between(html, 'class="anaquel"', '</ul>'))
     expect(links).toEqual(NEGOCIO.anaquel.map((a) => `/catalogo/${a.slug}`))
-    vi.spyOn(NEGOCIO, 'anaquel', 'get').mockReturnValue([...NEGOCIO.anaquel, { slug: 'tornilleria', nombre: 'Tornillería', dibujo: 'llantas' }])
+    const conInexistente = [...NEGOCIO.anaquel, { slug: 'tornilleria', nombre: 'Tornillería', dibujo: 'llantas' }]
+    vi.spyOn(NEGOCIO, 'anaquel', 'get').mockReturnValue(conInexistente)
     const otra = await get('/')
     expect(hrefs(between(otra.html, 'class="anaquel"', '</ul>'))).toEqual(links)
   })

@@ -49,13 +49,13 @@ describe('marcado en los datos de una pieza (CA8, TM1)', () => {
 describe('direcciones manipuladas (CA9, TM6)', () => {
   const base = async () => (await get('/', PROD)).html
 
-  it.each(['/?x=1', '/?busqueda=%3Cscript%3Ealert(1)%3C/script%3E', '/?busqueda=otra&busqueda=vacia', '/?busqueda=VACIA', '/?anio=abc&pagina=-1'])(
+  it.each(['/?x=1', '/?busqueda=%3Cscript%3Ealert(77)%3C/script%3E', '/?busqueda=otra&busqueda=vacia', '/?busqueda=VACIA', '/?anio=abc&pagina=-1'])(
     '%s: la misma portada, sin error, sin reflejar el parámetro y con noindex',
     async (path) => {
       const { res, html } = await get(path, PROD)
       expect(res.status).toBe(200)
       expect(res.headers.get('X-Robots-Tag')).toBe('noindex')
-      expect(html).not.toMatch(/alert\(1\)|role="alert"/)
+      expect(html).not.toMatch(/alert\(77\)|role="alert"/)
       expect(html.slice(html.indexOf('<body'))).toBe((await base()).slice((await base()).indexOf('<body')))
     },
   )
