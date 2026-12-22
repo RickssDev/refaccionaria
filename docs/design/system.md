@@ -282,9 +282,9 @@ Vista: `system.html#compartir`.
 
 | Archivo | Tamaño | Origen | Estado |
 |---|---|---|---|
-| `favicon.svg` | vectorial (retícula de 64) | monograma provisional "R" en sello | pendiente (spec del catálogo) |
-| `favicon-32.png` | 32×32 | rasterizado del SVG | pendiente |
-| `apple-touch-icon.png` | 180×180 | el mismo dibujo con fondo `--color-bg` y margen interior | pendiente |
+| `favicon.svg` | vectorial (retícula de 64) | monograma provisional "R" en sello | hecho (spec 002) |
+| `favicon-32.png` | 32×32 | rasterizado del SVG | hecho (spec 002) |
+| `apple-touch-icon.png` | 180×180 | el mismo dibujo con fondo `--color-bg` y margen interior | hecho (spec 002) |
 
 - **Dibujo:** cuadro de sello de 50/64 con trazo 6 en `--color-primary`, girado −4°, y una "R"
   construida con trazos rectos y un arco (no es texto) sobre fondo `--color-bg`.
@@ -325,7 +325,7 @@ sistema; peso ≤ 300 kB.
 
 | Pantalla | Móvil | Escritorio | Componentes |
 |---|---|---|---|
-| Portada de la tienda (persuadir) | `system.html#inicio-m` · `candidatos/c2-pagina.html` | `system.html#inicio-d` | Barra, hoja "Elige tu moto", índice, renglones, cuenta clara |
+| Portada de la tienda (persuadir) | [candidato c7](../specs/002-portada-tienda/design/candidatos/c7.html) a 390 px | el mismo, a 1440 px | Barra, dibujo del local, anaquel, foto de la calle con nota, "Cuenta clara", hoja "Elige tu moto", renglones, servicios y datos del taller |
 | Carrito "Nota" (operar) | `system.html#nota-m` | — | Hoja, líneas de nota, total, botones |
 | Mostrador de escritorio (operar) | — | `system.html#mostrador-d` | Campo de búsqueda, renglones con existencia, nota de venta, atajos `<kbd>` |
 

@@ -138,7 +138,7 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: añadida por /review: R3
 - [ ] T059 Quitar de las pruebas los valores de prueba del negocio — `test/negocio.test.ts`, `src/shared/config/negocio.ts`, `test/helpers/catalog-fixture.ts` — hecho cuando: la suite del Worker pasa con los datos actuales y con otros válidos (`datosDePrueba: false`, sin servicios) — cubre: CA5, CA11 — depende: T058
   - nota: añadida por /review: R7
-- [ ] T060 [P] Actualizar los íconos y la fila de la portada — `docs/design/system.md` — hecho cuando: los tres íconos figuran como hechos y la fila apunta al candidato c7
+- [x] T060 [P] Actualizar los íconos y la fila de la portada — `docs/design/system.md` — hecho cuando: los tres íconos figuran como hechos y la fila apunta al candidato c7
   - nota: añadida por /review: R18
 - [ ] T061 [P] Llevar al roadmap los menores aceptados — `docs/roadmap.md`, `docs/deployment.md` — hecho cuando: los 15 figuran con su clave y el límite de visitas está en "Antes de publicar"
   - nota: añadida por /review: R8–R12, R14–R16, R19–R25
