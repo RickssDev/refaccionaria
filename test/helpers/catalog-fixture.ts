@@ -67,12 +67,12 @@ function productRow(p: {
 }
 
 let movementSeq = 0
-function movement(productId: string, kind: string, quantity: number, demo = true) {
+function movement(productId: string, kind: string, quantity: number, demo = true, createdAt = NOW) {
   movementSeq += 1
   const id = `019b2000-0000-7000-8000-${String(movementSeq).padStart(12, '0')}`
   return env.DB.prepare(
     'INSERT INTO inventory_movements (id, product_id, kind, quantity, reason, is_demo, created_at) VALUES (?, ?, ?, ?, NULL, ?, ?)',
-  ).bind(id, productId, kind, quantity, demo ? 1 : 0, NOW)
+  ).bind(id, productId, kind, quantity, demo ? 1 : 0, createdAt)
 }
 
 /** Carga los datos de prueba y los productos extra en la D1 de este archivo de pruebas. */
@@ -167,6 +167,46 @@ export async function addSearchOrderFixture(): Promise<void> {
   await env.DB.batch(
     Object.values(SEARCH_ORDER).flatMap((p) => [productRow({ ...p, category: 'balatas', price: 10000, universal: true }), movement(p.id, 'entrada', 3)]),
   )
+}
+
+export type Sale = { slug: string; units: number; kind?: 'venta' | 'cancelacion' | 'devolucion'; daysAgo?: number }
+
+/**
+ * Registra ventas (o su cancelación o devolución) con fecha relativa a `now`, para "Lo que más se pide"
+ * (spec 002, CA4). Cada venta va con una entrada igual: la existencia no cambia.
+ */
+export async function addSales(sales: Sale[], now: Date = new Date()): Promise<void> {
+  const stmts: D1PreparedStatement[] = []
+  for (const { slug, units, kind = 'venta', daysAgo = 1 } of sales) {
+    const row = await env.DB.prepare('SELECT id FROM products WHERE slug = ?').bind(slug).first<{ id: string }>()
+    if (row === null) throw new Error(`no hay producto ${slug}`)
+    const at = new Date(now.getTime() - daysAgo * 86_400_000).toISOString()
+    if (kind === 'venta') stmts.push(movement(row.id, 'entrada', units, true, at), movement(row.id, 'venta', -units, true, at))
+    else stmts.push(movement(row.id, kind, units, true, at))
+  }
+  await env.DB.batch(stmts)
+}
+
+/** Pieza con marcado en el nombre, el nº de parte y el modelo de su compatibilidad (spec 002, CA8). */
+export const MARKUP = {
+  id: '019b2000-0000-7000-8000-00000000f006',
+  slug: 'pieza-marcado-total',
+  name: 'Balero </script><script>alert(1)</script>',
+  part: '"><img src=x onerror=alert(2)>',
+  model: '<b onclick=alert(3)>Moto</b>',
+} as const
+
+/** Añade la pieza de `MARKUP`, real y disponible. Aparte del resto: cambiaría los conteos del catálogo. */
+export async function addMarkupFixture(): Promise<void> {
+  const modelId = '019b2000-0000-7000-8000-00000000f106'
+  await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO moto_models (id, brand_id, slug, name, year_from, year_to) VALUES (?, (SELECT id FROM moto_brands WHERE slug = 'italika'), 'moto-marcado', ?, 2018, 2023)",
+    ).bind(modelId, MARKUP.model),
+    productRow({ ...MARKUP, category: 'baleros', price: 12300, demo: false }),
+    movement(MARKUP.id, 'entrada', 5, false),
+    env.DB.prepare('INSERT INTO product_compat (product_id, model_id, year_from, year_to) VALUES (?, ?, 2018, 2023)').bind(MARKUP.id, modelId),
+  ])
 }
 
 /** Marca todos los productos como reales (no de prueba), para probar producción con muchos productos. */
