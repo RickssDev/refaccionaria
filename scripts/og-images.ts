@@ -1,7 +1,7 @@
-// Imágenes al compartir (spec 003, CA8; system.md → Tarjeta para compartir): la general del
-// catálogo y, con datos de prueba, una por producto activo. Se dibujan con satori y resvg desde
+// Imágenes al compartir (specs 002 CA6 y 003 CA8; system.md → Tarjeta para compartir): la de la
+// portada, la del catálogo y, con datos de prueba, una por producto activo. Se dibujan con satori y resvg desde
 // scripts/seed/catalogo-demo.ts, sin base de datos (/analyze A11), con los colores de tokens.css y
-// las fuentes del sitio. Sin datos de prueba (producción) solo queda la general (/analyze A12).
+// las fuentes del sitio. Sin datos de prueba (producción) quedan solo las dos generales (/analyze A12).
 // Uso: node scripts/og-images.ts [--demo]   (en `pnpm build`, con CLOUDFLARE_ENV=staging también)
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -9,6 +9,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Resvg, initWasm } from '@resvg/resvg-wasm'
 import satori from 'satori'
+import { NEGOCIO } from '../src/shared/config/negocio.ts'
 import { formatMxn } from '../src/shared/domain/money.ts'
 import { type DemoProduct, catalogoDemo } from './seed/catalogo-demo.ts'
 
@@ -48,11 +49,22 @@ function selloOf(p: DemoProduct): string {
   return `Le queda a ${brand?.name ?? ''} ${model?.name ?? ''} ${years}`
 }
 
-/** SVG de la tarjeta: la general (`null`) o la de un producto. */
-export async function cardSvg(product: DemoProduct | null): Promise<string> {
+/** Tarjeta: la de la portada, la general del catálogo o la de un producto. */
+export type Card = 'portada' | 'catalogo' | DemoProduct
+
+/** Textos de una tarjeta. */
+export function cardContent(card: Card): { brand: string; title: string; context: string } {
+  const brand = NEGOCIO.nombre
+  if (card === 'portada') return { brand, title: 'La pieza que le queda a tu moto, con precio claro.', context: NEGOCIO.descripcion.replace(/\.$/, '') }
+  if (card === 'catalogo') return { brand, title: 'Catálogo de refacciones para moto', context: 'Busca por tu moto, por tipo de pieza o por nº de parte' }
+  return { brand, title: card.name, context: `Nº de parte ${card.partNumber}` }
+}
+
+/** SVG de una tarjeta. */
+export async function cardSvg(card: Card): Promise<string> {
   const c = tokenColors()
-  const title = product?.name ?? 'Catálogo de refacciones para moto'
-  const context = product === null ? 'Busca por tu moto, por tipo de pieza o por nº de parte' : `Nº de parte ${product.partNumber}`
+  const product = typeof card === 'string' ? null : card
+  const { brand, title, context } = cardContent(card)
   const marca = h('div', { display: 'flex', alignItems: 'center', gap: 16 }, [
     h(
       'div',
@@ -72,7 +84,7 @@ export async function cardSvg(product: DemoProduct | null): Promise<string> {
       },
       'R',
     ),
-    h('div', { fontFamily: 'Next', fontWeight: 700, fontSize: 30, color: c.text }, 'Refaccionaria'),
+    h('div', { fontFamily: 'Next', fontWeight: 700, fontSize: 30, color: c.text }, brand),
   ])
   const body: Node[] = [
     marca,
@@ -90,8 +102,10 @@ export async function cardSvg(product: DemoProduct | null): Promise<string> {
         'div',
         {
           display: 'flex',
+          flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: 16,
           marginTop: 30,
           paddingTop: 22,
           borderTop: `2px solid ${c.text}`,
@@ -106,7 +120,7 @@ export async function cardSvg(product: DemoProduct | null): Promise<string> {
               borderRadius: 2,
               color: c.primary,
               fontFamily: 'Next',
-              fontSize: 24,
+              fontSize: 20,
             },
             sello,
           ),
@@ -127,8 +141,10 @@ export async function cardSvg(product: DemoProduct | null): Promise<string> {
       display: 'flex',
       flexDirection: 'column',
       position: 'relative',
+      // 760 px con bordes y relleno: el contenido queda en el cuadrado central (x de 293 a 907).
+      boxSizing: 'border-box',
       width: 760,
-      padding: '40px 48px 56px',
+      padding: '40px 72px 56px',
       backgroundColor: c.surface,
       border: `1px solid ${c.border}`,
       borderBottom: 'none',
@@ -154,10 +170,10 @@ async function png(svg: string): Promise<Uint8Array> {
   return new Resvg(svg, { fitTo: { mode: 'width', value: WIDTH } }).render().asPng()
 }
 
-/** Escribe `catalogo.png` y, con datos de prueba, `productos/<slug>.png`; sin ellos borra `productos/`. */
+/** Escribe `portada.png`, `catalogo.png` y, con datos de prueba, `productos/<slug>.png`; sin ellos borra `productos/`. */
 export async function generateOgImages({ outDir, withDemo }: { outDir: string; withDemo: boolean }): Promise<void> {
   mkdirSync(outDir, { recursive: true })
-  writeFileSync(join(outDir, 'catalogo.png'), await png(await cardSvg(null)))
+  for (const card of ['portada', 'catalogo'] as const) writeFileSync(join(outDir, `${card}.png`), await png(await cardSvg(card)))
   const dir = join(outDir, 'productos')
   rmSync(dir, { recursive: true, force: true })
   if (!withDemo) return

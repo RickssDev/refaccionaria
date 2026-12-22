@@ -309,7 +309,7 @@ sistema; peso ≤ 300 kB.
 | Marca | arriba a la izquierda de la hoja; monograma 48 px + nombre | Atkinson Next 700, 30 px | `--color-primary`, `--color-text` |
 | Título | debajo de la marca, máx. 2 líneas | Atkinson Next 700, 50/55 px | `--color-text` |
 | Contexto | debajo del título | Atkinson Next 400 26 px (Mono en nº de parte) | `--color-text-muted` |
-| Sello + importe (productos) | renglón al pie de la hoja | Next 24 px · Mono 600 44 px | `--color-primary`, `--color-text` |
+| Sello + importe (productos) | renglón al pie de la hoja, con 16 px entre los dos; si no caben, el importe baja | Next 20 px · Mono 600 44 px | `--color-primary`, `--color-text` |
 
 - **Datos y de dónde salen:** título ← nombre del producto o `<title>` sin el nombre del sitio;
   contexto ← nº de parte o descripción de la ruta; sello ← compatibilidad registrada del producto;
