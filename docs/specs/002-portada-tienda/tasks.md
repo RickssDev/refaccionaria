@@ -157,6 +157,11 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: añadida por /review: R18
 - [x] T061 [P] Llevar al roadmap los menores aceptados — `docs/roadmap.md`, `docs/deployment.md` — hecho cuando: los 15 figuran con su clave y el límite de visitas está en "Antes de publicar"
   - nota: añadida por /review: R8–R12, R14–R16, R19–R25
+- [x] T062 Probar la regla de SQL con el arreglo inicial de `where` y con constantes en mayúsculas — `test-node/lint-rules.test.ts`, `test-node/fixtures/lint/bad-sql-parts.ts` — hecho cuando: los dos casos fallan hoy porque el lint no los señala
+  - nota: falla hoy en las líneas 17, 18 y 19
+  - nota: añadida por /review: R4 (P10), incompleta tras T055
+- [ ] T063 Cerrar esos dos huecos de la regla — `eslint.config.js` — hecho cuando: T062 y `pnpm lint` pasan sin excepciones — depende: T062
+  - nota: añadida por /review: R4 (P10)
 
 ## Integración y documentación
 - [x] T050 [P] Actualizar el inventario de `/`, marcar SE1.a, SE1.b y SE2.a como implementadas y corregir las líneas de 003/R33 — `docs/seo.md` — hecho cuando: el inventario coincide con T013 y el validador no da errores — cubre: CA6, CA7 — depende: T043
@@ -220,7 +225,7 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 | `vite.config.ts` | T008 |
 | `test-node/browser.ts`, `test-node/lighthouse.test.ts` | T021, T022, T023 |
 | `test/`, `test-node/` | T003, T005, T010–T020, T022–T024, T052, T054, T056, T058, T059 |
-| Regla de SQL (P10, /review R4) | T054, T055 |
+| Regla de SQL (P10, /review R4) | T054, T055, T062, T063 |
 | `docs/seo.md`, `docs/roadmap.md` | T050, T051, T061 |
 
 | Requisito no funcional | Tarea(s) de test o verificación manual (T095) |

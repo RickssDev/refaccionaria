@@ -13,5 +13,11 @@ export function parts(db: Db, slug: string, opts: { q: string }, where: string[]
   let laterSql = 'SELECT 1'
   laterSql += slug
   const joinedSql = 'SELECT ' + slug
-  return [sql, listSql, countSql, order, laterSql, joinedSql]
+  const filters = () => {
+    const where = [`name = '${opts.q}'`]
+    const FILTER = `name = '${opts.q}'`
+    const FILTERS = ['name =', slug].join(' ')
+    return [where, FILTER, FILTERS]
+  }
+  return [sql, listSql, countSql, order, laterSql, joinedSql, filters]
 }

@@ -43,7 +43,7 @@ describe('reglas de la constitución en el lint (CA6, TM9)', () => {
   it('SQL armado por partes con un valor de entrada (P10), con línea', async () => {
     const errors = await eslintAs('bad-sql-parts.ts', 'src/server/fixture-sql-parts.ts')
     expect(errors.every((e) => e.ruleId === 'no-restricted-syntax')).toBe(true)
-    expect([...new Set(errors.map((e) => e.line))]).toEqual([5, 6, 7, 8, 10, 11, 12, 14, 15])
+    expect([...new Set(errors.map((e) => e.line))]).toEqual([5, 6, 7, 8, 10, 11, 12, 14, 15, 17, 18, 19])
   })
 
   it('SQL armado solo con fragmentos fijos y marcadores no tiene errores', async () => {
