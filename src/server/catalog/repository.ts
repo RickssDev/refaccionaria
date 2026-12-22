@@ -225,6 +225,53 @@ export async function findProduct(db: D1Database, slug: string, vis: Visibility)
   }
 }
 
+/** Productos de "Lo que más se pide" (002 CA4). */
+const TOP_LIMIT = 6
+const TOP_DAYS = 30
+
+/**
+ * Los más pedidos (002 CA4): unidades netas de los últimos 30 días (ventas menos cancelaciones y
+ * devoluciones) y, si faltan, los destacados en su orden. Solo disponibles. Lo vendido se queda en
+ * la consulta: el resultado no dice cuánto (TM3). Busca los movimientos por índice (TM5).
+ */
+export async function topProducts(db: D1Database, opts: Visibility & { featured: string[]; now: Date }): Promise<ProductListItem[]> {
+  const since = new Date(opts.now.getTime() - TOP_DAYS * 86_400_000).toISOString()
+  const demo = opts.includeDemo ? 1 : 0
+  const soldSql = [
+    'SELECT',
+    LIST_COLUMNS,
+    "FROM (SELECT im.product_id, -SUM(im.quantity) AS units FROM inventory_movements im WHERE im.kind IN ('venta', 'cancelacion', 'devolucion')",
+    'AND im.created_at BETWEEN ? AND ? GROUP BY im.product_id HAVING -SUM(im.quantity) > 0) v',
+    'JOIN products p ON p.id = v.product_id JOIN categories c ON c.id = p.category_id',
+    `WHERE ${VISIBLE} AND ${AVAILABLE}`,
+    'ORDER BY v.units DESC, p.name_key, p.id LIMIT ?',
+  ].join(' ')
+  // Sin destacados la lista queda en `IN (NULL)`: no coincide con nada y el número de consultas no cambia.
+  const featuredSql = ['SELECT', LIST_COLUMNS, FROM, `WHERE p.slug IN (${placeholders(Math.max(opts.featured.length, 1))}) AND ${VISIBLE} AND ${AVAILABLE}`].join(' ')
+  const [sold, featured] = await db.batch<ListRow>([
+    db.prepare(soldSql).bind(since, opts.now.toISOString(), demo, TOP_LIMIT),
+    db.prepare(featuredSql).bind(...(opts.featured.length > 0 ? opts.featured : [null]), demo),
+  ])
+  const rows = [...(sold?.results ?? [])]
+  const bySlug = new Map((featured?.results ?? []).map((r) => [r.slug, r]))
+  for (const slug of opts.featured) {
+    const row = bySlug.get(slug)
+    if (row !== undefined && !rows.some((r) => r.id === row.id)) rows.push(row)
+  }
+  const top = rows.slice(0, TOP_LIMIT)
+  const compat = await compatOf(
+    db,
+    top.map((r) => r.id),
+  )
+  return top.map((r) => toItem(r, compat))
+}
+
+/** Slugs de las categorías que existen, en su orden y sin contar productos (002 CA4, TM5). */
+export async function homeCategories(db: D1Database): Promise<string[]> {
+  const { results } = await db.prepare('SELECT slug FROM categories ORDER BY sort, slug').all<{ slug: string }>()
+  return results.map((r) => r.slug)
+}
+
 export function findCategory(db: D1Database, slug: string): Promise<Category | null> {
   return db.prepare('SELECT id, slug, name, title, drawing FROM categories WHERE slug = ?').bind(slug).first<Category>()
 }
