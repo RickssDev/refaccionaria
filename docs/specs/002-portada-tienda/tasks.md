@@ -58,7 +58,7 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [ ] T004 Instalar `axe-core` 4.14.1 exacta y leer el ADR 0007 en `check-deps` — `package.json`, `pnpm-lock.yaml`, `scripts/check-deps.mjs` — hecho cuando: T003 y `pnpm lint` pasan y el lockfile sigue con una sola versión de `axe-core` — depende: T003
 - [x] T005 [P] Escribir el test de la migración 0003: es la última, existe el índice y N-1 → N deja el mismo esquema — `test/migrations.test.ts` — hecho cuando: falla porque la última es `0002_catalogo.sql`
 - [x] T006 Crear el índice `inventory_movements_kind_date` sobre `(kind, created_at)` — `migrations/0003_ventas_por_fecha.sql` — hecho cuando: T005 pasa — depende: T005
-- [ ] T007 [P] Copiar las dos fotos en dos tonos del diseño como `calle-motos.webp` y `rueda-freno.webp` — `public/img/portada/` (copiado de `design/img/tinta-*.webp`) — hecho cuando: hay exactamente dos archivos, idénticos a los del diseño
+- [x] T007 [P] Copiar las dos fotos en dos tonos del diseño como `calle-motos.webp` y `rueda-freno.webp` — `public/img/portada/` (copiado de `design/img/tinta-*.webp`) — hecho cuando: hay exactamente dos archivos, idénticos a los del diseño
 - [ ] T008 [P] Permitir `SIN_BASE=1` en el servidor de desarrollo: base vacía en memoria — `vite.config.ts` — hecho cuando: con la variable `/catalogo` responde 503 y sin ella todo sigue igual (`test-node/dev-server.test.ts` pasa) — cubre: CA10
 
 ## Tests (antes de implementar)
