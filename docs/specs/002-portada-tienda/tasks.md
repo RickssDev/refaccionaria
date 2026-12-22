@@ -115,7 +115,9 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: verificación manual OK 2026-12-22 (usuario).
   - nota: A20 — K3 pide los tres títulos de CA5 en los tres archivos de criterios.
   - nota: la prueba de contraste de T020 excluye la "/" de las migas del catálogo: es un adorno (WCAG 1.4.3 lo exime) y la portada no tiene migas.
-- [ ] T046 Añadir el movimiento M-1 a M-6 y el foco del campo con error — `public/styles/portada.css`, `public/js/portada.js` — hecho cuando: T020, `pnpm lint` y los casos de foco y contraste de T023 pasan · verificación manual: `evaluate.mjs` con `criterios.json`, `criterios-busqueda-vacia.json` y `criterios-sin-base.json` (todas las puertas y KPI, incluidos peso, JS y CLS; el tercero con `SIN_BASE=1`) contra c7 a 390, 900, 1024 y 1440 px, M-4 con puntero a 1440 px y recorrido con teclado a 390 y 1440 px — cubre: CA1, CA3, CA10 — depende: T008, T023, T045
+- [x] T046 Añadir el movimiento M-1 a M-6 y el foco del campo con error — `public/styles/portada.css`, `public/js/portada.js` — hecho cuando: T020, `pnpm lint` y los casos de foco y contraste de T023 pasan · verificación manual: `evaluate.mjs` con `criterios.json`, `criterios-busqueda-vacia.json` y `criterios-sin-base.json` (todas las puertas y KPI, incluidos peso, JS y CLS; el tercero con `SIN_BASE=1`) contra c7 a 390, 900, 1024 y 1440 px, M-4 con puntero a 1440 px y recorrido con teclado a 390 y 1440 px — cubre: CA1, CA3, CA10 — depende: T008, T023, T045
+  - nota: verificación manual OK 2026-12-22 (usuario); `evaluate.mjs` en verde en los tres estados, y teclado y puntero comprobados.
+  - nota: A18 — el sello "Así es" se estampa entero al quedar su renglón en tinta; no sigue el scroll como en c7.
 - [ ] T047 Dejar en verde las pruebas en navegador y de rendimiento, corrigiendo lo que señalen en la portada — `src/server/pages/portada.tsx`, `public/styles/portada.css`, `src/server/catalog/repository.ts` — hecho cuando: T022, T023 y T024 pasan dos veces seguidas — cubre: CA1, CA2, CA3, CA7 — depende: T022, T024, T034, T035, T036, T046
 
 ## Integración y documentación
