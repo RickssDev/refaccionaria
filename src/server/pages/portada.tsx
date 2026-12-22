@@ -107,7 +107,7 @@ function Anaquel({ categories }: { categories: string[] | null }) {
 /** Franja de la calle, con foto de muestra (escena M-5). */
 function Calle() {
   return (
-    <section class="calle" data-scene="calle" data-hold="1" aria-labelledby="calle-titulo">
+    <section class="calle" data-scene="calle" aria-labelledby="calle-titulo">
       <div class="scene-stage">
         <figure class="calle-foto">
           <img src="/img/portada/calle-motos.webp" width="1200" height="675" loading="lazy" decoding="async" alt="" data-origen="muestra" />
@@ -128,7 +128,7 @@ function Calle() {
 /** "Cuenta clara": las promesas del negocio (CA5, escena M-6). */
 function CuentaClara() {
   return (
-    <section class="cuenta-escena" data-scene="cuenta" data-hold="0.8" aria-labelledby="cuenta-titulo">
+    <section class="cuenta-escena" data-scene="cuenta" aria-labelledby="cuenta-titulo">
       <div class="scene-stage">
         <div class="wrap">
           <div class="sheet cuenta-nota">

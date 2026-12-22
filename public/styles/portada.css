@@ -176,3 +176,84 @@ h2 { text-wrap: balance; }
   .portada-lista .renglon,
   .lista-head { grid-template-columns: var(--lamina-portada-ancha) minmax(0, 1fr) var(--col-sello-ancha) var(--col-importe-ancha) var(--col-ver-ancha); }
 }
+
+/*
+ * Movimiento (acta, fichas M-1 a M-6). `portada.js` pone la clase `js` solo si se puede mover, y
+ * escribe `--p` (avance de la escena), `--x` (avance del renglón), `--i` y `--n`.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* M-1: el local abre al cargar, una vez. El texto está desde el primer fotograma. */
+  .local .toldo path { transform-box: fill-box; transform-origin: top; animation: toldo var(--duration-toldo) var(--ease-out) both; }
+  .local .toldo path:nth-child(2n) { animation-delay: var(--stagger); }
+  .local .moto { animation: llega var(--duration-llegada) var(--ease-expo) var(--delay-llegada) both; }
+  .local .anaquel-dibujo > * { animation: aparece var(--duration-pieza) var(--ease-out) both; }
+  .local .anaquel-dibujo > :nth-child(3n + 1) { animation-delay: var(--delay-pieza-1); }
+  .local .anaquel-dibujo > :nth-child(3n + 2) { animation-delay: var(--delay-pieza-2); }
+  .local .anaquel-dibujo > :nth-child(3n) { animation-delay: var(--delay-pieza-3); }
+
+  @keyframes toldo { from { transform: scaleY(0); } }
+  @keyframes llega { from { transform: translateX(160px); opacity: 0; } }
+  @keyframes aparece { from { transform: translateY(-6px); opacity: 0; } }
+
+  /* Entrada del anaquel, escalonada */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(var(--space-5));
+    transition: opacity var(--duration-reveal) var(--ease-expo), transform var(--duration-reveal) var(--ease-expo);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  .js [data-reveal].is-in { opacity: 1; transform: none; }
+
+  /* M-2: las hojas se imprimen de arriba abajo. El margen negativo deja ver sombra, foco y dentado. */
+  .js .sheet[data-reveal] { opacity: 1; transform: none; clip-path: inset(0 0 100% 0); transition: clip-path var(--duration-hoja) var(--ease-expo); }
+  .js .sheet[data-reveal].is-in { clip-path: inset(calc(var(--space-4) * -1)); }
+
+  /* M-3: cada sello se estampa cuando su renglón ya se imprimió. */
+  .js .lista-sheet .sello {
+    opacity: 0;
+    transform: scale(1.3) rotate(-6deg);
+    transform-origin: right; /* crece hacia dentro: no desborda a 390 px */
+    transition: transform var(--duration-sello) var(--ease-out), opacity var(--duration-tinta) var(--ease-out);
+    transition-delay: calc(var(--delay-llegada) + var(--n, 0) * var(--stagger));
+  }
+  .js .lista-sheet.is-in .sello { opacity: 1; transform: none; }
+
+  /* M-4: la pieza sube al apuntarla. */
+  @media (hover: hover) and (pointer: fine) {
+    .anaquel img { transition: transform var(--duration-fast) var(--ease-out); }
+    .anaquel a:hover img { transform: translateY(-6px) rotate(-3deg); }
+  }
+
+  /*
+   * Escenas: el escenario se queda fijo mientras se recorre su altura (una pantalla de más; 0.8 en
+   * "Cuenta clara"). El alto va con `js`, desde antes de pintar: nada salta al llegar a #buscar.
+   */
+  .js [data-scene] { height: calc(2 * var(--escena-alto)); }
+  .js [data-scene] > .scene-stage { position: sticky; top: 0; height: var(--escena-alto); overflow: clip; }
+
+  /* M-5: la foto pasa de recuadro a sangrado completo mientras sube la nota. */
+  .js .calle .scene-stage { align-content: center; }
+  .js .calle .calle-foto { clip-path: inset(0 calc((1 - var(--p, 1)) * 8%)); }
+  .js .calle .calle-foto img { height: var(--escena-alto); transform: scale(calc(1.12 - var(--p, 1) * 0.12)); }
+  .js .calle .calle-foto figcaption { top: calc(15% + var(--space-2)); right: calc(11% + var(--space-2)); }
+  .js .calle .calle-texto { transform: translateY(calc((1 - var(--p, 1)) * var(--space-7))); }
+
+  /*
+   * M-6: la nota se escribe al bajar. La escena mide lo que su hoja, sin pantallas vacías. El renglón
+   * va de preimpreso (legible: 5.3:1) a tinta, y ya en tinta recibe su sello, entero.
+   */
+  .js .cuenta-escena { height: auto; }
+  .js .cuenta-escena > .scene-stage { top: max(var(--space-6), var(--escena-tope)); height: auto; overflow: visible; }
+  .js .cuenta-escena::after { content: ""; display: block; height: calc(0.8 * var(--escena-alto)); }
+  .js .cuenta-escena .claras > div {
+    opacity: calc(var(--opacity-preimpreso) + var(--x, 0) * (1 - var(--opacity-preimpreso)));
+    transform: translateY(calc((1 - var(--x, 0)) * var(--space-3)));
+  }
+  .js .cuenta-escena .claras dt::after {
+    opacity: 0;
+    transform: scale(1.6) rotate(-4deg);
+    transition: transform var(--duration-sello) var(--ease-out), opacity var(--duration-tinta) var(--ease-out);
+    transition-delay: var(--delay-sello);
+  }
+  .js .cuenta-escena .claras .en-tinta dt::after { opacity: 1; transform: rotate(-4deg); }
+}
