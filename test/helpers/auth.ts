@@ -8,6 +8,8 @@ export type TestRole = 'admin' | 'empleado' | 'cliente'
 
 /** Contraseña de las cuentas de prueba, salvo que se pida otra. */
 export const PASSWORD = 'una frase de prueba'
+/** Contraseña temporal en una página: no confunde los identificadores, que también llevan grupos de cuatro. */
+export const TEMP = /(?<![\w-])[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}(?![\w-])/
 export const SESSION_COOKIE = '__Host-sesion'
 
 /** Hora fija que solo cambia cuando la prueba la adelanta. */

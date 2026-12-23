@@ -47,6 +47,12 @@ describe('catálogo (CA1, CA6, CA7)', () => {
     expect(renglones(html)).toHaveLength(24)
   })
 
+  it('el menú lleva a la cuenta (004 CA9)', async () => {
+    const { html } = await get('/catalogo')
+    const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? ''
+    expect(tags(nav, 'a').map((a) => attr(a, 'href'))).toEqual(['/catalogo', waLink(WA_GENERIC), '/login'])
+  })
+
   it('todas las páginas juntas: cada producto activo una vez, disponibles primero y agotados al final con su sello', async () => {
     const all = await allRenglones('/catalogo')
     expect(all).toHaveLength(VISIBLE)

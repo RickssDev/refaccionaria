@@ -9,6 +9,9 @@ export const PERMISSIONS = {
   'personal:administrar': ['admin'],
 } as const satisfies Record<string, readonly Role[]>
 
+/** Página a la que llega cada rol al entrar (CA3). */
+export const ROLE_HOME = { cliente: '/cuenta', empleado: '/empleado', admin: '/admin' } as const satisfies Record<Role, string>
+
 export type Permission = keyof typeof PERMISSIONS
 
 export const can = (role: Role, permission: Permission): boolean => (PERMISSIONS[permission] as readonly Role[]).includes(role)

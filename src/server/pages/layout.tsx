@@ -31,6 +31,8 @@ export type SeoInput = {
   jsonLd?: Record<string, unknown>
   /** Fuerza `noindex` (páginas de error, búsqueda). */
   noindex?: boolean
+  /** Página de acceso o privada (spec 004): sin canónica y con `noindex`. */
+  privada?: boolean
 }
 
 /** Origen absoluto del sitio: `SITE_URL` válida o, si falta, el de la petición. */
@@ -45,8 +47,8 @@ export function pageSeo(env: Pick<Bindings, 'ENVIRONMENT' | 'SITE_URL'>, request
   return {
     title: input.title,
     description: input.description,
-    canonical: canonicalFor(env, input.basePath),
-    noindex: input.noindex === true || !isIndexable(env, url.pathname, url.search),
+    canonical: input.privada === true ? null : canonicalFor(env, input.basePath),
+    noindex: input.noindex === true || input.privada === true || !isIndexable(env, url.pathname, url.search),
     url: `${origin}${url.pathname}`,
     image: {
       url: `${origin}${input.imagePath ?? '/og/catalogo.png'}`,
@@ -69,11 +71,8 @@ const DEMO_ENVIRONMENTS: ReadonlySet<string> = new Set(['local', 'staging'])
  */
 export const showsDemo = (env: Pick<Bindings, 'ENVIRONMENT'>) => DEMO_ENVIRONMENTS.has(env.ENVIRONMENT ?? '')
 
-export type LayoutProps = {
+export type DocumentoProps = {
   seo: Seo
-  /** Hay datos de prueba en la página: se rotula (CA10). */
-  demo: boolean
-  current?: 'catalogo' | 'portada'
   /** Hojas de estilos propias de la página, después de las comunes. */
   styles?: string[]
   /** Scripts que deben correr antes de pintar (marcan que hay JavaScript). */
@@ -82,12 +81,19 @@ export type LayoutProps = {
   children?: Child
 }
 
+export type LayoutProps = DocumentoProps & {
+  /** Hay datos de prueba en la página: se rotula (CA10). */
+  demo: boolean
+  current?: 'catalogo' | 'portada' | 'cuenta'
+}
+
 /** JSON-LD dentro de `<script>`: `<` escapado para que ningún texto cierre la etiqueta (TM2). */
 export function jsonLdText(data: Record<string, unknown>): string {
   return JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
 }
 
-export function Layout({ seo, demo, current, styles = [], headScripts = [], scripts = [], children }: LayoutProps) {
+/** Documento HTML con sus metadatos, estilos y scripts; la barra y el contenido van dentro. */
+export function Documento({ seo, styles = [], headScripts = [], scripts = [], children }: DocumentoProps) {
   return (
     <>
       {raw('<!doctype html>')}
@@ -132,52 +138,69 @@ export function Layout({ seo, demo, current, styles = [], headScripts = [], scri
           <a class="saltar" href="#contenido">
             Ir al contenido
           </a>
-          <header class="bar">
-            <div class="wrap">
-              <a class="brand" href="/">
-                <span class="brand-mark" aria-hidden="true">
-                  R
-                </span>
-                <span>
-                  {NEGOCIO.nombre}
-                  <small>{NEGOCIO.lema}</small>
-                </span>
-              </a>
-              <nav class="nav" aria-label="Principal">
-                <a href="/catalogo" aria-current={current === 'catalogo' ? 'page' : undefined}>
-                  Catálogo
-                </a>
-                {current === 'portada' ? (
-                  <>
-                    {NEGOCIO.servicios.length > 0 && (
-                      <a class="nav-wide" href="#servicios">
-                        Servicios
-                      </a>
-                    )}
-                    <a class="nav-wide" href="#taller">
-                      Dónde estamos
-                    </a>
-                  </>
-                ) : (
-                  <a class="nav-wide" href={whatsappUrl(MENSAJE_GENERAL)}>
-                    Escríbenos
-                  </a>
-                )}
-              </nav>
-            </div>
-          </header>
-          <main id="contenido">{children}</main>
-          <footer class="pie">
-            <div class="wrap">
-              <p>
-                <strong>{NEGOCIO.nombre}</strong> · {NEGOCIO.lema} · {direccionTexto()}
-                {NEGOCIO.datosDePrueba && ' (dato de prueba)'}
-              </p>
-              {demo && <p>Datos de prueba: productos, precios e imágenes inventados para probar la tienda.</p>}
-            </div>
-          </footer>
+          {children}
         </body>
       </html>
     </>
+  )
+}
+
+export function Pie({ demo = false }: { demo?: boolean }) {
+  return (
+    <footer class="pie">
+      <div class="wrap">
+        <p>
+          <strong>{NEGOCIO.nombre}</strong> · {NEGOCIO.lema} · {direccionTexto()}
+          {NEGOCIO.datosDePrueba && ' (dato de prueba)'}
+        </p>
+        {demo && <p>Datos de prueba: productos, precios e imágenes inventados para probar la tienda.</p>}
+      </div>
+    </footer>
+  )
+}
+
+export function Layout({ demo, current, children, ...documento }: LayoutProps) {
+  return (
+    <Documento {...documento}>
+      <header class="bar">
+        <div class="wrap">
+          <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true">
+              R
+            </span>
+            <span>
+              {NEGOCIO.nombre}
+              <small>{NEGOCIO.lema}</small>
+            </span>
+          </a>
+          <nav class="nav" aria-label="Principal">
+            <a href="/catalogo" aria-current={current === 'catalogo' ? 'page' : undefined}>
+              Catálogo
+            </a>
+            {current === 'portada' ? (
+              <>
+                {NEGOCIO.servicios.length > 0 && (
+                  <a class="nav-wide" href="#servicios">
+                    Servicios
+                  </a>
+                )}
+                <a class="nav-wide" href="#taller">
+                  Dónde estamos
+                </a>
+              </>
+            ) : (
+              <a class="nav-wide" href={whatsappUrl(MENSAJE_GENERAL)}>
+                Escríbenos
+              </a>
+            )}
+            <a href="/login" aria-current={current === 'cuenta' ? 'page' : undefined}>
+              Mi cuenta
+            </a>
+          </nav>
+        </div>
+      </header>
+      <main id="contenido">{children}</main>
+      <Pie demo={demo} />
+    </Documento>
   )
 }

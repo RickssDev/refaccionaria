@@ -1,0 +1,252 @@
+import { env } from 'cloudflare:test'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { attr, h1s, tags, text } from './helpers/catalog-fixture'
+import { TEMP, type Clock, type TestUser, authApp, createUser, fixedClock, sessionCookie } from './helpers/auth'
+
+// Spec 004, CA1, CA3, CA5 y CA6: qué muestra cada pantalla (candidato c5 y observaciones del acta).
+
+let clock: Clock
+let site: Awaited<ReturnType<typeof authApp>>
+let admin: TestUser
+let luis: TestUser
+beforeEach(async () => {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions'),
+    env.DB.prepare('DELETE FROM auth_attempts'),
+    env.DB.prepare('DELETE FROM auth_blocks'),
+    env.DB.prepare('DELETE FROM users'),
+  ])
+  // 23 dic a las 21:00 en el negocio; en UTC ya es 24.
+  clock = fixedClock('2026-12-24T03:00:00.000Z')
+  site = await authApp({ clock })
+  admin = await createUser({ role: 'admin', name: 'Marisol Vega', createdAt: '2026-12-01T00:00:00.000Z' })
+  luis = await createUser({ role: 'empleado', name: 'Luis Ortega', createdAt: '2026-12-02T00:00:00.000Z' })
+})
+const page = async (path: string, cookie: string | null = null) => {
+  const res = await site.get(path, { cookie })
+  return { res, html: await res.text() }
+}
+const pageAs = async (user: TestUser, path: string) => page(path, await site.login(user))
+/** Primer bloque entre dos marcas; falla si no está. */
+function block(html: string, from: string | RegExp, to: string): string {
+  const i = html.search(from)
+  expect(i, String(from)).toBeGreaterThanOrEqual(0)
+  return html.slice(i, html.indexOf(to, i) + to.length)
+}
+const links = (html: string) => tags(html, 'a').map((a) => attr(a, 'href'))
+const input = (html: string, name: string) => tags(html, 'input').find((i) => attr(i, 'name') === name) ?? ''
+const row = (html: string, name: string) => html.split(/<li\b/).find((li) => li.includes(`<h2>${name}</h2>`)) ?? ''
+const salir = (html: string) => block(html, /<form[^>]*action="\/salir"/, '</form>')
+
+describe('qué ve cada rol', () => {
+  it('cliente: la tienda con "Mi cuenta", sus datos, y sin menú de panel', async () => {
+    const jorge = await createUser({ name: 'Jorge Medina' })
+    const { html } = await pageAs(jorge, '/cuenta')
+    expect(h1s(html)).toEqual(['Mi cuenta'])
+    expect(block(html, '<nav class="nav"', '</nav>')).toMatch(/href="\/login"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/login"/)
+    expect(html).not.toContain('panel-nav')
+    expect(text(html)).toContain('Jorge Medina')
+    expect(text(html)).toContain(jorge.email)
+    expect(salir(html)).toMatch(/method="post"/)
+  })
+
+  it('empleado: su nombre, su rol, y el menú sin "Personal"', async () => {
+    const { html } = await pageAs(luis, '/empleado')
+    expect(h1s(html)).toEqual(['Hola, Luis'])
+    const menu = block(html, '<nav class="panel-nav"', '</nav>')
+    expect(links(menu)).toEqual(['/empleado', '/'])
+    expect(text(menu)).toBe('Inicio Ver la tienda')
+    expect(text(block(html, '<header', '</header>'))).toContain('Luis Ortega')
+    expect(text(block(html, '<header', '</header>'))).toContain('Empleado')
+    expect(salir(html)).toMatch(/method="post"/)
+  })
+
+  it('admin: quién puede entrar y el menú con "Personal"; en /empleado conserva su menú', async () => {
+    const cookie = await site.login(admin)
+    const { html } = await page('/admin', cookie)
+    expect(h1s(html)).toEqual(['Hola, Marisol'])
+    expect(text(html)).toContain('Quién puede entrar')
+    expect(links(block(html, '<nav class="panel-nav"', '</nav>'))).toEqual(['/admin', '/admin/personal', '/'])
+    const empleado = await page('/empleado', cookie)
+    expect(empleado.res.status).toBe(200)
+    expect(links(block(empleado.html, 'class="panel-nav"', '</nav>'))).toEqual(['/admin', '/admin/personal', '/'])
+  })
+
+  it.each([
+    ['empleado', '/admin/personal', '/empleado', 'Ir a mi inicio'],
+    ['cliente', '/admin', '/cuenta', 'Volver a mi cuenta'],
+  ] as const)('sin permiso, %s ve por qué y cómo volver', async (role, path, home, label) => {
+    const { res, html } = await pageAs(role === 'empleado' ? luis : await createUser({ name: 'Jorge Medina' }), path)
+    expect(res.status).toBe(403)
+    expect(h1s(html)).toEqual(['Esta página es solo para admin'])
+    expect(text(html)).toContain(`con rol de ${role}`)
+    expect(html).toMatch(new RegExp(`href="${home}"[^>]*>${label}<`))
+  })
+})
+
+describe('formularios (CA1, CA2)', () => {
+  it('cada campo tiene etiqueta y el autocompletado que esperan los gestores de contraseñas', async () => {
+    const cookie = await site.login(luis)
+    const cases = [
+      [(await page('/login')).html, { correo: 'username', clave: 'current-password' }],
+      [(await page('/registro')).html, { nombre: 'name', correo: 'username', clave: 'new-password' }],
+      [(await page('/empleado', cookie)).html, { actual: 'current-password', nueva: 'new-password' }],
+    ] as const
+    for (const [html, fields] of cases) {
+      for (const [name, autocomplete] of Object.entries(fields)) {
+        const field = input(html, name)
+        expect(attr(field, 'autocomplete'), name).toBe(autocomplete)
+        expect(html, name).toContain(`<label for="${attr(field, 'id')}">`)
+      }
+    }
+  })
+
+  it('un error se anuncia, y cada campo dice el suyo', async () => {
+    const res = await site.post('/registro', { nombre: 'Jorge', correo: 'jorge@', clave: 'password' })
+    const html = await res.text()
+    expect(text(block(html, 'role="alert"', '</div>'))).toContain('Revisa 2 datos')
+    for (const name of ['correo', 'clave']) {
+      expect(attr(input(html, name), 'aria-invalid')).toBe('true')
+      expect(attr(input(html, name), 'aria-describedby')?.split(' ')).toContain(`${name}-error`)
+      expect(html).toContain(`id="${name}-error"`)
+    }
+    expect(attr(input(html, 'nombre'), 'aria-invalid')).toBeNull()
+  })
+
+  it('"Ver" y "Copiar" no están en el HTML: sin JavaScript no harían nada', async () => {
+    const cookie = await site.login(admin)
+    const talon = await (await site.post(`/admin/personal/${luis.id}/temporal`, {}, { cookie })).text()
+    expect(talon).toMatch(TEMP)
+    for (const html of [(await page('/login')).html, (await page('/registro')).html, talon]) {
+      expect(html).toContain('/js/acceso.js')
+      expect(html).not.toMatch(/>\s*(Ver|Ocultar|Copiar contraseña)\s*</)
+    }
+  })
+})
+
+describe('sesión terminada (CA4)', () => {
+  it('lo dice, conserva el regreso y borra la cookie que ya no sirve', async () => {
+    const cookie = await site.login(luis)
+    clock.advance({ hours: 13 })
+    const back = await site.get('/empleado', { cookie })
+    const { res, html } = await page(back.headers.get('Location') ?? '', cookie)
+    expect(text(block(html, '<div class="nota-aviso"', '</div>'))).toBe('Tu sesión terminó. Entra otra vez y te llevamos a donde estabas.')
+    expect(attr(input(html, 'volver'), 'value')).toBe('/empleado')
+    expect(res.headers.getSetCookie().join()).toMatch(/__Host-sesion=;.*Max-Age=0/)
+  })
+
+  it('quien nunca entró no ve ese aviso', async () => {
+    const { html } = await page('/login')
+    expect(h1s(html)).toEqual(['Entra a tu cuenta'])
+    expect(html).not.toContain('Tu sesión terminó')
+  })
+})
+
+describe('horas en la zona del negocio', () => {
+  it('la sesión del personal termina mañana a las 9:00 a. m., no en UTC', async () => {
+    expect(text((await pageAs(luis, '/empleado')).html)).toContain('Mañana a las 9:00 a. m.')
+  })
+
+  it('si termina el mismo día, dice "Hoy"', async () => {
+    clock.advance({ hours: 12 })
+    expect(text((await pageAs(luis, '/empleado')).html)).toContain('Hoy a las 9:00 p. m.')
+  })
+
+  it('la vigencia de la temporal es corta y no se parte (observación 2)', async () => {
+    // 26 dic a las 23:30 en el negocio; en UTC ya es 27.
+    await createUser({ role: 'empleado', name: 'Daniela Ruiz', mustChange: true, tempExpiresAt: '2026-12-27T05:30:00.000Z' })
+    const daniela = row((await pageAs(admin, '/admin/personal')).html, 'Daniela Ruiz')
+    expect(daniela).toMatch(/<span class="vigencia">Vence el 26 dic, 23:30<\/span>/)
+    expect(text(daniela)).toContain('Pendiente')
+  })
+})
+
+describe('"Personal" (CA5, CA6)', () => {
+  it('sin empleados, lo dice y explica qué hacer', async () => {
+    await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(luis.id).run()
+    const { html } = await pageAs(admin, '/admin/personal')
+    expect(text(html)).toContain('Todavía solo tú puedes entrar a la administración.')
+    expect(text(html)).toContain('Pueden entrar 1 de 1')
+    expect(links(html)).toContain('/admin/personal/alta')
+  })
+
+  it('el total cuenta activos y pendientes vigentes, y deja fuera a clientes', async () => {
+    await createUser({ name: 'Jorge Medina' })
+    await createUser({ role: 'empleado', name: 'Daniela Ruiz', mustChange: true, tempExpiresAt: '2026-12-26T00:00:00.000Z' })
+    await createUser({ role: 'empleado', name: 'Vencida Díaz', mustChange: true, tempExpiresAt: '2026-12-20T00:00:00.000Z' })
+    await createUser({ role: 'empleado', name: 'Óscar Peña', active: false })
+    const cookie = await site.login(admin)
+    for (const path of ['/admin', '/admin/personal']) {
+      const { html } = await page(path, cookie)
+      expect(text(html), path).toContain('Pueden entrar 3 de 5')
+      expect(html, path).not.toContain('Jorge Medina')
+    }
+    const { html } = await page('/admin/personal', cookie)
+    expect(text(row(html, 'Vencida Díaz'))).toMatch(/Venció el 19 dic/)
+    expect(text(row(html, 'Óscar Peña'))).toContain('Desactivada')
+  })
+
+  it('en su propio renglón no hay nada que administrar', async () => {
+    const { html } = await pageAs(admin, '/admin/personal')
+    expect(text(row(html, 'Marisol Vega'))).toContain('Eres tú')
+    expect(row(html, 'Marisol Vega')).not.toContain('<details')
+    expect(row(html, 'Luis Ortega')).toContain('aria-label="Administrar a Luis Ortega"')
+  })
+
+  it.each([
+    ['desactivar', '¿Desactivar la cuenta de Luis Ortega?', 'Su sesión se cierra', 'estado', /name="activa" value="0"/],
+    ['rol', '¿Hacer admin a Luis Ortega?', 'administrar al personal', 'rol', /name="rol" value="admin"/],
+    ['temporal', '¿Generar otra contraseña para Luis Ortega?', 'deja de servir', 'temporal', /./],
+  ])('confirmar "%s": pregunta con su consecuencia, en el renglón de la persona', async (action, question, effect, path, field) => {
+    const { html } = await pageAs(admin, `/admin/personal?abrir=${luis.id}&confirmar=${action}`)
+    const li = row(html, 'Luis Ortega')
+    expect(text(block(li, '<h3', '</h3>'))).toBe(question)
+    expect(text(li)).toContain(effect)
+    const form = block(li, new RegExp(`<form[^>]*action="/admin/personal/${luis.id}/${path}"`), '</form>')
+    expect(form).toMatch(/method="post"/)
+    expect(form).toMatch(field)
+    expect(links(li)).toContain(`/admin/personal?abrir=${luis.id}`)
+  })
+
+  it('una confirmación inventada, o sobre uno mismo, no muestra ninguna pregunta', async () => {
+    const cookie = await site.login(admin)
+    for (const query of [`abrir=${luis.id}&confirmar=borrar`, `abrir=${admin.id}&confirmar=desactivar`, 'abrir=x&confirmar=rol']) {
+      const { res, html } = await page(`/admin/personal?${query}`, cookie)
+      expect(res.status, query).toBe(200)
+      expect(html, query).not.toContain('<h3')
+    }
+  })
+
+  it('el talón dice para quién es, hasta cuándo sirve y que no se repite', async () => {
+    const cookie = await site.login(admin)
+    const html = await (await site.post('/admin/personal/alta', { nombre: 'Daniela Ruiz', correo: 'daniela@ejemplo.test', rol: 'empleado' }, { cookie })).text()
+    expect(h1s(html)).toEqual(['Cuenta creada'])
+    for (const t of ['Se muestra una sola vez', 'Daniela Ruiz', 'daniela@ejemplo.test', 'Vence el 26 dic a las 21:00', 'Daniela pondrá la suya']) expect(text(html)).toContain(t)
+  })
+})
+
+describe('observaciones 1 y 3 del acta', () => {
+  it('los datos van en la hoja y "Cambiar contraseña" fuera de ella', async () => {
+    const jorge = await createUser()
+    for (const [user, path] of [[jorge, '/cuenta'], [luis, '/empleado']] as const) {
+      const { html } = await pageAs(user, path)
+      const sheets = html.split(/class="sheet/).slice(1).map((s) => s.slice(0, s.indexOf('</section>')))
+      expect(sheets, path).toHaveLength(1)
+      expect(sheets[0]).toContain(user.email)
+      expect(sheets[0]).not.toContain('Cambiar contraseña')
+      expect(html.indexOf(user.email)).toBeLessThan(html.indexOf('Cambiar contraseña'))
+    }
+  })
+
+  it('"Pon tu propia contraseña" es el mismo talón que recibió', async () => {
+    const nueva = await createUser({ role: 'empleado', name: 'Daniela Ruiz', mustChange: true, tempExpiresAt: '2026-12-26T00:00:00.000Z' })
+    const cookie = sessionCookie(await site.post('/login', { correo: nueva.email, clave: nueva.password }))
+    const { html } = await page('/contrasena', cookie)
+    expect(h1s(html)).toEqual(['Pon tu propia contraseña'])
+    const talon = block(html, 'class="sheet talon', '</section>')
+    expect(talon).toContain('name="nueva"')
+    expect(talon).toContain('Daniela Ruiz')
+    expect(html).not.toMatch(/name="actual"/)
+    expect(salir(html)).toContain('Salir sin cambiarla')
+  })
+})

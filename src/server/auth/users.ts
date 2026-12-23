@@ -1,0 +1,164 @@
+import { AccountRow, CredentialRow, type StaffRole } from '../../shared/schemas/auth'
+import { type AuditAction, type AuditEvent, auditNewStaffStatement, auditStaffStatement, auditStatement } from '../audit/events'
+import { hashToken } from './session'
+
+// Consultas de cuentas y operaciones de personal con su auditoría (spec 004, CA1, CA5, CA6, CA7 y CA13).
+
+/** Vigencia de una contraseña temporal: 72 horas (CA5). */
+const TEMP_MS = 259_200_000
+
+export async function credentialByEmail(db: D1Database, email: string): Promise<CredentialRow | null> {
+  const row = await db
+    .prepare('SELECT id, email, name, role, active, must_change_password, temp_expires_at, password_hash FROM users WHERE email = ?')
+    .bind(email)
+    .first()
+  return row === null ? null : CredentialRow.parse(row)
+}
+
+export async function credentialById(db: D1Database, id: string): Promise<CredentialRow | null> {
+  const row = await db
+    .prepare('SELECT id, email, name, role, active, must_change_password, temp_expires_at, password_hash FROM users WHERE id = ?')
+    .bind(id)
+    .first()
+  return row === null ? null : CredentialRow.parse(row)
+}
+
+/** Crea un cliente. `null` si el correo ya tiene cuenta, también si se registró a la vez (CA1). El rol es fijo (TM3). */
+export async function createClient(db: D1Database, input: { name: string; email: string; passwordHash: string }, now: Date): Promise<string | null> {
+  const [id, at] = [crypto.randomUUID(), now.toISOString()]
+  const res = await db
+    .prepare(
+      `INSERT INTO users (id, email, name, role, password_hash, created_at, updated_at)
+       VALUES (?, ?, ?, 'cliente', ?, ?, ?) ON CONFLICT (email) DO NOTHING`,
+    )
+    .bind(id, input.email, input.name, input.passwordHash, at, at)
+    .run()
+  return res.meta.changes === 1 ? id : null
+}
+
+/** Rehace un hash con los parámetros vigentes, solo si nadie cambió la contraseña mientras tanto. */
+export async function refreshHash(db: D1Database, id: string, verifiedHash: string, newHash: string): Promise<void> {
+  await db.prepare('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?').bind(newHash, id, verifiedHash).run()
+}
+
+/**
+ * Pone la contraseña propia y cierra las sesiones de la cuenta, menos la de `keepToken` (CA7). Solo si la
+ * cuenta sigue activa y conserva la contraseña que se verificó; si no, no cambia nada y devuelve `false`.
+ */
+export async function changePassword(db: D1Database, input: { id: string; verifiedHash: string; newHash: string; keepToken: string | null }, now: Date): Promise<boolean> {
+  const keep = input.keepToken === null ? '' : await hashToken(input.keepToken)
+  const [, changed] = await db.batch([
+    db
+      .prepare('DELETE FROM sessions WHERE user_id = ?1 AND token_hash <> ?2 AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND active = 1 AND password_hash = ?3)')
+      .bind(input.id, keep, input.verifiedHash),
+    db
+      .prepare(
+        `UPDATE users SET password_hash = ?, must_change_password = 0, temp_expires_at = NULL, updated_at = ?
+         WHERE id = ? AND active = 1 AND password_hash = ?`,
+      )
+      .bind(input.newHash, now.toISOString(), input.id, input.verifiedHash),
+  ])
+  return changed?.meta.changes === 1
+}
+
+export type StaffStatus = 'activa' | 'pendiente' | 'vencida' | 'desactivada'
+export type StaffMember = AccountRow & { status: StaffStatus }
+
+function statusOf(a: AccountRow, now: Date): StaffStatus {
+  if (!a.active) return 'desactivada'
+  if (!a.must_change_password) return 'activa'
+  return isTempExpired(a, now) ? 'vencida' : 'pendiente'
+}
+
+/** Contraseña temporal sin cambiar y ya vencida: no sirve para entrar (CA5). */
+export const isTempExpired = (a: Pick<AccountRow, 'must_change_password' | 'temp_expires_at'>, now: Date): boolean =>
+  a.must_change_password && (a.temp_expires_at === null || a.temp_expires_at <= now.toISOString())
+
+/** Personal, sin clientes, del más antiguo al más reciente. */
+export async function listStaff(db: D1Database, now: Date): Promise<StaffMember[]> {
+  const { results } = await db
+    .prepare("SELECT id, email, name, role, active, must_change_password, temp_expires_at FROM users WHERE role IN ('admin', 'empleado') ORDER BY created_at, id")
+    .all()
+  return results.map((r) => {
+    const account = AccountRow.parse(r)
+    return { ...account, status: statusOf(account, now) }
+  })
+}
+
+/** Quién actúa y en qué petición. */
+export type Actor = { id: string; requestId: string | null; now: Date }
+
+/** Alta de personal con contraseña temporal. `null` si el correo ya tiene cuenta (CA5). */
+export async function createStaff(db: D1Database, actor: Actor, input: { name: string; email: string; role: StaffRole; passwordHash: string }): Promise<{ id: string; expiresAt: string } | null> {
+  const [id, auditId, at] = [crypto.randomUUID(), crypto.randomUUID(), actor.now.toISOString()]
+  const expiresAt = new Date(actor.now.getTime() + TEMP_MS).toISOString()
+  const event = { id: auditId, actorId: actor.id, requestId: actor.requestId, action: 'staff.created', resourceId: id, before: null, after: { role: input.role }, result: 'hecho', now: actor.now } as const
+  const [audited] = await db.batch([
+    auditNewStaffStatement(db, event, { actorId: actor.id, email: input.email }),
+    db
+      .prepare(
+        `INSERT INTO users (id, email, name, role, password_hash, must_change_password, temp_expires_at, created_at, updated_at)
+         SELECT ?, ?, ?, ?, ?, 1, ?, ?, ? WHERE EXISTS (SELECT 1 FROM audit_events WHERE id = ?)`,
+      )
+      .bind(id, input.email, input.name, input.role, input.passwordHash, expiresAt, at, at, auditId),
+  ])
+  return audited?.meta.changes === 1 ? { id, expiresAt } : null
+}
+
+export type StaffChange = { kind: 'role'; role: StaffRole } | { kind: 'active'; active: boolean } | { kind: 'temporary'; passwordHash: string }
+export type StaffResult =
+  | { result: 'done'; expiresAt: string | null }
+  /** Ya tenía ese valor: no se audita ni se cierran sus sesiones. */
+  | { result: 'same' }
+  | { result: 'self' }
+  /** Temporal para una cuenta desactivada. */
+  | { result: 'inactive' }
+  /** La cuenta, o quien actúa, cambió mientras tanto. */
+  | { result: 'conflict' }
+
+function describeChange(target: AccountRow, change: StaffChange): Pick<AuditEvent, 'before' | 'after'> & { action: AuditAction } {
+  if (change.kind === 'role') return { action: 'staff.role_changed', before: { role: target.role }, after: { role: change.role } }
+  if (change.kind === 'active') return { action: change.active ? 'staff.reactivated' : 'staff.deactivated', before: { active: target.active }, after: { active: change.active } }
+  return { action: 'staff.temp_password_issued', before: null, after: null }
+}
+
+/**
+ * Cambia una cuenta de personal en una transacción: anexa la auditoría, cierra sus sesiones y cambia la cuenta.
+ * La condición va en la auditoría y lo demás depende de que se haya anexado: sin evento no hay cambio, y si la
+ * auditoría falla no cambia nada (CA6, CA13). Como quien actúa es un admin activo distinto del afectado,
+ * siempre queda al menos uno.
+ */
+export async function changeStaff(db: D1Database, actor: Actor, target: AccountRow, change: StaffChange): Promise<StaffResult> {
+  const auditId = crypto.randomUUID()
+  const event = { id: auditId, actorId: actor.id, requestId: actor.requestId, resourceId: target.id, now: actor.now, ...describeChange(target, change) }
+  if (target.id === actor.id) {
+    await auditStatement(db, { ...event, result: 'rechazado' }).run()
+    return { result: 'self' }
+  }
+  if ((change.kind === 'role' && change.role === target.role) || (change.kind === 'active' && change.active === target.active)) return { result: 'same' }
+  if (change.kind === 'temporary' && !target.active) return { result: 'inactive' }
+
+  const at = actor.now.toISOString()
+  const expiresAt = change.kind === 'temporary' ? new Date(actor.now.getTime() + TEMP_MS).toISOString() : null
+  const [audited] = await db.batch([
+    auditStaffStatement(db, { ...event, result: 'hecho' }, { actorId: actor.id, role: target.role, active: target.active }),
+    db.prepare('DELETE FROM sessions WHERE user_id = ? AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)').bind(target.id, auditId),
+    changeStatement(db, target.id, change, { at, expiresAt, auditId }),
+  ])
+  return audited?.meta.changes === 1 ? { result: 'done', expiresAt } : { result: 'conflict' }
+}
+
+function changeStatement(db: D1Database, id: string, change: StaffChange, { at, expiresAt, auditId }: { at: string; expiresAt: string | null; auditId: string }): D1PreparedStatement {
+  if (change.kind === 'role') {
+    return db.prepare('UPDATE users SET role = ?, updated_at = ? WHERE id = ? AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)').bind(change.role, at, id, auditId)
+  }
+  if (change.kind === 'active') {
+    return db.prepare('UPDATE users SET active = ?, updated_at = ? WHERE id = ? AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)').bind(change.active ? 1 : 0, at, id, auditId)
+  }
+  return db
+    .prepare(
+      `UPDATE users SET password_hash = ?, must_change_password = 1, temp_expires_at = ?, updated_at = ?
+       WHERE id = ? AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)`,
+    )
+    .bind(change.passwordHash, expiresAt, at, id, auditId)
+}

@@ -13,6 +13,8 @@ export type Negocio = {
   lema: string
   descripcion: string
   datosDePrueba: boolean
+  /** Zona horaria con la que se muestran las horas (spec 004). */
+  zonaHoraria: string
   /** Número de WhatsApp en formato internacional sin "+" (52 + 10 dígitos). */
   whatsapp: string
   telefono: { texto: string; internacional: string }
@@ -33,6 +35,7 @@ export const NEGOCIO: Negocio = {
   lema: 'Taller de motos y cuatrimotos',
   descripcion: 'Refacciones y taller para motos y cuatrimotos.',
   datosDePrueba: true,
+  zonaHoraria: 'America/Mexico_City',
   whatsapp: '525500000000',
   telefono: { texto: '555 000 0000', internacional: '+525550000000' },
   direccion: { calle: 'Calle de Prueba 123', colonia: 'Centro', ciudad: '', estado: '', cp: '' },

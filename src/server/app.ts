@@ -3,14 +3,19 @@ import { serveAssets } from './assets'
 import { type PasswordHasher, passwordHasher } from './auth/password'
 import type { AppEnv } from './env'
 import { notFound, onError } from './errors'
+import { registerPrivate } from './middleware/access'
 import { requestId } from './middleware/request-id'
 import { requestLog } from './middleware/request-log'
 import { robots } from './middleware/robots'
 import { securityHeaders } from './middleware/security-headers'
+import { accountHandlers } from './routes/account'
+import { ACCESS_PAGES, authRoutes } from './routes/auth'
 import { catalogRoutes } from './routes/catalog'
 import { health } from './routes/health'
 import { home } from './routes/home'
+import { PRIVATE_ROUTES } from './routes/private-routes'
 import { seoFileRoutes } from './routes/seo-files'
+import { staffHandlers } from './routes/staff'
 
 export type CreateAppOptions = {
   /** Solo pruebas: rutas extra que se registran después de las de la app (p. ej. una que lanza). */
@@ -42,6 +47,10 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   app.get('/api/health', health)
   catalogRoutes(app)
   seoFileRoutes(app)
+  authRoutes(app)
+
+  // Rutas privadas: cada una con su permiso en routes/private-routes.ts (P9, 004 CA8).
+  registerPrivate(app, PRIVATE_ROUTES, { ...accountHandlers, ...staffHandlers }, { pages: ACCESS_PAGES })
 
   options.extraRoutes?.(app)
   app.all('/*', serveAssets)

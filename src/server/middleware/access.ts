@@ -41,6 +41,27 @@ export function isSameOrigin(c: Context<AppEnv>): boolean {
   }
 }
 
+/** Un formulario cabe de sobra en 16 KB (TM12). */
+const MAX_FORM_BYTES = 16_384
+
+/** Campos del formulario enviado, o `null` si pasa de 16 KB: deja de leer en cuanto lo sabe. */
+export async function readForm(c: Context<AppEnv>): Promise<Record<string, string> | null> {
+  if (Number(c.req.header('Content-Length') ?? 0) > MAX_FORM_BYTES) return null
+  const reader = c.req.raw.body?.getReader()
+  const decoder = new TextDecoder()
+  let text = ''
+  let size = 0
+  for (let part = await reader?.read(); part?.value !== undefined; part = await reader?.read()) {
+    size += part.value.byteLength
+    if (size > MAX_FORM_BYTES) {
+      await reader?.cancel()
+      return null
+    }
+    text += decoder.decode(part.value, { stream: true })
+  }
+  return Object.fromEntries(new URLSearchParams(text + decoder.decode()))
+}
+
 /** Rutas de acceso públicas: `no-store`, origen en todo `POST` y 503 si la base no responde. */
 export function sameOrigin(route: string, pages: Pick<AccessPages, 'forbidden' | 'unavailable'>, handler: PrivateHandler): PrivateHandler {
   return async (c) => {
