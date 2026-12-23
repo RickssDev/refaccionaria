@@ -1,0 +1,14 @@
+import type { Role } from '../schemas/auth'
+
+/** Qué puede hacer cada rol (spec 004, CA8; RS2.a). Única definición: la usan el servidor y, cuando exista, la SPA. */
+export const PERMISSIONS = {
+  'cuenta:ver': ['cliente'],
+  'contrasena:cambiar': ['cliente', 'empleado', 'admin'],
+  'panel_empleado:ver': ['empleado', 'admin'],
+  'panel_admin:ver': ['admin'],
+  'personal:administrar': ['admin'],
+} as const satisfies Record<string, readonly Role[]>
+
+export type Permission = keyof typeof PERMISSIONS
+
+export const can = (role: Role, permission: Permission): boolean => (PERMISSIONS[permission] as readonly Role[]).includes(role)
