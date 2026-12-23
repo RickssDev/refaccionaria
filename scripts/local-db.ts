@@ -27,7 +27,8 @@ export function parseOptions(argv: string[], allowed: string[]): Args {
 
 /** Abre la D1 local, hace el trabajo y la cierra siempre. */
 export async function withLocalDb<T>(persistTo: string | undefined, work: (db: Db) => Promise<T>): Promise<T> {
-  const proxy = await getPlatformProxy<{ DB: Db }>(persistTo === undefined ? {} : { persist: { path: join(persistTo, 'v3') } })
+  // `remoteBindings: false`: local aunque un día la configuración marque la base como remota (TM14).
+  const proxy = await getPlatformProxy<{ DB: Db }>({ remoteBindings: false, ...(persistTo === undefined ? {} : { persist: { path: join(persistTo, 'v3') } }) })
   try {
     return await work(proxy.env.DB)
   } finally {

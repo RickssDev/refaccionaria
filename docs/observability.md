@@ -53,6 +53,7 @@ cubierta. Logs y correlación están **en uso** desde la spec 001; el resto sigu
 | `auth.password_changed` | info | `account_id` |
 | `access.denied` | warn | ruta registrada y `reason`: `no_login`, `role`, `origin` o `must_change` |
 | `auth.unavailable` | error | ruta registrada y `error_name` |
+| `auth.cleanup_failed` | warn | `error_name`: falló la limpieza posterior a una operación que sí se guardó |
 
 ## Correlación
 - Identificador por petición: cabecera `X-Request-Id`; se acepta del cliente si es un UUID válido

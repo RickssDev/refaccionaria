@@ -8,7 +8,7 @@ import { type Account, clearSessionCookie, closeSession, createSession, maxAgeFo
 import { type Attempt, type Rejection, cleanExpired, connectionKey, releaseAttempt, takeAttempt } from '../auth/throttle'
 import { createClient, credentialByEmail, isTempExpired, refreshHash } from '../auth/users'
 import type { AppEnv } from '../env'
-import { type AccessPages, readForm, sameOrigin } from '../middleware/access'
+import { type AccessPages, afterSaving, readForm, sameOrigin } from '../middleware/access'
 import type { Errores } from '../pages/acceso/campos'
 import { EntrarPage, type EntrarEstado } from '../pages/acceso/entrar'
 import { accountUnavailablePage, tooLargePage } from '../pages/acceso/no-disponible'
@@ -125,8 +125,9 @@ async function login(c: Context<AppEnv>) {
 
   setSessionCookie(c, session.token, session.maxAge)
   c.get('log').info('auth.login', { result: 'ok', account_id: user.id })
-  await finishLogin(c, attempt, now)
-  if (rehash) await refreshHash(c.env.DB, user.id, verifiedHash, c.get('passwords').hash(clave))
+  await afterSaving(c, () => finishLogin(c, attempt, now))
+  // Una temporal se pudo escribir sin guiones: rehacer su hash con ese texto la dejaría inservible.
+  if (rehash && !user.must_change_password) await afterSaving(c, () => refreshHash(c.env.DB, user.id, verifiedHash, c.get('passwords').hash(clave)))
   return c.redirect(destination(user, form.volver), 303)
 }
 

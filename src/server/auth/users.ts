@@ -1,7 +1,6 @@
 import { uuidv7 } from '../../shared/domain/id'
 import { AccountRow, CredentialRow, type StaffRole } from '../../shared/schemas/auth'
 import { type AuditAction, type AuditEvent, auditNewStaffStatement, auditStaffStatement, auditStatement } from '../audit/events'
-import { hashToken } from './session'
 
 // Consultas de cuentas y operaciones de personal con su auditoría (spec 004, CA1, CA5, CA6, CA7 y CA13).
 
@@ -42,22 +41,34 @@ export async function refreshHash(db: D1Database, id: string, verifiedHash: stri
   await db.prepare('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?').bind(newHash, id, verifiedHash).run()
 }
 
+export type PasswordChange = {
+  id: string
+  /** Sesión que actúa: si se cerró mientras tanto, no cambia nada (TM7). */
+  tokenHash: string
+  verifiedHash: string
+  newHash: string
+  /** `true`: reemplaza una temporal y cierra también la sesión que actúa (CA5). */
+  temporary: boolean
+}
+
 /**
- * Pone la contraseña propia y cierra las sesiones de la cuenta, menos la de `keepToken` (CA7). Solo si la
- * cuenta sigue activa y conserva la contraseña que se verificó; si no, no cambia nada y devuelve `false`.
+ * Pone la contraseña propia y cierra las demás sesiones de la cuenta (CA7). Solo si la cuenta sigue activa, con
+ * la contraseña que se verificó y con la sesión que actúa abierta; si no, no cambia nada y devuelve `false`.
  */
-export async function changePassword(db: D1Database, input: { id: string; verifiedHash: string; newHash: string; keepToken: string | null }, now: Date): Promise<boolean> {
-  const keep = input.keepToken === null ? '' : await hashToken(input.keepToken)
-  const [, changed] = await db.batch([
-    db
-      .prepare('DELETE FROM sessions WHERE user_id = ?1 AND token_hash <> ?2 AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND active = 1 AND password_hash = ?3)')
-      .bind(input.id, keep, input.verifiedHash),
+export async function changePassword(db: D1Database, input: PasswordChange, now: Date): Promise<boolean> {
+  const at = now.toISOString()
+  const [changed] = await db.batch([
     db
       .prepare(
-        `UPDATE users SET password_hash = ?, must_change_password = 0, temp_expires_at = NULL, updated_at = ?
-         WHERE id = ? AND active = 1 AND password_hash = ?`,
+        `UPDATE users SET password_hash = ?1, must_change_password = 0, temp_expires_at = NULL, updated_at = ?2
+         WHERE id = ?3 AND active = 1 AND password_hash = ?4 AND must_change_password = ?5
+           AND EXISTS (SELECT 1 FROM sessions WHERE token_hash = ?6 AND user_id = ?3 AND expires_at > ?2)`,
       )
-      .bind(input.newHash, now.toISOString(), input.id, input.verifiedHash),
+      .bind(input.newHash, at, input.id, input.verifiedHash, input.temporary ? 1 : 0, input.tokenHash),
+    // El hash nuevo lleva sal propia: solo está si el cambio de arriba se hizo.
+    db
+      .prepare('DELETE FROM sessions WHERE user_id = ?1 AND token_hash <> ?2 AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND password_hash = ?3)')
+      .bind(input.id, input.temporary ? '' : input.tokenHash, input.newHash),
   ])
   return changed?.meta.changes === 1
 }
@@ -86,16 +97,18 @@ export async function listStaff(db: D1Database, now: Date): Promise<StaffMember[
   })
 }
 
-/** Quién actúa y en qué petición. */
-export type Actor = { id: string; requestId: string | null; now: Date }
+/** Quién actúa, con qué sesión y en qué petición. */
+export type Actor = { id: string; tokenHash: string; requestId: string | null; now: Date }
 
-/** Alta de personal con contraseña temporal. `null` si el correo ya tiene cuenta (CA5). */
-export async function createStaff(db: D1Database, actor: Actor, input: { name: string; email: string; role: StaffRole; passwordHash: string }): Promise<{ id: string; expiresAt: string } | null> {
+export type NewStaff = { result: 'done'; id: string; expiresAt: string } | { result: 'email_taken' } | { result: 'conflict' }
+
+/** Alta de personal con contraseña temporal (CA5). `conflict`: quien actúa dejó de poder hacerlo. */
+export async function createStaff(db: D1Database, actor: Actor, input: { name: string; email: string; role: StaffRole; passwordHash: string }): Promise<NewStaff> {
   const [id, auditId, at] = [uuidv7(actor.now), uuidv7(actor.now), actor.now.toISOString()]
   const expiresAt = new Date(actor.now.getTime() + TEMP_MS).toISOString()
   const event = { id: auditId, actorId: actor.id, requestId: actor.requestId, action: 'staff.created', resourceId: id, before: null, after: { role: input.role }, result: 'hecho', now: actor.now } as const
   const [audited] = await db.batch([
-    auditNewStaffStatement(db, event, { actorId: actor.id, email: input.email }),
+    auditNewStaffStatement(db, event, { actorId: actor.id, tokenHash: actor.tokenHash, email: input.email }),
     db
       .prepare(
         `INSERT INTO users (id, email, name, role, password_hash, must_change_password, temp_expires_at, created_at, updated_at)
@@ -103,7 +116,8 @@ export async function createStaff(db: D1Database, actor: Actor, input: { name: s
       )
       .bind(id, input.email, input.name, input.role, input.passwordHash, expiresAt, at, at, auditId),
   ])
-  return audited?.meta.changes === 1 ? { id, expiresAt } : null
+  if (audited?.meta.changes === 1) return { result: 'done', id, expiresAt }
+  return { result: (await credentialByEmail(db, input.email)) === null ? 'conflict' : 'email_taken' }
 }
 
 export type StaffChange = { kind: 'role'; role: StaffRole } | { kind: 'active'; active: boolean } | { kind: 'temporary'; passwordHash: string }
@@ -126,7 +140,7 @@ function describeChange(target: AccountRow, change: StaffChange): Pick<AuditEven
 /**
  * Cambia una cuenta de personal en una transacción: anexa la auditoría, cierra sus sesiones y cambia la cuenta.
  * La condición va en la auditoría y lo demás depende de que se haya anexado: sin evento no hay cambio, y si la
- * auditoría falla no cambia nada (CA6, CA13). Como quien actúa es un admin activo distinto del afectado,
+ * auditoría falla no cambia nada (CA6, CA13). Como quien actúa es un admin activo, con su sesión abierta y distinto del afectado,
  * siempre queda al menos uno.
  */
 export async function changeStaff(db: D1Database, actor: Actor, target: AccountRow, change: StaffChange): Promise<StaffResult> {
@@ -142,7 +156,7 @@ export async function changeStaff(db: D1Database, actor: Actor, target: AccountR
   const at = actor.now.toISOString()
   const expiresAt = change.kind === 'temporary' ? new Date(actor.now.getTime() + TEMP_MS).toISOString() : null
   const [audited] = await db.batch([
-    auditStaffStatement(db, { ...event, result: 'hecho' }, { actorId: actor.id, role: target.role, active: target.active }),
+    auditStaffStatement(db, { ...event, result: 'hecho' }, { actorId: actor.id, tokenHash: actor.tokenHash, role: target.role, active: target.active }),
     db.prepare('DELETE FROM sessions WHERE user_id = ? AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)').bind(target.id, auditId),
     changeStatement(db, target.id, change, { at, expiresAt, auditId }),
   ])

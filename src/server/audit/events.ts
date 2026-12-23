@@ -22,8 +22,11 @@ export type AuditEvent = {
 
 const json = (value: AuditEvent['before']) => (value === null ? null : JSON.stringify(value))
 
-/** Lo que debe seguir siendo cierto al escribir: quien actúa es un admin activo y la cuenta, otra de personal sin cambios. */
-export type StaffCondition = { actorId: string; role: string; active: boolean }
+// En las dos sentencias, quien actúa (`a`) sigue siendo un admin activo, con contraseña propia y con la sesión que
+// envió la petición abierta (TM7).
+
+/** Lo que debe seguir siendo cierto al escribir: quien actúa puede hacerlo y la cuenta es otra de personal, sin cambios. */
+export type StaffCondition = { actorId: string; tokenHash: string; role: string; active: boolean }
 
 /** Como `auditStatement`, pero solo anexa si la condición se cumple; si no, 0 filas. */
 export function auditStaffStatement(db: D1Database, event: AuditEvent & { id: string }, only: StaffCondition): D1PreparedStatement {
@@ -32,23 +35,29 @@ export function auditStaffStatement(db: D1Database, event: AuditEvent & { id: st
       `INSERT INTO audit_events (id, created_at, request_id, actor_id, action, resource_type, resource_id, before_json, after_json, result)
        SELECT ?, ?, ?, ?, ?, 'user', u.id, ?, ?, ? FROM users u
        WHERE u.id = ? AND u.id <> ? AND u.role = ? AND u.role <> 'cliente' AND u.active = ?
-         AND EXISTS (SELECT 1 FROM users a WHERE a.id = ? AND a.role = 'admin' AND a.active = 1)`,
+         AND EXISTS (
+           SELECT 1 FROM users a JOIN sessions s ON s.user_id = a.id
+           WHERE a.id = ? AND a.role = 'admin' AND a.active = 1 AND a.must_change_password = 0 AND s.token_hash = ? AND s.expires_at > ?)`,
     )
     .bind(
       ...[event.id, event.now.toISOString(), event.requestId, event.actorId, event.action, json(event.before), json(event.after), event.result],
-      ...[event.resourceId, only.actorId, only.role, only.active ? 1 : 0, only.actorId],
+      ...[event.resourceId, only.actorId, only.role, only.active ? 1 : 0, only.actorId, only.tokenHash, event.now.toISOString()],
     )
 }
 
-/** Alta de personal: solo anexa si quien actúa es un admin activo y el correo sigue libre. */
-export function auditNewStaffStatement(db: D1Database, event: AuditEvent & { id: string }, only: { actorId: string; email: string }): D1PreparedStatement {
+/** Alta de personal: solo anexa si quien actúa puede hacerlo y el correo sigue libre. */
+export function auditNewStaffStatement(db: D1Database, event: AuditEvent & { id: string }, only: { actorId: string; tokenHash: string; email: string }): D1PreparedStatement {
   return db
     .prepare(
       `INSERT INTO audit_events (id, created_at, request_id, actor_id, action, resource_type, resource_id, before_json, after_json, result)
-       SELECT ?, ?, ?, a.id, ?, 'user', ?, ?, ?, ? FROM users a
-       WHERE a.id = ? AND a.role = 'admin' AND a.active = 1 AND NOT EXISTS (SELECT 1 FROM users WHERE email = ?)`,
+       SELECT ?, ?, ?, a.id, ?, 'user', ?, ?, ?, ? FROM users a JOIN sessions s ON s.user_id = a.id
+       WHERE a.id = ? AND a.role = 'admin' AND a.active = 1 AND a.must_change_password = 0 AND s.token_hash = ? AND s.expires_at > ?
+         AND NOT EXISTS (SELECT 1 FROM users WHERE email = ?)`,
     )
-    .bind(event.id, event.now.toISOString(), event.requestId, event.action, event.resourceId, json(event.before), json(event.after), event.result, only.actorId, only.email)
+    .bind(
+      ...[event.id, event.now.toISOString(), event.requestId, event.action, event.resourceId, json(event.before), json(event.after), event.result],
+      ...[only.actorId, only.tokenHash, event.now.toISOString(), only.email],
+    )
 }
 
 /** Sentencia que anexa el evento, para ir en la misma transacción que el cambio. */

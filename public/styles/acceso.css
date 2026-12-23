@@ -86,7 +86,12 @@ button.enlace {
   cursor: pointer;
 }
 
+/* Encabezado del talón: su aviso baja de renglón si no cabe */
+.talon .sheet-head { flex-wrap: wrap; row-gap: 0; }
+
 /* Barra de los paneles */
+/* Si no caben juntos (celular angosto o nombre largo), los controles bajan en vez de encimarse */
+.bar .wrap:has(> .controles) { flex-wrap: wrap; row-gap: 0; }
 .bar .controles { display: flex; align-items: center; gap: var(--space-2); }
 .bar .salir { padding: 0 var(--space-3); }
 .de-panel,

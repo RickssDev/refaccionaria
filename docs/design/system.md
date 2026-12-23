@@ -192,7 +192,7 @@ Etiqueta visible arriba en negrita pequeña, ayuda debajo en `--text-small`, err
 con borde de 2 px `--color-danger` y texto que dice qué hacer (`aria-invalid`, `aria-describedby`).
 Datos (CP, nº de parte, nº de operación) en `--font-mono`. Altura ≥ `--touch-min`.
 
-**Contraseña:** el campo lleva pegado el botón "Ver" u "Ocultar" (`aria-pressed`), que añade el script:
+**Contraseña:** el campo lleva pegado el botón "Ver" u "Ocultar", con ese mismo verbo en su nombre accesible, que añade el script:
 sin JavaScript no aparece (spec 004).
 
 ### Lista o tarjeta → Renglón de remisión (componente firma)

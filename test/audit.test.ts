@@ -75,6 +75,19 @@ describe('operaciones de personal (CA13)', () => {
     for (const secret of [luis.email, luis.name, admin.email, admin.name, temp ?? '', luis.password]) expect(text).not.toContain(secret)
   })
 
+  it('si la auditoría no se puede escribir, el alta no crea la cuenta ni enseña una contraseña', async () => {
+    const before = await rows('users')
+    await env.DB.prepare("CREATE TRIGGER audit_falla BEFORE INSERT ON audit_events BEGIN SELECT RAISE(ABORT, 'auditoría caída'); END").run()
+    try {
+      const res = await site.post('/admin/personal/alta', { nombre: 'Daniela Ruiz', correo: `sin-rastro-${admin.id}@ejemplo.test`, rol: 'empleado' }, { cookie })
+      expect(res.status).toBe(503)
+      expect(await res.text()).not.toMatch(TEMP)
+    } finally {
+      await env.DB.prepare('DROP TRIGGER audit_falla').run()
+    }
+    expect(await rows('users')).toEqual(before)
+  })
+
   it.each([
     ['rol', { rol: 'admin' }],
     ['estado', { activa: '0' }],

@@ -1,10 +1,10 @@
 import type { Account } from '../../auth/session'
 import type { Bindings } from '../../env'
 import { Layout } from '../layout'
-import { AYUDA_CLAVE, AvisoErrores, Campo, ESTILOS, type Errores, SCRIPTS, Salir, seoPrivada } from './campos'
+import { AYUDA_CLAVE, AvisoErrores, AvisoEspera, Campo, ESTILOS, type Errores, SCRIPTS, Salir, seoPrivada } from './campos'
 
 /** Poner la contraseña propia tras entrar con la temporal (CA5): continúa el talón que recibió la persona. */
-export function ContrasenaPage({ env, url, account, errores = {} }: { env: Bindings; url: string; account: Account; errores?: Errores }) {
+export function ContrasenaPage({ env, url, account, errores = {}, espera }: { env: Bindings; url: string; account: Account; errores?: Errores; espera?: number }) {
   const seo = seoPrivada(env, url, 'Pon tu propia contraseña', 'Cambia la contraseña temporal por una tuya para seguir.')
   return (
     <Layout seo={seo} demo={false} current="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
@@ -13,6 +13,7 @@ export function ContrasenaPage({ env, url, account, errores = {} }: { env: Bindi
           <h1>Pon tu propia contraseña</h1>
           <p class="lede">Entraste con una contraseña temporal. Cámbiala para seguir.</p>
         </div>
+        {espera !== undefined && <AvisoEspera segundos={espera} accion="intentar" />}
         <AvisoErrores errores={errores} />
         <section class="sheet talon">
           <div class="sheet-head">

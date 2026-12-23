@@ -1,6 +1,7 @@
 import type { Context } from 'hono'
 import { AccountId, type CredentialRow, StaffForm, StaffRoleForm, StaffStateForm } from '../../shared/schemas/auth'
 import { tempPassword } from '../auth/password'
+import { readSession, sessionToken } from '../auth/session'
 import { type Actor, type StaffChange, type StaffResult, changeStaff, createStaff, credentialById, listStaff } from '../auth/users'
 import type { AppEnv } from '../env'
 import { type PrivateHandler, readForm } from '../middleware/access'
@@ -16,7 +17,7 @@ import { fieldErrors } from './auth'
 
 // "Personal" (spec 004, CA5, CA6, CA13): solo un admin llega aquí (`personal:administrar`).
 
-const actorOf = (c: Context<AppEnv>): Actor => ({ id: requireSession(c).account.id, requestId: c.get('requestId'), now: c.get('now')() })
+const actorOf = (c: Context<AppEnv>): Actor => ({ id: requireSession(c).account.id, tokenHash: requireSession(c).tokenHash, requestId: c.get('requestId'), now: c.get('now')() })
 
 type Aviso = NonNullable<PersonalProps['aviso']>
 
@@ -83,7 +84,12 @@ async function change(c: Context<AppEnv>, aviso: 'rol' | 'estado', parse: (form:
   return rejected(c, result, target.id)
 }
 
-const rejected = (c: Context<AppEnv>, result: Exclude<StaffResult['result'], 'done' | 'same'>, id: string) => showStaff(c, { aviso: REJECTIONS[result], abrir: id }, 409)
+async function rejected(c: Context<AppEnv>, result: Exclude<StaffResult['result'], 'done' | 'same'>, id: string) {
+  // Si el conflicto es que su sesión se cerró mientras tanto, ya no ve la lista: a entrar otra vez (TM7).
+  const token = sessionToken(c)
+  if (result === 'conflict' && (token === null || (await readSession(c.env.DB, token, c.get('now')())) === null)) return c.redirect('/login', 303)
+  return showStaff(c, { aviso: REJECTIONS[result], abrir: id }, 409)
+}
 
 async function newTemporary(c: Context<AppEnv>) {
   const target = await targetOf(c)
@@ -107,7 +113,8 @@ async function create(c: Context<AppEnv>) {
   const { nombre, correo, rol } = parsed.data
   const temporal = tempPassword()
   const created = await createStaff(c.env.DB, actorOf(c), { name: nombre, email: correo, role: rol, passwordHash: c.get('passwords').hash(temporal) })
-  if (created === null) return page(409, { correo: 'Ese correo ya tiene cuenta. No cambió nada: usa otro.' })
+  if (created.result === 'conflict') return c.redirect('/login', 303)
+  if (created.result === 'email_taken') return page(409, { correo: 'Ese correo ya tiene cuenta. No cambió nada: usa otro.' })
   return talon(c, 'Cuenta creada', { name: nombre, email: correo }, temporal, created.expiresAt)
 }
 

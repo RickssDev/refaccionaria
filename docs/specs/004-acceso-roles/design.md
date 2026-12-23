@@ -132,7 +132,7 @@ Ninguno nuevo: solo el del sistema en controles.
 - **Errores:** resumen con `role="alert"`, y cada campo con `aria-invalid` y `aria-describedby`. El rol, el
   estado y los errores siempre llevan texto.
 - **Contraseñas:** `autocomplete` correcto para gestores (`username`, `current-password`, `new-password`).
-  "Ver" lleva `aria-pressed`; sin JavaScript no debe mostrarse, porque no haría nada.
+  El botón cambia de "Ver contraseña" a "Ocultar contraseña", sin `aria-pressed` (refinado, R1); sin JavaScript no debe mostrarse, porque no haría nada.
 - **Confirmaciones:** aparecen en el renglón de la persona, no en un diálogo. El foco pasa al título de la
   pregunta y vuelve a "Administrar" al cancelar.
 - **Lista:** cada "Administrar" incluye el nombre de la persona en su nombre accesible. El menú a 390 px se

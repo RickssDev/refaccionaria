@@ -1,13 +1,14 @@
 import type { Context } from 'hono'
+import { getCookie, setCookie } from 'hono/cookie'
 import { ROLE_HOME } from '../../shared/auth/permissions'
 import { OwnPasswordForm, PasswordForm } from '../../shared/schemas/auth'
 import { normalizeTempPassword } from '../auth/password'
 import { isCommonPassword } from '../auth/password-policy'
-import { type Session, createSession, sessionToken, setSessionCookie } from '../auth/session'
+import { type Session, createSession, setSessionCookie } from '../auth/session'
 import { releaseAttempt, takeAttempt } from '../auth/throttle'
-import { changePassword, credentialById, listStaff } from '../auth/users'
+import { changePassword, credentialById, isTempExpired, listStaff } from '../auth/users'
 import type { AppEnv } from '../env'
-import { type PrivateHandler, readForm } from '../middleware/access'
+import { type PrivateHandler, afterSaving, readForm } from '../middleware/access'
 import type { Errores } from '../pages/acceso/campos'
 import { ContrasenaPage } from '../pages/acceso/contrasena'
 import { tooLargePage } from '../pages/acceso/no-disponible'
@@ -25,7 +26,15 @@ export function requireSession(c: Context<AppEnv>): Session {
   return session
 }
 
-const claveCambiada = (c: Context<AppEnv>): EstadoClave => ({ cambiada: c.req.query('aviso') === 'contrasena' })
+/** Aviso de un solo uso: la dirección se puede escribir a mano, así que no lo decide ella. */
+const NOTICE_COOKIE = '__Host-aviso'
+const setNotice = (c: Context<AppEnv>, value: string, maxAge: number) => setCookie(c, NOTICE_COOKIE, value, { path: '/', httpOnly: true, secure: true, sameSite: 'Lax', maxAge })
+
+function claveCambiada(c: Context<AppEnv>): EstadoClave {
+  if (getCookie(c, NOTICE_COOKIE) !== 'contrasena') return {}
+  setNotice(c, '', 0)
+  return { cambiada: true }
+}
 
 const showAccount = (c: Context<AppEnv>, clave: EstadoClave, status: 200 | 422 | 429 = 200) =>
   c.html(<CuentaPage env={c.env} url={c.req.url} account={requireSession(c).account} clave={clave} />, status)
@@ -43,30 +52,35 @@ const HOMES = { cliente: showAccount, empleado: showStaffHome, admin: showAdminH
 
 /** Contraseña propia tras entrar con la temporal: cierra todas las sesiones y abre una nueva (CA5). */
 async function setOwnPassword(c: Context<AppEnv>, form: Record<string, string>) {
-  const { account } = requireSession(c)
+  const { account, tokenHash } = requireSession(c)
   const page = (nueva: Errores[string]) => c.html(<ContrasenaPage env={c.env} url={c.req.url} account={account} errores={{ nueva }} />, 422)
   const parsed = OwnPasswordForm.safeParse({ nueva: form.nueva ?? '' })
   if (!parsed.success) return page(fieldErrors(parsed.error).nueva)
   const { nueva } = parsed.data
   if (isCommonPassword(nueva)) return page(COMMON_PASSWORD_ERROR)
 
+  const now = c.get('now')()
+  if (isTempExpired(account, now)) return page('Tu contraseña temporal ya venció. Pide otra al admin.')
+  const attempt = await takeAttempt(c.env.DB, [{ scope: 'password_user', value: account.id }], now)
+  if (!attempt.admitted) return c.html(<ContrasenaPage env={c.env} url={c.req.url} account={account} espera={blocked(c, attempt)} />, 429)
+
   const current = (await credentialById(c.env.DB, account.id))?.password_hash ?? null
   const passwords = c.get('passwords')
   if (passwords.verify(normalizeTempPassword(nueva) ?? nueva, current).ok) return page('Esa es la contraseña temporal. Escribe una tuya.')
 
-  const now = c.get('now')()
   const newHash = passwords.hash(nueva)
-  const changed = current !== null && (await changePassword(c.env.DB, { id: account.id, verifiedHash: current, newHash, keepToken: null }, now))
+  const changed = current !== null && (await changePassword(c.env.DB, { id: account.id, tokenHash, verifiedHash: current, newHash, temporary: true }, now))
   const session = changed ? await createSession(c.env.DB, { id: account.id, role: account.role, passwordHash: newHash }, now) : null
   if (session === null) return c.redirect('/login', 303)
   setSessionCookie(c, session.token, session.maxAge)
   c.get('log').info('auth.password_changed', { account_id: account.id })
+  await afterSaving(c, () => releaseAttempt(c.env.DB, attempt, now))
   return c.redirect(ROLE_HOME[account.role], 303)
 }
 
 /** Cambio con la contraseña actual: cierra las demás sesiones y conserva esta (CA7). */
 async function replacePassword(c: Context<AppEnv>, form: Record<string, string>) {
-  const { account } = requireSession(c)
+  const { account, tokenHash } = requireSession(c)
   const show = HOMES[account.role]
   const parsed = PasswordForm.safeParse({ actual: form.actual ?? '', nueva: form.nueva ?? '' })
   const errores = parsed.success ? {} : fieldErrors(parsed.error)
@@ -79,12 +93,14 @@ async function replacePassword(c: Context<AppEnv>, form: Record<string, string>)
 
   const current = (await credentialById(c.env.DB, account.id))?.password_hash ?? null
   const passwords = c.get('passwords')
-  const ok = passwords.verify(parsed.data.actual, current).ok
-  const input = { id: account.id, verifiedHash: current ?? '', newHash: ok ? passwords.hash(parsed.data.nueva) : '', keepToken: sessionToken(c) }
-  if (!ok || !(await changePassword(c.env.DB, input, now))) return show(c, { errores: { actual: 'No es tu contraseña actual. No cambió nada.' } }, 422)
-  await releaseAttempt(c.env.DB, attempt, now)
+  if (current === null || !passwords.verify(parsed.data.actual, current).ok) return show(c, { errores: { actual: 'No es tu contraseña actual. No cambió nada.' } }, 422)
+  const input = { id: account.id, tokenHash, verifiedHash: current, newHash: passwords.hash(parsed.data.nueva), temporary: false }
+  // La sesión o la contraseña cambió mientras tanto: a entrar otra vez.
+  if (!(await changePassword(c.env.DB, input, now))) return c.redirect('/login', 303)
   c.get('log').info('auth.password_changed', { account_id: account.id })
-  return c.redirect(`${ROLE_HOME[account.role]}?aviso=contrasena`, 303)
+  await afterSaving(c, () => releaseAttempt(c.env.DB, attempt, now))
+  setNotice(c, 'contrasena', 60)
+  return c.redirect(ROLE_HOME[account.role], 303)
 }
 
 export const accountHandlers: Record<string, PrivateHandler> = {

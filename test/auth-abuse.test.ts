@@ -100,6 +100,22 @@ describe('cuerpos y marcado (TM12, TM13)', () => {
     expect(html).not.toContain('<img src=x')
   })
 
+  it('el marcado en el nombre de alguien del personal se ve escapado en cada página de "Personal"', async () => {
+    const cookie = await site.login(await createUser({ role: 'admin' }))
+    const nombre = '<img src=x onerror=alert(1)>'
+    const pages = [await site.post('/admin/personal/alta', { nombre, correo: 'marcado-personal@ejemplo.test', rol: 'empleado' }, { cookie })]
+    const id = String((await byEmail('marcado-personal@ejemplo.test'))?.id)
+    const changed = await site.post(`/admin/personal/${id}/rol`, { rol: 'admin' }, { cookie })
+    for (const path of ['/admin', '/admin/personal', `/admin/personal?abrir=${id}&confirmar=desactivar`, changed.headers.get('Location') ?? '']) pages.push(await site.get(path, { cookie }))
+    pages.push(await site.post(`/admin/personal/${id}/temporal`, {}, { cookie }))
+    for (const res of pages) {
+      expect(res.status, res.url).toBe(200)
+      const html = await res.text()
+      expect(html).toContain('&lt;img src=x')
+      expect(html).not.toContain('<img src=x')
+    }
+  })
+
   it('lo escrito vuelve escapado al formulario con errores', async () => {
     const res = await site.post('/registro', { nombre: '"><script>alert(1)</script>', correo: '"><b>', clave: 'corta' })
     expect(res.status).toBe(422)

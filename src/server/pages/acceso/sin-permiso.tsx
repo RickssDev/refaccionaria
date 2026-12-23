@@ -1,5 +1,5 @@
 import type { Context } from 'hono'
-import { ROLE_HOME } from '../../../shared/auth/permissions'
+import { type Permission, ROLE_HOME, can } from '../../../shared/auth/permissions'
 import type { AppEnv } from '../../env'
 import { Layout } from '../layout'
 import { PanelLayout } from '../panel-layout'
@@ -7,8 +7,11 @@ import { ESTILOS, SCRIPTS, seoPrivada } from './campos'
 
 const DESCRIPTION = 'No tienes permiso para ver esta página.'
 
+/** Para quién es una página, según su permiso. */
+const paraQuien = (permission: Permission) => (can('empleado', permission) ? 'el personal' : can('admin', permission) ? 'admin' : 'clientes')
+
 /** 403 (CA8): por rol, por contraseña temporal sin cambiar o porque la operación no salió de este sitio. */
-export function forbiddenPage(c: Context<AppEnv>): Response | Promise<Response> {
+export function forbiddenPage(c: Context<AppEnv>, permission: Permission = 'panel_admin:ver'): Response | Promise<Response> {
   const account = c.get('session')?.account
   if (account === undefined || account.must_change_password) {
     const [titulo, texto, href, enlace] =
@@ -24,10 +27,11 @@ export function forbiddenPage(c: Context<AppEnv>): Response | Promise<Response> 
       403,
     )
   }
+  const para = paraQuien(permission)
   const contenido = (
     <Contenido
-      titulo="Esta página es solo para admin"
-      texto={`Entraste como ${account.name}, con rol de ${account.role}. Si necesitas verla, pídelo al admin.`}
+      titulo={`Esta página es solo para ${para}`}
+      texto={`Entraste como ${account.name}, con rol de ${account.role}.${para === 'clientes' ? '' : ' Si necesitas verla, pídelo al admin.'}`}
       href={ROLE_HOME[account.role]}
       enlace={account.role === 'cliente' ? 'Volver a mi cuenta' : 'Ir a mi inicio'}
     />

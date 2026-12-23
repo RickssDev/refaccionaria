@@ -31,8 +31,11 @@ export const NewPassword = z
   .refine((v) => characters(v) >= PASSWORD_MIN, { params: { reason: 'short' } })
   .refine((v) => characters(v) <= PASSWORD_MAX, { params: { reason: 'long' } })
 
-/** Contraseña escrita para comprobarla: sin reglas, solo con tope para no calcular el hash de textos enormes (TM12). */
-export const TypedPassword = z.string().refine((v) => v.length > 0 && characters(v) <= PASSWORD_MAX)
+/** Contraseña escrita para comprobarla: NFKC como la nueva, sin reglas y con tope para no calcular el hash de textos enormes (TM12). */
+export const TypedPassword = z
+  .string()
+  .transform((v) => v.normalize('NFKC'))
+  .refine((v) => v.length > 0 && characters(v) <= PASSWORD_MAX)
 
 /** Formularios. Los campos que no están aquí se descartan (TM3, TM5). */
 export const LoginForm = z.object({ correo: Email, clave: TypedPassword })

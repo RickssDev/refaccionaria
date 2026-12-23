@@ -25,6 +25,7 @@ if (!chromePath && !inCi) console.warn('account-pages: no hay Chrome instalado; 
 const DEBUG_PORT = 9342
 const [ADMIN, LUIS, DANIELA, , , JORGE] = ACCOUNTS.map((a) => a.email) as [string, string, string, string, string, string]
 const LUIS_ID = ACCOUNTS[1]?.id ?? ''
+const ROSA_ID = ACCOUNTS[4]?.id ?? ''
 
 const node = (...args: string[]) => {
   const run = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', timeout: 60_000 })
@@ -170,6 +171,63 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
     }, 60_000)
   })
 
+  it('a 320 px nada se sale, se encima ni se corta (WCAG 1.4.10)', async () => {
+    /** Lo que se sale de la pantalla o de su hoja, los textos de la barra encimados y los cortados. */
+    const problems = (tab: Tab) =>
+      tab.evaluate<string[]>(`(async () => {
+        await document.fonts.ready
+        const box = (node) => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect() }
+        const seen = [...document.querySelectorAll('body *')].filter((el) => !el.closest('svg') && el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }))
+        const name = (el) => el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40)
+        const out = document.documentElement.scrollWidth > innerWidth ? ['desplazamiento ' + document.documentElement.scrollWidth] : []
+        for (const el of seen) {
+          const sheet = el.closest('.sheet')
+          if (sheet && box(el).right > sheet.getBoundingClientRect().right + 0.5) out.push('fuera de la hoja: ' + name(el))
+          if (getComputedStyle(el).textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth) out.push('cortado: ' + name(el))
+        }
+        const texts = []
+        const walk = document.createTreeWalker(document.querySelector('header'), NodeFilter.SHOW_TEXT)
+        while (walk.nextNode()) if (walk.currentNode.data.trim() && seen.includes(walk.currentNode.parentElement)) texts.push(walk.currentNode)
+        const edge = (node) => node.parentElement.closest('button, summary')?.getBoundingClientRect() ?? box(node)
+        texts.forEach((a, i) => texts.slice(i + 1).forEach((b) => {
+          const [x, y] = [edge(a), edge(b)]
+          if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 4) out.push('encimados: ' + a.data.trim() + ' / ' + b.data.trim())
+        }))
+        return [...new Set(out)]
+      })()`)
+    const found: Record<string, string[]> = {}
+    await visit(320, async (tab) => {
+      const look = async (title: string, label = title) => {
+        expect(await tab.evaluate('document.querySelector("h1").textContent')).toBe(title)
+        found[label] = await problems(tab)
+      }
+      await tab.goto(`${base}/login`)
+      await look('Entra a tu cuenta')
+      await tab.goto(`${base}/registro`)
+      await look('Crea tu cuenta')
+      await login(tab, JORGE)
+      await look('Mi cuenta')
+      await login(tab, LUIS)
+      await look('Hola, Luis')
+      await tab.goto(`${base}/admin`)
+      await look('Esta página es solo para admin')
+      await login(tab, DANIELA, TEMPORARY)
+      await look('Pon tu propia contraseña')
+      await login(tab, ADMIN)
+      await look('Hola, Marisol')
+      await tab.goto(`${base}/admin/personal`)
+      await look('Personal')
+      await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}&confirmar=desactivar`)
+      await look('Personal', 'Personal, al confirmar')
+      await tab.goto(`${base}/admin/personal/alta`)
+      await look('Dar de alta')
+      await tab.goto(`${base}/admin/personal?abrir=${ROSA_ID}&confirmar=temporal`)
+      await tab.navigate(submit(`form[action="/admin/personal/${ROSA_ID}/temporal"]`))
+      await look('Contraseña nueva')
+    })
+    expect(Object.fromEntries(Object.entries(found).filter(([, list]) => list.length > 0))).toEqual({})
+  }, 90_000)
+
   it.each([390, 900, 1200, 1440])('la vigencia más larga cabe en su renglón sin tocar "Administrar" a %i px', async (width) => {
     const gaps = await visit(width, async (tab) => {
       await login(tab, ADMIN)
@@ -213,14 +271,14 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await tab.evaluate(`document.getElementById('clave').focus()`)
       await press(tab, 'v', 86, { modifiers: 2, commands: ['paste'] })
       expect(await tab.evaluate(`document.getElementById('clave').value`)).toBe('una frase pegada')
-      const state = `[document.getElementById('clave').type, document.querySelector('.clave button').textContent, document.querySelector('.clave button').getAttribute('aria-pressed')]`
-      expect(await tab.evaluate(state)).toEqual(['password', 'Ver', 'false'])
+      const state = `[document.getElementById('clave').type, document.querySelector('.clave button').textContent, document.querySelector('.clave button').getAttribute('aria-label')]`
+      expect(await tab.evaluate(state)).toEqual(['password', 'Ver', 'Ver contraseña'])
       await press(tab, 'Tab', 9)
       expect(await focused(tab)).toBe('Ver contraseña')
       await press(tab, 'Enter', 13)
-      expect(await tab.evaluate(state)).toEqual(['text', 'Ocultar', 'true'])
+      expect(await tab.evaluate(state)).toEqual(['text', 'Ocultar', 'Ocultar contraseña'])
       await tab.evaluate(`document.addEventListener('submit', (e) => e.preventDefault()); ${fill({ nombre: 'Ana', correo: 'ana@ejemplo.test' })} ${submit('main form')}`)
-      expect(await tab.evaluate(state)).toEqual(['password', 'Ver', 'false'])
+      expect(await tab.evaluate(state)).toEqual(['password', 'Ver', 'Ver contraseña'])
     })
   }, 60_000)
 

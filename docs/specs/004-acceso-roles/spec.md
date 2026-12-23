@@ -1,7 +1,7 @@
 ---
 id: 004
 slug: acceso-roles
-status: implemented
+status: approved
 created: 2026-12-23
 extends: [002, 003]
 ---

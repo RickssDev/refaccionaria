@@ -24,7 +24,7 @@ function mensaje(c: Context<AppEnv>, status: 413 | 503, titulo: string, texto: s
 
 /** Sin base no se puede comprobar quién es: 503, nunca acceso (CA8). */
 export const accountUnavailablePage = (c: Context<AppEnv>) =>
-  mensaje(c, 503, 'No pudimos abrir las cuentas', 'Es un problema de nuestro lado y no cambió nada. Intenta de nuevo en unos minutos.')
+  mensaje(c, 503, 'No pudimos abrir las cuentas', 'Es un problema de nuestro lado. Intenta de nuevo en unos minutos.')
 
 /** Formulario de más de 16 KB (TM12). */
 export const tooLargePage = (c: Context<AppEnv>) => mensaje(c, 413, 'El formulario es demasiado grande', 'No se guardó nada. Vuelve atrás y escribe menos texto.')

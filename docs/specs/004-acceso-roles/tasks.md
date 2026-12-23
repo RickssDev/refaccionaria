@@ -149,6 +149,47 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T054 Pasar las pruebas de navegador y de rendimiento, corrigiendo estilos y script; si el fallo está en una página, se corrige ahí y se anota — `public/styles/acceso.css`, `public/js/acceso.js` — hecho cuando: T027 y T028 pasan · verificación manual: recorrido completo con teclado a 390 y 1440 px — cubre: CA2, CA4 — depende: T027, T028, T047, T051, T052, T053
   - nota: verificación manual OK 2026-12-23 (usuario): recorrido con teclado. Además la barra baja de renglón con una letra más ancha
 
+## Correcciones de la revisión (ronda 1)
+Añadidas por `/review` el 2026-12-23 y aprobadas por el usuario (R1 a R15). R16 a R20 quedan como pendientes.
+
+- [x] T057 Probar en el navegador el nombre del botón "Ver" en sus dos estados y todas las pantallas a 320 px, sin desborde ni textos encimados o cortados en la barra — `test-node/account-pages.test.ts` — hecho cuando: falla hoy por el nombre, la barra del panel y el talón — cubre: CA2, CA5
+  - nota: falla con el código anterior por el nombre del botón y en 8 pantallas a 320 px
+  - nota: añadida por /review: R1, R2
+- [x] T058 Cambiar juntos el texto y el nombre del botón, sin `aria-pressed` — `public/js/acceso.js`, `docs/design/system.md`, `docs/specs/004-acceso-roles/design.md` — hecho cuando: pasa el caso del botón de T057 — cubre: CA2 — depende: T057
+  - nota: añadida por /review: R1
+- [x] T059 Hacer que la barra del panel y el encabezado del talón bajen de renglón cuando no caben — `public/styles/acceso.css` — hecho cuando: pasan los casos a 320 px de T057 y `evaluate.mjs` en las pantallas de panel y contraseña · accesibilidad: WCAG 1.4.10 — cubre: CA5 — depende: T057
+  - nota: añadida por /review: R2
+- [x] T063 Probar que una sesión cerrada a mitad de una petición no cambia la contraseña ni a nadie en "Personal", el conflicto sin permiso o con la cuenta desactualizada, y la temporal vencida, repetida o con hash viejo — `test/auth-revoked.test.ts`, `test/auth-temporary.test.ts` — hecho cuando: fallan hoy por lo que describen R3, R4, R9, R10, R13 y R14 — cubre: CA5, CA6, CA13
+  - nota: comprobado rompiendo cada condición de las transacciones (sesión, vencimiento, temporal pendiente, activo, rol, cuenta cambiada): falla siempre. Se añadió el caso de otra sesión abierta, que al principio no se detectaba
+  - nota: añadida por /review: R3, R4, R6, R9, R10, R13, R14
+- [x] T064 Exigir la sesión vigente al cambiar la contraseña, y la vigencia y el límite de intentos al reemplazar la temporal — `src/server/auth/users.ts`, `src/server/routes/account.tsx`, `src/server/pages/acceso/contrasena.tsx` — hecho cuando: pasan los casos de contraseña de T063 — cubre: CA5, CA6, CA7 — depende: T063
+  - nota: el cambio se guarda antes de cerrar las demás sesiones, para poder exigir la que actúa
+  - nota: añadida por /review: R3, R10, R14
+- [x] T065 Exigir la sesión vigente en las operaciones de "Personal" y distinguir correo repetido de conflicto — `src/server/audit/events.ts`, `src/server/auth/users.ts`, `src/server/routes/staff.tsx` — hecho cuando: pasan los casos de "Personal" de T063 — cubre: CA5, CA6, CA13 — depende: T063, T064
+  - nota: si la sesión se cerró, un conflicto lleva a entrar en vez de enseñar la lista
+  - nota: añadida por /review: R4, R13
+- [x] T066 Probar el texto del 403 por rol y página, el aviso de contraseña guardada y un fallo de la base después de guardar — `test/account-pages.test.ts`, `test/auth-unavailable.test.ts` — hecho cuando: fallan hoy por lo que describen R5, R7 y R12 — cubre: CA3, CA7, CA8
+  - nota: añadida por /review: R5, R7, R12
+- [x] T067 Decir en el 403 para quién es la página — `src/server/pages/acceso/sin-permiso.tsx`, `src/server/middleware/access.ts` — hecho cuando: pasan los casos del 403 de T066 — cubre: CA8 — depende: T066
+  - nota: añadida por /review: R5
+- [x] T068 Hacer que la limpieza posterior no haga fallar una operación ya guardada, quitar "no cambió nada" del 503 y no rehacer el hash de una temporal — `src/server/routes/auth.tsx`, `src/server/routes/account.tsx`, `src/server/pages/acceso/no-disponible.tsx` — hecho cuando: pasan los casos de fallo de T066 y el del hash de T063 — cubre: CA3, CA7 — depende: T063, T066
+  - nota: log nuevo `auth.cleanup_failed`, en `docs/observability.md`. La función está en `middleware/access.ts`, junto a `isDatabaseError`
+  - nota: añadida por /review: R7, R9
+- [x] T069 Mostrar "Contraseña guardada" una sola vez y solo tras un cambio real, con una cookie de un uso — `src/server/routes/account.tsx` — hecho cuando: pasa el caso del aviso de T066 — cubre: CA7 — depende: T066, T068
+  - nota: cookie `__Host-aviso`, de 60 segundos
+  - nota: añadida por /review: R12
+- [x] T070 Probar el alta con la auditoría caída, una contraseña común al reemplazar la temporal y el marcado en un nombre dentro de "Personal" — `test/audit.test.ts`, `test/auth-temporary.test.ts`, `test/auth-abuse.test.ts` — hecho cuando: pasan, y fallan al romper cada protección — cubre: CA2, CA12, CA13
+  - nota: comprobado rompiendo la contraseña común, la dependencia de la auditoría en el alta y el escape del nombre: falla siempre
+  - nota: añadida por /review: R11
+- [x] T071 Probar que una contraseña larga con acentos separados sirve para entrar — `test/auth-password.test.ts` — hecho cuando: falla hoy — cubre: CA2, CA3
+  - nota: añadida por /review: R8
+- [x] T072 Normalizar la contraseña escrita antes de contar — `src/shared/schemas/auth.ts` — hecho cuando: pasa T071 — cubre: CA2, CA3 — depende: T071
+  - nota: añadida por /review: R8
+- [x] T073 Probar que los scripts abren la base sin conexiones remotas — `test-node/local-db.test.ts` — hecho cuando: falla hoy — cubre: CA15
+  - nota: añadida por /review: R15
+- [x] T074 Abrir siempre la base con `remoteBindings: false` — `scripts/local-db.ts` — hecho cuando: pasa T073 — cubre: CA15 — depende: T073
+  - nota: añadida por /review: R15
+
 ## Integración y documentación
 - [x] T060 [P] Actualizar seguridad: RS2.a → implementada en las páginas del servidor (004) y pendiente en la API y la SPA hasta la primera spec que las use; RS2.b y RS4.a → implementadas (004); RS4.b → implementada al entrar y pendiente en la recuperación (005); RS2.c y RS4.c siguen pendientes; superficie de ataque y scrypt elegido — `docs/security.md` — hecho cuando: cada corrección tiene su estado y ningún riesgo figura completo — depende: T051
 - [x] T061 [P] Actualizar SEO: renderizado de cuenta y paneles (ADR 0008) e inventario de rutas con sus pruebas — `docs/seo.md` — hecho cuando: cada ruta de "Descubribilidad" del plan tiene su fila — depende: T051
@@ -156,7 +197,7 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T090 Actualizar la arquitectura con lo que lista "Impacto en arquitectura" del plan — `docs/architecture.md` — hecho cuando: módulos, datos, migraciones y autenticación describen el código — depende: T054
 - [x] T091 Actualizar despliegue (migración `0004`, rollback de la 004 en su sección "Rollback", primer admin y segundo recomendado, RD2.c como pendiente nueva con procesador y memoria, retirar `SESSION_SECRET`, y en "Antes de publicar": spec 005, aviso de privacidad, RD2.c, `admin:crear` para producción y límite de visitas) y observabilidad (OB1.a y OB1.b implementadas, eventos y logs nuevos) — `docs/deployment.md`, `docs/observability.md`, `.ai/project.yaml` — hecho cuando: los tres recogen los cambios, "Rollback" nombra la 004 y `aidd.py validate` pasa · verificación manual: seguir el procedimiento del primer admin tal como quedó escrito, en una D1 local vacía — depende: T054
   - nota: procedimiento del primer admin seguido tal como quedó escrito, en una D1 local vacía (agente, 2026-12-23)
-- [x] T092 Marcar la spec como `implemented` — `docs/specs/004-acceso-roles/spec.md`, `docs/specs/README.md` — hecho cuando: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm security` (o su job de CI) pasan, y los criterios están marcados — depende: T060, T061, T062, T090, T091
+- [ ] T092 Marcar la spec como `implemented` — `docs/specs/004-acceso-roles/spec.md`, `docs/specs/README.md` — hecho cuando: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm security` (o su job de CI) pasan, y los criterios están marcados — depende: T060, T061, T062, T090, T091
   - nota: lint, tipos, pruebas y `pnpm security` en verde en el CI (c2172b2); build en local
 
 ## Despliegue (lo ejecuta `/release`)
@@ -171,20 +212,20 @@ configurarlo, T095 incluye medir el procesador del hash en Cloudflare.
 | Criterio | Tarea(s) de test | Tarea(s) de implementación |
 |---|---|---|
 | CA1 | T015, T019, T027 | T040, T042, T043 |
-| CA2 | T005, T010, T015, T028 | T006, T030, T031, T041, T047 |
-| CA3 | T014, T019, T027 | T037, T040, T042, T044, T046 |
+| CA2 | T005, T010, T015, T028, T057, T070, T071 | T006, T030, T031, T041, T047, T058, T072 |
+| CA3 | T014, T019, T027, T066, T071 | T037, T040, T042, T044, T046, T068, T072 |
 | CA4 | T012, T028 | T032, T042, T046, T047 |
-| CA5 | T014, T019, T023, T028 | T031, T041, T056, T048, T049, T050, T051 |
-| CA6 | T019, T023 | T032, T043, T045, T048, T049, T051 |
-| CA7 | T010, T012 | T032, T043, T046 |
-| CA8 | T018, T021, T022, T055 | T030, T037, T041, T051 |
+| CA5 | T014, T019, T023, T028, T057, T063 | T031, T041, T056, T048, T049, T050, T051, T059, T064, T065 |
+| CA6 | T019, T023, T063 | T032, T043, T045, T048, T049, T051, T064, T065 |
+| CA7 | T010, T012, T066 | T032, T043, T046, T064, T068, T069 |
+| CA8 | T018, T021, T022, T055, T066 | T030, T037, T041, T051, T067 |
 | CA9 | T020 | T039, T040 |
 | CA10 | T013 | T033, T042 |
 | CA11 | T013, T014 | T031, T042 |
-| CA12 | T012, T016, T055 | T030, T032, T037, T042, T046 |
-| CA13 | T003, T024 | T004, T034, T048, T051 |
+| CA12 | T012, T016, T055, T070 | T030, T032, T037, T042, T046 |
+| CA13 | T003, T024, T063, T070 | T004, T034, T048, T051, T065 |
 | CA14 | T017 | T035, T037, T042 |
-| CA15 | T025, T026 | T052, T053 |
+| CA15 | T025, T026, T073 | T052, T053, T074 |
 
 | Amenaza (TM#) | Tarea(s) de control | Tarea(s) de test |
 |---|---|---|
@@ -194,14 +235,14 @@ configurarlo, T095 incluye medir el procesador del hash en Cloudflare.
 | TM4 | T030, T037 | T021, T022, T055 |
 | TM5 | T046, T048, T051 | T016, T023 |
 | TM6 | T032, T037 | T016, T022, T055 |
-| TM7 | T032, T042 | T012 |
+| TM7 | T032, T042, T064, T065 | T012, T063 |
 | TM8 | T042 | T014, T016 |
 | TM9 | T031, T032 | T010, T012 |
 | TM10 | T004, T034, T048 | T003, T024 |
 | TM11 | T035, T037 | T017, T020 |
-| TM12 | T031, T033, T037, T042 | T013, T016, T027 |
-| TM13 | T040, T049 | T016 |
-| TM14 | T052, T053 | T025, T026 |
+| TM12 | T031, T033, T037, T042, T064 | T013, T016, T027, T063 |
+| TM13 | T040, T049 | T016, T070 |
+| TM14 | T052, T053, T074 | T025, T026, T073 |
 | TM15 | T052, T053 | T025 |
 
 | Cambio del plan (módulo) | Tarea(s) |

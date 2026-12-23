@@ -10,9 +10,9 @@ for (const input of document.querySelectorAll('.clave > input[type="password"]')
   const show = (visible) => {
     input.type = visible ? 'text' : 'password'
     button.textContent = visible ? 'Ocultar' : 'Ver'
-    button.setAttribute('aria-pressed', String(visible))
+    // El nombre dice lo mismo que el texto: se puede pedir por voz lo que se ve (WCAG 2.5.3).
+    button.setAttribute('aria-label', `${button.textContent} ${label}`)
   }
-  button.setAttribute('aria-label', `Ver ${label}`)
   button.addEventListener('click', () => show(input.type === 'password'))
   // Al enviar vuelve a ser contraseña: el navegador no la guarda como texto escrito.
   input.form.addEventListener('submit', () => show(false))

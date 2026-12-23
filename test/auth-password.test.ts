@@ -27,6 +27,13 @@ describe('esquemas de acceso', () => {
     expect(accepts('🏍'.repeat(128))).toBe(true)
   })
 
+  it('la que se aceptó al crear la cuenta se acepta al entrar, aunque lleve los acentos separados', () => {
+    const clave = 'e\u0301'.repeat(100)
+    expect(accepts(clave)).toBe(true)
+    expect(schemas.TypedPassword.safeParse(clave)).toEqual({ success: true, data: 'é'.repeat(100) })
+    expect(schemas.TypedPassword.safeParse('x'.repeat(129)).success).toBe(false)
+  })
+
   it('conserva los espacios y normaliza a NFKC antes de contar', () => {
     expect(schemas.NewPassword.parse('  con espacios  ')).toBe('  con espacios  ')
     expect(schemas.NewPassword.parse('cafe\u0301 molido')).toBe('café molido')

@@ -32,7 +32,7 @@ updated: 2026-12-08
   límite de intentos en login.
 - En uso (spec 004, [ADR 0009](adr/0009-autenticacion-propia.md)): correo y contraseña con scrypt
   (N=2^14, r=8, p=5, sal por cuenta; `src/server/auth/password.ts`), token de sesión al azar en la
-  cookie `__Host-sesion` y solo su SHA-256 en D1. Google y la recuperación llegan con la spec 005.
+  cookie `__Host-sesion` y solo su SHA-256 en D1; una operación en curso se detiene si esa sesión se cierra antes de guardar. Google y la recuperación llegan con la spec 005.
 - Modelo de autorización: roles `admin`, `empleado`, `cliente`; permisos por acción y,
   para clientes, por recurso propio (solo sus pedidos).
 - Dónde se aplica: middleware Hono por ruta (P9).

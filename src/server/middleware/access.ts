@@ -1,5 +1,5 @@
 import type { Context, Hono, MiddlewareHandler } from 'hono'
-import { can } from '../../shared/auth/permissions'
+import { type Permission, can } from '../../shared/auth/permissions'
 import { type Session, clearSessionCookie, maxAgeFor, readSession, sessionToken, setSessionCookie } from '../auth/session'
 import type { AppEnv } from '../env'
 import { createLogger, parseLogLevel } from '../observability/logger'
@@ -13,7 +13,8 @@ export type PrivateHandler = (c: Context<AppEnv>) => Page
 export type AccessPages = {
   /** Entrar, con 401: la sesión no existe o ya no sirve. `volver`: página a la que regresar. */
   login: (c: Context<AppEnv>, volver: string | null) => Page
-  forbidden: (c: Context<AppEnv>) => Page
+  /** `permission`: el que le falta a su rol; sin él, el rechazo es por otra razón. */
+  forbidden: (c: Context<AppEnv>, permission?: Permission) => Page
   unavailable: (c: Context<AppEnv>) => Page
 }
 export type AccessOptions = { pages: AccessPages; now?: () => Date }
@@ -29,6 +30,16 @@ export function unavailable(c: Context<AppEnv>, route: string, err: unknown, pag
   return pages.unavailable(c)
 }
 const isDatabaseError = (err: unknown) => err instanceof Error && err.message.includes('D1_ERROR')
+
+/** Limpieza después de guardar: si la base falla ahí, se registra y la respuesta sigue diciendo lo que sí pasó. */
+export async function afterSaving(c: Context<AppEnv>, work: () => Promise<void>): Promise<void> {
+  try {
+    await work()
+  } catch (err) {
+    if (!isDatabaseError(err)) throw err
+    c.get('log').warn('auth.cleanup_failed', { error_name: err instanceof Error ? err.name : 'unknown' })
+  }
+}
 
 /** ¿La operación salió de este sitio? `Sec-Fetch-Site` y, si falta, el host de `Origin` (TM6). */
 export function isSameOrigin(c: Context<AppEnv>): boolean {
@@ -122,7 +133,7 @@ function guard(route: PrivateRoute, table: readonly PrivateRoute[], { pages, now
     }
     if (!can(account.role, route.permission)) {
       denied(c, route.path, 'role')
-      return pages.forbidden(c)
+      return pages.forbidden(c, route.permission)
     }
     await next()
   }

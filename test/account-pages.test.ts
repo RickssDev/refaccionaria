@@ -73,14 +73,34 @@ describe('qué ve cada rol', () => {
   })
 
   it.each([
-    ['empleado', '/admin/personal', '/empleado', 'Ir a mi inicio'],
-    ['cliente', '/admin', '/cuenta', 'Volver a mi cuenta'],
-  ] as const)('sin permiso, %s ve por qué y cómo volver', async (role, path, home, label) => {
-    const { res, html } = await pageAs(role === 'empleado' ? luis : await createUser({ name: 'Jorge Medina' }), path)
+    ['empleado', '/admin/personal', 'solo para admin', '/empleado', 'Ir a mi inicio'],
+    ['cliente', '/admin', 'solo para admin', '/cuenta', 'Volver a mi cuenta'],
+    ['cliente', '/empleado', 'solo para el personal', '/cuenta', 'Volver a mi cuenta'],
+    ['empleado', '/cuenta', 'solo para clientes', '/empleado', 'Ir a mi inicio'],
+    ['admin', '/cuenta', 'solo para clientes', '/admin', 'Ir a mi inicio'],
+  ] as const)('sin permiso, %s en %s ve por qué y cómo volver', async (role, path, para, home, label) => {
+    const { res, html } = await pageAs({ admin, empleado: luis, cliente: await createUser({ name: 'Jorge Medina' }) }[role], path)
     expect(res.status).toBe(403)
-    expect(h1s(html)).toEqual(['Esta página es solo para admin'])
+    expect(h1s(html)).toEqual([`Esta página es ${para}`])
     expect(text(html)).toContain(`con rol de ${role}`)
+    expect(text(html).includes('pídelo al admin'), 'solo si un admin puede darlo').toBe(para !== 'solo para clientes')
     expect(html).toMatch(new RegExp(`href="${home}"[^>]*>${label}<`))
+  })
+})
+
+describe('aviso de contraseña guardada (CA7)', () => {
+  const AVISO = 'Contraseña guardada.'
+  it('sale una vez tras el cambio, y nunca por abrir una dirección', async () => {
+    const cookie = await site.login(luis)
+    expect((await page('/empleado?aviso=contrasena', cookie)).html).not.toContain(AVISO)
+    const done = await site.post('/contrasena', { actual: luis.password, nueva: 'otra frase distinta' }, { cookie })
+    expect(done.status).toBe(303)
+    const flash = done.headers.getSetCookie().find((c) => c.startsWith('__Host-aviso=')) ?? ''
+    expect(flash).toMatch(/HttpOnly/i)
+    const first = await page(done.headers.get('Location') ?? '', `${cookie}; ${flash.split(';')[0]}`)
+    expect(first.html).toContain(AVISO)
+    expect(first.res.headers.getSetCookie().join()).toMatch(/__Host-aviso=;[^,]*Max-Age=0/)
+    expect((await page('/empleado', cookie)).html).not.toContain(AVISO)
   })
 })
 
