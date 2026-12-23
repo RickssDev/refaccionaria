@@ -158,6 +158,8 @@ las acciones delicadas deben decir qué va a pasar antes de hacerse. Sistema:
 - **Qué debe diseñarse:** esas pantallas y la estructura común de los paneles (menú, nombre, rol y
   "Salir"), que usarán las specs siguientes sin mostrar secciones que aún no existen.
 
+Diseño aceptado: [design.md](design.md) (candidato c5, 85/100).
+
 ## Criterios de diseño
 Modo: operar · umbral 80 · mínimo por punto 3 · presupuesto 5 candidatos.
 
@@ -204,6 +206,7 @@ Ninguna.
 | 2026-12-23 | supuesto | ¿Puede haber varios admin? | Sí, con al menos uno activo siempre | /specify |
 | 2026-12-23 | supuesto | El registro deja ver si un correo ya tiene cuenta | Se acepta como consecuencia de entrar de inmediato y se limita por volumen | /specify |
 | 2026-12-23 | supuesto | ¿Se publica la 004 sola? | Se puede liberar como versión, pero no salir a producción sin la 005 | /specify |
+| 2026-12-23 | diseño | ¿Qué diseño siguen las pantallas? | Candidato c5, 85/100 tras 5 candidatos | [design.md](design.md) |
 
 ## Notas para /plan
 - `docs/security.md` y `docs/architecture.md` ya proponen sesión propia en cookie con revocación en el
