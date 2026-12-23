@@ -101,7 +101,8 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [ ] T033 Implementar los límites de intentos y la limpieza — `src/server/auth/throttle.ts` — hecho cuando: pasan los casos de T013 que no usan rutas — cubre: CA10 — depende: T004, T013
 - [ ] T034 Implementar la sentencia que anexa un evento de auditoría — `src/server/audit/events.ts` — hecho cuando: pasa el caso de T024 que prueba la sentencia sola — cubre: CA13 — depende: T004, T024
 - [ ] T035 Preparar la app: actor en el contexto, hash y reloj sustituibles en pruebas, y línea final con el logger vigente — `src/server/env.ts`, `src/server/app.ts`, `src/server/middleware/request-log.ts` — hecho cuando: las pruebas existentes de log siguen en verde y T011 no da errores de tipos — cubre: CA14 — depende: T011, T017, T031
-- [ ] T036 Añadir los códigos `unauthorized`, `forbidden` y `too_many_requests`, con sus casos en la prueba escritos antes — `test/errors.test.ts`, `src/shared/schemas/error.ts`, `src/server/errors.ts` — hecho cuando: los casos nuevos fallan antes y pasan después
+- [x] T036 Añadir los códigos `unauthorized`, `forbidden` y `too_many_requests`, con sus casos en la prueba escritos antes — `test/errors.test.ts`, `src/shared/schemas/error.ts`, `src/server/errors.ts` — hecho cuando: los casos nuevos fallan antes y pasan después
+  - nota: los mensajes viven en `src/shared/schemas/error.ts`; `src/server/errors.ts` no necesitó cambios
 
 ### Bloque 2: permisos
 - [ ] T037 Implementar `sameOrigin`, `guard(permiso)`, `registerPrivate` y la tabla `PRIVATE_ROUTES` completa; las páginas de 401, 403 y 503 se reciben como opción, para no depender de ellas — `src/server/middleware/access.ts`, `src/server/routes/private-routes.ts` — hecho cuando: T055 pasa — cubre: CA3, CA8, CA12, CA14 — depende: T055, T021, T022, T030, T032, T035, T036

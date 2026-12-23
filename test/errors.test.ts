@@ -57,6 +57,19 @@ describe('errores comunes (CA12, TM5)', () => {
     expect(body.request_id).toBe(res.headers.get('X-Request-Id'))
   })
 
+  // Spec 004: códigos para las operaciones sin sesión, sin permiso o con demasiados intentos.
+  it.each([
+    [401, 'unauthorized', 'Inicia sesión para continuar'],
+    [403, 'forbidden', 'No tienes permiso para hacer esto'],
+    [429, 'too_many_requests', 'Demasiados intentos. Espera y vuelve a intentar'],
+  ] as const)('el %i usa el formato común con el código %s', async (status, code, message) => {
+    const { errorResponse } = await import('../src/server/errors')
+    const app = createApp({ extraRoutes: (a) => a.get('/api/__prueba/error', (c) => errorResponse(c, status, code)) })
+    const res = await app.request(`${BASE}/api/__prueba/error`, {}, testEnv())
+    expect(res.status).toBe(status)
+    expect(ErrorResponse.parse(await res.json()).error).toEqual({ code, message })
+  })
+
   it('el detalle del error va solo al log, como línea de nivel error con su request_id', async () => {
     const lines: string[] = []
     vi.spyOn(console, 'log').mockImplementation((line: unknown) => {
