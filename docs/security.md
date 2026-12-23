@@ -83,6 +83,7 @@ Reglas base en `shared/agent-security.md` del plugin. Específicas de este proye
 ## Excepciones aceptadas
 | ID | Hallazgo | Severidad | Motivo | Aprobado por | Vence |
 |---|---|---|---|---|---|
+| EX1 | gitleaks, `generic-api-key` en la línea 29 de `test/access-matrix.test.ts` del commit `cc6c099` | falsa alarma | Contraseña temporal inventada para una prueba (la misma de los diseños de la spec 004); no abre ninguna cuenta y ya no está en el archivo. `.gitleaksignore` excluye solo esa línea de ese commit | usuario, 2026-12-23 | no vence: es una línea fija del historial |
 
 ## Riesgos conocidos
 
