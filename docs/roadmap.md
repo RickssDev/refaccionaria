@@ -23,6 +23,8 @@ registros acordada y dominio definido.
 - Proveedor de correo con plan gratuito (ADR).
 - Retención de registros contables y de auditoría (con el cliente).
 - Dominio y URL canónica.
+- Diseño visual: al usuario le parece que falta mucho; pidió priorizar la funcionalidad y retomarlo después (2026-12-23).
+- **004/T047** → sin comprobar: que Chrome rellene la contraseña guardada (sí se comprobó que ofrece guardarla); aceptado por el usuario el 2026-12-23.
 - Spec 005: entrar con Google y recuperar la contraseña por correo (parte pendiente del login del objetivo 2).
 - Un segundo admin: si el único pierde su contraseña, hoy nadie más puede darle otra (spec 004).
 - **RD2.c** → medir el hash de contraseñas en Cloudflare antes de publicar ([deployment.md](deployment.md)).

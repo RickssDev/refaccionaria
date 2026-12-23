@@ -1,7 +1,7 @@
 ---
 id: 004
 slug: acceso-roles
-status: approved
+status: implemented
 created: 2026-12-23
 extends: [002, 003]
 ---
@@ -26,63 +26,63 @@ firme, un empleado podría ver ganancias o salarios, y un cliente, datos de otro
 - Como persona con cuenta, quiero cambiar mi contraseña, para protegerme si alguien la conoce.
 
 ## Criterios de aceptación
-- [ ] CA1 · Dado un visitante sin cuenta, cuando se registra con nombre, correo y una contraseña
+- [x] CA1 · Dado un visitante sin cuenta, cuando se registra con nombre, correo y una contraseña
   válida, entonces se crea una cuenta de cliente, queda dentro de inmediato y ve "Mi cuenta" con su
   nombre. Si un dato no es válido, ve junto al campo qué corregir y conserva lo escrito, salvo la
   contraseña. Si el correo ya tiene cuenta, no se crea otra ni cambia la existente, y se le invita a
   entrar.
-- [ ] CA2 · Dada una contraseña nueva (en el registro o al cambiarla), cuando tiene menos de 8
+- [x] CA2 · Dada una contraseña nueva (en el registro o al cambiarla), cuando tiene menos de 8
   caracteres, más de 128 o es de las más usadas y fáciles de adivinar, entonces se rechaza con el
   motivo. Se aceptan espacios y cualquier símbolo, sin exigir combinaciones, y se puede pegar y ver lo escrito.
-- [ ] CA3 · Dada una cuenta activa, cuando la persona entra con su correo (sin importar mayúsculas ni
+- [x] CA3 · Dada una cuenta activa, cuando la persona entra con su correo (sin importar mayúsculas ni
   espacios a los lados) y su contraseña, entonces llega a la página de su rol: "Mi cuenta" el cliente,
   el panel de empleado o el de admin. Si venía de una página que pedía entrar y su rol puede verla,
   vuelve a esa página.
-- [ ] CA4 · Dada una sesión abierta, cuando la persona pulsa "Salir", entonces la sesión deja de
+- [x] CA4 · Dada una sesión abierta, cuando la persona pulsa "Salir", entonces la sesión deja de
   servir de inmediato, también si alguien conservó una copia, y volver atrás en el navegador no muestra
   datos privados. La sesión también termina sola: tras 30 días sin uso para clientes, y tras 12 horas
   desde que entró para empleados y admin.
-- [ ] CA5 · Dado un admin en "Personal", cuando crea una cuenta con nombre, correo y rol (empleado o
+- [x] CA5 · Dado un admin en "Personal", cuando crea una cuenta con nombre, correo y rol (empleado o
   admin), entonces ve una sola vez una contraseña temporal para entregarla. Esa contraseña vence a las
   72 horas y, al entrar con ella, la persona no puede hacer nada más hasta poner la suya. El admin puede
   generar otra temporal si la olvidan. Si el correo ya tiene cuenta, se le avisa y nada cambia.
-- [ ] CA6 · Dado un admin en "Personal", cuando desactiva una cuenta, le cambia el rol entre empleado
+- [x] CA6 · Dado un admin en "Personal", cuando desactiva una cuenta, le cambia el rol entre empleado
   y admin o le genera otra contraseña temporal, entonces las sesiones abiertas de esa persona terminan
   de inmediato. Una cuenta desactivada no puede entrar y se puede reactivar. Nadie puede desactivarse ni
   quitarse el rol a sí mismo, y siempre queda al menos un admin activo.
-- [ ] CA7 · Dada una persona dentro de su cuenta, cuando cambia su contraseña con la actual correcta,
+- [x] CA7 · Dada una persona dentro de su cuenta, cuando cambia su contraseña con la actual correcta,
   entonces la nueva sirve desde ese momento, sus demás sesiones terminan y la que usa sigue abierta. Con
   la actual incorrecta no cambia nada.
-- [ ] CA8 · Dada la tabla de permisos de "Seguridad y privacidad", cuando se prueba cada página y cada
+- [x] CA8 · Dada la tabla de permisos de "Seguridad y privacidad", cuando se prueba cada página y cada
   operación privada con cada rol y sin sesión, entonces el resultado es el de la tabla. Sin sesión, las
   páginas llevan a entrar y las operaciones se rechazan por falta de identificación; con un rol sin
   permiso, se rechazan por permiso insuficiente. Una operación privada sin permiso declarado no se puede
   publicar: una comprobación automática falla.
-- [ ] CA9 · Dadas las páginas públicas, cuando un visitante las abre, entonces ve en el menú un enlace
+- [x] CA9 · Dadas las páginas públicas, cuando un visitante las abre, entonces ve en el menú un enlace
   "Mi cuenta" que lleva a entrar o, con sesión, a la página de su rol. Las páginas de entrar, registro,
   cuenta y paneles no aparecen en buscadores ni en el mapa del sitio: llevan la indicación de no indexarse y
   `robots.txt` no las bloquea, para que los buscadores puedan leerla (reemplaza la parte de 003 CA9 que pedía
   bloquear las rutas privadas).
-- [ ] CA10 · (abuso) Dado un atacante que prueba contraseñas, cuando falla 5 veces en 15 minutos con un
+- [x] CA10 · (abuso) Dado un atacante que prueba contraseñas, cuando falla 5 veces en 15 minutos con un
   mismo correo, o 20 veces desde una misma conexión, entonces los intentos se rechazan durante 15
   minutos, aun con la contraseña correcta, con un aviso de cuánto esperar. Registrar más de 5 cuentas
   por hora desde una conexión también se rechaza.
-- [ ] CA11 · (abuso) Dado alguien que intenta entrar, cuando el correo no existe, la contraseña es
+- [x] CA11 · (abuso) Dado alguien que intenta entrar, cuando el correo no existe, la contraseña es
   incorrecta, la temporal venció o la cuenta está desactivada, entonces ve siempre "Correo o contraseña
   incorrectos", con una duración de respuesta que no permite distinguir los casos. El bloqueo de CA10 se
   comporta igual con correos que no existen.
-- [ ] CA12 · (abuso) Dado un cliente o empleado que manipula lo que envía, cuando intenta registrarse
+- [x] CA12 · (abuso) Dado un cliente o empleado que manipula lo que envía, cuando intenta registrarse
   con otro rol, cambiar su propio rol, actuar sobre la cuenta de otra persona, lanzar una operación
   desde otro sitio web, conservar una sesión puesta por otra persona antes de entrar o usar el regreso
   de CA3 para salir a un sitio ajeno, entonces no lo consigue y nada cambia.
-- [ ] CA13 · Dada un alta de personal, un cambio de rol, una desactivación, una reactivación o una
+- [x] CA13 · Dada un alta de personal, un cambio de rol, una desactivación, una reactivación o una
   contraseña temporal nueva, cuando ocurre, entonces queda en el registro de auditoría quién lo hizo,
   sobre qué cuenta, el valor anterior y el nuevo, el resultado y la fecha, sin contraseñas. Ese registro
   no se puede editar ni borrar, y si no se puede escribir, el cambio tampoco se hace.
-- [ ] CA14 · Dado un inicio de sesión exitoso o fallido, un bloqueo o un acceso denegado, cuando
+- [x] CA14 · Dado un inicio de sesión exitoso o fallido, un bloqueo o un acceso denegado, cuando
   ocurre, entonces queda en los registros técnicos con el identificador de la petición, el resultado y,
   si se conoce, el identificador interno de la cuenta, nunca el correo, la contraseña ni la sesión.
-- [ ] CA15 · Dado un sitio recién instalado sin admin, cuando el dueño sigue el procedimiento
+- [x] CA15 · Dado un sitio recién instalado sin admin, cuando el dueño sigue el procedimiento
   documentado en su propio equipo, entonces se crea el primer admin con una contraseña temporal. No hay
   forma de crear un admin desde las páginas públicas ni cuentas con contraseña conocida fuera del
   entorno local.
