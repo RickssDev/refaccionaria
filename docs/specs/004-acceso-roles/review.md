@@ -5,7 +5,7 @@ round: 2
 date: 2026-12-23
 base: b1f4420
 head: 33e30c9
-human_signoff: pending
+human_signoff: RickssDev 2026-12-23
 ---
 
 # Review · 004 Acceso y roles
