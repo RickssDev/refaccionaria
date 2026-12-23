@@ -6,7 +6,7 @@ html: docs/design/system.html
 canvas: null
 widths: [390, 1440]
 created: 2026-12-03
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Sistema de diseño de Refaccionaria
@@ -147,7 +147,38 @@ Medidas propias de la portada (acta 002, candidato c7). Modo `fijo`, salvo lo qu
 | `--busca-foto-min` | 160px | Alto mínimo de la foto junto al buscador |
 | `--opacity-preimpreso` | 0.65 | Promesa aún no escrita de "Cuenta clara": 5.3:1 sobre `--color-surface` (P20) |
 
+### Medidas de acceso y paneles
+
+Medidas propias de entrar, crear cuenta y los paneles (acta 004, candidato c5). Modo `fijo`, salvo
+`--lema-barra` (`corte 600 px`), `--toldo-alto` (`corte 900 px`) y `--text-clave` (`fluido`).
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--acceso-form` | 440px | Ancho del formulario de acceso y de su aviso desde 900 px |
+| `--panel-nav` | 200px | Menú lateral del panel desde 900 px |
+| `--panel-lateral` | 320px | Columna de la cuenta propia en el inicio de admin, desde 1200 px |
+| `--panel-min` | 70svh | Alto mínimo del panel desde 900 px |
+| `--nav-activa` | 4px | Filete de la página actual en el menú del panel y filete del aviso |
+| `--col-rol` | 96px | Columna del rol en la relación, desde 900 px |
+| `--col-accion` | 96px | Columna de la acción en la relación, desde 900 px |
+| `--datos-dt` | 6em | Etiqueta de los renglones de datos |
+| `--lema-barra` | 8.5em | Lema de la barra en dos líneas; sin límite desde 600 px |
+| `--toldo-alto` | 32px | Toldo sobre el formulario de acceso; oculto desde 900 px |
+| `--text-clave` | 24px | Contraseña temporal, en Mono: `clamp(24px, 1.6vw + 18px, 40px)` |
+| `--clave-espacio` | 0.04em | Espaciado de letras de la contraseña temporal |
+| `--opcion-marca` | 11px | Radio del círculo de la opción de rol; el área de toque es `--touch-min` |
+
+Medidas de c5 que no llevan token: los proporcionales de las rejillas (`5fr`, `6fr`), que reparten el
+espacio libre; los anillos de la opción de rol, que se calculan desde `--opcion-marca` y `--line-strong`;
+el radio de 50 % de esa opción, que no se usa porque el círculo lo dibuja el fondo; y las coordenadas de
+los SVG.
+
 ## Componentes
+
+### Barra pública
+Marca, "Catálogo", "Escríbenos" (desde 900 px) y "Mi cuenta". Por debajo de 600 px, los enlaces llevan
+`--space-2` a los lados y el lema va en dos líneas (`--lema-barra`), para que "Mi cuenta" quepa a 390 px;
+desde 600 px, `--space-3` (spec 004).
 
 ### Botón
 Primario (azul de sello, una acción principal por pantalla), secundario (hoja con borde de
@@ -161,6 +192,9 @@ Etiqueta visible arriba en negrita pequeña, ayuda debajo en `--text-small`, err
 con borde de 2 px `--color-danger` y texto que dice qué hacer (`aria-invalid`, `aria-describedby`).
 Datos (CP, nº de parte, nº de operación) en `--font-mono`. Altura ≥ `--touch-min`.
 
+**Contraseña:** el campo lleva pegado el botón "Ver" u "Ocultar" (`aria-pressed`), que añade el script:
+sin JavaScript no aparece (spec 004).
+
 ### Lista o tarjeta → Renglón de remisión (componente firma)
 Dibujo de la pieza (48/64 px) · nombre (h3) · nº de parte en mono · **sello** de compatibilidad
 ("Le queda a Italika FT150 2019–2024", o "Universal: revisa la medida") · importe en mono ·
@@ -172,6 +206,12 @@ Superficie `--color-surface` con borde, sombra mínima y **remate dentado** abaj
 título y folio en mono separados por regla de 2 px. Líneas de nota: cantidad · descripción ·
 importe; **total** tras regla doble. Se usa para: búsqueda "Elige tu moto", carrito ("Nota"),
 venta de mostrador, ticket impreso y tarjeta para compartir.
+
+**Hoja lisa:** la misma superficie sin remate dentado, para formularios y datos. El remate queda solo
+para lo que es una nota (spec 004).
+
+**Talón:** hoja con remate dentado y la contraseña temporal en `--text-clave`; se entrega a la persona,
+como una nota. "Pon tu propia contraseña" lo continúa (spec 004).
 
 ### Sello
 Texto en `--color-primary` con borde de 2 px. Variante "pagado": girado −4°, solo para estados
@@ -193,6 +233,9 @@ Cuadrado sobre `--color-surface` con borde `--color-rule` y `--radius-sm`. Dibuj
 - **Disponible:** `--color-success` (ficha).
 Siempre con texto; nunca solo el color (spec 003).
 
+### Sello · pendiente
+Borde discontinuo en `--color-warning`: contraseña temporal sin usar (spec 004).
+
 ### Encabezado de lista
 "Pieza y compatibilidad / Importe" sobre doble filete (`3px double --color-text`), en
 `--text-small` y `--color-text-muted`. Oculto en celular; visible desde 900 px (spec 003).
@@ -200,6 +243,16 @@ Siempre con texto; nunca solo el color (spec 003).
 ### Retícula del catálogo
 Por debajo de 1200 px, la hoja "Tu moto" va debajo de la lista y el resumen muestra el enlace
 "Cambiar moto". Desde 1200 px, la hoja va a la derecha, de 320 px, fija al desplazar (spec 003).
+
+### Estructura del panel
+Desde 900 px: menú a la izquierda (`--panel-nav`) con filete de `--nav-activa` en la página actual, y
+nombre, rol y "Salir" en la barra. Por debajo: nombre y rol bajo la marca, "Menú" desplegable y "Salir".
+Base de todos los paneles (spec 004).
+
+### Relación con total
+Hoja con un renglón por persona y el conteo al pie tras doble filete, como el total de una nota. Desde
+900 px, columnas con encabezado sobre doble filete; por debajo, renglón en bloque con la acción en la
+línea del nombre (spec 004).
 
 ### Índice de catálogo
 Enlaces con línea de puntos hasta la flecha, en 2 columnas; cada enlace ≥ `--touch-min`.
@@ -209,6 +262,13 @@ Informativo, éxito (`role="status"`), error (`role="alert"`, dice qué no se pe
 reintentar), advertencia sobre `--color-warning-bg`. Diálogo modal con foco atrapado, retorno del
 foco y verbo en el botón de confirmación ("Cancelar venta").
 
+**Aviso con filete:** filete de `--nav-activa` a la izquierda, en tinta, `--color-danger`,
+`--color-warning` o `--color-success`. Sesión terminada, errores, bloqueo y confirmaciones (spec 004).
+
+**Confirmar en el renglón:** en una relación, la pregunta y su consecuencia aparecen dentro del renglón
+de la persona, no en un diálogo: no tapa la lista y deja claro a quién afecta. El foco pasa al título de
+la pregunta y vuelve a la acción que la abrió al cancelar (spec 004).
+
 ### Estados de pantalla
 Vacío con acción ("Tu nota está vacía" → "Elegir mi moto"), cargando (`aria-busy`), error con
 "Reintentar" y la garantía de que la nota se conserva.
@@ -217,10 +277,11 @@ Vacío con acción ("Tu nota está vacía" → "Elegir mi moto"), cargando (`ari
 | Componente | Pantalla o sección | Spec |
 |---|---|---|
 | Presentación del negocio: nombre en `--text-display`, frase, dibujo del local y datos en renglones bajo regla de 2 px | Portada | 002 |
-| Dibujo del local: 600×420, línea de 2.5 en `--color-text`, rellenos `--color-surface`, `--color-rule` y `--color-primary`; ocupa el lugar de la foto del negocio mientras no la haya | Portada | 002 |
+| Dibujo del local: 600×420, línea de 2.5 en `--color-text`, rellenos `--color-surface`, `--color-rule` y `--color-primary`; ocupa el lugar de la foto del negocio mientras no la haya | Portada; entrar y crear cuenta desde 900 px (004) | 002 |
 | Anaquel: tipos de pieza dibujados sobre una repisa, con su nombre debajo; 3 columnas en celular y 6 desde 900 px | Portada | 002 |
 | Franja de la calle: foto a todo el ancho entre filetes de tinta, con una hoja encima | Portada | 002 |
 | Sello "Así es": como el de compatibilidad, girado −4°; marca cada promesa de "Cuenta clara" | Portada | 002 |
+| Toldo sobre el formulario: el del dibujo del local, de `--toldo-alto`; oculto desde 900 px, donde se ve el local completo | Entrar y crear cuenta | 004 |
 
 ### Fotos en dos tonos
 Toda foto va en tinta `--color-text` sobre papel `--color-bg`, con esquina recta. Mientras sea de
@@ -351,3 +412,4 @@ sistema; peso ≤ 300 kB.
 | 2026-12-15 | diseño | Componentes del catálogo (acta 003, c3) | Migas, lámina de producto, sellos universal, agotado y disponible, encabezado de lista desde 900 px y retícula del catálogo; sin tokens nuevos | docs/specs/003-catalogo-productos/design.md |
 | 2026-12-16 | corrección | Medidas del catálogo declaradas en `catalogo.css` fuera del sistema (P21) | Se registran como tokens en "Medidas de los componentes del catálogo" y en `tokens.css`; ninguna hoja distinta de `tokens.css` declara propiedades personalizadas (lint) | /review 003 R2 |
 | 2026-12-22 | diseño | Portada (acta 002, c7) | Nombre en `--text-display`, medidas de la portada, fotos en dos tonos, sello "Así es", movimiento M-1 a M-6 solo en la portada, tarjeta con 72 px a los lados | docs/specs/002-portada-tienda/design.md |
+| 2026-12-23 | diseño | Acceso y paneles (acta 004, c5) | Trece medidas nuevas, barra pública con "Mi cuenta", estructura del panel, relación con total, hoja lisa, talón, aviso con filete, sello pendiente y confirmación en el renglón en lugar del diálogo | docs/specs/004-acceso-roles/design.md |

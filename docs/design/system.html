@@ -254,6 +254,20 @@
     --escena-tope: calc(50svh - 220px);
     --busca-foto-min: 160px;
     --opacity-preimpreso: 0.65;
+    /* Acceso y paneles (spec 004) */
+    --acceso-form: 440px;
+    --panel-nav: 200px;
+    --panel-lateral: 320px;
+    --panel-min: 70svh;
+    --nav-activa: 4px;
+    --col-rol: 96px;
+    --col-accion: 96px;
+    --datos-dt: 6em;
+    --lema-barra: 8.5em;
+    --toldo-alto: 32px;
+    --text-clave: clamp(24px, 1.6vw + 18px, 40px);
+    --clave-espacio: 0.04em;
+    --opcion-marca: 11px;
     --duration-tinta: 160ms;
     --duration-sello: 360ms;
     --duration-pieza: 500ms;
@@ -758,6 +772,21 @@
       <div class="c-sheet" style="max-width:560px"><div class="c-sheet-head"><p class="t-h2">Cuenta clara</p><span class="t-small mono">Condiciones</span></div>
         <p class="t-body"><strong>Envío gratis en zona centro</strong> <span class="c-sello" style="display:inline-block;transform:rotate(-4deg)">Así es</span></p>
         <p class="t-body" style="opacity:var(--opacity-preimpreso)">Promesa aún no escrita: tenue, a 5.3:1.</p></div>
+    </div></div>
+  </section>
+
+  <section class="v-section" id="acceso">
+    <h2>Acceso y paneles</h2>
+    <p class="v-note">Piezas de entrar, crear cuenta y los paneles (spec 004). Páginas completas: <a href="../specs/004-acceso-roles/design/candidatos/c5-entrar.html">entrar</a>, <a href="../specs/004-acceso-roles/design/candidatos/c5-admin.html">inicio de admin</a> y <a href="../specs/004-acceso-roles/design/candidatos/c5-personal.html">Personal</a>.</p>
+    <div class="v-stage"><div class="opt" style="padding:var(--space-5);display:grid;gap:var(--space-5)">
+      <div style="border-left:var(--nav-activa) solid var(--color-danger);background:var(--color-surface);padding:var(--space-3) var(--space-4);max-width:var(--acceso-form)"><strong style="color:var(--color-danger)">Correo o contraseña incorrectos.</strong> Revísalos e inténtalo de nuevo.</div>
+      <div style="border-left:var(--nav-activa) solid var(--color-warning);background:var(--color-warning-bg);padding:var(--space-3) var(--space-4);max-width:var(--acceso-form)"><strong>Demasiados intentos.</strong> Espera unos minutos.</div>
+      <p style="margin:0"><span class="c-sello" style="border-style:dashed;border-color:var(--color-warning);color:var(--color-warning)">Pendiente</span></p>
+      <div class="c-sheet" style="max-width:560px"><div class="c-sheet-head"><p class="t-h2">Contraseña temporal</p><span class="t-small">Se muestra una sola vez</span></div>
+        <p class="mono" style="font-size:var(--text-clave);letter-spacing:var(--clave-espacio);font-weight:600;margin:0">K7TM-9QXR-4HVP</p></div>
+      <div style="background:var(--color-surface);border:var(--border-width) solid var(--color-border);max-width:560px;padding:var(--space-2) var(--space-4) 0">
+        <p class="t-body" style="padding:var(--space-3) 0;border-bottom:var(--border-width) solid var(--color-rule)"><strong>Persona de ejemplo</strong> <span class="c-sello">Empleado</span></p>
+        <p class="t-body" style="display:flex;justify-content:space-between;border-top:var(--line-double) double var(--color-text);padding:var(--space-3) 0;font-weight:var(--weight-strong)"><span>Pueden entrar</span><span>1 de 1</span></p></div>
     </div></div>
   </section>
 

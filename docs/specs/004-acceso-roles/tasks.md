@@ -2,6 +2,7 @@
 spec: 004-acceso-roles
 plan: plan.md
 status: approved
+impl_base: b1f4420
 ---
 
 # Tareas · 004 Acceso y roles
@@ -49,8 +50,9 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 | P22 SEO técnico | ✅ | T039 y T040 dependen de T020 | test: T020 |
 
 ## Preparación
-- [ ] T001 Incorporar al sistema los cambios del acta 004: cada fila de "Cambios a incorporar al sistema" de `design.md`, la confirmación en el renglón en lugar del diálogo modal, el dibujo del local también en entrar y crear cuenta, y las medidas de c5 que stylelint no admite como literal — `docs/design/system.md`, `docs/design/system.html` — hecho cuando: cada fila está en `system.md`, cada medida literal de c5 tiene token o una razón anotada, y `test-node/tokens.test.ts` falla solo por los tokens que faltan en `tokens.css`
-- [ ] T002 Añadir los tokens nuevos — `public/styles/tokens.css` — hecho cuando: `test-node/tokens.test.ts` pasa — depende: T001
+- [x] T001 Incorporar al sistema los cambios del acta 004: cada fila de "Cambios a incorporar al sistema" de `design.md`, la confirmación en el renglón en lugar del diálogo modal, el dibujo del local también en entrar y crear cuenta, y las medidas de c5 que stylelint no admite como literal — `docs/design/system.md`, `docs/design/system.html` — hecho cuando: cada fila está en `system.md`, cada medida literal de c5 tiene token o una razón anotada, y `test-node/tokens.test.ts` falla solo por los tokens que faltan en `tokens.css`
+  - nota: va en un solo commit con T002, como cada prueba con su código: AGENTS.md no permite commits con pruebas en rojo
+- [x] T002 Añadir los tokens nuevos — `public/styles/tokens.css` — hecho cuando: `test-node/tokens.test.ts` pasa — depende: T001
 - [ ] T003 [P] Escribir el test de la migración 0004: es la última, N-1 → N deja el mismo esquema, `audit_events` rechaza `UPDATE`, `DELETE` y `INSERT OR REPLACE` de un id existente, el correo repetido o con mayúsculas se rechaza y la sal tiene 64 caracteres hexadecimales — `test/migrations.test.ts` — hecho cuando: falla porque la última es `0003_ventas_por_fecha.sql` — cubre: CA13
 - [ ] T004 Crear las tablas, índices, triggers y la sal — `migrations/0004_cuentas.sql` — hecho cuando: T003 pasa — cubre: CA13 — depende: T003
 - [ ] T005 [P] Escribir el test de la lista de contraseñas comunes: 10,000 entradas más las seis variantes del plan, en minúsculas, de 8 o más caracteres, sin repetidas, con el commit completo, la suma SHA-256 del original y el aviso de la licencia MIT, y una suma propia de la lista que detecta cambios — `test-node/common-passwords.test.ts` — hecho cuando: falla porque el archivo no existe — cubre: CA2
