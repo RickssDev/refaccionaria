@@ -1,7 +1,7 @@
 ---
-version: 1.0.0
+version: 1.0.1
 ratified: 2026-12-03
-last_amended: 2026-12-03
+last_amended: 2026-12-23
 status: approved   # aprobada por el usuario el 2026-12-04
 ---
 
@@ -59,7 +59,7 @@ se sincroniza con esta (decisión del usuario, 2026-12-03).
 
 ### P9. Autorización en el servidor, por rol
 **Regla:** roles `admin`, `empleado` y `cliente`. Todo endpoint verifica sesión y rol en un middleware de Hono antes de actuar; ninguno nuevo sin control de acceso explícito; el cliente solo accede a sus propios recursos.
-**Cómo se verifica:** test por endpoint: sin sesión → 401, rol sin permiso o recurso ajeno → 403.
+**Cómo se verifica:** test por ruta: sin sesión, una operación o la API responde 401 y una página redirige a entrar; rol sin permiso o recurso ajeno → 403.
 **Por qué:** el empleado tiene permisos limitados y el cliente solo ve lo suyo.
 
 ### P10. Entrada validada, consultas parametrizadas
@@ -149,3 +149,4 @@ se sincroniza con esta (decisión del usuario, 2026-12-03).
 | Versión | Fecha | Cambio | Motivo |
 |---|---|---|---|
 | 1.0.0 | 2026-12-03 | Versión inicial | /init |
+| 1.0.1 | 2026-12-23 | P9: se precisa cómo se comprueba una página sin sesión (redirige a entrar) | La spec 004 trae las primeras páginas privadas (decisión del usuario) |

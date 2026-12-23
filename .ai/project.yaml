@@ -12,7 +12,7 @@ stack:
   database: Cloudflare D1 (SQLite)
   package_manager: pnpm
 packages: []
-constitution_version: 1.0.0
+constitution_version: 1.0.1
 workflow:
   enforcement: warn            # off | warn (pide aprobación) | block — lo aplica el hook del plugin
   lanes:                       # carriles /fix, /refactor, /chore (shared/contract.md → "Carriles")

@@ -60,7 +60,9 @@ firme, un empleado podría ver ganancias o salarios, y un cliente, datos de otro
   publicar: una comprobación automática falla.
 - [ ] CA9 · Dadas las páginas públicas, cuando un visitante las abre, entonces ve en el menú un enlace
   "Mi cuenta" que lleva a entrar o, con sesión, a la página de su rol. Las páginas de entrar, registro,
-  cuenta y paneles no aparecen en buscadores ni en el mapa del sitio.
+  cuenta y paneles no aparecen en buscadores ni en el mapa del sitio: llevan la indicación de no indexarse y
+  `robots.txt` no las bloquea, para que los buscadores puedan leerla (reemplaza la parte de 003 CA9 que pedía
+  bloquear las rutas privadas).
 - [ ] CA10 · (abuso) Dado un atacante que prueba contraseñas, cuando falla 5 veces en 15 minutos con un
   mismo correo, o 20 veces desde una misma conexión, entonces los intentos se rechazan durante 15
   minutos, aun con la contraseña correcta, con un aviso de cuánto esperar. Registrar más de 5 cuentas
@@ -123,6 +125,8 @@ firme, un empleado podría ver ganancias o salarios, y un cliente, datos de otro
   - Como sitio malicioso, hago que alguien con sesión ejecute una operación sin saberlo → se rechaza (CA12).
 - Límite conocido: como el cliente entra de inmediato, el registro sí deja ver si un correo ya tiene
   cuenta. Se frena con el límite de registros (CA10).
+- Límite conocido: quien sepa el correo de otra persona puede bloquearle la entrada 15 minutos fallando 5
+  veces, y repetirlo. No cierra las sesiones abiertas.
 
 ## Cobertura de riesgos
 | Corrección | Alcance | Criterios / motivo y destino |
@@ -135,6 +139,9 @@ firme, un empleado podría ver ganancias o salarios, y un cliente, datos de otro
 | RS4.c — Tokens de recuperación de un solo uso | fuera | la recuperación por correo → spec 005 |
 | OB1.a — Logins y accesos denegados como log técnico | dentro | CA14 |
 | OB1.b — Confirmar si se añaden a la auditoría formal | dentro | CA13; decidido por el usuario el 2026-12-23 |
+| RD2.a — Medir el procesador del chatbot y del webhook | fuera | aún no existen → objetivos 3 y 4 |
+| RD2.b — Respuesta alterna del chatbot al agotar el límite | fuera | aún no existe → objetivo 4 |
+| RD2.c — Medir en Cloudflare el procesador y la memoria al entrar y registrarse (nueva) | fuera | requiere un entorno en Cloudflare → antes de publicar; queda pendiente en `docs/deployment.md` |
 
 ## Auditoría
 - Alta de personal → actor, cuenta, rol y resultado (CA13).
@@ -207,6 +214,9 @@ Ninguna.
 | 2026-12-23 | supuesto | El registro deja ver si un correo ya tiene cuenta | Se acepta como consecuencia de entrar de inmediato y se limita por volumen | /specify |
 | 2026-12-23 | supuesto | ¿Se publica la 004 sola? | Se puede liberar como versión, pero no salir a producción sin la 005 | /specify |
 | 2026-12-23 | diseño | ¿Qué diseño siguen las pantallas? | Candidato c5, 85/100 tras 5 candidatos | [design.md](design.md) |
+| 2026-12-23 | contradicción | 003 CA9 pide que `robots.txt` bloquee las rutas privadas; así no se podría leer su `noindex` | No se bloquean; llevan `noindex` | usuario (/analyze A3) |
+| 2026-12-23 | contradicción | P9 comprobaba 401 en toda ruta; las páginas sin sesión llevan a entrar (CA8) | Se aclara P9 (constitución 1.0.1) | usuario (/analyze A8) |
+| 2026-12-23 | brecha | ¿Se acepta que alguien bloquee la entrada de otra persona fallando con su correo? | Sí, por ahora; Google (005) dará otra vía | usuario |
 
 ## Notas para /plan
 - `docs/security.md` y `docs/architecture.md` ya proponen sesión propia en cookie con revocación en el
@@ -225,3 +235,4 @@ Ninguna.
 |---|---|---|
 | 2026-12-23 | Creada en `draft` | /specify |
 | 2026-12-23 | Aprobada | usuario |
+| 2026-12-23 | CA9, cobertura de RD2 y tres decisiones | /analyze r1 (A3, A8, A19) |

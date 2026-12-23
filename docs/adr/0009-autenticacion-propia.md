@@ -37,7 +37,8 @@ tarda 8 ms):
 - **Límites:** filas en D1 con escritura condicionada, que da un conteo exacto. El correo y la IP se
   guardan como hash con una sal aleatoria de la instalación.
 - **Contraseñas comunes:** las 10,000 más usadas de 8 o más caracteres de la lista
-  `100k-most-used-passwords-NCSC.txt` de SecLists (MIT, commit `913b3273`), guardadas en el repositorio con
+  `100k-most-used-passwords-NCSC.txt` de SecLists (MIT, commit `913b327317496d062bcc7cace524aaad8a693be2`, SHA-256 del original
+  `c2e5696882c603b76bb67a47ee970897e5a76fc4c3f5547abe3d0ca340c576e0`), guardadas en el repositorio con
   su licencia. Es un dato, no un paquete.
 
 ## Alternativas consideradas
