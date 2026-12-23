@@ -1,0 +1,18 @@
+import type { Permission } from '../../shared/auth/permissions'
+
+export type PrivateRoute = { method: 'GET' | 'POST'; path: string; permission: Permission }
+
+/** Rutas privadas con el permiso que exigen (P9, spec 004 CA8). Única forma de darlas de alta: `registerPrivate`. */
+export const PRIVATE_ROUTES = [
+  { method: 'GET', path: '/cuenta', permission: 'cuenta:ver' },
+  { method: 'GET', path: '/contrasena', permission: 'contrasena:cambiar' },
+  { method: 'POST', path: '/contrasena', permission: 'contrasena:cambiar' },
+  { method: 'GET', path: '/empleado', permission: 'panel_empleado:ver' },
+  { method: 'GET', path: '/admin', permission: 'panel_admin:ver' },
+  { method: 'GET', path: '/admin/personal', permission: 'personal:administrar' },
+  { method: 'GET', path: '/admin/personal/alta', permission: 'personal:administrar' },
+  { method: 'POST', path: '/admin/personal/alta', permission: 'personal:administrar' },
+  { method: 'POST', path: '/admin/personal/:id/temporal', permission: 'personal:administrar' },
+  { method: 'POST', path: '/admin/personal/:id/rol', permission: 'personal:administrar' },
+  { method: 'POST', path: '/admin/personal/:id/estado', permission: 'personal:administrar' },
+] as const satisfies readonly PrivateRoute[]

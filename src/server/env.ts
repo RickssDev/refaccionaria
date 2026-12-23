@@ -1,3 +1,5 @@
+import type { PasswordHasher } from './auth/password'
+import type { Session } from './auth/session'
 import type { Logger } from './observability/logger'
 
 /** Entornos de despliegue reconocidos (`vars.ENVIRONMENT` en wrangler.jsonc). */
@@ -16,6 +18,11 @@ export type Bindings = {
 export type Variables = {
   requestId: string
   log: Logger
+  /** Hora de la petición; las pruebas la fijan. */
+  now: () => Date
+  passwords: PasswordHasher
+  /** Solo en rutas privadas, después del control de acceso. */
+  session?: Session
 }
 
 export type AppEnv = { Bindings: Bindings; Variables: Variables }
