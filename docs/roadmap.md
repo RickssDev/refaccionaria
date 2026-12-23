@@ -12,7 +12,7 @@ updated: 2026-12-23
 | 1 | Proyecto base | `pnpm install`, `dev`, `test`, `lint`, `typecheck` y `build` funcionan; Worker con D1 local; dependencias verificadas en un ADR; gitleaks, semgrep y SCA instalados; CI de GitHub en verde; auditoría de la plantilla hecha | [001](specs/001-proyecto-base/spec.md) | cumplido (v0.1.0) |
 | 2 | Landing, catálogo y panel | Landing y catálogo con buscador por moto y nº de parte, indexables; login con correo o Google y recuperación por correo; paneles admin, empleado y cliente con inventario, precios, gastos, ganancias y nómina semanal. Riesgos: RS2.a, RS2.b, RS2.c; RS4.a, RS4.b, RS4.c; OB1.a, OB1.b; SE1.a, SE1.b, SE2.a, SE3.a, SE3.b | [002](specs/002-portada-tienda/spec.md), [003](specs/003-catalogo-productos/spec.md), [004](specs/004-acceso-roles/spec.md) | pendiente |
 | 3 | Carrito, promociones, envíos y pagos | Carrito ("nota"), cupones y promociones; envío por CP (centro gratis); pago con Checkout Pro en sandbox y "efectivo en tienda" con ticket; pedido pagado solo por webhook verificado. Riesgos: RS1.a, RS1.b, RS1.c; RD1.a, RD1.b | — | pendiente |
-| 4 | Chatbot de la tienda | Asistente que busca productos, consulta precio, existencias, promociones y carrito, y solicita asesor humano, sin inventar datos. Riesgos: RS3.a, RS3.b, RS3.c; RD2.a, RD2.b | — | pendiente |
+| 4 | Chatbot de la tienda | Asistente que busca productos, consulta precio, existencias, promociones y carrito, y solicita asesor humano, sin inventar datos. Riesgos: RS3.a, RS3.b, RS3.c; RD2.a, RD2.b (RD2.c: fuera, antes de publicar; ver Pendientes) | — | pendiente |
 
 ## Próxima etapa
 Pasar a **producción** cuando el cliente elija esta propuesta y tenga: todos los objetivos
@@ -23,6 +23,10 @@ registros acordada y dominio definido.
 - Proveedor de correo con plan gratuito (ADR).
 - Retención de registros contables y de auditoría (con el cliente).
 - Dominio y URL canónica.
+- Spec 005: entrar con Google y recuperar la contraseña por correo (parte pendiente del login del objetivo 2).
+- Un segundo admin: si el único pierde su contraseña, hoy nadie más puede darle otra (spec 004).
+- **RD2.c** → medir el hash de contraseñas en Cloudflare antes de publicar ([deployment.md](deployment.md)).
+- Alguien puede bloquear 15 minutos la entrada de otra persona fallando a propósito con su correo; aceptado por el usuario el 2026-12-23 (spec 004).
 - Facturación electrónica (CFDI): no se pidió; confirmar con el cliente.
 - Observaciones del evaluador de diseño (`docs/design/acta-sistema.md`): resueltas en el diseño de la portada (spec 002).
 - **001/R25** → resuelto: fuentes autoalojadas (spec 003) y metadatos e íconos de la raíz (spec 002).

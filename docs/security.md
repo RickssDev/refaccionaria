@@ -30,6 +30,9 @@ updated: 2026-12-08
   revocación en servidor) + **Google OIDC** (con `state`, `nonce` y PKCE). Correo y contraseña con
   recuperación por correo (token de un solo uso, corto, guardado como hash). Bloqueo temporal y
   límite de intentos en login.
+- En uso (spec 004, [ADR 0009](adr/0009-autenticacion-propia.md)): correo y contraseña con scrypt
+  (N=2^14, r=8, p=5, sal por cuenta; `src/server/auth/password.ts`), token de sesión al azar en la
+  cookie `__Host-sesion` y solo su SHA-256 en D1. Google y la recuperación llegan con la spec 005.
 - Modelo de autorización: roles `admin`, `empleado`, `cliente`; permisos por acción y,
   para clientes, por recurso propio (solo sus pedidos).
 - Dónde se aplica: middleware Hono por ruta (P9).
@@ -38,7 +41,10 @@ updated: 2026-12-08
 | Punto de entrada | Tipo | Autenticado | Notas |
 |---|---|---|---|
 | Páginas públicas (landing, catálogo, ficha) | HTTP público | no | solo lectura |
-| `/api/auth/*` (login, Google callback, recuperación) | HTTP público | no | límite estricto por IP y cuenta |
+| `/login`, `/registro` (formularios, spec 004) | HTTP público | no | límite por correo y por conexión, origen propio, 16 KB por envío, respuesta igual exista o no la cuenta al entrar |
+| `/salir`, `/contrasena`, `/cuenta`, `/empleado` (spec 004) | HTTP | según el rol | origen propio; límite al probar la contraseña actual |
+| `/admin`, `/admin/personal/*` (spec 004) | HTTP | admin | cambio y auditoría en la misma transacción; nadie opera sobre su propia cuenta |
+| Google y recuperación (spec 005) | HTTP público | no | futuro; límite estricto por IP y cuenta |
 | `/api/cart`, `/api/checkout` | HTTP | sesión de cliente (carrito anónimo por cookie) | validación zod, CSRF por origen |
 | `/api/admin/*`, `/api/staff/*` | HTTP | admin / empleado | 401/403 |
 | `/api/webhooks/mercadopago` | HTTP público | firma de Mercado Pago | idempotente; se confirma consultando la API (P15) |
@@ -93,8 +99,8 @@ Correcciones:
 El empleado tiene permisos limitados y el cliente solo debe ver sus pedidos.
 
 Correcciones:
-- RS2.a Matriz de permisos por rol en `src/shared` usada por la API y la SPA — estado: pendiente
-- RS2.b Tests 401/403 por ruta (P9) — estado: pendiente
+- RS2.a Matriz de permisos por rol en `src/shared` usada por la API y la SPA — estado: implementada en las páginas del servidor (004); pendiente en la API y la SPA hasta la primera spec que las use
+- RS2.b Tests 401/403 por ruta (P9) — estado: implementada (004; `test/access-matrix.test.ts`, `test/routes-registry.test.ts`)
 - RS2.c Comprobación de propiedad en recursos del cliente (pedidos, direcciones) — estado: pendiente
 
 ### RS3 · Alta — Inyección de prompt y fuga de datos por el chatbot (LLM01, LLM02, LLM06 del Top 10 para LLM)
@@ -109,6 +115,6 @@ Correcciones:
 Fuerza bruta, enumeración de cuentas y abuso del correo de recuperación.
 
 Correcciones:
-- RS4.a Límite por IP y por cuenta con bloqueo temporal (429) — estado: pendiente
-- RS4.b Mensajes genéricos que no revelan si la cuenta existe — estado: pendiente
+- RS4.a Límite por IP y por cuenta con bloqueo temporal (429) — estado: implementada (004; `test/auth-throttle.test.ts`, `test/auth-abuse.test.ts`)
+- RS4.b Mensajes genéricos que no revelan si la cuenta existe — estado: implementada al entrar (004); pendiente en la recuperación (005)
 - RS4.c Tokens de recuperación de un solo uso, con vencimiento de 30 min y guardados como hash — estado: pendiente

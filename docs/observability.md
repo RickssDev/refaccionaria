@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-08
+updated: 2026-12-23
 ---
 
 # Observabilidad y auditoría de Refaccionaria Web
@@ -15,7 +15,7 @@ cubierta. Logs y correlación están **en uso** desde la spec 001; el resto sigu
 | Logs de aplicación | logger JSON (`src/server/observability/logger.ts`) → `console` → Workers Logs | en uso | `test/logger.test.ts`, `test/request-id.test.ts` (001) |
 | Agregación de logs | Workers Logs (plan gratuito; `observability.logs.enabled` en `wrangler.jsonc`) | configurada | sin entorno remoto todavía (RD1) |
 | Correlación por petición | middleware `src/server/middleware/request-id.ts` (`X-Request-Id`) | en uso | `test/request-id.test.ts` (001) |
-| Registro de auditoría | tabla `audit_events` solo anexada (D1 y SQLite) | propuesta | — |
+| Registro de auditoría | tabla `audit_events` solo anexada, con disparadores que rechazan cambios | en uso (cuentas y roles) | `test/audit.test.ts` (004) |
 | Métricas | panel de Cloudflare (peticiones, errores, CPU) | propuesta | — |
 | Trazas distribuidas | — | no aplica (un solo Worker) | — |
 | Alertas | TODO(init) | — | — |
@@ -43,6 +43,16 @@ cubierta. Logs y correlación están **en uso** desde la spec 001; el resto sigu
   La página responde 503 con WhatsApp. Prueba: `test/catalog-unavailable.test.ts`. La portada (`/`,
   spec 002) deja el mismo log, también si la base tarda más de 2 s (`TimeoutError`), pero responde 200
   sin productos: una alerta por 5xx no la detecta. Prueba: `test/home-unavailable.test.ts`.
+- Acceso (spec 004), con `request_id` y sin correo, nombre, IP ni token. Prueba: `test/auth-logs.test.ts`.
+
+| Evento | Nivel | Contexto |
+|---|---|---|
+| `auth.login` | info | `result` (`ok`, `failed`), `reason` si falló, `account_id` si se conoce |
+| `auth.blocked` | warn | `scope`: correo, conexión, registro o contraseña |
+| `auth.signup` | info | `result`, `account_id` si se creó |
+| `auth.password_changed` | info | `account_id` |
+| `access.denied` | warn | ruta registrada y `reason`: `no_login`, `role`, `origin` o `must_change` |
+| `auth.unavailable` | error | ruta registrada y `error_name` |
 
 ## Correlación
 - Identificador por petición: cabecera `X-Request-Id`; se acepta del cliente si es un UUID válido
@@ -65,9 +75,9 @@ Eventos elegidos (decisión del usuario, 2026-12-03).
 | Cancelación o devolución | sí | actor, folio, motivo, importe, fecha |
 | Pago de nómina semanal | sí | actor, empleado, periodo, importe, fecha |
 | Registro o edición de gasto | sí | actor, concepto, importe antes → después, fecha |
-| Login exitoso y fallido | no (no elegido) | ver OB1 |
-| Acceso denegado (401/403) | no (no elegido) | ver OB1 |
-| Cambio de permisos o roles | no (no elegido) | ver OB1 |
+| Alta, rol, desactivación, reactivación y contraseña temporal del personal (en uso, 004) | sí (decisión del usuario, 2026-12-23) | actor, cuenta, rol o estado antes → después, resultado, fecha |
+| Login exitoso y fallido | no: log técnico | `auth.login` |
+| Acceso denegado (401/403) | no: log técnico | `access.denied` |
 
 - Almacenamiento: tabla `audit_events` en la misma base; **solo anexado** (sin `UPDATE`/`DELETE`
   desde la aplicación; en D1 con triggers que lo rechazan) (P13).
@@ -84,12 +94,12 @@ Eventos elegidos (decisión del usuario, 2026-12-03).
 | Latencia p95 de páginas públicas | < 500 ms | panel de Cloudflare |
 
 ## Brechas
-### OB1 · Media — Logins, accesos denegados y cambios de rol no se auditan
-El usuario eligió auditar solo dinero e inventario. ASVS 2 (V7/V16) espera registrar eventos de
+### OB1 · Media — Logins, accesos denegados y cambios de rol no se auditaban
+El usuario eligió al principio auditar solo dinero e inventario. ASVS 2 (V7/V16) espera registrar eventos de
 autenticación; sin ellos no se puede investigar un acceso indebido.
 Correcciones:
-- OB1.a Registrar logins exitosos y fallidos y accesos denegados como log técnico estructurado (sin datos personales) — estado: pendiente
-- OB1.b Confirmar con el usuario si se añaden a la auditoría formal — estado: pendiente
+- OB1.a Registrar logins exitosos y fallidos y accesos denegados como log técnico estructurado (sin datos personales) — estado: implementada (004)
+- OB1.b Confirmar con el usuario si se añaden a la auditoría formal — estado: implementada (004): el usuario eligió auditar solo cuentas y roles (2026-12-23)
 
 ## Brechas por confirmar
 - Retención de auditoría y registros contables — depende de: acuerdo con el cliente — cómo confirmarla: preguntar al cliente y actualizar `.ai/project.yaml → observability.audit.retention`.

@@ -4,6 +4,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [SemVer](https://semver.org/lang/es/). Lo mantiene `/release`.
 
 ## [Unreleased]
+### Added
+- Cuentas de cliente: registro con correo, entrar, salir, datos propios y cambio de contraseña (spec 004).
+- Inicio propio para admin y empleado, y "Personal": el admin da de alta con una contraseña temporal de 72
+  horas, cambia roles, desactiva y reactiva cuentas (spec 004).
+- `pnpm admin:crear` para el primer admin y `pnpm cuentas:prueba` para probar en local (spec 004).
+- "Mi cuenta" en la barra de la tienda (spec 004).
+
+### Security
+- Bloqueo temporal tras varios intentos fallidos, sesiones que el servidor puede cerrar, permisos por rol en
+  cada página y registro de auditoría de los cambios de personal (spec 004).
 
 ## [0.3.0] - 2026-12-23
 ### Added
