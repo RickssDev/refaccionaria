@@ -1,0 +1,286 @@
+import { type ChildProcess, spawn, spawnSync } from 'node:child_process'
+import { mkdtempSync } from 'node:fs'
+import { createServer } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { ACCOUNTS, PASSWORD, TEMPORARY } from '../scripts/seed-accounts'
+import { type Tab, openTab } from './browser'
+import { ROOT, removeDir } from './helpers'
+
+// Cuentas y paneles en el navegador (spec 004; CA2, CA4, CA5, P20): lo que solo se ve con la página
+// dibujada y con teclado. Usa las cuentas de prueba de la base local y al final las deja como nuevas.
+
+const { Launcher, launch } = await import('chrome-launcher')
+const inCi = process.env.GITHUB_ACTIONS === 'true'
+const chromePath = (() => {
+  try {
+    return Launcher.getInstallations()[0]
+  } catch {
+    return undefined
+  }
+})()
+if (!chromePath && !inCi) console.warn('account-pages: no hay Chrome instalado; la prueba se salta')
+
+const DEBUG_PORT = 9342
+const [ADMIN, LUIS, DANIELA, , , JORGE] = ACCOUNTS.map((a) => a.email) as [string, string, string, string, string, string]
+const LUIS_ID = ACCOUNTS[1]?.id ?? ''
+
+const node = (...args: string[]) => {
+  const run = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', timeout: 60_000 })
+  if (run.status !== 0) throw new Error(`${args.join(' ')}: ${run.stderr}`)
+}
+const freePort = () =>
+  new Promise<number>((ok) => {
+    const server = createServer().listen(0, () => {
+      const address = server.address()
+      server.close(() => ok(address !== null && typeof address === 'object' ? address.port : 0))
+    })
+  })
+
+describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
+  let dev: ChildProcess | undefined
+  let chrome: Awaited<ReturnType<typeof launch>> | undefined
+  let base = ''
+  let seeded = false
+  const userDataDir = mkdtempSync(join(tmpdir(), 'cuentas-004-'))
+
+  beforeAll(async () => {
+    expect(chromePath, 'GitHub Actions debe tener Chrome').toBeTruthy()
+    // Antes de levantar el servidor: dos procesos no escriben a la vez en la base local.
+    node('node_modules/wrangler/bin/wrangler.js', 'd1', 'migrations', 'apply', 'DB', '--local')
+    node('scripts/seed-accounts.ts')
+    seeded = true
+    const port = await freePort()
+    dev = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'dev', '--port', String(port), '--strictPort'], {
+      cwd: ROOT,
+      detached: process.platform !== 'win32',
+      env: { ...process.env, CI: 'true', BROWSER: 'none' },
+      stdio: 'ignore',
+    })
+    base = `http://localhost:${port}`
+    const deadline = Date.now() + 90_000
+    while (!(await fetch(`${base}/login`).then((r) => r.ok, () => false))) {
+      if (Date.now() > deadline) throw new Error('el servidor local no respondió')
+      await new Promise((r) => setTimeout(r, 500))
+    }
+    chrome = await launch({ chromePath, port: DEBUG_PORT, userDataDir, chromeFlags: ['--headless=new', '--no-first-run', '--disable-gpu'] })
+  }, 180_000)
+
+  afterAll(async () => {
+    await chrome?.kill()
+    if (dev?.pid !== undefined) {
+      if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(dev.pid), '/T', '/F'], { stdio: 'ignore' })
+      else process.kill(-dev.pid, 'SIGTERM')
+    }
+    if (seeded) node('scripts/seed-accounts.ts')
+    await removeDir(userDataDir)
+  }, 90_000)
+
+  /** Pestaña sin sesión del ancho pedido. */
+  async function visit<T>(width: number, run: (tab: Tab) => Promise<T>): Promise<T> {
+    const tab = await openTab(DEBUG_PORT, { width })
+    try {
+      await tab.send('Network.clearBrowserCookies')
+      await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true })
+      return await run(tab)
+    } finally {
+      await tab.close()
+    }
+  }
+  const fill = (values: Record<string, string>) =>
+    Object.entries(values)
+      .map(([id, v]) => `document.getElementById(${JSON.stringify(id)}).value = ${JSON.stringify(v)};`)
+      .join('')
+  const submit = (form: string) => `document.querySelector(${JSON.stringify(form)}).requestSubmit()`
+  const path = (tab: Tab) => tab.evaluate<string>('location.pathname')
+  async function login(tab: Tab, correo: string, clave = PASSWORD) {
+    // Con una sesión abierta, "Entrar" lleva directo al inicio.
+    await tab.send('Network.clearBrowserCookies')
+    await tab.goto(`${base}/login`)
+    await tab.navigate(fill({ correo, clave }) + submit('main form'))
+  }
+  async function press(tab: Tab, key: string, code: number, extra: object = {}) {
+    const event = { key, code: key, windowsVirtualKeyCode: code, ...(key === 'Enter' ? { text: '\r' } : {}), ...extra }
+    await tab.send('Input.dispatchKeyEvent', { type: 'keyDown', ...event })
+    await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', ...event })
+  }
+  const focused = (tab: Tab) => tab.evaluate<string>(`document.activeElement.id || document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.trim()`)
+  /** Textos que no se ven completos en la primera pantalla. */
+  const missing = (tab: Tab, texts: string[]) =>
+    tab.evaluate<string[]>(`(() => {
+      const all = [...document.querySelectorAll('body *')].filter((el) => el.children.length === 0)
+      const seen = (t) => all.some((el) => { const b = el.getBoundingClientRect(); return el.textContent.includes(t) && b.height > 0 && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth })
+      return ${JSON.stringify(texts)}.filter((t) => !seen(t))
+    })()`)
+
+  describe.each([390, 1440])('a %i px', (width) => {
+    /** Accesible, sin desborde y siendo la página que se cree. */
+    async function check(tab: Tab, title: string) {
+      expect(await tab.evaluate('document.querySelector("h1").textContent')).toBe(title)
+      expect(await tab.axe(), title).toEqual([])
+      expect(await tab.evaluate('document.documentElement.scrollWidth'), title).toBeLessThanOrEqual(width)
+    }
+
+    it('entrar y registro, con y sin errores; el foco va al primer campo con error', async () => {
+      await visit(width, async (tab) => {
+        await tab.goto(`${base}/login`)
+        await check(tab, 'Entra a tu cuenta')
+        expect(await missing(tab, ['Correo', 'Contraseña', 'Entrar', 'Crear cuenta', 'Mi cuenta', 'Catálogo'])).toEqual([])
+        await tab.navigate(fill({ correo: JORGE, clave: 'no es esta' }) + submit('main form'))
+        await check(tab, 'Entra a tu cuenta')
+        expect(await tab.evaluate(`document.activeElement.matches('[role="alert"], [aria-invalid="true"]')`)).toBe(true)
+        await tab.goto(`${base}/registro`)
+        await check(tab, 'Crea tu cuenta')
+        await tab.navigate(fill({ nombre: 'Ana', correo: 'ana@ejemplo.test', clave: 'password' }) + submit('main form'))
+        await check(tab, 'Crea tu cuenta')
+        expect(await focused(tab)).toBe('clave')
+      })
+    }, 60_000)
+
+    it('cliente, empleado y contraseña temporal', async () => {
+      await visit(width, async (tab) => {
+        await login(tab, JORGE)
+        await check(tab, 'Mi cuenta')
+        await login(tab, LUIS)
+        await check(tab, 'Hola, Luis')
+        await tab.goto(`${base}/admin`)
+        expect(await tab.axe()).toEqual([])
+        await login(tab, DANIELA, TEMPORARY)
+        expect(await path(tab)).toBe('/contrasena')
+        await check(tab, 'Pon tu propia contraseña')
+      })
+    }, 60_000)
+
+    it('admin: inicio, Personal, confirmar y alta, con lo importante en la primera pantalla', async () => {
+      await visit(width, async (tab) => {
+        await login(tab, ADMIN)
+        await check(tab, 'Hola, Marisol')
+        await tab.goto(`${base}/admin/personal`)
+        await check(tab, 'Personal')
+        expect(await missing(tab, ['Dar de alta', 'Luis Ortega', 'Daniela Ruiz', 'Activa', 'Pendiente'])).toEqual([])
+        await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}`)
+        await check(tab, 'Personal')
+        await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}&confirmar=desactivar`)
+        await check(tab, 'Personal')
+        await tab.goto(`${base}/admin/personal/alta`)
+        await check(tab, 'Dar de alta')
+        expect(await missing(tab, ['Nombre', 'Correo'])).toEqual([])
+      })
+    }, 60_000)
+  })
+
+  it('axe detecta un campo sin etiqueta (control de la prueba)', async () => {
+    const found = await visit(390, async (tab) => {
+      await tab.goto(`${base}/login`)
+      await tab.evaluate(`document.querySelector('label[for="correo"]').remove()`)
+      return tab.axe()
+    })
+    expect(found.map((v) => v.id)).toContain('label')
+  }, 60_000)
+
+  it('la contraseña se puede pegar y ver, y al enviar vuelve a ocultarse (CA2)', async () => {
+    await visit(390, async (tab) => {
+      await tab.send('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] })
+      await tab.goto(`${base}/registro`)
+      await tab.evaluate(`navigator.clipboard.writeText('una frase pegada')`)
+      await tab.evaluate(`document.getElementById('clave').focus()`)
+      await press(tab, 'v', 86, { modifiers: 2, commands: ['paste'] })
+      expect(await tab.evaluate(`document.getElementById('clave').value`)).toBe('una frase pegada')
+      const state = `[document.getElementById('clave').type, document.querySelector('.clave button').textContent, document.querySelector('.clave button').getAttribute('aria-pressed')]`
+      expect(await tab.evaluate(state)).toEqual(['password', 'Ver', 'false'])
+      await press(tab, 'Tab', 9)
+      expect(await focused(tab)).toBe('Ver contraseña')
+      await press(tab, 'Enter', 13)
+      expect(await tab.evaluate(state)).toEqual(['text', 'Ocultar', 'true'])
+      await tab.evaluate(`document.addEventListener('submit', (e) => e.preventDefault()); ${fill({ nombre: 'Ana', correo: 'ana@ejemplo.test' })} ${submit('main form')}`)
+      expect(await tab.evaluate(state)).toEqual(['password', 'Ver', 'false'])
+    })
+  }, 60_000)
+
+  it('un solo envío: el botón lo dice y el segundo se ignora', async () => {
+    await visit(390, async (tab) => {
+      await tab.goto(`${base}/login`)
+      const r = await tab.evaluate<{ sent: number; text: string; disabled: string }>(`(async () => {
+        let sent = 0
+        document.addEventListener('submit', (e) => { if (!e.defaultPrevented) sent++; e.preventDefault() })
+        ${fill({ correo: JORGE, clave: 'x' })}
+        const form = document.querySelector('main form'); form.requestSubmit(); form.requestSubmit()
+        await new Promise((ok) => setTimeout(ok, 50))
+        const b = form.querySelector('[type="submit"]')
+        return { sent, text: b.textContent, disabled: b.getAttribute('aria-disabled') }
+      })()`)
+      expect(r).toEqual({ sent: 1, text: 'Entrando…', disabled: 'true' })
+    })
+  }, 60_000)
+
+  it('con teclado: menú, acciones, pregunta y cancelar, sin perder el foco (P20)', async () => {
+    await visit(390, async (tab) => {
+      await login(tab, ADMIN)
+      await tab.goto(`${base}/admin/personal`)
+      const open = (sel: string) => tab.evaluate<boolean>(`document.querySelector(${JSON.stringify(sel)}).open`)
+      await press(tab, 'Tab', 9)
+      expect(await focused(tab)).toBe('Ir al contenido')
+      await press(tab, 'Tab', 9)
+      await press(tab, 'Tab', 9)
+      expect(await focused(tab)).toBe('Menú')
+      await press(tab, 'Enter', 13)
+      expect(await open('.menu')).toBe(true)
+      await press(tab, 'Tab', 9)
+      expect(await focused(tab)).toBe('Inicio')
+
+      await tab.evaluate(`document.querySelector('[aria-label="Administrar a Luis Ortega"]').focus()`)
+      await press(tab, 'Enter', 13)
+      for (let i = 0; i < 3; i++) await press(tab, 'Tab', 9)
+      expect(await focused(tab)).toBe('Desactivar')
+      await tab.navigate('document.activeElement.click()')
+      expect(await focused(tab)).toBe('confirmar')
+      await press(tab, 'Tab', 9)
+      expect(await focused(tab)).toBe('Desactivar cuenta')
+      await press(tab, 'Tab', 9)
+      expect(await focused(tab)).toBe('Cancelar')
+      await tab.navigate('document.activeElement.click()')
+      expect(await focused(tab)).toBe('Administrar a Luis Ortega')
+    })
+  }, 60_000)
+
+  it('al volver atrás después de salir, pide entrar (CA4)', async () => {
+    await visit(390, async (tab) => {
+      await login(tab, JORGE)
+      expect(await path(tab)).toBe('/cuenta')
+      await tab.navigate(submit('form[action="/salir"]'))
+      await tab.navigate('history.back()')
+      for (let i = 0; i < 40 && (await path(tab)) !== '/login'; i++) await new Promise((r) => setTimeout(r, 100))
+      expect(await path(tab)).toBe('/login')
+      expect(await tab.evaluate('document.body.textContent')).not.toContain(JORGE)
+    })
+  }, 60_000)
+
+  it('sin JavaScript se entra igual y no hay botones que no harían nada', async () => {
+    await visit(390, async (tab) => {
+      await tab.send('Emulation.setScriptExecutionDisabled', { value: true })
+      await tab.goto(`${base}/login`)
+      expect(await tab.evaluate(`document.querySelectorAll('.clave button').length`)).toBe(0)
+      await tab.navigate(fill({ correo: JORGE, clave: PASSWORD }) + `document.querySelector('main form [type="submit"]').click()`)
+      expect(await path(tab)).toBe('/cuenta')
+    })
+  }, 60_000)
+
+  it('el talón copia la contraseña temporal y esa contraseña entra (CA5)', async () => {
+    await visit(390, async (tab) => {
+      await tab.send('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] })
+      await login(tab, ADMIN)
+      await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}&confirmar=temporal`)
+      await tab.navigate(submit('.confirmar form'))
+      expect(await tab.axe()).toEqual([])
+      await tab.evaluate(`navigator.clipboard.writeText('')`)
+      await tab.evaluate(`document.querySelector('.copiar button').click()`)
+      for (let i = 0; i < 20 && (await tab.evaluate(`document.querySelector('.copiado').textContent`)) === ''; i++) await new Promise((r) => setTimeout(r, 50))
+      expect(await tab.evaluate(`document.querySelector('.copiado').textContent`)).toBe('Copiada.')
+      const copied = await tab.evaluate<string>('navigator.clipboard.readText()')
+      expect(copied).toMatch(/^[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{4}$/)
+      await login(tab, LUIS, copied)
+      expect(await path(tab)).toBe('/contrasena')
+    })
+  }, 60_000)
+})

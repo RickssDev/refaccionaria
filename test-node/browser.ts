@@ -20,6 +20,8 @@ export type Tab = {
   evaluate: <T>(expression: string) => Promise<T>
   /** Hace algo que navega (enviar un formulario) y espera a que cargue la página siguiente. */
   navigate: (expression: string) => Promise<void>
+  /** Orden directa al navegador (teclado, permisos, JavaScript apagado). */
+  send: (method: string, params?: object) => Promise<unknown>
   /** Violaciones serias y críticas de WCAG 2.0 a 2.2 A y AA. */
   axe: () => Promise<AxeViolation[]>
   close: () => Promise<void>
@@ -81,6 +83,7 @@ export async function openTab(port: number, { width, height = width < 600 ? 844 
 
   return {
     evaluate,
+    send,
     goto: (url) => loading(() => send('Page.navigate', { url })),
     navigate: (expression) => loading(() => evaluate(`(() => { ${expression} })()`)),
     async axe() {

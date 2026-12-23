@@ -143,14 +143,15 @@ button.enlace {
 .dos .index-title { border-bottom: var(--line-double) double var(--color-text); }
 .ficha-datos { margin: 0; }
 .ficha-datos div {
-  display: grid;
-  grid-template-columns: minmax(0, var(--datos-dt)) minmax(0, 1fr);
-  gap: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
   padding: var(--space-3) 0;
   border-bottom: var(--border-width) solid var(--color-rule);
 }
-.ficha-datos dt { color: var(--color-text-muted); }
-.ficha-datos dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+/* Un correo largo baja completo a su renglón antes de partirse */
+.ficha-datos dt { flex: 0 0 var(--datos-dt); color: var(--color-text-muted); }
+.ficha-datos dd { flex: 1 1 auto; min-width: 0; max-width: 100%; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .sheet.lisa .ficha-datos div:last-child { border-bottom: 0; }
 .sheet.lisa .ver { margin-top: var(--space-2); }
 .sheet.lisa > p { margin: 0; }
@@ -163,7 +164,7 @@ button.enlace {
 }
 .lateral { display: grid; gap: var(--space-6); align-content: start; }
 .lateral .ficha-datos { font-size: var(--text-small); }
-.lateral .ficha-datos div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.lateral .ficha-datos dt { flex-basis: 100%; }
 
 /* Relación del personal: hoja con renglones y total al pie */
 .relacion-cab {
