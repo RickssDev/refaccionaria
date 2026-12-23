@@ -5,6 +5,31 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+### Added
+- Portada de la tienda: presenta el negocio con su horario, dirección, teléfono y WhatsApp, lo que
+  vende, sus promesas y los servicios del taller (spec 002).
+- Buscador en la portada por moto, por nombre o por número de parte; funciona también sin
+  JavaScript (spec 002).
+- "Lo que más se pide": hasta 6 piezas disponibles, primero las más vendidas de los últimos 30 días y
+  después las destacadas; si no hay, la sección no aparece (spec 002).
+- Íconos del sitio, color de tema, imagen al compartir y datos del negocio para buscadores (spec 002).
+
+### Changed
+- La búsqueda por texto con una moto elegida muestra solo las piezas que le quedan a esa moto, con un
+  enlace para ver las de todas (spec 002).
+
+### Fixed
+- La prueba de Lighthouse ya no falla a veces en Windows al borrar su perfil temporal
+  (fix 2026-12-22-fix-limpieza-lighthouse).
+
+### Security
+- pnpm 12.29.0 y Hono 4.13.27 corrigen vulnerabilidades publicadas
+  (chore 2026-12-22-chore-pnpm-hono).
+
+### Removed
+- Página "Sitio en construcción", sustituida por la portada (spec 002).
+
 ## [0.2.0] - 2026-12-21
 ### Added
 - Catálogo de refacciones con nombre, número de parte, precio y disponibilidad, por tipo de pieza

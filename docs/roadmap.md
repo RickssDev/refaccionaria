@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Roadmap
@@ -71,7 +71,7 @@ registros acordada y dominio definido.
 - **003/R34** → sin JavaScript, un año fuera del rango del modelo vuelve al paso del modelo.
 - **003/R21** → resuelto en T055: `--pulsar` es 0 px con movimiento reducido.
 
-### Deuda aceptada en la review de 002
+### Deuda aceptada en la review de 002 (v0.3.0)
 - **002/R8** → fijar en una prueba que una devolución resta por su fecha en "Lo que más se pide".
 - **002/R9** → prueba del aviso de moto a medias sin resultados.
 - **002/R10** → ciudad, estado y CP en su campo del JSON-LD.

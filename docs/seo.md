@@ -65,14 +65,14 @@ Evidencia original (2026-12-09): el HTML de `/` no tenía `<link rel="icon">`, `
 `theme-color`, y `GET /favicon.ico` respondía 404. Hoy: `test/home-seo.test.ts` y
 `test-node/icons.test.ts`.
 Correcciones:
-- SE1.a Monograma provisional (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `favicon.ico`) → objetivo 2 (portada) — estado: implementada (spec 002), pendiente de liberar
-- SE1.b `theme-color` del sistema de diseño → objetivo 2 (portada) — estado: implementada (spec 002), pendiente de liberar
+- SE1.a Monograma provisional (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `favicon.ico`) → objetivo 2 (portada) — estado: implementada (v0.3.0), pendiente de `/seo verify` en producción
+- SE1.b `theme-color` del sistema de diseño → objetivo 2 (portada) — estado: implementada (v0.3.0), pendiente de `/seo verify` en producción
 
 ### SE2 · media — La raíz no tiene Open Graph
 Evidencia original (2026-12-09): el HTML de `/` no tenía `og:*`; era la página "en construcción".
 Hoy: `test/home-seo.test.ts`.
 Correcciones:
-- SE2.a `og:title`, `og:description`, `og:url` e imagen 1200×630 en la landing → objetivo 2 (portada) — estado: implementada (spec 002), pendiente de liberar
+- SE2.a `og:title`, `og:description`, `og:url` e imagen 1200×630 en la landing → objetivo 2 (portada) — estado: implementada (v0.3.0), pendiente de `/seo verify` en producción
 
 ### SE3 · media — `robots.txt` y `sitemap.xml` no existen
 Evidencia: `GET /robots.txt` y `GET /sitemap.xml` responden 404 (con `noindex`). La spec 001 los

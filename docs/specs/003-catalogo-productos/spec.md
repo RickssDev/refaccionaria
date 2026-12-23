@@ -45,6 +45,7 @@ roadmap y atiende la brecha SE3 de `docs/seo.md` (`robots.txt` y `sitemap.xml`).
   ft150" encuentra BD-FT150 y "balero" encuentra "Baleró". Las coincidencias exactas de nº de parte
   van primero. Sin resultados, ve "No encontramos «<texto>»", con sugerencias para elegir su moto o
   escribir por WhatsApp. Una búsqueda vacía lleva al catálogo completo.
+  → reemplazado por 002 CA3 cuando además hay una moto elegida
 - [x] CA4 · Dada una categoría (p. ej. llantas) o una marca de moto (p. ej. Italika), cuando el
   visitante abre su página, entonces ve sus productos con el mismo orden y formato que CA1, y un
   título propio ("Llantas para moto", "Refacciones para Italika"). Una categoría o marca que no
@@ -249,3 +250,4 @@ de 44 px (P20).
 | 2026-12-16 | Vuelve a `approved`: /review r1 pide cambios (T053–T070); decisiones de R4 y R5 | /review |
 | 2026-12-21 | Implementada de nuevo y /review r2 aprobada | /implement, /review |
 | 2026-12-21 | Liberada en v0.2.0, sin despliegue | /release |
+| 2026-12-23 | Comportamiento modificado por 002 en v0.3.0 (CA3) | /release |

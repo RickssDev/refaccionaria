@@ -1,6 +1,7 @@
 ---
 lane: fix
-status: done                 # open → done → released · escalated (→ escalated_to)
+status: released                 # open → done → released · escalated (→ escalated_to)
+released: v0.3.0 (2026-12-23)
 base: 362fc7a
 relates: [003]
 covers: []

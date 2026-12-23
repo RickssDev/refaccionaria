@@ -1,7 +1,8 @@
 ---
 id: 002
 slug: portada-tienda
-status: implemented
+status: released
+released: v0.3.0 (2026-12-23)
 created: 2026-12-13
 extends: [001, 003]
 ---
@@ -231,3 +232,4 @@ riqueza visual y movimiento 15 (usuario, 2026-12-14).
 | 2026-12-22 | CA3 combina texto y moto, K10 admite las fotos de muestra en producción y `extends` incluye 003; sigue aprobada | Decisiones del usuario al planear, aprobadas con el plan |
 | 2026-12-22 | CA5 toma la tercera promesa del diseño y CA3 aclara "sin moto elegida" | /analyze r1 (A6, A8), decisión del usuario |
 | 2026-12-22 | `implemented`: T001–T092 hechas | /implement |
+| 2026-12-23 | /review r2 aprobada y liberada en v0.3.0, sin despliegue | /review, /release |
