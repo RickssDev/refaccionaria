@@ -28,8 +28,14 @@ describe('migraciones versionadas (CA4, P8)', () => {
     expect(env.TEST_MIGRATIONS.length).toBeGreaterThan(0)
   })
 
-  it('la última migración es la del catálogo (spec 003)', () => {
-    expect(env.TEST_MIGRATIONS.at(-1)?.name).toBe('0002_catalogo.sql')
+  it('la última migración es la del índice de ventas por fecha (spec 002)', () => {
+    expect(env.TEST_MIGRATIONS.at(-1)?.name).toBe('0003_ventas_por_fecha.sql')
+  })
+
+  // Spec 002, TM5: "Lo que más se pide" busca las ventas de 30 días por este índice.
+  it('los movimientos tienen índice por tipo y fecha', async () => {
+    const { results } = await env.DB.prepare("SELECT name FROM pragma_index_info('inventory_movements_kind_date') ORDER BY seqno").all<{ name: string }>()
+    expect(results.map((r) => r.name)).toEqual(['kind', 'created_at'])
   })
 
   it('sobre una base vacía, todas las migraciones dejan el esquema esperado', async () => {

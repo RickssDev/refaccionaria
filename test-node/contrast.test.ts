@@ -19,9 +19,10 @@ export function contrast(a: string, b: string): number {
   return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05)
 }
 
-describe('contraste de la página "en construcción" (P20)', () => {
+describe('contraste de la portada (P20)', () => {
   const t = tokens()
-  const css = read('public/styles/construccion.css')
+  // Los colores base (`body`) están en catalogo.css, que la portada también carga.
+  const css = `${read('public/styles/catalogo.css')}\n${read('public/styles/portada.css')}`.replace(/\/\*[\s\S]*?\*\//g, '')
   const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: (m[1] ?? '').trim(), body: m[2] ?? '' }))
   const bodyBg = rules.map((r) => r.body.match(/background(?:-color)?\s*:\s*var\((--[\w-]+)\)/)?.[1]).find(Boolean)
   const pairs = rules
@@ -31,9 +32,12 @@ describe('contraste de la página "en construcción" (P20)', () => {
       bg: r.body.match(/background(?:-color)?\s*:\s*var\((--[\w-]+)\)/)?.[1] ?? bodyBg,
     }))
     .filter((p): p is { sel: string; fg: string; bg: string } => Boolean(p.fg && p.bg))
+    // La "/" entre migas es un adorno (WCAG 1.4.3 lo exime) y la portada no tiene migas.
+    .filter((p) => p.sel !== '.migas li + li::before')
 
-  it('usa al menos un par texto/fondo', () => {
-    expect(pairs.length).toBeGreaterThan(0)
+  it('usa pares texto/fondo, también en la hoja de la portada', () => {
+    expect(pairs.length).toBeGreaterThan(5)
+    expect(read('public/styles/portada.css')).toMatch(/[^-]color\s*:\s*var\(--color-/)
   })
 
   it.each(pairs)('$sel: $fg sobre $bg ≥ 4.5:1', ({ fg, bg }) => {

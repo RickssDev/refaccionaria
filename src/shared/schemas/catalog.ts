@@ -48,6 +48,16 @@ export function parseCatalogQuery(params: URLSearchParams) {
   return { ...result, data }
 }
 
+/** Parámetros de la portada (spec 002): solo `busqueda=vacia`; lo demás se ignora sin error (CA3, CA9, TM6). */
+export const HomeQuery = z.object({ busqueda: z.literal('vacia').optional().catch(undefined) })
+export type HomeQuery = z.output<typeof HomeQuery>
+
+/** Lee los parámetros de la portada; nunca falla. */
+export function parseHomeQuery(params: URLSearchParams): HomeQuery {
+  const { busqueda } = HomeQuery.parse({ busqueda: params.get('busqueda') ?? undefined })
+  return busqueda === undefined ? {} : { busqueda }
+}
+
 /** Compatibilidad de una pieza con un modelo de moto, con su rango de años. */
 export const Compat = z.object({
   brand: z.string(),

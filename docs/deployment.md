@@ -65,6 +65,7 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 - Patrón: expand → migrate → contract (compatibles con la versión anterior, P8).
 - `0002_catalogo.sql` (spec 003) solo crea tablas, índices y disparadores (expand): la versión
   anterior del Worker no las usa.
+- `0003_ventas_por_fecha.sql` (spec 002) solo crea un índice sobre los movimientos (expand).
 
 ## Datos de prueba del catálogo (spec 003)
 - Local: `pnpm dev` los carga solo (`predev`: migraciones → `scripts/seed-catalog.ts` →
@@ -72,7 +73,7 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 - Staging: `node scripts/seed-catalog.ts --remote --env staging` tras las migraciones, y la build
   con `CLOUDFLARE_ENV=staging` para que lleve las imágenes al compartir de esos productos.
 - Producción: **nunca**. El script se niega con `--env production` y con `--remote` sin
-  `--env staging`; la build de producción solo deja `og/catalogo.png` y el Worker excluye las
+  `--env staging`; la build de producción solo deja `og/portada.png` y `og/catalogo.png`, y el Worker excluye las
   filas `is_demo` aunque existieran.
 
 ## Rollback
@@ -82,7 +83,17 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 - Tiempo estimado: < 5 minutos.
 - Spec 003: revertir el Worker basta (las tablas del catálogo quedan sin uso y no estorban); los
   datos de prueba de staging se quedan, porque los movimientos de inventario no se borran.
+- Spec 002: revertir el Worker basta; vuelve la página "en construcción" y la búsqueda solo por texto.
+  El índice de `0003` puede quedarse.
 
+## Antes de publicar (primera salida a producción)
+- [ ] Datos reales del negocio en `src/shared/config/negocio.ts` (dirección, horario, teléfono, WhatsApp,
+      servicios y destacados) y `datosDePrueba: false`: también los leen los buscadores.
+- [ ] Las funciones que la portada promete ya existen: envío por código postal, pago en línea y apartado
+      (objetivo 3 del [roadmap](roadmap.md)).
+- [ ] Fotos propias en lugar de las dos de muestra, o volver a leer su licencia
+      (`docs/specs/002-portada-tienda/design/img/LICENCIAS.md`).
+- [ ] Límite de visitas en Cloudflare o caché corta de `/`: un abuso podría gastar la cuota diaria de D1 (002/R21).
 
 ## Hotfix
 - Rama: `hotfix/<slug>` desde el tag de producción `vX.Y.Z`.
@@ -107,7 +118,7 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 
 ## Verificación post-deploy
 - Health check: `GET /api/health` → 200 con versión.
-- Smoke tests: landing y catálogo responden con HTML; `GET /sitemap.xml` con URL absolutas
+- Smoke tests: portada (con "Lo que más se pide") y catálogo responden con HTML; `GET /sitemap.xml` con URL absolutas
   (producción con `SITE_URL`) y `GET` del `og:image` de una ficha → 200 (staging); login; carrito;
   pago sandbox (solo staging).
 - Logs: Workers Logs / `wrangler tail` · Métricas: panel de Cloudflare · Alertas: TODO (ver [observability.md](observability.md)).

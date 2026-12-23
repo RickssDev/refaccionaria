@@ -23,7 +23,7 @@ Todas con repositorio público activo y mantenedores identificables.
 
 | Paquete | Versión | Fecha de la versión | Licencia | Repositorio | Scripts de instalación |
 |---|---|---|---|---|---|
-| hono | 4.13.23 | 2026-11-26 | MIT | github.com/honojs/hono | ninguno |
+| hono | 4.13.27 | 2026-12-14 | MIT | github.com/honojs/hono | ninguno |
 | zod | 4.6.7 | 2026-10-12 | MIT | github.com/colinhacks/zod | ninguno |
 | react | 19.3.1 | 2026-10-14 | MIT | github.com/react/react | ninguno |
 | react-dom | 19.3.1 | 2026-10-14 | MIT | github.com/react/react | ninguno |
@@ -46,7 +46,7 @@ Todas con repositorio público activo y mantenedores identificables.
 | @types/node | 24.19.4 | 2026-11-25 | MIT | github.com/DefinitelyTyped/DefinitelyTyped | ninguno |
 | yaml | 2.9.1 | 2026-09-11 | ISC | github.com/eemeli/yaml | ninguno |
 
-- Gestor: pnpm 12.9.1 (2026-10-03, MIT), fijado en `packageManager`; Node 24 LTS (`engines`,
+- Gestor: pnpm 12.29.0 (2026-12-10, MIT), fijado en `packageManager`; Node 24 LTS (`engines`,
   `engineStrict`).
 - `minimumReleaseAge: 10080` (7 días) también para las transitivas.
 - **Scripts de instalación aprobados** (transitivos, descargan binarios): `esbuild` y `workerd`

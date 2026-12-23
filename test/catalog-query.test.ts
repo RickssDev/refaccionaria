@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CatalogSlug, parseCatalogQuery } from '../src/shared/schemas/catalog'
+import { CatalogSlug, parseCatalogQuery, parseHomeQuery } from '../src/shared/schemas/catalog'
 
 const parse = (qs: string) => parseCatalogQuery(new URLSearchParams(qs))
 
@@ -85,4 +85,16 @@ describe('CatalogSlug: parámetros de ruta (CA12, TM1)', () => {
       expect(CatalogSlug.safeParse(slug).success).toBe(false)
     },
   )
+})
+
+describe('HomeQuery: parámetros de la portada (002 CA3, CA9, TM6)', () => {
+  const home = (qs: string) => parseHomeQuery(new URLSearchParams(qs))
+
+  it('solo acepta busqueda=vacia', () => {
+    expect(home('busqueda=vacia')).toEqual({ busqueda: 'vacia' })
+  })
+
+  it.each(['', 'busqueda=', 'busqueda=VACIA', 'busqueda=<script>', 'busqueda=otra&busqueda=vacia', 'x=1&q=balatas', 'marca=italika'])('ignora "%s" sin error', (qs) => {
+    expect(home(qs)).toEqual({})
+  })
 })

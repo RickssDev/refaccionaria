@@ -231,6 +231,43 @@
     --punteado-ajuste: -4px;
     --pulsar: 1px;
 
+    /* Portada (spec 002) */
+    --text-display: clamp(44px, 4.6vw, 68px);
+    --leading-display: 1.05;
+    --tracking-display: -0.02em;
+    --text-lema: 20px;
+    --lema-medida: 24em;
+    --datos-etiqueta: 84px;
+    --anaquel-dibujo: 72px;
+    --repisa: 4px;
+    --lamina-portada: 48px;
+    --lamina-portada-ancha: 72px;
+    --col-sello: 272px;
+    --col-importe: 100px;
+    --col-ver: 96px;
+    --col-sello-ancha: 320px;
+    --col-importe-ancha: 140px;
+    --col-ver-ancha: 120px;
+    --calle-alto: min(78svh, 640px);
+    --calle-nota: 30rem;
+    --escena-alto: 100svh;
+    --escena-tope: calc(50svh - 220px);
+    --busca-foto-min: 160px;
+    --opacity-preimpreso: 0.65;
+    --duration-tinta: 160ms;
+    --duration-sello: 360ms;
+    --duration-pieza: 500ms;
+    --duration-toldo: 700ms;
+    --duration-reveal: 800ms;
+    --duration-hoja: 900ms;
+    --duration-llegada: 1400ms;
+    --delay-pieza-1: 250ms;
+    --delay-pieza-2: 350ms;
+    --delay-pieza-3: 450ms;
+    --delay-sello: 300ms;
+    --delay-llegada: 500ms;
+    --stagger: 80ms;
+
     --duration-fast: 150ms; --duration-base: 250ms;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   }
@@ -359,7 +396,7 @@
   /* Tarjeta para compartir: repite la hoja de remisión */
   .opt .c-share { position: absolute; inset: 0; background: var(--color-bg); padding: var(--share-margin);
                   display: grid; grid-template-columns: 1fr; align-content: center; justify-items: center; }
-  .opt .c-share .c-sheet { width: 760px; padding: 40px 48px 56px; }
+  .opt .c-share .c-sheet { width: 760px; padding: 40px 72px 56px; }
   .opt .c-share .c-sheet::after { bottom: -14px; height: 14px; background-size: 16px 14px;
                   background-image: radial-gradient(circle at 8px 0, var(--color-surface) 8px, transparent 8.5px); }
   .opt .c-share-brand { display: flex; align-items: center; gap: 16px; font-weight: var(--weight-strong); font-size: 30px; }
@@ -396,6 +433,7 @@
       <li><a href="#pantallas">Pantallas</a></li>
       <li><a href="#superficies">Superficies</a></li>
       <li><a href="#compartir">Al compartir</a></li>
+      <li><a href="#portada">Portada</a></li>
       <li><a href="#movimiento">Movimiento</a></li>
     </ul>
   </div>
@@ -640,7 +678,7 @@
       <div class="c-sheet" style="max-width:420px"><div class="c-sheet-head"><p class="t-h2">Hoja de remisión</p><span class="t-small mono">F-000124</span></div><p class="t-body">Texto sobre la hoja, la zona más clara.</p></div>
       <div class="s-renglones" style="max-width:420px"><p class="t-body" style="margin:0">Renglones como separadores</p><p class="t-body" style="margin:0">entre piezas de la nota</p></div>
       <div style="max-width:420px"><p class="t-h2 c-head">Regla doble antes de un total</p><div class="c-nota-total"><span>Total</span><span class="c-importe">$375.00</span></div></div>
-      <p><span class="c-sello c-sello--pagado">PAGADO</span> <span class="t-small">Sello: el único elemento girado, solo para estados confirmados.</span></p>
+      <p><span class="c-sello c-sello--pagado">PAGADO</span> <span class="t-small">Sello girado: solo para estados confirmados y, en la portada, para "Así es".</span></p>
     </div></div>
   </section>
 
@@ -711,9 +749,21 @@
     <p class="v-check"><strong>Pieza firma que repite:</strong> la hoja de remisión con su remate dentado, el monograma de sello y, en productos, el renglón con nº de parte, sello de compatibilidad e importe. Precios de ejemplo. Revisión: ¿se reconoce el sitio en la vista previa del enlace? ¿el ícono se distingue a 16 px en las dos pestañas?</p>
   </section>
 
+  <section class="v-section" id="portada">
+    <h2>Portada</h2>
+    <p class="v-note">Piezas exclusivas de la portada (spec 002). Página completa: <a href="../specs/002-portada-tienda/design/candidatos/c7-portada.html">candidato c7</a>.</p>
+    <div class="v-stage"><div class="opt" style="padding:var(--space-5);display:grid;gap:var(--space-5)">
+      <p style="font-size:var(--text-display);line-height:var(--leading-display);letter-spacing:var(--tracking-display);font-weight:var(--weight-strong);margin:0">Refaccionaria</p>
+      <p style="font-size:var(--text-lema);margin:0;max-width:var(--lema-medida)">Refacciones y taller para motos y cuatrimotos.</p>
+      <div class="c-sheet" style="max-width:560px"><div class="c-sheet-head"><p class="t-h2">Cuenta clara</p><span class="t-small mono">Condiciones</span></div>
+        <p class="t-body"><strong>Envío gratis en zona centro</strong> <span class="c-sello" style="display:inline-block;transform:rotate(-4deg)">Así es</span></p>
+        <p class="t-body" style="opacity:var(--opacity-preimpreso)">Promesa aún no escrita: tenue, a 5.3:1.</p></div>
+    </div></div>
+  </section>
+
   <section class="v-section" id="movimiento">
     <h2>Movimiento</h2>
-    <p class="v-note">Solo respuesta en controles (decisión del usuario). Las animaciones se escriben bajo <code>.opt[data-play]</code>, con su versión en <code>.opt[data-motion="reduced"]</code>.</p>
+    <p class="v-note">Fuera de la portada, solo respuesta en controles (decisión del usuario). La portada añade M-1 a M-6 (<a href="../specs/002-portada-tienda/design.md">acta 002</a>). Las animaciones se escriben bajo <code>.opt[data-play]</code>, con su versión en <code>.opt[data-motion="reduced"]</code>.</p>
     <ul class="v-motion">
       <li><strong>El renglón entra en la nota</strong>: al agregar una pieza, el renglón nuevo baja 8 px y aparece (opacity, transform; <code>--duration-base</code> 250 ms, <code>--ease-out</code>); el contador de "Nota" cambia y un aviso con <code>role="status"</code> lo anuncia. Sin movimiento: el renglón aparece sin desplazamiento.</li>
       <li><strong>Pulsar un botón</strong>: baja 1 px y cambia de fondo (<code>--duration-fast</code> 150 ms). Sin movimiento: solo el cambio de fondo.</li>

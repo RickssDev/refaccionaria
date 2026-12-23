@@ -12,9 +12,9 @@ export function imageOf(item: Pick<ProductListItem, 'image' | 'imageAlt' | 'cate
   return { src: `/img/categorias/${item.categoryDrawing}.svg`, alt: drawingAlt }
 }
 
-/** Sello de compatibilidad del renglón: la moto elegida si está en la lista, si no la primera. */
-function compatText(compat: Compat[], prefer?: { brand: string; model: string }): string {
-  const first = compat.find((c) => prefer !== undefined && c.brand === prefer.brand && c.model === prefer.model) ?? compat[0]
+/** Sello de compatibilidad del renglón: el rango de la moto elegida que incluye su año, si no el primero. */
+function compatText(compat: Compat[], prefer?: RenglonProps['moto']): string {
+  const first = compat.find((c) => prefer !== undefined && c.brand === prefer.brand && c.model === prefer.model && prefer.year >= c.yearFrom && prefer.year <= c.yearTo) ?? compat[0]
   if (first === undefined) return 'Pregunta en qué moto entra'
   const more = compat.length > 1 ? ` y ${compat.length - 1} más` : ''
   return `Le queda a ${first.brand} ${first.model} ${years(first.yearFrom, first.yearTo)}${more}`
@@ -23,28 +23,36 @@ function compatText(compat: Compat[], prefer?: { brand: string; model: string })
 export type RenglonProps = {
   item: ProductListItem
   /** Moto elegida en el filtro, para mostrar su compatibilidad. */
-  moto?: { brand: string; model: string }
+  moto?: { brand: string; model: string; year: number }
   /** Búsqueda: el nº de parte coincide exacto. */
   exact?: boolean
+  /** "Lo que más se pide" (002): nombre en `h3` y datos en columnas. */
+  portada?: boolean
 }
 
 /** Renglón del listado (system.md → Renglón de remisión): sin existencias ni costos (CA1, TM3). */
-export function Renglon({ item, moto, exact = false }: RenglonProps) {
+export function Renglon({ item, moto, exact = false, portada = false }: RenglonProps) {
   const img = imageOf(item)
   const href = `/producto/${item.slug}`
+  const Titulo = portada ? 'h3' : 'h2'
+  const nombre = (
+    <>
+      <Titulo>
+        <a href={href}>{item.name}</a>
+      </Titulo>
+      <p class="parte mono">
+        {item.partNumber}
+        {exact && <span class="exacto">Nº de parte exacto</span>}
+      </p>
+    </>
+  )
   return (
     <li class={item.available ? 'renglon' : 'renglon agotado'}>
       <figure class="foto">
         <img src={img.src} alt={img.alt} width="80" height="80" loading="lazy" decoding="async" data-origen="dibujada" />
       </figure>
-      <div>
-        <h2>
-          <a href={href}>{item.name}</a>
-        </h2>
-        <p class="parte mono">
-          {item.partNumber}
-          {exact && <span class="exacto">Nº de parte exacto</span>}
-        </p>
+      <div class={portada ? 'pieza' : undefined}>
+        {portada ? <div>{nombre}</div> : nombre}
         {item.universal ? <Sello tipo="universal">Universal: revisa la medida</Sello> : <Sello>{compatText(item.compat, moto)}</Sello>}
         {!item.available && (
           <>

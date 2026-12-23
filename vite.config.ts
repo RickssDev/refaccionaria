@@ -16,7 +16,8 @@ export default defineConfig({
     cloudflare({
       configPath: resolve(here, 'wrangler.jsonc'),
       // Misma base local que migra `predev` (`.wrangler/state/v3`), no una bajo `src/client` (CA3).
-      persistState: { path: resolve(here, '.wrangler/state') },
+      // Con SIN_BASE=1, una base vacía en memoria: sirve para ver la tienda con la base caída (002 CA10).
+      persistState: process.env.SIN_BASE === '1' ? false : { path: resolve(here, '.wrangler/state') },
     }),
   ],
 })

@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 # Roadmap
@@ -24,17 +24,19 @@ registros acordada y dominio definido.
 - Retención de registros contables y de auditoría (con el cliente).
 - Dominio y URL canónica.
 - Facturación electrónica (CFDI): no se pidió; confirmar con el cliente.
-- Observaciones del evaluador de diseño para la spec de la portada (`docs/design/acta-sistema.md`).
-- Fuentes del sistema (Atkinson Hyperlegible) sin `@font-face` autoalojado: hoy la página cae a `system-ui`; llegan con la spec de la portada (review 001/R25).
+- Observaciones del evaluador de diseño (`docs/design/acta-sistema.md`): resueltas en el diseño de la portada (spec 002).
+- **001/R25** → resuelto: fuentes autoalojadas (spec 003) y metadatos e íconos de la raíz (spec 002).
+- Sustituir las 2 fotos de muestra de la portada por fotos propias (spec 002).
+- Datos reales del negocio en `src/shared/config/negocio.ts` y `datosDePrueba: false` antes de publicar (spec 002; lista "Antes de publicar" de [deployment.md](deployment.md)).
 - **003/T057** → en la hoja lateral del catálogo a 1440 px se corta un modelo largo ya elegido ("Pulsar NS200"); aceptado por el usuario el 2026-12-21.
 
 ### Deuda aceptada en la review de 001 (v0.1.0)
 - **001/R5** → el SQL armado en una variable intermedia lo detecta semgrep (`pnpm security`, job `security`), no `pnpm lint`.
-- **001/R8** → excepción a P20 hasta la primera spec con pantallas: axe (con su ADR) llega ahí; hoy cubren Lighthouse 100 y `contrast.test.ts`.
+- **001/R8** → resuelto en la spec 002: axe corre en todas las páginas públicas ([ADR 0007](adr/0007-axe-accesibilidad.md)).
 - **001/R11** → probar el `request_id` en una petición con varias líneas de log y con id inválido.
 - **001/R13** → comprobación de tokens de diseño en las dos direcciones.
 - **001/R14** → detectar la clave ficticia con `.gitleaks.toml`, no con la configuración por defecto.
-- **001/R16** → identificadores en inglés (`construccionPage`) en una ficha `/refactor`.
+- **001/R16** → resuelto en la spec 002: `construccionPage` se retiró con la página provisional.
 - **001/R17** → usar `c.req.path` en lugar de parsear la URL.
 - **001/R18** → solo GET y HEAD hacia `ASSETS`; 405 para el resto.
 - **001/R19** → huella de migraciones publicadas y caso N-1 real cuando haya dos.
@@ -65,6 +67,23 @@ registros acordada y dominio definido.
 - **003/R29** → `/buscar` con `q` vacío y otros parámetros inválidos lleva al catálogo.
 - **003/R31** → pruebas de `pnpm dev` que detectan otro servidor abierto y no ensucian la D1 local.
 - **003/R32** → resuelto en la ficha [2026-12-22-fix-limpieza-lighthouse](changes/2026-12-22-fix-limpieza-lighthouse.md).
-- **003/R33** → actualizar en `docs/seo.md` el pendiente de la imagen al compartir de productos reales.
+- **003/R33** → resuelto en la spec 002 (T050).
 - **003/R34** → sin JavaScript, un año fuera del rango del modelo vuelve al paso del modelo.
 - **003/R21** → resuelto en T055: `--pulsar` es 0 px con movimiento reducido.
+
+### Deuda aceptada en la review de 002 (v0.3.0)
+- **002/R8** → fijar en una prueba que una devolución resta por su fecha en "Lo que más se pide".
+- **002/R9** → prueba del aviso de moto a medias sin resultados.
+- **002/R10** → ciudad, estado y CP en su campo del JSON-LD.
+- **002/R11** → la prueba de recursos pide también `/og/portada.png`.
+- **002/R12** → medir peso, JS y CLS de la portada en la prueba de navegador.
+- **002/R14** → sin JavaScript, M-1 y M-4 quietas como dice el acta, o corregir el acta.
+- **002/R15** → sin JavaScript, anunciar el error de búsqueda vacía (`autofocus`).
+- **002/R16** → nombres de "Lo que más se pide" en menos líneas entre 900 y 1199 px.
+- **002/R19** → título y `alt` de la imagen al compartir según `system.md`, o anotar la excepción.
+- **002/R20** → probar título, descripción y canónica completos en `/?…` y `/buscar` con moto.
+- **002/R21** → límite de visitas o caché antes de publicar, y límite de tiempo en `/buscar`.
+- **002/R22** → no lanzar más lecturas en `/` tras el límite de 2 s.
+- **002/R23** → regla de semgrep que prohíba `raw()` fuera de `layout.tsx`.
+- **002/R24** → una sola función para resolver la moto en `/catalogo` y `/buscar`.
+- **002/R25** → leer de la configuración el rótulo del dibujo del local.

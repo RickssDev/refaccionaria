@@ -52,14 +52,17 @@
   /* Tipografía */
   --font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --text-display: clamp(44px, 4.6vw, 68px);
   --text-h1: clamp(28px, 2.2vw + 20px, 44px);
   --text-h2: 22px;
   --text-body: 17px;
   --text-small: 15px;
+  --leading-display: 1.05;
   --leading-h1: 1.15;
   --leading-h2: 1.2;
   --leading-body: 1.5;
   --leading-small: 1.4;
+  --tracking-display: -0.02em;
 
   /* Espaciado */
   --space-1: 4px;
@@ -117,10 +120,42 @@
   --punteado-ajuste: -4px;
   --pulsar: 1px;
 
+  /* Portada (spec 002) */
+  --text-lema: 20px;
+  --lema-medida: 24em;
+  --datos-etiqueta: 84px;
+  --anaquel-dibujo: 72px;
+  --repisa: 4px;
+  --lamina-portada: 48px;
+  --lamina-portada-ancha: 72px;
+  --col-sello: 272px;
+  --col-importe: 100px;
+  --col-ver: 96px;
+  --col-sello-ancha: 320px;
+  --col-importe-ancha: 140px;
+  --col-ver-ancha: 120px;
+  --calle-alto: min(78svh, 640px);
+  --calle-nota: 30rem;
+  --escena-alto: 100svh;
+  --escena-tope: calc(50svh - 220px);
+  --busca-foto-min: 160px;
+  --opacity-preimpreso: 0.65;
+
   /* Movimiento */
   --duration-fast: 150ms;
   --duration-base: 250ms;
+  --duration-tinta: 160ms;
+  --duration-sello: 360ms;
+  --duration-pieza: 500ms;
+  --duration-toldo: 700ms;
+  --duration-hoja: 900ms;
+  --duration-llegada: 1400ms;
   --duration-reveal: 800ms;
+  --delay-pieza-1: 250ms;
+  --delay-pieza-2: 350ms;
+  --delay-pieza-3: 450ms;
+  --delay-sello: 300ms;
+  --delay-llegada: 500ms;
   --stagger: 80ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -141,6 +176,17 @@
     --duration-fast: 0ms;
     --duration-base: 0ms;
     --duration-reveal: 0ms;
+    --duration-tinta: 0ms;
+    --duration-sello: 0ms;
+    --duration-pieza: 0ms;
+    --duration-toldo: 0ms;
+    --duration-hoja: 0ms;
+    --duration-llegada: 0ms;
+    --delay-pieza-1: 0ms;
+    --delay-pieza-2: 0ms;
+    --delay-pieza-3: 0ms;
+    --delay-sello: 0ms;
+    --delay-llegada: 0ms;
     --stagger: 0ms;
     --pulsar: 0px;
   }

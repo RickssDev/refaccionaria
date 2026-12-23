@@ -1,4 +1,4 @@
-// Comprueba package.json y pnpm-workspace.yaml contra el registro de dependencias de los ADR 0004 y 0006 (P3).
+// Comprueba package.json y pnpm-workspace.yaml contra el registro de dependencias de los ADR 0004, 0006 y 0007 (P3).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,7 +8,7 @@ const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 
 /**
- * Filas de las tablas "Dependencias directas" (ADR 0004) y "Dependencias de desarrollo" (ADR 0006).
+ * Filas de las tablas "Dependencias directas" (ADR 0004) y "Dependencias de desarrollo" (ADR 0006 y 0007).
  * @param {string} adrText texto de los ADR, concatenados
  * @returns {{ name: string, cells: string[] }[]}
  */
@@ -63,7 +63,7 @@ export function checkDeps({ pkg, workspace, adrText }) {
   for (const [name, version] of Object.entries(deps)) {
     const row = byName.get(name)
     if (!EXACT_VERSION.test(version)) errors.push(`${name}: "${version}" no es una versión exacta`)
-    if (!row) errors.push(`${name}: no está registrada en los ADR 0004 o 0006`)
+    if (!row) errors.push(`${name}: no está registrada en los ADR 0004, 0006 o 0007`)
     else if (row.cells[1] !== version) errors.push(`${name}: ${version} en package.json, ${row.cells[1]} en el ADR`)
   }
   for (const { name } of rows) {
@@ -83,11 +83,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const errors = checkDeps({
     pkg: JSON.parse(read('package.json')),
     workspace: parse(read('pnpm-workspace.yaml')),
-    adrText: `${read('docs/adr/0004-stack-base.md')}\n${read('docs/adr/0006-dependencias-catalogo.md')}`,
+    adrText: ['0004-stack-base', '0006-dependencias-catalogo', '0007-axe-accesibilidad'].map((adr) => read(`docs/adr/${adr}.md`)).join('\n'),
   })
   if (errors.length > 0) {
     console.error(`check-deps: ${errors.length} error(es)\n${errors.map((e) => `  - ${e}`).join('\n')}`)
     process.exit(1)
   }
-  console.log('check-deps: dependencias de acuerdo con los ADR 0004 y 0006')
+  console.log('check-deps: dependencias de acuerdo con los ADR 0004, 0006 y 0007')
 }
