@@ -1,5 +1,7 @@
 // Auditoría de solo anexar (spec 004, CA13; P13, TM10). Las specs de dinero e inventario la reutilizan.
 
+import { uuidv7 } from '../../shared/domain/id'
+
 export type AuditAction = 'staff.created' | 'staff.role_changed' | 'staff.deactivated' | 'staff.reactivated' | 'staff.temp_password_issued'
 
 export type AuditEvent = {
@@ -56,5 +58,5 @@ export function auditStatement(db: D1Database, event: AuditEvent): D1PreparedSta
       `INSERT INTO audit_events (id, created_at, request_id, actor_id, action, resource_type, resource_id, before_json, after_json, result)
        VALUES (?, ?, ?, ?, ?, 'user', ?, ?, ?, ?)`,
     )
-    .bind(event.id ?? crypto.randomUUID(), event.now.toISOString(), event.requestId, event.actorId, event.action, event.resourceId, json(event.before), json(event.after), event.result)
+    .bind(event.id ?? uuidv7(event.now), event.now.toISOString(), event.requestId, event.actorId, event.action, event.resourceId, json(event.before), json(event.after), event.result)
 }

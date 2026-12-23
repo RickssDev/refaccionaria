@@ -1,3 +1,4 @@
+import { uuidv7 } from '../../shared/domain/id'
 import { AccountRow, CredentialRow, type StaffRole } from '../../shared/schemas/auth'
 import { type AuditAction, type AuditEvent, auditNewStaffStatement, auditStaffStatement, auditStatement } from '../audit/events'
 import { hashToken } from './session'
@@ -25,7 +26,7 @@ export async function credentialById(db: D1Database, id: string): Promise<Creden
 
 /** Crea un cliente. `null` si el correo ya tiene cuenta, también si se registró a la vez (CA1). El rol es fijo (TM3). */
 export async function createClient(db: D1Database, input: { name: string; email: string; passwordHash: string }, now: Date): Promise<string | null> {
-  const [id, at] = [crypto.randomUUID(), now.toISOString()]
+  const [id, at] = [uuidv7(now), now.toISOString()]
   const res = await db
     .prepare(
       `INSERT INTO users (id, email, name, role, password_hash, created_at, updated_at)
@@ -90,7 +91,7 @@ export type Actor = { id: string; requestId: string | null; now: Date }
 
 /** Alta de personal con contraseña temporal. `null` si el correo ya tiene cuenta (CA5). */
 export async function createStaff(db: D1Database, actor: Actor, input: { name: string; email: string; role: StaffRole; passwordHash: string }): Promise<{ id: string; expiresAt: string } | null> {
-  const [id, auditId, at] = [crypto.randomUUID(), crypto.randomUUID(), actor.now.toISOString()]
+  const [id, auditId, at] = [uuidv7(actor.now), uuidv7(actor.now), actor.now.toISOString()]
   const expiresAt = new Date(actor.now.getTime() + TEMP_MS).toISOString()
   const event = { id: auditId, actorId: actor.id, requestId: actor.requestId, action: 'staff.created', resourceId: id, before: null, after: { role: input.role }, result: 'hecho', now: actor.now } as const
   const [audited] = await db.batch([
@@ -129,7 +130,7 @@ function describeChange(target: AccountRow, change: StaffChange): Pick<AuditEven
  * siempre queda al menos uno.
  */
 export async function changeStaff(db: D1Database, actor: Actor, target: AccountRow, change: StaffChange): Promise<StaffResult> {
-  const auditId = crypto.randomUUID()
+  const auditId = uuidv7(actor.now)
   const event = { id: auditId, actorId: actor.id, requestId: actor.requestId, resourceId: target.id, now: actor.now, ...describeChange(target, change) }
   if (target.id === actor.id) {
     await auditStatement(db, { ...event, result: 'rechazado' }).run()

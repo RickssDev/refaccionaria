@@ -1,11 +1,11 @@
 // Primer admin (spec 004, CA15): crea la cuenta en la base de este equipo y muestra su contraseña temporal una vez.
 // Uso: pnpm admin:crear                                        → pregunta nombre y correo
 //      node scripts/create-admin.ts --nombre "…" --correo "…"
-import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
 import { passwordHasher, tempPassword } from '../src/server/auth/password.ts'
+import { uuidv7 } from '../src/shared/domain/id.ts'
 import { StaffForm } from '../src/shared/schemas/auth.ts'
 import { type Args, type Db, parseOptions, withLocalDb } from './local-db.ts'
 
@@ -36,10 +36,10 @@ export async function createAdmin(db: Db, input: { nombre: string; correo: strin
   if (admin !== null) {
     if (admin.active !== 1 || admin.must_change_password !== 1) return { ok: false, message: ALREADY }
     if (admin.email !== correo) return { ok: false, message: 'Ya hay un admin que aún no pone su contraseña. Usa su correo para darle otra temporal.' }
-    return (await reissue(db, admin.id, passwordHasher.hash(temporal), at, expiresAt)) ? created : { ok: false, message: ALREADY }
+    return (await reissue(db, admin.id, passwordHasher.hash(temporal), now, expiresAt)) ? created : { ok: false, message: ALREADY }
   }
 
-  const id = randomUUID()
+  const id = uuidv7(now)
   const [inserted] = await db.batch([
     db
       .prepare(
@@ -52,19 +52,20 @@ export async function createAdmin(db: Db, input: { nombre: string; correo: strin
         `INSERT INTO audit_events (id, created_at, action, resource_type, resource_id, after_json, result)
          SELECT ?, ?, 'staff.created', 'user', id, '{"role":"admin"}', 'hecho' FROM users WHERE id = ?`,
       )
-      .bind(randomUUID(), at, id),
+      .bind(uuidv7(now), at, id),
   ])
   return inserted?.meta.changes === 1 ? created : { ok: false, message: 'Ese correo ya tiene cuenta: usa otro.' }
 }
 
-async function reissue(db: Db, id: string, hash: string, at: string, expiresAt: string): Promise<boolean> {
+async function reissue(db: Db, id: string, hash: string, now: Date, expiresAt: string): Promise<boolean> {
+  const at = now.toISOString()
   const [audited] = await db.batch([
     db
       .prepare(
         `INSERT INTO audit_events (id, created_at, action, resource_type, resource_id, result)
          SELECT ?, ?, 'staff.temp_password_issued', 'user', id, 'hecho' FROM users WHERE id = ? AND must_change_password = 1`,
       )
-      .bind(randomUUID(), at, id),
+      .bind(uuidv7(now), at, id),
     db.prepare('DELETE FROM sessions WHERE user_id = ? AND EXISTS (SELECT 1 FROM users WHERE id = ? AND must_change_password = 1)').bind(id, id),
     db.prepare('UPDATE users SET password_hash = ?, temp_expires_at = ?, updated_at = ? WHERE id = ? AND must_change_password = 1').bind(hash, expiresAt, at, id),
   ])

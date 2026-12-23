@@ -1,6 +1,8 @@
 // Límites de intentos y de registros (spec 004, CA10; TM1, TM2, TM12). Viven en D1: cada copia del Worker
 // tiene su propia memoria y el conteo se perdería. Correos y conexiones se guardan como hash con sal.
 
+import { uuidv7 } from '../../shared/domain/id'
+
 const MINUTE = 60_000
 
 export type Scope = 'login_email' | 'login_ip' | 'signup_ip' | 'password_user'
@@ -58,7 +60,7 @@ export async function takeAttempt(db: D1Database, subjects: [Subject] | [Subject
   const [first, second = first] = keys as [Key, Key?]
   const [a, b] = [LIMITS[first.scope], LIMITS[second.scope]]
   const at = now.toISOString()
-  const id = crypto.randomUUID()
+  const id = uuidv7(now)
   const statements = [
     db
       .prepare(
