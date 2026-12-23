@@ -66,7 +66,7 @@ El JavaScript medido es el del candidato; el de los paneles reales se mide en `/
 **Observaciones que aplica `/implement`** (no bloquean):
 1. En "Mi cuenta" y en el inicio de empleado, los datos de la persona van en la hoja y "Cambiar
    contraseña" baja de peso, con el título menor del inicio de admin.
-2. En "Personal", el texto de vigencia es "Vence el 26 dic, 10:15" y no se parte.
+2. En "Personal", el texto de vigencia es "Vence el 26 dic, 10:15 a. m." y no se parte.
 3. "Pon tu propia contraseña" continúa el talón que recibió la persona, y el mismo tipo de bloque lleva
    siempre el mismo filete.
 
@@ -147,3 +147,5 @@ Ninguno nuevo: solo el del sistema en controles.
 | 2026-12-23 | supuesto | El dibujo del local era exclusivo de la portada | Se reutiliza en entrar y crear cuenta, y su toldo a 390 px | /design-spec |
 | 2026-12-23 | implícita | Paleta | Provisional hasta que el negocio entregue la suya; se cambia en los tokens | `docs/specs/003-catalogo-productos/design.md` |
 | 2026-12-23 | diseño | Aprobación | Aprobado `c5`, con las tres observaciones para `/implement` | usuario |
+| 2026-12-23 | refinado | La vigencia de la contraseña temporal no decía si era de mañana o de tarde, y la sesión sí | Las dos horas llevan "a. m." o "p. m." | usuario |
+| 2026-12-23 | refinado | Con la hora completa, a 900 px la vigencia chocaba con "Administrar" | "Personal" usa los renglones de celular hasta 1199 px y las columnas desde 1200 px | /implement |

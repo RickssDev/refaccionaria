@@ -170,6 +170,20 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
     }, 60_000)
   })
 
+  it.each([390, 900, 1200, 1440])('la vigencia más larga cabe en su renglón sin tocar "Administrar" a %i px', async (width) => {
+    const gaps = await visit(width, async (tab) => {
+      await login(tab, ADMIN)
+      await tab.goto(`${base}/admin/personal`)
+      return tab.evaluate<number[]>(`[...document.querySelectorAll('.vigencia')].map((v) => {
+        v.textContent = 'Venció el 26 dic, 12:58 p. m.'
+        const a = v.getBoundingClientRect(), b = v.closest('li').querySelector('summary').getBoundingClientRect()
+        return a.bottom <= b.top || a.top >= b.bottom ? 99 : b.left - a.right
+      })`)
+    })
+    expect(gaps.length).toBeGreaterThan(1)
+    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(8)
+  }, 60_000)
+
   it('axe detecta un campo sin etiqueta (control de la prueba)', async () => {
     const found = await visit(390, async (tab) => {
       await tab.goto(`${base}/login`)

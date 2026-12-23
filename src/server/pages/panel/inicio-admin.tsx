@@ -12,7 +12,7 @@ function AvisoPendiente({ m }: { m: StaffMember }) {
     <div class="nota-aviso ojo" role="status">
       <p>
         <strong>{m.name} aún no entra.</strong>{' '}
-        {m.status === 'pendiente' ? `Su contraseña temporal vence el ${vigencia(m.temp_expires_at, ' a las ')}.` : 'Su contraseña temporal ya venció: genera otra en "Personal".'}
+        {m.status === 'pendiente' ? `Su contraseña temporal vence el ${vigencia(m.temp_expires_at, ' a las ')}` : 'Su contraseña temporal ya venció: genera otra en "Personal".'}
       </p>
     </div>
   )

@@ -312,6 +312,12 @@ button.enlace {
   .panel { display: grid; grid-template-columns: var(--panel-nav) minmax(0, 1fr); gap: var(--space-5); }
   .panel > .panel-nav { display: block; min-height: var(--panel-min); padding-top: var(--space-5); border-right: var(--border-width) solid var(--color-rule); }
 
+  .principal .rol-fila { grid-column: 2; justify-content: flex-end; }
+  .opciones li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+}
+
+@media (min-width: 1200px) {
+  /* "Personal" en columnas: antes no caben juntos el correo y la vigencia completa */
   .panel-main > .relacion .raya-head,
   .panel-main > .relacion .raya > li { display: grid; grid-template-columns: minmax(0, 6fr) var(--col-rol) minmax(0, 5fr) var(--col-accion); gap: var(--space-1) var(--space-4); }
   .panel-main > .relacion .raya-head {
@@ -327,11 +333,6 @@ button.enlace {
   .panel-main > .relacion .raya > li > .yo,
   .panel-main > .relacion .raya > li > .admin,
   .panel-main > .relacion .raya > li > .admin[open] > summary { grid-column: 4; }
-  .principal .rol-fila { grid-column: 2; justify-content: flex-end; }
-  .opciones li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-}
-
-@media (min-width: 1200px) {
   .panel { gap: var(--space-7); }
   .dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
   .principal { grid-template-columns: minmax(0, 1fr) var(--panel-lateral); gap: var(--space-7); align-items: start; }

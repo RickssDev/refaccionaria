@@ -41,7 +41,7 @@ export function TalonPage({ env, url, account, titulo, persona, temporal, expire
           {temporal}
         </p>
         <p>
-          Vence el {vigencia(expiresAt, ' a las ')}. Al entrar, {primerNombre(persona)} pondrá la suya.
+          Vence el {vigencia(expiresAt, ' a las ')} Al entrar, {primerNombre(persona)} pondrá la suya.
         </p>
       </section>
       <p class="estrecho">Si sales de aquí sin copiarla, tendrás que generar otra.</p>

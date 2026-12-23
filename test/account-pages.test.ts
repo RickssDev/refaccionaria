@@ -156,8 +156,10 @@ describe('horas en la zona del negocio', () => {
     // 26 dic a las 23:30 en el negocio; en UTC ya es 27.
     await createUser({ role: 'empleado', name: 'Daniela Ruiz', mustChange: true, tempExpiresAt: '2026-12-27T05:30:00.000Z' })
     const daniela = row((await pageAs(admin, '/admin/personal')).html, 'Daniela Ruiz')
-    expect(daniela).toMatch(/<span class="vigencia">Vence el 26 dic, 23:30<\/span>/)
+    expect(daniela).toMatch(/<span class="vigencia">Vence el 26 dic, 11:30 p\. m\.<\/span>/)
     expect(text(daniela)).toContain('Pendiente')
+    // En el aviso del inicio, el punto de "p. m." también cierra la frase.
+    expect((await pageAs(admin, '/admin')).html).toMatch(/vence el 26 dic a las 11:30 p\. m\.</)
   })
 })
 
@@ -221,7 +223,7 @@ describe('"Personal" (CA5, CA6)', () => {
     const cookie = await site.login(admin)
     const html = await (await site.post('/admin/personal/alta', { nombre: 'Daniela Ruiz', correo: 'daniela@ejemplo.test', rol: 'empleado' }, { cookie })).text()
     expect(h1s(html)).toEqual(['Cuenta creada'])
-    for (const t of ['Se muestra una sola vez', 'Daniela Ruiz', 'daniela@ejemplo.test', 'Vence el 26 dic a las 21:00', 'Daniela pondrá la suya']) expect(text(html)).toContain(t)
+    for (const t of ['Se muestra una sola vez', 'Daniela Ruiz', 'daniela@ejemplo.test', 'Vence el 26 dic a las 9:00 p. m. Al entrar', 'Daniela pondrá la suya']) expect(text(html)).toContain(t)
   })
 })
 
