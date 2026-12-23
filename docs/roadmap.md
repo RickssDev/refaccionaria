@@ -76,6 +76,11 @@ registros acordada y dominio definido.
 - **003/R33** → resuelto en la spec 002 (T050).
 - **003/R34** → sin JavaScript, un año fuera del rango del modelo vuelve al paso del modelo.
 - **003/R21** → resuelto en T055: `--pulsar` es 0 px con movimiento reducido.
+- **004/R16** → quitar de las páginas privadas las etiquetas para compartir.
+- **004/R17** → asociar la consecuencia a la pregunta de confirmación, llevar el foco a los avisos de resultado y usar `h3` en las personas del inicio de admin.
+- **004/R18** → incluir en axe los avisos moderados y comprobar qué página ve un empleado en `/admin`.
+- **004/R19** → calcular con tokens el círculo de la opción de rol.
+- **004/R20** → una sola definición de las 72 horas, los roles y la conversión a hexadecimal.
 
 ### Deuda aceptada en la review de 002 (v0.3.0)
 - **002/R8** → fijar en una prueba que una devolución resta por su fecha en "Lo que más se pide".

@@ -201,7 +201,8 @@ Añadidas por `/review` el 2026-12-23 y aprobadas por el usuario (R1 a R15). R16
 - [x] T090 Actualizar la arquitectura con lo que lista "Impacto en arquitectura" del plan — `docs/architecture.md` — hecho cuando: módulos, datos, migraciones y autenticación describen el código — depende: T054
 - [x] T091 Actualizar despliegue (migración `0004`, rollback de la 004 en su sección "Rollback", primer admin y segundo recomendado, RD2.c como pendiente nueva con procesador y memoria, retirar `SESSION_SECRET`, y en "Antes de publicar": spec 005, aviso de privacidad, RD2.c, `admin:crear` para producción y límite de visitas) y observabilidad (OB1.a y OB1.b implementadas, eventos y logs nuevos) — `docs/deployment.md`, `docs/observability.md`, `.ai/project.yaml` — hecho cuando: los tres recogen los cambios, "Rollback" nombra la 004 y `aidd.py validate` pasa · verificación manual: seguir el procedimiento del primer admin tal como quedó escrito, en una D1 local vacía — depende: T054
   - nota: procedimiento del primer admin seguido tal como quedó escrito, en una D1 local vacía (agente, 2026-12-23)
-- [ ] T092 Marcar la spec como `implemented` — `docs/specs/004-acceso-roles/spec.md`, `docs/specs/README.md` — hecho cuando: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm security` (o su job de CI) pasan, y los criterios están marcados — depende: T060, T061, T062, T090, T091
+- [x] T092 Marcar la spec como `implemented` — `docs/specs/004-acceso-roles/spec.md`, `docs/specs/README.md` — hecho cuando: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm security` (o su job de CI) pasan, y los criterios están marcados — depende: T060, T061, T062, T090, T091
+  - nota: tras la revisión: suites, lint, tipos y build en verde en local, y CI en verde (33e30c9)
   - nota: lint, tipos, pruebas y `pnpm security` en verde en el CI (c2172b2); build en local
 
 ## Despliegue (lo ejecuta `/release`)
