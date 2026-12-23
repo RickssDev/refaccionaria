@@ -28,7 +28,7 @@ sesiones y los límites están en [ADR 0009](../../adr/0009-autenticacion-propia
 | P7 Rollback | ✅ | Ver Rollout | manual: `/review` |
 | P8 Migraciones | ✅ | `0004` solo crea tablas, índices y triggers, y añade una fila en `app_meta` | test: `test/migrations.test.ts` |
 | P9 Autorización | ✅ | Permiso por ruta en un registro único. Las operaciones sin sesión responden 401 y con otro rol, 403; las páginas `GET` sin sesión redirigen a entrar (CA8, P9 1.0.1) | test: `test/access-guard.test.ts`, `test/access-matrix.test.ts`, `test/routes-registry.test.ts` |
-| P10 Entrada validada | ✅ | Formularios, parámetros, identificadores y respuestas de los scripts con zod; SQL preparado con valores enlazados, también en `admin:crear` y `cuentas:prueba` | test: `test/auth-abuse.test.ts`, `test-node/create-admin.test.ts`; lint: regla de SQL existente |
+| P10 Entrada validada | ✅ | Formularios, parámetros, identificadores y respuestas de los scripts con zod; SQL preparado con valores enlazados, también en `admin:crear` y `cuentas:prueba` | test: `test/auth-abuse.test.ts`, `test-node/create-admin.test.ts`; lint: regla de SQL existente en `src/` y semgrep en `scripts/` (`pnpm security`) |
 | P11 Centavos | ➖ | Sin importes | — |
 | P12 Existencias por movimientos | ➖ | Sin inventario | — |
 | P13 Auditoría | ✅ | Crea `audit_events`, solo anexada, para cuentas de personal; las specs de dinero e inventario la reutilizan | test: `test/audit.test.ts` |
@@ -168,6 +168,12 @@ Reglas comunes, en este orden. La 1 y la 5 valen también para las rutas públic
 - **Regreso (`volver`):** solo se usa si es exactamente una ruta `GET` del registro privado y el rol puede
   verla; en otro caso, la página del rol.
 - **Cuenta inexistente o de cliente en `/admin/personal/:id/…`:** 404.
+- **Entrar con datos mal formados** (vacíos, correo inválido o contraseña de más de 128 caracteres): 422 con el error
+  junto al campo, sin consultar cuentas, calcular hash ni anotar intentos.
+- **`POST /registro` con sesión abierta:** 303 a la página del rol, sin crear nada.
+- **Dos altas o registros a la vez con el mismo correo:** se crea una cuenta y la otra petición recibe 409.
+- **Regreso tras un 401 en un `POST`:** a la página `GET` del registro privado de la que salió (en "Personal",
+  `/admin/personal`), no a la operación.
 - **Cuerpo:** formularios de hasta 16 KB; más grande, 413. Los campos que el esquema no conoce (`role`, `id`)
   se ignoran en el registro y al cambiar la contraseña.
 - **Base caída:** 503 con página propia; nunca se da acceso sin poder comprobarlo.
@@ -177,7 +183,8 @@ Reglas comunes, en este orden. La 1 y la 5 valen también para las rutas públic
 - Se normalizan a NFKC y se cuentan caracteres: de 8 a 128. Se comparan sin mayúsculas con la lista de
   comunes, más el nombre del negocio y sus variantes: `refaccionaria`, `refaccionaria1`, `refaccionaria123`, `refacciones`, `refacciones123` y
   `motosycuatrimotos`. No se recortan espacios.
-- Formato guardado: `scrypt$14$8$5$<sal>$<hash>`. Si los parámetros cambian, se rehace al entrar.
+- Formato guardado: `scrypt$14$8$5$<sal>$<hash>`. Si los parámetros cambian, se rehace al entrar:
+  después de crear la sesión y solo si la cuenta conserva el hash verificado, para no pisar una contraseña nueva.
 - Temporal: 12 caracteres al azar en tres grupos (`K7TM-9QXR-4HVP`), de un alfabeto de 32 sin letras
   confusas (60 bits). Se aceptan minúsculas y sin guiones. Al poner la propia no se puede repetir la temporal, en
   ninguna de esas formas: 422 y sigue pendiente. Se muestra solo en la respuesta que la crea;
@@ -210,11 +217,13 @@ cumple, no cambia nada.
 | Crear cuenta | conexión | 5 envíos válidos en 1 h | hasta que salga el más antiguo |
 | Contraseña actual al cambiarla | cuenta | 5 fallos en 15 min | 15 min |
 
-El intento se anota **antes** de calcular el hash y se retira si la contraseña era correcta: así, muchos
+El intento se anota **antes** de calcular el hash y se retira solo si la entrada termina con una sesión creada: así, muchos
 intentos a la vez no pasan el límite. Detalles:
 - El bloqueo se escribe en la misma transacción que la anotación que llega al límite. Los que lleguen mientras
   los primeros siguen en proceso reciben 429.
-- Si la contraseña era correcta, se retira su anotación y, si con eso el conteo baja del límite, también el
+- La contraseña correcta de una cuenta desactivada o con la temporal vencida cuenta como fallo, igual que los otros
+  casos: si no, el bloqueo delataría el acierto. Al cambiar la contraseña se retira si el cambio se hizo.
+- Al retirar una anotación, si con eso el conteo baja del límite, también el
   bloqueo. Cuatro fallos y un acierto no bloquean.
 
 Un intento durante el bloqueo no se anota ni lo alarga, y no calcula
@@ -239,8 +248,11 @@ pendiente, con el aviso de generar otra.
 ### Primer admin (`pnpm admin:crear`)
 Pide nombre y correo, los valida con los esquemas compartidos y crea la cuenta con una contraseña temporal que se
 muestra una vez en la terminal. A la base solo llega el hash. Escribe con consultas preparadas a través de
-`getPlatformProxy` de Wrangler, sobre la misma D1 local que usa `pnpm dev`. Se niega si ya hay un admin, y la propia
+`getPlatformProxy` de Wrangler, sobre la misma D1 local que usa `pnpm dev`. Se niega si ya hay un admin, salvo el caso de abajo, y la propia
 sentencia lo vuelve a comprobar. Queda en auditoría sin actor. No hay ruta web para esto.
+
+Si ningún admin activo ha puesto su propia contraseña (por ejemplo, la temporal venció sin usarse), el mismo comando,
+con el correo de esa cuenta, le genera otra temporal y lo audita. Con un admin en uso, siempre se niega.
 
 Hoy solo existe el entorno local, así que rechaza `--remote` y `--env` con un mensaje. Al configurar el despliegue se
 habilitará para producción con confirmación escrita; queda en "Antes de publicar".
@@ -276,7 +288,7 @@ tabla "Pantallas" de [design.md](design.md).
   copia de la tabla de la spec escrita en la prueba, no con la del código.
 - **Control de acceso:** `access-guard.test.ts` prueba cada regla con una tabla propia, sin depender de las páginas.
 - **Rendimiento:** 20 entradas y 20 registros, uno tras otro y cada uno desde otra conexión, y 10 entradas a la vez
-  sin error, con el hash real.
+  de cuentas y conexiones distintas sin error, con el hash real.
 - **Node:** `test-node/create-admin.test.ts`, `test-node/seed-accounts.test.ts` y la lista de comunes en
   `test-node/common-passwords.test.ts` (10,000 entradas más las variantes, de 8 o más caracteres,
   sin repetidas). Los scripts también se ejecutan con su comando real sobre una D1 temporal.
