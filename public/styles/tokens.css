@@ -141,6 +141,21 @@
   --busca-foto-min: 160px;
   --opacity-preimpreso: 0.65;
 
+  /* Acceso y paneles (spec 004) */
+  --acceso-form: 440px;
+  --panel-nav: 200px;
+  --panel-lateral: 320px;
+  --panel-min: 70svh;
+  --nav-activa: 4px;
+  --col-rol: 96px;
+  --col-accion: 96px;
+  --datos-dt: 6em;
+  --lema-barra: 8.5em;
+  --toldo-alto: 32px;
+  --text-clave: clamp(24px, 1.6vw + 18px, 40px);
+  --clave-espacio: 0.04em;
+  --opcion-marca: 11px;
+
   /* Movimiento */
   --duration-fast: 150ms;
   --duration-base: 250ms;

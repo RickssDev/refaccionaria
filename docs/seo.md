@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-09
+updated: 2026-12-23
 ---
 
 # SEO técnico de Refaccionaria Web
@@ -16,7 +16,9 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
 - Idiomas: solo `es-MX` (`<html lang="es-MX">`), sin `hreflang` (decisión del usuario, 2026-12-03).
 - Renderizado: hybrid — landing, catálogo, páginas de categoría/marca y fichas de producto con HTML
   generado por el Worker en cada petición (React SSR o JSX de Hono, se decide en la spec del
-  catálogo); paneles, carrito, checkout y cuenta como SPA React (decisión del usuario, 2026-12-03).
+  catálogo); acceso, cuenta e inicios de los paneles también con HTML del servidor (spec 004,
+  [ADR 0008](adr/0008-paginas-de-cuenta-en-el-servidor.md)); carrito y checkout como SPA React (decisión
+  del usuario, 2026-12-03).
 - No se indexa: carrito, checkout, cuenta del cliente, paneles admin y empleado, login y
   recuperación, resultados del buscador interno con texto libre, 404, staging y vistas previas
   (decisión del usuario, 2026-12-03) — mecanismo: `<meta name="robots" content="noindex">` en las
@@ -55,7 +57,9 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
 | `/sitemap.xml` | archivo | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | `test/seo-files.test.ts`: portada, catálogo, categorías, marcas y fichas activas; 503 en texto plano si D1 falla (`test/catalog-unavailable.test.ts`) |
 | 404 propia (fuera de `/api`) | no (`noindex`) | ✅ | ✅ | ➖ | ✅ uno | ➖ | ➖ | `test/errors.test.ts`, `test/catalog-abuse.test.ts` |
 | `/carrito`, `/checkout` | no (privada) | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | sin build |
-| `/cuenta/*`, `/admin/*`, `/empleado/*`, `/login` | no (tras inicio de sesión) | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | sin build |
+| `/login` | no (acceso, `noindex`; sin `Disallow`) | ✅ "Entra a tu cuenta · Refaccionaria" | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts` |
+| `/registro` | no (acceso, `noindex`; sin `Disallow`) | ✅ "Crea tu cuenta · Refaccionaria" | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts` |
+| `/cuenta`, `/contrasena`, `/empleado`, `/admin`, `/admin/personal`, `/admin/personal/alta` | no (privadas, `noindex` y `no-store`) | ✅ el de cada pantalla | ➖ | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts` |
 
 ## Brechas
 Verificadas sobre la respuesta de `pnpm dev` y las pruebas de la spec 001 (review 001/R25, 2026-12-09).
@@ -107,6 +111,7 @@ Correcciones:
 ## Historial
 | Fecha | Cambio | Origen |
 |---|---|---|
+| 2026-12-23 | Rutas de acceso, cuenta y paneles en el inventario; `robots.txt` no las bloquea para que se lea su `noindex` | spec 004, T061 |
 | 2026-12-22 | Inventario de `/` con la portada; SE1.a, SE1.b y SE2.a implementadas | spec 002, T050 |
 | 2026-12-16 | Inventario del catálogo, la ficha, `/buscar`, `robots.txt` y `sitemap.xml`; SE3.a y SE3.b implementadas; presupuesto de JS confirmado | spec 003, T050 |
 | 2026-12-09 | Inventario de `/` y brechas SE1–SE3 | review 001 (R25), T074 |

@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-08
+updated: 2026-12-23
 ---
 
 # Despliegue de Refaccionaria Web
@@ -66,6 +66,19 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 - `0002_catalogo.sql` (spec 003) solo crea tablas, índices y disparadores (expand): la versión
   anterior del Worker no las usa.
 - `0003_ventas_por_fecha.sql` (spec 002) solo crea un índice sobre los movimientos (expand).
+- `0004_cuentas.sql` (spec 004) solo crea tablas, índices y disparadores (expand). Orden: migración → Worker → primer admin.
+
+## Primer admin (spec 004)
+Solo en la base de este equipo; nunca desde la página web.
+1. `pnpm exec wrangler d1 migrations apply DB --local` (o `pnpm dev`, que las aplica al arrancar).
+2. `pnpm admin:crear`: pide nombre y correo, y muestra una contraseña temporal **una sola vez**; vence en 72 horas.
+3. `pnpm dev`, abre `/login`, entra con ese correo y la temporal, y pon tu propia contraseña.
+4. Recomendado: en "Personal", da de alta un segundo admin. Si el único pierde su contraseña, nadie más puede darle otra.
+
+Si la temporal venció sin usarse, repite el paso 2 con el mismo correo. Cuando un admin ya puso su contraseña,
+el comando se niega. Para staging y producción aún no existe (ver "Antes de publicar").
+
+Cuentas de prueba, una por rol y estado: `pnpm cuentas:prueba` (solo local; se puede repetir y las deja como nuevas).
 
 ## Datos de prueba del catálogo (spec 003)
 - Local: `pnpm dev` los carga solo (`predev`: migraciones → `scripts/seed-catalog.ts` →
@@ -85,6 +98,7 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
   datos de prueba de staging se quedan, porque los movimientos de inventario no se borran.
 - Spec 002: revertir el Worker basta; vuelve la página "en construcción" y la búsqueda solo por texto.
   El índice de `0003` puede quedarse.
+- Spec 004: revertir el Worker basta; las páginas públicas no dependen de las cuentas. Las tablas de `0004` y sus datos se quedan.
 
 ## Antes de publicar (primera salida a producción)
 - [ ] Datos reales del negocio en `src/shared/config/negocio.ts` (dirección, horario, teléfono, WhatsApp,
@@ -94,6 +108,11 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 - [ ] Fotos propias en lugar de las dos de muestra, o volver a leer su licencia
       (`docs/specs/002-portada-tienda/design/img/LICENCIAS.md`).
 - [ ] Límite de visitas en Cloudflare o caché corta de `/`: un abuso podría gastar la cuota diaria de D1 (002/R21).
+- [ ] El mismo límite de visitas para `/login`, `/registro` y `/contrasena` (spec 004).
+- [ ] Spec 005: entrar con Google y recuperar la contraseña por correo.
+- [ ] Aviso de privacidad publicado: el registro ya guarda nombre y correo.
+- [ ] RD2.c: procesador y memoria del hash de contraseñas medidos en Cloudflare.
+- [ ] `admin:crear` para producción: hoy solo trabaja con la base de este equipo.
 
 ## Hotfix
 - Rama: `hotfix/<slug>` desde el tag de producción `vX.Y.Z`.
@@ -107,7 +126,6 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 | `MP_ACCESS_TOKEN` | ✓ (sandbox) | ✓ (sandbox) | ✓ | `.dev.vars` · `wrangler secret` |
 | `MP_WEBHOOK_SECRET` | ✓ | ✓ | ✓ | `.dev.vars` · `wrangler secret` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | ✓ | ✓ | ✓ | `.dev.vars` · `wrangler secret` |
-| `SESSION_SECRET` | ✓ | ✓ | ✓ | `.dev.vars` · `wrangler secret` |
 | `ENVIRONMENT` | `local` | `staging` | `production` | `wrangler.jsonc` `vars` (en uso, 001) |
 | `LOG_LEVEL` | `debug` | `info` | `info` | `wrangler.jsonc` `vars` (en uso, 001) |
 | `SITE_URL` | vacío | vacío | URL canónica del dominio | `wrangler.jsonc` `vars` (en uso, 001): sin ella, todo lleva `noindex` también en producción y `robots.txt` responde `Disallow: /` (003) |
@@ -137,3 +155,4 @@ CPU por petición y operaciones diarias de D1 pueden agotarse con el chatbot o p
 Correcciones:
 - RD2.a Medir CPU del chatbot y del webhook en staging y documentar el margen — estado: pendiente
 - RD2.b Degradación controlada: si se agota el límite, el chatbot responde con contacto humano — estado: pendiente
+- RD2.c Medir en Cloudflare el procesador y la memoria de scrypt al entrar y registrarse (16 MiB por hash) antes de publicar — estado: pendiente

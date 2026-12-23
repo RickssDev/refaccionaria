@@ -12,7 +12,7 @@ stack:
   database: Cloudflare D1 (SQLite)
   package_manager: pnpm
 packages: []
-constitution_version: 1.0.0
+constitution_version: 1.0.1
 workflow:
   enforcement: warn            # off | warn (pide aprobación) | block — lo aplica el hook del plugin
   lanes:                       # carriles /fix, /refactor, /chore (shared/contract.md → "Carriles")
@@ -51,7 +51,7 @@ observability:
   correlation_header: X-Request-Id
   audit:
     required: true
-    events: [price_change, stock_movement, product_write, sale, sale_cancel, refund, payroll_write, expense_write]   # (decisión del usuario, 2026-12-03)
+    events: [price_change, stock_movement, product_write, sale, sale_cancel, refund, payroll_write, expense_write, staff_write]   # (decisión del usuario, 2026-12-03; staff_write: cuentas y roles, spec 004)
     retention: TODO(init) — por definir con el cliente (referencia SAT: 5 años para registros contables)
 design:
   status: approved             # aprobado por el usuario el 2026-12-04

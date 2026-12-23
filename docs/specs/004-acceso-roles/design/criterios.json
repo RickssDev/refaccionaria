@@ -1,0 +1,559 @@
+{
+ "spec": "004-acceso-roles",
+ "mode": "operar",
+ "widths": [
+  390,
+  900,
+  1440
+ ],
+ "threshold": 80,
+ "floor": 3,
+ "budget": 5,
+ "tokens": {
+  "colors": [
+   "#F5EFE3",
+   "#FFFDF7",
+   "#1D1B17",
+   "#5B554A",
+   "#1F45A0",
+   "#FFFFFF",
+   "#8A8273",
+   "#D9CFBC",
+   "#A42A1F",
+   "#1F6B3A",
+   "#8A5A00",
+   "#FBEFD0"
+  ]
+ },
+ "gates": {
+  "contrast": 4.5,
+  "touch": 44,
+  "external_hosts": []
+ },
+ "rubric": {
+  "weights": {
+   "jerarquia": 25,
+   "primera_pantalla": 25,
+   "sistema": 20,
+   "lectura": 15,
+   "plantilla": 15
+  }
+ },
+ "note": "Índice: evaluate.mjs mide cada página con su archivo de pages. X1–X5 se aplican a todas. Un KPI que se repite en varias páginas lleva aquí el nombre de la página en su id.",
+ "pages": {
+  "entrar": "criterios-entrar.json",
+  "entrar-sesion": "criterios-entrar-sesion.json",
+  "entrar-error": "criterios-entrar-error.json",
+  "entrar-bloqueado": "criterios-entrar-bloqueado.json",
+  "registro": "criterios-registro.json",
+  "registro-error": "criterios-registro-error.json",
+  "contrasena": "criterios-contrasena.json",
+  "cuenta": "criterios-cuenta.json",
+  "empleado": "criterios-empleado.json",
+  "admin": "criterios-admin.json",
+  "personal": "criterios-personal.json",
+  "personal-abierto": "criterios-personal-abierto.json",
+  "personal-confirmar": "criterios-personal-confirmar.json",
+  "personal-vacio": "criterios-personal-vacio.json",
+  "personal-alta": "criterios-personal-alta.json",
+  "personal-temporal": "criterios-personal-temporal.json",
+  "sin-permiso": "criterios-sin-permiso.json"
+ },
+ "kpis": [
+  {
+   "id": "K1",
+   "name": "Entrar sin desplazarse",
+   "type": "above_fold_all",
+   "texts": [
+    "Correo",
+    "Contraseña",
+    "Entrar"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA3",
+   "page": "entrar"
+  },
+  {
+   "id": "K2",
+   "name": "Camino al registro",
+   "type": "above_fold_all",
+   "texts": [
+    "Crear cuenta"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA1",
+   "page": "entrar"
+  },
+  {
+   "id": "K9",
+   "name": "Enlace a la cuenta sin quitar Catálogo",
+   "type": "above_fold_all",
+   "texts": [
+    "Mi cuenta",
+    "Catálogo"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA9",
+   "page": "entrar"
+  },
+  {
+   "id": "K1-entrar-sesion",
+   "name": "Entrar sin desplazarse",
+   "type": "above_fold_all",
+   "texts": [
+    "Correo",
+    "Contraseña",
+    "Entrar"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA3",
+   "page": "entrar-sesion"
+  },
+  {
+   "id": "K4s",
+   "name": "Sesión terminada",
+   "type": "above_fold_all",
+   "texts": [
+    "Tu sesión terminó"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA4",
+   "page": "entrar-sesion"
+  },
+  {
+   "id": "K1-entrar-error",
+   "name": "Entrar sin desplazarse",
+   "type": "above_fold_all",
+   "texts": [
+    "Correo",
+    "Contraseña",
+    "Entrar"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA3",
+   "page": "entrar-error"
+  },
+  {
+   "id": "K4",
+   "name": "Datos incorrectos",
+   "type": "above_fold_all",
+   "texts": [
+    "Correo o contraseña incorrectos"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA11",
+   "page": "entrar-error"
+  },
+  {
+   "id": "K1-entrar-bloqueado",
+   "name": "Entrar sin desplazarse",
+   "type": "above_fold_all",
+   "texts": [
+    "Correo",
+    "Contraseña",
+    "Entrar"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA3",
+   "page": "entrar-bloqueado"
+  },
+  {
+   "id": "K4-entrar-bloqueado",
+   "name": "Bloqueo con espera",
+   "type": "above_fold_all",
+   "texts": [
+    "Demasiados intentos",
+    "Espera 15 minutos"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA10",
+   "page": "entrar-bloqueado"
+  },
+  {
+   "id": "K2r",
+   "name": "Registro a la vista",
+   "type": "above_fold_all",
+   "texts": [
+    "Nombre",
+    "Correo",
+    "Contraseña",
+    "Crear cuenta"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA1",
+   "page": "registro"
+  },
+  {
+   "id": "K9-registro",
+   "name": "Enlace a la cuenta sin quitar Catálogo",
+   "type": "above_fold_all",
+   "texts": [
+    "Mi cuenta",
+    "Catálogo"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA9",
+   "page": "registro"
+  },
+  {
+   "id": "K3",
+   "name": "Error junto a su campo",
+   "type": "order",
+   "texts": [
+    "Correo",
+    "Completa tu correo",
+    "Contraseña",
+    "Esa contraseña es de las más usadas"
+   ],
+   "ca": "CA1, CA2",
+   "page": "registro-error"
+  },
+  {
+   "id": "K7n",
+   "name": "Poner la propia",
+   "type": "above_fold_all",
+   "texts": [
+    "Pon tu propia contraseña",
+    "Al menos 8 caracteres",
+    "Guardar y continuar"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA2, CA5",
+   "page": "contrasena"
+  },
+  {
+   "id": "K5c",
+   "name": "Datos y salida",
+   "type": "above_fold_all",
+   "texts": [
+    "Jorge Medina",
+    "Salir"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA1, CA4",
+   "page": "cuenta"
+  },
+  {
+   "id": "K7c",
+   "name": "Cambio de contraseña",
+   "type": "visible",
+   "texts": [
+    "Contraseña actual",
+    "Contraseña nueva",
+    "Cambiar contraseña"
+   ],
+   "ca": "CA7",
+   "page": "cuenta"
+  },
+  {
+   "id": "K5",
+   "name": "Quién está dentro y cómo salir, a la vista",
+   "type": "above_fold_all",
+   "texts": [
+    "Luis Ortega",
+    "Empleado",
+    "Salir"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA3, CA4",
+   "page": "empleado"
+  },
+  {
+   "id": "K7c-empleado",
+   "name": "Cambio de contraseña",
+   "type": "visible",
+   "texts": [
+    "Contraseña actual",
+    "Cambiar contraseña"
+   ],
+   "ca": "CA7",
+   "page": "empleado"
+  },
+  {
+   "id": "K5-admin",
+   "name": "Quién está dentro y cómo salir, a la vista",
+   "type": "above_fold_all",
+   "texts": [
+    "Marisol Vega",
+    "Admin",
+    "Salir"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA3, CA4",
+   "page": "admin"
+  },
+  {
+   "id": "K6a",
+   "name": "Acceso a Personal",
+   "type": "above_fold_all",
+   "texts": [
+    "Administrar personal"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA5",
+   "page": "admin"
+  },
+  {
+   "id": "K5-personal",
+   "name": "Quién está dentro y cómo salir, a la vista",
+   "type": "above_fold_all",
+   "texts": [
+    "Marisol Vega",
+    "Admin",
+    "Salir"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA3, CA4",
+   "page": "personal"
+  },
+  {
+   "id": "K6b",
+   "name": "Alta a la vista",
+   "type": "above_fold_all",
+   "texts": [
+    "Dar de alta"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA5",
+   "page": "personal"
+  },
+  {
+   "id": "K6",
+   "name": "Todo el personal de un vistazo",
+   "type": "above_fold_all",
+   "texts": [
+    "luis.ortega@ejemplo.com",
+    "Daniela Ruiz",
+    "Óscar Peña",
+    "Pendiente",
+    "Desactivada"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA5, CA6",
+   "page": "personal"
+  },
+  {
+   "id": "K5-personal-abierto",
+   "name": "Quién está dentro y cómo salir, a la vista",
+   "type": "above_fold_all",
+   "texts": [
+    "Marisol Vega",
+    "Admin",
+    "Salir"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA3, CA4",
+   "page": "personal-abierto"
+  },
+  {
+   "id": "K8a",
+   "name": "Consecuencia junto a cada acción",
+   "type": "visible",
+   "texts": [
+    "Cierra sus sesiones",
+    "Generar contraseña",
+    "Podrá administrar al personal",
+    "Hacer admin",
+    "Ya no podrá entrar"
+   ],
+   "ca": "CA6",
+   "page": "personal-abierto"
+  },
+  {
+   "id": "K5-personal-confirmar",
+   "name": "Quién está dentro y cómo salir, a la vista",
+   "type": "above_fold_all",
+   "texts": [
+    "Marisol Vega",
+    "Admin",
+    "Salir"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA3, CA4",
+   "page": "personal-confirmar"
+  },
+  {
+   "id": "K8",
+   "name": "Consecuencia antes de confirmar",
+   "type": "order",
+   "texts": [
+    "¿Desactivar la cuenta de Luis Ortega?",
+    "Su sesión se cierra ahora mismo",
+    "Desactivar cuenta",
+    "Cancelar"
+   ],
+   "ca": "CA6",
+   "page": "personal-confirmar"
+  },
+  {
+   "id": "K6v",
+   "name": "Vacío con acción",
+   "type": "above_fold_all",
+   "texts": [
+    "Todavía solo tú",
+    "Dar de alta"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA5",
+   "page": "personal-vacio"
+  },
+  {
+   "id": "K3-personal-alta",
+   "name": "Error junto al campo y roles",
+   "type": "visible",
+   "texts": [
+    "Ese correo ya tiene cuenta",
+    "Empleado",
+    "Admin",
+    "Crear cuenta"
+   ],
+   "ca": "CA5",
+   "page": "personal-alta"
+  },
+  {
+   "id": "K7",
+   "name": "Una sola vez y se puede copiar",
+   "type": "above_fold_all",
+   "texts": [
+    "Se muestra una sola vez",
+    "K7TM-9QXR-4HVP",
+    "Copiar contraseña"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA5",
+   "page": "personal-temporal"
+  },
+  {
+   "id": "K7v",
+   "name": "Vigencia",
+   "type": "visible",
+   "texts": [
+    "Vence el 26 dic"
+   ],
+   "ca": "CA5",
+   "page": "personal-temporal"
+  },
+  {
+   "id": "K8p",
+   "name": "Motivo y salida",
+   "type": "above_fold_all",
+   "texts": [
+    "solo para admin",
+    "Ir a mi inicio"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA8",
+   "page": "sin-permiso"
+  },
+  {
+   "id": "X1",
+   "name": "JavaScript",
+   "type": "max_js_bytes",
+   "value": 102400,
+   "ca": "P22"
+  },
+  {
+   "id": "X2",
+   "name": "Estabilidad visual",
+   "type": "max_cls",
+   "value": 0.1,
+   "ca": "criterios §4"
+  },
+  {
+   "id": "X3",
+   "name": "Titulares",
+   "type": "max_heading_lines",
+   "value": 2,
+   "ca": "criterios §4"
+  },
+  {
+   "id": "X4",
+   "name": "Fuentes de marca",
+   "type": "fonts_loaded",
+   "families": [
+    "Atkinson Hyperlegible Next",
+    "Atkinson Hyperlegible Mono"
+   ],
+   "ca": "sistema"
+  },
+  {
+   "id": "X5",
+   "name": "Imágenes de muestra",
+   "type": "max_samples",
+   "value": 0,
+   "ca": "criterios §7"
+  }
+ ]
+}

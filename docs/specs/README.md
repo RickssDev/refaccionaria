@@ -8,3 +8,4 @@ Estado actualizado con `python .ai/bin/aidd.py status`.
 | 001 | [Proyecto base](001-proyecto-base/spec.md) | released | 1 |
 | 002 | [Portada de la tienda](002-portada-tienda/spec.md) | released | 2 |
 | 003 | [Catálogo de productos](003-catalogo-productos/spec.md) | released | 2 |
+| 004 | [Acceso y roles](004-acceso-roles/spec.md) | implemented | 2 |

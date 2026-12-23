@@ -45,6 +45,8 @@ a { color: var(--color-primary); text-underline-offset: var(--subrayado); }
 /* Barra */
 .bar { border-bottom: var(--line-strong) solid var(--color-text); background: var(--color-bg); }
 .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--bar-min); }
+/* Con una letra más ancha (la del equipo mientras carga la propia), el menú baja en vez de salirse */
+.bar .wrap:has(> .nav) { flex-wrap: wrap; column-gap: var(--space-3); row-gap: 0; }
 .brand {
   display: inline-flex;
   align-items: center;
@@ -74,20 +76,26 @@ a { color: var(--color-primary); text-underline-offset: var(--subrayado); }
   font-size: var(--brand-small);
   color: var(--color-text-muted);
   line-height: var(--leading-tight);
+  max-width: var(--lema-barra);
 }
 .nav { display: flex; align-items: center; gap: var(--space-1); }
 .nav a {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-min);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   color: var(--color-text);
   text-decoration: none;
+  white-space: nowrap;
   border-radius: var(--radius-md);
 }
 .nav a:hover { background: var(--color-surface); }
 .nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: var(--line-strong); text-underline-offset: var(--subrayado-nav); }
 .nav .nav-wide { display: none; }
+@media (min-width: 600px) {
+  .brand small { max-width: none; }
+  .nav a { padding: 0 var(--space-3); }
+}
 
 /* Migas */
 .migas { font-size: var(--text-small); color: var(--color-text-muted); padding: var(--space-2) 0 0; }

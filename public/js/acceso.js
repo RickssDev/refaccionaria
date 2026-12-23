@@ -1,0 +1,75 @@
+/* global document, window, navigator, location, setTimeout */
+// Mejoras de las páginas de cuentas (spec 004): ver y copiar la contraseña, evitar el doble envío y llevar
+// el foco a lo que hay que atender. Sin este script todo funciona igual, sin esos botones.
+
+/** Botón "Ver" pegado a cada contraseña (CA2). */
+for (const input of document.querySelectorAll('.clave > input[type="password"]')) {
+  const label = document.querySelector(`label[for="${input.id}"]`).textContent.trim().toLowerCase()
+  const button = document.createElement('button')
+  button.type = 'button'
+  const show = (visible) => {
+    input.type = visible ? 'text' : 'password'
+    button.textContent = visible ? 'Ocultar' : 'Ver'
+    // El nombre dice lo mismo que el texto: se puede pedir por voz lo que se ve (WCAG 2.5.3).
+    button.setAttribute('aria-label', `${button.textContent} ${label}`)
+  }
+  button.addEventListener('click', () => show(input.type === 'password'))
+  // Al enviar vuelve a ser contraseña: el navegador no la guarda como texto escrito.
+  input.form.addEventListener('submit', () => show(false))
+  show(false)
+  input.after(button)
+}
+
+/** "Copiar contraseña" en el talón (CA5). */
+for (const clave of document.querySelectorAll('[data-copiar]')) {
+  if (!navigator.clipboard) continue
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'btn btn-primary'
+  button.textContent = 'Copiar contraseña'
+  const status = document.createElement('span')
+  status.className = 'copiado'
+  status.setAttribute('role', 'status')
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(clave.textContent.trim())
+      status.textContent = 'Copiada.'
+    } catch {
+      status.textContent = 'No se pudo copiar. Selecciónala y cópiala.'
+    }
+  })
+  const row = document.createElement('p')
+  row.className = 'copiar'
+  row.append(button, status)
+  clave.closest('.talon').append(row)
+}
+
+/** Un solo envío: el botón dice qué está pasando y los siguientes se ignoran. */
+for (const form of document.querySelectorAll('form[method="post"]')) {
+  let sent = false
+  form.addEventListener('submit', (event) => {
+    if (sent) {
+      event.preventDefault()
+      return
+    }
+    sent = true
+    const button = form.querySelector('button[type="submit"]')
+    // Después de que el navegador arme el envío: un botón deshabilitado antes lo cancelaría.
+    setTimeout(() => {
+      button.setAttribute('aria-disabled', 'true')
+      if (button.dataset.enviando) button.textContent = button.dataset.enviando
+    })
+  })
+}
+
+/** El foco va a la pregunta, al primer campo con error, al aviso o, al cancelar, de vuelta en "Administrar". */
+const alerta = document.querySelector('.nota-aviso[role="alert"]')
+if (alerta) alerta.tabIndex = -1
+const destino =
+  document.querySelector('#confirmar') || document.querySelector('[aria-invalid="true"]') || alerta || document.querySelector('.admin[open] > summary')
+if (destino) destino.focus()
+
+/** Al volver atrás, el navegador puede mostrar la página guardada: se pide otra vez (CA4). */
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) location.reload()
+})

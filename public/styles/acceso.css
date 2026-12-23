@@ -1,0 +1,344 @@
+/*
+ * Spec 004: acceso, cuenta y estructura de los paneles. Construido desde el candidato c5
+ * (docs/specs/004-acceso-roles/design/candidatos) con las observaciones 1 a 3 del acta. Se carga después
+ * de catalogo.css. Solo tokens (P21) y sin movimiento propio.
+ */
+
+/* Página */
+#contenido > .wrap { padding-top: var(--space-5); padding-bottom: var(--space-7); }
+.cab { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3); }
+.estrecho { max-width: var(--measure); }
+.acciones { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+/* Hoja lisa: el remate dentado queda para lo que es una nota */
+.sheet.lisa { border-bottom: var(--border-width) solid var(--color-border); padding-bottom: var(--space-5); }
+.sheet.lisa::after { content: none; }
+
+/* Formularios */
+.pila { display: grid; gap: var(--space-4); }
+.pila .btn-block { margin-top: 0; }
+.field input[aria-invalid="true"] { border: var(--line-strong) solid var(--color-danger); }
+.ayuda,
+.error { margin: 0; font-size: var(--text-small); line-height: var(--leading-small); }
+.error { color: var(--color-danger); font-weight: 700; }
+.error a { display: inline-block; }
+
+/* Contraseña con "Ver": el botón lo añade el script; sin él, el campo queda completo */
+.clave { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.clave input:not(:last-child) { border-right: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.clave button {
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  min-width: var(--space-8);
+  min-height: var(--touch-min);
+  cursor: pointer;
+}
+
+/* Avisos con filete */
+.nota-aviso {
+  max-width: var(--measure);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: var(--nav-activa) solid var(--color-text);
+  background: var(--color-surface);
+}
+.nota-aviso p { margin: 0; }
+.nota-aviso.mal { border-color: var(--color-danger); }
+.nota-aviso.mal strong { color: var(--color-danger); }
+.nota-aviso.ojo { border-color: var(--color-warning); background: var(--color-warning-bg); }
+.nota-aviso.bien { border-color: var(--color-success); }
+.panel-main .nota-aviso { max-width: none; margin-bottom: var(--space-5); }
+
+/* Entrar y crear cuenta */
+.acceso { display: grid; gap: var(--space-5); }
+.otra h2 {
+  margin: 0 0 var(--space-2);
+  padding-top: var(--space-3);
+  border-top: var(--line-double) double var(--color-text);
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+}
+.otra p { margin: 0 0 var(--space-3); max-width: var(--measure); }
+.acceso .local { display: none; }
+.local .relleno { fill: var(--color-rule); }
+.local .acento { stroke: var(--color-primary); }
+.toldo-form { display: block; width: calc(100% + var(--space-4)); height: var(--toldo-alto); margin: 0 calc(var(--space-2) * -1); }
+.con-toldo > .sheet { border-top: 0; }
+
+/* Enlace que en realidad es un botón de formulario ("Salir sin cambiarla") */
+button.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  margin-top: var(--space-4);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--subrayado);
+  cursor: pointer;
+}
+
+/* Encabezado del talón: su aviso baja de renglón si no cabe */
+.talon .sheet-head { flex-wrap: wrap; row-gap: 0; }
+
+/* Barra de los paneles */
+/* Si no caben juntos (celular angosto o nombre largo), los controles bajan en vez de encimarse */
+.bar .wrap:has(> .controles) { flex-wrap: wrap; row-gap: 0; }
+.bar .controles { display: flex; align-items: center; gap: var(--space-2); }
+.bar .salir { padding: 0 var(--space-3); }
+.de-panel,
+.de-panel > span:last-child { min-width: 0; }
+.de-panel small { max-width: none; overflow-wrap: anywhere; }
+.solo-ancho,
+.quien { display: none; }
+.menu summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.menu summary::-webkit-details-marker { display: none; }
+.menu[open] > .menu-hoja {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-gutter);
+  background: var(--color-surface);
+  border-bottom: var(--line-strong) solid var(--color-text);
+}
+
+/* Menú y contenido del panel */
+.panel-nav ul { list-style: none; margin: 0; padding: 0; }
+.panel-nav a {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-left: var(--nav-activa) solid transparent;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.panel-nav a:hover { background: var(--color-surface); }
+.panel-nav a[aria-current="page"] { border-left-color: var(--color-primary); background: var(--color-surface); font-weight: 700; }
+.panel > .panel-nav { display: none; }
+.panel-main { min-width: 0; padding-bottom: var(--space-8); }
+.panel-main .page-head { padding-top: var(--space-5); }
+
+/* Cuenta: los datos en la hoja; cambiar la contraseña, con menos peso (observación 1) */
+.dos,
+.principal { display: grid; gap: var(--space-6); }
+.panel-main .sheet.lisa,
+.dos .sheet.lisa { padding: var(--space-4) var(--space-4) var(--space-5); }
+.lateral .index-title,
+.dos .index-title { border-bottom: var(--line-double) double var(--color-text); }
+.ficha-datos { margin: 0; }
+.ficha-datos div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--color-rule);
+}
+/* Un correo largo baja completo a su renglón antes de partirse */
+.ficha-datos dt { flex: 0 0 var(--datos-dt); color: var(--color-text-muted); }
+.ficha-datos dd { flex: 1 1 auto; min-width: 0; max-width: 100%; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.sheet.lisa .ficha-datos div:last-child { border-bottom: 0; }
+.sheet.lisa .ver { margin-top: var(--space-2); }
+.sheet.lisa > p { margin: 0; }
+.secundaria > h2 {
+  margin: 0 0 var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-text);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+.lateral { display: grid; gap: var(--space-6); align-content: start; }
+.lateral .ficha-datos { font-size: var(--text-small); }
+.lateral .ficha-datos dt { flex-basis: 100%; }
+
+/* Relación del personal: hoja con renglones y total al pie */
+.relacion-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.relacion-cab h2 { margin: 0; font-size: var(--text-h2); line-height: var(--leading-h2); }
+.relacion {
+  padding: var(--space-2) var(--space-4) 0;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  box-shadow: var(--shadow-1);
+}
+.raya-head { display: none; }
+.raya { list-style: none; margin: 0; padding: 0; }
+.raya > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--color-rule);
+}
+.raya > li:last-child { border-bottom: 0; }
+.raya > li > div:first-child { min-width: 0; }
+.raya h2 { margin: 0; font-size: var(--text-renglon); line-height: var(--leading-renglon); }
+.raya p { margin: 0; }
+.raya .correo { font-size: var(--text-small); color: var(--color-text-muted); overflow-wrap: anywhere; }
+.raya .off h2,
+.raya .off .correo { color: var(--color-text-muted); }
+.raya .rol-fila { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.raya .estado-celda { display: contents; }
+.raya .sello { margin: 0; }
+.sello-empleado { border-color: var(--color-text); color: var(--color-text); }
+.sello-pendiente { border-style: dashed; border-color: var(--color-warning); color: var(--color-warning); }
+.vigencia { font-size: var(--text-small); white-space: nowrap; }
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0 calc(var(--space-4) * -1);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--line-double) double var(--color-text);
+  font-weight: 700;
+}
+.relacion + .lede { max-width: var(--measure); color: var(--color-text-muted); }
+
+/* Acciones del renglón: "Administrar" en la línea del nombre, y lo que abre, debajo */
+.raya > li > .yo,
+.raya > li > .admin { grid-column: 2; grid-row: 1; justify-self: end; }
+.raya > li > .yo { font-size: var(--text-small); }
+.admin summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: var(--subrayado);
+  list-style: none;
+  cursor: pointer;
+}
+.admin summary::-webkit-details-marker { display: none; }
+.raya > li > .admin[open] { display: contents; }
+.raya > li > .admin[open] > summary { grid-column: 2; grid-row: 1; justify-self: end; }
+.raya > li > .admin[open]::details-content { grid-column: 1 / -1; }
+.raya .confirmar { grid-column: 1 / -1; }
+.opciones { list-style: none; margin: var(--space-2) 0; padding: 0; background: var(--color-bg); border: var(--border-width) solid var(--color-border); }
+.opciones li { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--color-rule); }
+.opciones li:last-child { border-bottom: 0; }
+.opciones p { font-size: var(--text-small); }
+.opciones .btn { justify-self: start; }
+.btn-danger { background: var(--color-surface); color: var(--color-danger); border-color: var(--color-danger); }
+.confirmar { margin: var(--space-2) 0; padding: var(--space-4); background: var(--color-bg); border: var(--line-strong) solid var(--color-danger); }
+.confirmar h3 { margin: 0 0 var(--space-2); font-size: var(--text-h2); line-height: var(--leading-h2); }
+.raya .confirmar p { margin: 0 0 var(--space-4); max-width: var(--measure); }
+
+/* Talón de la contraseña: el que se entrega y el que la persona completa (observación 3) */
+.talon { max-width: var(--measure); margin-bottom: var(--space-6); }
+.talon p { margin: var(--space-3) 0; }
+.talon .clave-temporal {
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-bottom: var(--border-width) solid var(--color-rule);
+  font-family: var(--font-mono);
+  font-size: var(--text-clave);
+  font-weight: 600;
+  letter-spacing: var(--clave-espacio);
+  line-height: var(--leading-h2);
+  user-select: all;
+}
+.talon .copiar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: 0; }
+.talon .pila { margin-top: var(--space-4); }
+.talon .field p { margin: 0; }
+
+/* Opción de rol */
+.elige { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.elige legend { margin-bottom: var(--space-1); padding: 0; font-size: var(--text-small); font-weight: 700; }
+.elige label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-1);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.elige label:has(:checked) { border: var(--line-strong) solid var(--color-primary); }
+.elige input {
+  appearance: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin: 0;
+  border-radius: var(--touch-min);
+  background: radial-gradient(circle, var(--color-surface) 0 calc(var(--opcion-marca) - 2px), var(--color-border) calc(var(--opcion-marca) - 1px) var(--opcion-marca), transparent calc(var(--opcion-marca) + 1px));
+}
+.elige input:checked {
+  background: radial-gradient(circle, var(--color-primary) 0 calc(var(--opcion-marca) - 6px), var(--color-surface) calc(var(--opcion-marca) - 5px) calc(var(--opcion-marca) - 3px), var(--color-primary) calc(var(--opcion-marca) - 2px) var(--opcion-marca), transparent calc(var(--opcion-marca) + 1px));
+}
+.elige small { display: block; font-size: var(--text-small); color: var(--color-text-muted); }
+
+@media (min-width: 900px) {
+  #contenido > .wrap > .nota-aviso { max-width: var(--acceso-form); }
+
+  .acceso { grid-template-columns: minmax(0, var(--acceso-form)) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+  .acceso .local { display: block; width: 100%; max-width: var(--acceso-form); height: auto; margin-top: calc(var(--space-8) * -1); margin-bottom: var(--space-4); }
+  .toldo-form { display: none; }
+  .con-toldo > .sheet { border-top: var(--border-width) solid var(--color-border); }
+
+  .menu,
+  .solo-celular { display: none; }
+  .solo-ancho { display: inline; }
+  .quien { display: block; }
+  .quien p { margin: 0; line-height: var(--leading-small); text-align: right; }
+  .quien small { display: block; font-size: var(--text-small); color: var(--color-text-muted); }
+  .bar .controles { gap: var(--space-4); }
+  .bar .salir { padding: 0 var(--space-4); }
+  .panel { display: grid; grid-template-columns: var(--panel-nav) minmax(0, 1fr); gap: var(--space-5); }
+  .panel > .panel-nav { display: block; min-height: var(--panel-min); padding-top: var(--space-5); border-right: var(--border-width) solid var(--color-rule); }
+
+  .principal .rol-fila { grid-column: 2; justify-content: flex-end; }
+  .opciones li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+}
+
+@media (min-width: 1200px) {
+  /* "Personal" en columnas: antes no caben juntos el correo y la vigencia completa */
+  .panel-main > .relacion .raya-head,
+  .panel-main > .relacion .raya > li { display: grid; grid-template-columns: minmax(0, 6fr) var(--col-rol) minmax(0, 5fr) var(--col-accion); gap: var(--space-1) var(--space-4); }
+  .panel-main > .relacion .raya-head {
+    margin: 0;
+    padding: var(--space-2) 0;
+    border-bottom: var(--line-double) double var(--color-text);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+  }
+  .panel-main > .relacion .rol-fila { display: contents; }
+  .panel-main > .relacion .sello { justify-self: start; }
+  .panel-main > .relacion .estado-celda { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+  .panel-main > .relacion .raya > li > .yo,
+  .panel-main > .relacion .raya > li > .admin,
+  .panel-main > .relacion .raya > li > .admin[open] > summary { grid-column: 4; }
+  .panel { gap: var(--space-7); }
+  .dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+  .principal { grid-template-columns: minmax(0, 1fr) var(--panel-lateral); gap: var(--space-7); align-items: start; }
+}

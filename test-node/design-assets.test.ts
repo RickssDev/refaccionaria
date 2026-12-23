@@ -141,3 +141,18 @@ describe('movimiento de la portada (P21, CA1)', () => {
     }
   })
 })
+
+describe('recursos de acceso y paneles (004)', () => {
+  it('acceso.css no anima nada y solo pinta con tokens', () => {
+    const css = read('public/styles/acceso.css').replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(css.length).toBeGreaterThan(1000)
+    expect(css).not.toMatch(/@keyframes|\banimation|\btransition/)
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch)a?\(/i)
+  })
+
+  it('acceso.js no inserta HTML ni guarda nada en el navegador', () => {
+    const js = read('public/js/acceso.js')
+    expect(js.length).toBeGreaterThan(300)
+    expect(js).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\b|localStorage|sessionStorage|document\.cookie/)
+  })
+})

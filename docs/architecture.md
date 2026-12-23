@@ -1,14 +1,14 @@
 ---
 status: proposed
-updated: 2026-12-03
+updated: 2026-12-23
 ---
 
 # Arquitectura de Refaccionaria Web
 
 ## Resumen
 Un único Cloudflare Worker (Hono) que sirve la API, las páginas públicas (landing, catálogo,
-ficha de producto) como HTML del servidor y las SPA React de los paneles (admin, empleado,
-cliente) y del carrito. Datos en D1. Integra Mercado Pago Checkout Pro, Google OIDC y un chatbot
+ficha de producto) y las de acceso, cuenta e inicio de los paneles como HTML del servidor, y las SPA
+React del carrito y de los paneles que lo necesiten. Datos en D1. Integra Mercado Pago Checkout Pro, Google OIDC y un chatbot
 con Claude. Es una de las dos propuestas para el cliente; la app offline vive en
 `refaccionaria-escritorio` y no se sincroniza con esta (decisión del usuario, 2026-12-03).
 
@@ -16,8 +16,11 @@ con Claude. Es una de las dos propuestas para el cliente; la app offline vive en
 ```mermaid
 flowchart LR
   V[Visitante / cliente] --> PUB[Páginas públicas: HTML del servidor]
-  V --> SPA[SPA: carrito, cuenta]
-  A[Admin / empleado] --> PAN[SPA: paneles]
+  V --> SPA[SPA: carrito]
+  V --> CTA[Acceso y cuenta: HTML del servidor]
+  A[Admin / empleado] --> CTA
+  A --> PAN[SPA: paneles futuros]
+  CTA --> D1
   PUB --> API[API Hono]
   SPA --> API
   PAN --> API
@@ -33,22 +36,26 @@ flowchart LR
 | Módulo | Ruta | Responsabilidad | Depende de | Estado |
 |---|---|---|---|---|
 | Entrada del Worker | `src/server/index.ts`, `src/server/app.ts` | `createApp()`: orden de middlewares, rutas, 404/`onError` y estáticos | Middlewares, rutas | en uso (001) |
-| Middlewares | `src/server/middleware` | `request-id`, `request-log`, `security-headers`, `robots` (noindex y canónica) | Observabilidad | en uso (001) |
+| Middlewares | `src/server/middleware` | `request-id`, `request-log`, `security-headers`, `robots` (noindex y canónica) y `access` (sesión, rol, origen y contraseña pendiente; toda ruta es privada salvo las declaradas públicas) | Observabilidad, Autenticación | en uso (001, 004) |
+| Autenticación | `src/server/auth` | `password.ts` (scrypt y contraseña temporal), `session.ts` (sesiones y cookie), `throttle.ts` (límites y bloqueos), `users.ts` (cuentas y operaciones de personal) ([ADR 0009](adr/0009-autenticacion-propia.md)) | D1, Auditoría, Esquemas | en uso (004) |
+| Auditoría | `src/server/audit` | `events.ts`: sentencias que anotan el evento dentro de la misma transacción que el cambio | D1 | en uso (004) |
+| Permisos | `src/shared/auth` | Matriz de permisos por rol e inicio de cada rol | — | en uso (004) |
 | Errores | `src/server/errors.ts` | `{ error: { code, message } }` con `request_id`, sin trazas; fuera de `/api`, la 404 es la página HTML propia (003) | Esquemas, Páginas | en uso (001, 003) |
 | Estáticos | `src/server/assets.ts` | Sirve `ASSETS` tras los middlewares (`run_worker_first`); un archivo que falta responde la 404 común | Errores | en uso (001, 003) |
-| Rutas | `src/server/routes` | `/api/health`, catálogo (`catalog.tsx`: `/catalogo`, categoría, marca, `/producto/:slug`, `/buscar`; 503 y log `catalog.unavailable` si D1 falla), la portada (`home.tsx`: `/`, siempre 200; si D1 falla o tarda más de 2 s sale sin productos y con el mismo log), `seo-files.ts` (`robots.txt`, `sitemap.xml`) y registro de rutas públicas | Esquemas, Catálogo, Páginas | en uso (001, 002, 003); sesión, carrito, pedidos, pagos y envíos en specs futuras |
+| Rutas | `src/server/routes` | `/api/health`, catálogo (`catalog.tsx`: `/catalogo`, categoría, marca, `/producto/:slug`, `/buscar`; 503 y log `catalog.unavailable` si D1 falla), la portada (`home.tsx`: `/`, siempre 200; si D1 falla o tarda más de 2 s sale sin productos y con el mismo log), `auth.tsx` (`/login`, `/registro`, `/salir`), `account.tsx` (cuenta, contraseña e inicios), `staff.tsx` (`/admin/personal`), `seo-files.ts` (`robots.txt`, `sitemap.xml`) y registro de rutas públicas | Esquemas, Catálogo, Páginas | en uso (001 a 004); carrito, pedidos, pagos y envíos en specs futuras |
 | Catálogo | `src/server/catalog` | `repository.ts`: consultas preparadas de solo lectura (listado, filtro por moto, búsqueda normalizada por texto, por moto o ambos, ficha, más pedidos por ventas netas de 30 días y categorías de la portada, opciones del filtro, sitemap); solo activos, disponibilidad por suma de movimientos, sin costo; excluye datos de prueba en producción | D1, Esquemas, Dominio | en uso (002, 003) |
 | Páginas públicas | `src/server/pages` | HTML del servidor con JSX de Hono ([ADR 0005](adr/0005-paginas-publicas-jsx-hono.md)): `layout.tsx` (metadatos, Open Graph, JSON-LD escapado), portada (`portada.tsx`), catálogo, ficha, búsqueda, 404 y 503, y piezas en `parts/` | Sistema de diseño, Configuración | en uso (001, 002, 003) |
+| Páginas de acceso y paneles | `src/server/pages/acceso`, `src/server/pages/panel`, `panel-layout.tsx` | HTML del servidor para entrar, registro, contraseña, cuenta, inicios y "Personal" ([ADR 0008](adr/0008-paginas-de-cuenta-en-el-servidor.md)); funcionan sin JavaScript | Sistema de diseño, Autenticación | en uso (004) |
 | Observabilidad (servidor) | `src/server/observability` | Logger JSON con niveles y `request_id` | Redacción | en uso (001) |
 | Observabilidad (compartida) | `src/shared/observability` | Redacción de datos personales en logs | — | en uso (001) |
 | Esquemas | `src/shared/schemas` | Contrato zod entre cliente, servidor y D1 (P19) | — | en uso (001) |
-| Dominio | `src/shared/domain` | Sin E/S: `money.ts` (formato de centavos enteros) y `normalize.ts` (clave de búsqueda) | — | en uso (003) |
+| Dominio | `src/shared/domain` | Sin E/S: `money.ts` (formato de centavos enteros) y `normalize.ts` (clave de búsqueda) e `id.ts` (UUID v7) | — | en uso (003) |
 | Configuración del negocio | `src/shared/config` | `negocio.ts`: nombre, dirección, horario, teléfono, WhatsApp, promesas, servicios, destacados y anaquel (de prueba, `datosDePrueba`) y `whatsappUrl` | — | en uso (002, 003) |
 | Chatbot | `src/server/chat` | Agente con herramientas de solo lectura + solicitar asesor | AI SDK, Anthropic | futuro |
-| SPA | `src/client` | Esqueleto React; carrito, cuenta y paneles después | Esquemas, sistema de diseño | esqueleto (001) |
-| Estilos y recursos | `public/styles`, `public/fonts`, `public/img`, `public/js` | `tokens.css`, `catalogo.css`, `portada.css`, fuentes propias, dibujos de categorías y productos, dos fotos de muestra, íconos del sitio, y `filtro-moto.js` y `portada.js` (mejora progresiva, ~1 y ~3 KB) | — | en uso (001, 002, 003) |
-| Migraciones | `migrations/` | SQL de D1 escrito a mano (`0001_app_meta.sql`, `0002_catalogo.sql`, `0003_ventas_por_fecha.sql`) | — | en uso (001, 002, 003) |
-| Herramientas | `scripts/` | `check-deps.mjs` (dependencias contra los ADR 0004, 0006 y 0007), `security.mjs` (escaneos en Docker), `seed-catalog.ts` (datos de prueba en la D1 local o de staging, nunca producción) `og-images.ts` (imágenes al compartir con satori y resvg, [ADR 0006](adr/0006-dependencias-catalogo.md)) e `icons.ts` (íconos desde `favicon.svg`) | Docker, wrangler | en uso (001, 002, 003) |
+| SPA | `src/client` | Esqueleto React; carrito y paneles que lo necesiten, después | Esquemas, sistema de diseño | esqueleto (001) |
+| Estilos y recursos | `public/styles`, `public/fonts`, `public/img`, `public/js` | `tokens.css`, `catalogo.css`, `portada.css`, `acceso.css`, fuentes propias, dibujos de categorías y productos, dos fotos de muestra, íconos del sitio, y `filtro-moto.js`, `portada.js` y `acceso.js` (mejora progresiva, ~1, ~3 y ~3 KB) | — | en uso (001 a 004) |
+| Migraciones | `migrations/` | SQL de D1 escrito a mano (`0001_app_meta.sql`, `0002_catalogo.sql`, `0003_ventas_por_fecha.sql`, `0004_cuentas.sql`) | — | en uso (001 a 004) |
+| Herramientas | `scripts/` | `check-deps.mjs` (dependencias contra los ADR 0004, 0006 y 0007), `security.mjs` (escaneos en Docker), `seed-catalog.ts` (datos de prueba en la D1 local o de staging, nunca producción) `og-images.ts` (imágenes al compartir con satori y resvg, [ADR 0006](adr/0006-dependencias-catalogo.md)) `icons.ts` (íconos desde `favicon.svg`), y `create-admin.ts` y `seed-accounts.ts` (primer admin y cuentas de prueba, solo en la D1 local) | Docker, wrangler | en uso (001 a 004) |
 
 Configuración: `wrangler.jsonc` (ruta protegida) con `assets.binding: ASSETS`,
 `run_worker_first: true` (cabeceras y `request_id` en toda respuesta, a costa de una invocación
@@ -75,6 +82,8 @@ pedidos desde los paneles.
   la disponibilidad sale de la suma de los movimientos, que no se editan ni se borran (P12); Proveedor, Movimiento de inventario,
   Pedido/Venta y líneas, Pago, Gasto, Empleado, Periodo y pago de nómina semanal,
   Promoción/Cupón, Zona de envío (CP → costo), Usuario, Sesión, Evento de auditoría.
+- Cuentas (spec 004): `users`, `sessions` (solo el SHA-256 del token), `auth_attempts` y `auth_blocks`
+  (con claves cifradas en un solo sentido, sin correo ni IP) y `audit_events`, que solo se anexa.
 - Identificadores: UUID v7.
 
 ## Integraciones externas
@@ -95,7 +104,7 @@ pedidos desde los paneles.
 
 ## Backend
 - Contratos de API: esquemas zod en `src/shared/schemas` (P19); rutas Hono tipadas.
-- Autenticación y autorización: sesión propia en cookie (`HttpOnly`, `Secure`, `SameSite=Lax`
+- Autenticación y autorización (en uso con correo y contraseña desde la 004; Google, en la 005): sesión propia en cookie (`HttpOnly`, `Secure`, `SameSite=Lax`
   para permitir el regreso de Google y Mercado Pago) + Google OIDC; roles admin/empleado/cliente
   en middleware (P9). Detalle en [security.md](security.md).
 - Observabilidad: resumen; el detalle vive en [observability.md](observability.md).
