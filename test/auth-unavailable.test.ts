@@ -74,6 +74,15 @@ describe('la base falla después de guardar', () => {
     expect(warned()).toHaveLength(1)
   })
 
+  it('reemplazar la temporal queda en los registros aunque no se pueda abrir la sesión nueva', async () => {
+    const user = await createUser({ role: 'empleado', password: 'ABCD-EFGH-JKMN', mustChange: true, tempExpiresAt: '2026-12-25T00:00:00.000Z' })
+    const as = await (await authApp()).login(user)
+    const site = await authApp({ bindings: { DB: without(/^INSERT INTO sessions/) } })
+    expect((await site.post('/contrasena', { nueva: 'mi frase propia' }, { cookie: as })).status).toBe(503)
+    expect(await env.DB.prepare('SELECT must_change_password FROM users WHERE id = ?').bind(user.id).first()).toEqual({ must_change_password: 0 })
+    expect(lines.join('\n')).toContain('auth.password_changed')
+  })
+
   it('si la cuenta se creó pero no se pudo abrir la sesión, no dice que nada cambió', async () => {
     const site = await authApp({ bindings: { DB: without(/^INSERT INTO sessions/) } })
     const res = await site.post('/registro', { nombre: 'Ana', correo: 'a-medias@ejemplo.test', clave: 'una frase propia' })

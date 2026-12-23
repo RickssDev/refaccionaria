@@ -1,7 +1,6 @@
 import type { Context } from 'hono'
 import { AccountId, type CredentialRow, StaffForm, StaffRoleForm, StaffStateForm } from '../../shared/schemas/auth'
 import { tempPassword } from '../auth/password'
-import { readSession, sessionToken } from '../auth/session'
 import { type Actor, type StaffChange, type StaffResult, changeStaff, createStaff, credentialById, listStaff } from '../auth/users'
 import type { AppEnv } from '../env'
 import { type PrivateHandler, readForm } from '../middleware/access'
@@ -12,7 +11,7 @@ import { AltaPage } from '../pages/panel/alta'
 import { PersonalPage, type PersonalProps } from '../pages/panel/personal'
 import { esConfirmacion } from '../pages/panel/personal-acciones'
 import { TalonPage } from '../pages/panel/talon'
-import { requireSession } from './account'
+import { isSessionOpen, requireSession } from './account'
 import { fieldErrors } from './auth'
 
 // "Personal" (spec 004, CA5, CA6, CA13): solo un admin llega aquí (`personal:administrar`).
@@ -86,8 +85,7 @@ async function change(c: Context<AppEnv>, aviso: 'rol' | 'estado', parse: (form:
 
 async function rejected(c: Context<AppEnv>, result: Exclude<StaffResult['result'], 'done' | 'same'>, id: string) {
   // Si el conflicto es que su sesión se cerró mientras tanto, ya no ve la lista: a entrar otra vez (TM7).
-  const token = sessionToken(c)
-  if (result === 'conflict' && (token === null || (await readSession(c.env.DB, token, c.get('now')())) === null)) return c.redirect('/login', 303)
+  if (result === 'conflict' && !(await isSessionOpen(c))) return c.redirect('/login', 303)
   return showStaff(c, { aviso: REJECTIONS[result], abrir: id }, 409)
 }
 

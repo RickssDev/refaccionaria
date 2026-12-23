@@ -172,6 +172,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
   })
 
   it('a 320 px nada se sale, se encima ni se corta (WCAG 1.4.10)', async () => {
+    const width = 320
     /** Lo que se sale de la pantalla o de su hoja, los textos de la barra encimados y los cortados. */
     const problems = (tab: Tab) =>
       tab.evaluate<string[]>(`(async () => {
@@ -179,7 +180,8 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
         const box = (node) => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect() }
         const seen = [...document.querySelectorAll('body *')].filter((el) => !el.closest('svg') && el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }))
         const name = (el) => el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40)
-        const out = document.documentElement.scrollWidth > innerWidth ? ['desplazamiento ' + document.documentElement.scrollWidth] : []
+        // Contra el ancho pedido: al emular un celular, innerWidth crece con la página.
+        const out = document.documentElement.scrollWidth > ${width} ? ['desplazamiento ' + document.documentElement.scrollWidth] : []
         for (const el of seen) {
           const sheet = el.closest('.sheet')
           if (sheet && box(el).right > sheet.getBoundingClientRect().right + 0.5) out.push('fuera de la hoja: ' + name(el))
@@ -196,7 +198,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
         return [...new Set(out)]
       })()`)
     const found: Record<string, string[]> = {}
-    await visit(320, async (tab) => {
+    await visit(width, async (tab) => {
       const look = async (title: string, label = title) => {
         expect(await tab.evaluate('document.querySelector("h1").textContent')).toBe(title)
         found[label] = await problems(tab)
@@ -217,6 +219,12 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await look('Hola, Marisol')
       await tab.goto(`${base}/admin/personal`)
       await look('Personal')
+      // Control: un bloque ancho fuera de las hojas se tiene que notar.
+      await tab.evaluate(`(() => { const wide = document.createElement('div'); wide.id = 'ancho'; wide.style.cssText = 'width:340px;height:1px'; document.querySelector('main').append(wide) })()`)
+      expect(await problems(tab)).toEqual([expect.stringMatching(/^desplazamiento /)])
+      await tab.evaluate(`document.getElementById('ancho').remove()`)
+      await tab.evaluate(`document.querySelector('.de-panel .solo-celular').textContent = 'María Guadalupe Hernández Martínez · Empleado'`)
+      await look('Personal', 'Personal, con un nombre largo')
       await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}&confirmar=desactivar`)
       await look('Personal', 'Personal, al confirmar')
       await tab.goto(`${base}/admin/personal/alta`)

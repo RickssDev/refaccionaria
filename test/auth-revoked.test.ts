@@ -68,6 +68,31 @@ describe('contraseña con la sesión cerrada a la mitad', () => {
   })
 })
 
+it('dos cambios de contraseña a la vez: el que llega tarde lo dice y conserva la sesión', async () => {
+  const theirs = await site.login(luis)
+  const other = fastHash('la de la otra pestaña')
+  let late = false
+  // Otra pestaña guarda la suya entre la comprobación y la transacción de esta.
+  const DB = new Proxy(env.DB, {
+    get(db, key) {
+      if (key === 'prepare') return (sql: string) => ((late ||= sql.startsWith('UPDATE users SET password_hash = ?1')), db.prepare(sql))
+      if (key === 'batch')
+        return async (list: D1PreparedStatement[]) => {
+          if (late) await db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(other, luis.id).run()
+          return db.batch(list)
+        }
+      const value = Reflect.get(db, key) as unknown
+      return typeof value === 'function' ? (value.bind(db) as unknown) : value
+    },
+  })
+  const res = await (await authApp({ clock, bindings: { DB } })).post('/contrasena', { actual: luis.password, nueva: 'otra frase distinta' }, { cookie: theirs })
+  expect(late).toBe(true)
+  expect(res.status).toBe(422)
+  expect(await res.text()).toContain('Tu contraseña cambió mientras tanto. No se guardó esta.')
+  expect((await userRow(luis.id))?.password_hash).toBe(other)
+  expect((await site.get('/empleado', { cookie: theirs })).status).toBe(200)
+})
+
 describe('"Personal" con la sesión del admin cerrada a la mitad', () => {
   it('no da de alta a nadie', async () => {
     toLogin(await postSlowly('/admin/personal/alta', { nombre: 'Daniela Ruiz', correo: 'daniela@ejemplo.test', rol: 'admin' }, cookie, () => closeSessions(admin.id)))
@@ -152,6 +177,21 @@ describe('la transacción repite las condiciones (CA6)', () => {
       expect((await userRow(admin.id))?.password_hash).toBe(fastHash(admin.password))
       expect(await rows('sessions')).toHaveLength(1)
     })
+  })
+
+  it.each([
+    ['con la sesión vencida', "UPDATE sessions SET expires_at = '2026-12-01T00:00:00.000Z' WHERE user_id = ?", false],
+    ['con la cuenta desactivada', 'UPDATE users SET active = 0 WHERE id = ?', false],
+    ['si le dieron otra temporal', 'UPDATE users SET must_change_password = 1 WHERE id = ?', false],
+    ['si ya había reemplazado la temporal', 'UPDATE users SET must_change_password = 0 WHERE id = ?', true],
+  ] as const)('la contraseña no cambia %s', async (_label, sql, temporary) => {
+    const { changePassword, actor } = await load()
+    await env.DB.prepare(sql).bind(admin.id).run()
+    const before = await userRow(admin.id)
+    const input = { id: admin.id, tokenHash: actor.tokenHash, verifiedHash: fastHash(admin.password), newHash: 'otro', temporary }
+    expect(await changePassword(env.DB, input, clock.now())).toBe(false)
+    expect(await userRow(admin.id)).toEqual(before)
+    expect(await rows('sessions')).toHaveLength(1)
   })
 
   it.each(CHANGES)('con la cuenta cambiada mientras tanto, "%s" es un conflicto', async (_change, change) => {

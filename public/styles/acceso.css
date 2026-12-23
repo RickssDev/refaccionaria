@@ -96,7 +96,7 @@ button.enlace {
 .bar .salir { padding: 0 var(--space-3); }
 .de-panel,
 .de-panel > span:last-child { min-width: 0; }
-.de-panel small { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.de-panel small { max-width: none; overflow-wrap: anywhere; }
 .solo-ancho,
 .quien { display: none; }
 .menu summary {

@@ -189,6 +189,10 @@ Añadidas por `/review` el 2026-12-23 y aprobadas por el usuario (R1 a R15). R16
   - nota: añadida por /review: R15
 - [x] T074 Abrir siempre la base con `remoteBindings: false` — `scripts/local-db.ts` — hecho cuando: pasa T073 — cubre: CA15 — depende: T073
   - nota: añadida por /review: R15
+- [x] T075 Probar a 320 px con el ancho fijo y un nombre largo, dos cambios de contraseña a la vez, el registro al reemplazar la temporal y las condiciones de la contraseña — `test-node/account-pages.test.ts`, `test/auth-revoked.test.ts`, `test/auth-unavailable.test.ts` — hecho cuando: fallan por lo que describen R22 a R24, y R21 y R25 al romper lo que protegen — cubre: CA5, CA6, CA7
+  - nota: añadida por /review (ronda 2): R21, R22, R23, R24, R25. Comprobado rompiendo el vencimiento, el estado de la temporal y la cuenta activa: falla siempre. La de 320 px lleva su propio control: un bloque de 340 px
+- [x] T076 Dejar que nombre y rol bajen de renglón, avisar si la contraseña cambió mientras tanto y registrar el cambio antes de abrir la sesión nueva — `public/styles/acceso.css`, `src/server/routes/account.tsx`, `src/server/routes/staff.tsx` — hecho cuando: pasa T075 · accesibilidad: WCAG 1.4.10 — cubre: CA5, CA7 — depende: T075
+  - nota: añadida por /review (ronda 2): R22, R23, R24
 
 ## Integración y documentación
 - [x] T060 [P] Actualizar seguridad: RS2.a → implementada en las páginas del servidor (004) y pendiente en la API y la SPA hasta la primera spec que las use; RS2.b y RS4.a → implementadas (004); RS4.b → implementada al entrar y pendiente en la recuperación (005); RS2.c y RS4.c siguen pendientes; superficie de ataque y scrypt elegido — `docs/security.md` — hecho cuando: cada corrección tiene su estado y ningún riesgo figura completo — depende: T051
@@ -215,9 +219,9 @@ configurarlo, T095 incluye medir el procesador del hash en Cloudflare.
 | CA2 | T005, T010, T015, T028, T057, T070, T071 | T006, T030, T031, T041, T047, T058, T072 |
 | CA3 | T014, T019, T027, T066, T071 | T037, T040, T042, T044, T046, T068, T072 |
 | CA4 | T012, T028 | T032, T042, T046, T047 |
-| CA5 | T014, T019, T023, T028, T057, T063 | T031, T041, T056, T048, T049, T050, T051, T059, T064, T065 |
-| CA6 | T019, T023, T063 | T032, T043, T045, T048, T049, T051, T064, T065 |
-| CA7 | T010, T012, T066 | T032, T043, T046, T064, T068, T069 |
+| CA5 | T014, T019, T023, T028, T057, T063, T075 | T031, T041, T056, T048, T049, T050, T051, T059, T064, T065, T076 |
+| CA6 | T019, T023, T063, T075 | T032, T043, T045, T048, T049, T051, T064, T065 |
+| CA7 | T010, T012, T066, T075 | T032, T043, T046, T064, T068, T069, T076 |
 | CA8 | T018, T021, T022, T055, T066 | T030, T037, T041, T051, T067 |
 | CA9 | T020 | T039, T040 |
 | CA10 | T013 | T033, T042 |

@@ -4,7 +4,7 @@ import { ROLE_HOME } from '../../shared/auth/permissions'
 import { OwnPasswordForm, PasswordForm } from '../../shared/schemas/auth'
 import { normalizeTempPassword } from '../auth/password'
 import { isCommonPassword } from '../auth/password-policy'
-import { type Session, createSession, setSessionCookie } from '../auth/session'
+import { type Session, createSession, readSession, sessionToken, setSessionCookie } from '../auth/session'
 import { releaseAttempt, takeAttempt } from '../auth/throttle'
 import { changePassword, credentialById, isTempExpired, listStaff } from '../auth/users'
 import type { AppEnv } from '../env'
@@ -24,6 +24,12 @@ export function requireSession(c: Context<AppEnv>): Session {
   const session = c.get('session')
   if (session === undefined) throw new Error('ruta privada sin control de acceso')
   return session
+}
+
+/** ¿Sigue abierta la sesión que envió la petición? Pudo cerrarse después del control de acceso (TM7). */
+export async function isSessionOpen(c: Context<AppEnv>): Promise<boolean> {
+  const token = sessionToken(c)
+  return token !== null && (await readSession(c.env.DB, token, c.get('now')())) !== null
 }
 
 /** Aviso de un solo uso: la dirección se puede escribir a mano, así que no lo decide ella. */
@@ -70,10 +76,11 @@ async function setOwnPassword(c: Context<AppEnv>, form: Record<string, string>) 
 
   const newHash = passwords.hash(nueva)
   const changed = current !== null && (await changePassword(c.env.DB, { id: account.id, tokenHash, verifiedHash: current, newHash, temporary: true }, now))
-  const session = changed ? await createSession(c.env.DB, { id: account.id, role: account.role, passwordHash: newHash }, now) : null
+  if (!changed) return c.redirect('/login', 303)
+  c.get('log').info('auth.password_changed', { account_id: account.id })
+  const session = await createSession(c.env.DB, { id: account.id, role: account.role, passwordHash: newHash }, now)
   if (session === null) return c.redirect('/login', 303)
   setSessionCookie(c, session.token, session.maxAge)
-  c.get('log').info('auth.password_changed', { account_id: account.id })
   await afterSaving(c, () => releaseAttempt(c.env.DB, attempt, now))
   return c.redirect(ROLE_HOME[account.role], 303)
 }
@@ -95,8 +102,10 @@ async function replacePassword(c: Context<AppEnv>, form: Record<string, string>)
   const passwords = c.get('passwords')
   if (current === null || !passwords.verify(parsed.data.actual, current).ok) return show(c, { errores: { actual: 'No es tu contraseña actual. No cambió nada.' } }, 422)
   const input = { id: account.id, tokenHash, verifiedHash: current, newHash: passwords.hash(parsed.data.nueva), temporary: false }
-  // La sesión o la contraseña cambió mientras tanto: a entrar otra vez.
-  if (!(await changePassword(c.env.DB, input, now))) return c.redirect('/login', 303)
+  if (!(await changePassword(c.env.DB, input, now))) {
+    if (!(await isSessionOpen(c))) return c.redirect('/login', 303)
+    return show(c, { errores: { actual: 'Tu contraseña cambió mientras tanto. No se guardó esta.' } }, 422)
+  }
   c.get('log').info('auth.password_changed', { account_id: account.id })
   await afterSaving(c, () => releaseAttempt(c.env.DB, attempt, now))
   setNotice(c, 'contrasena', 60)
