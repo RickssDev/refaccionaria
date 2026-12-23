@@ -56,8 +56,9 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T003 [P] Escribir el test de la migración 0004: es la última, N-1 → N deja el mismo esquema, `audit_events` rechaza `UPDATE`, `DELETE` y `INSERT OR REPLACE` de un id existente, el correo repetido o con mayúsculas se rechaza y la sal tiene 64 caracteres hexadecimales — `test/migrations.test.ts` — hecho cuando: falla porque la última es `0003_ventas_por_fecha.sql` — cubre: CA13
   - nota: comprobado quitando cada trigger de audit_events (modificar, borrar y reemplazar): la prueba falla en los tres casos
 - [x] T004 Crear las tablas, índices, triggers y la sal — `migrations/0004_cuentas.sql` — hecho cuando: T003 pasa — cubre: CA13 — depende: T003
-- [ ] T005 [P] Escribir el test de la lista de contraseñas comunes: 10,000 entradas más las seis variantes del plan, en minúsculas, de 8 o más caracteres, sin repetidas, con el commit completo, la suma SHA-256 del original y el aviso de la licencia MIT, y una suma propia de la lista que detecta cambios — `test-node/common-passwords.test.ts` — hecho cuando: falla porque el archivo no existe — cubre: CA2
-- [ ] T006 Guardar las 10,000 contraseñas del ADR 0009, tras comprobar la suma del original, y las seis variantes — `src/server/auth/common-passwords.ts` — hecho cuando: T005 pasa y ESLint no lo marca — cubre: CA2 — depende: T005
+- [x] T005 [P] Escribir el test de la lista de contraseñas comunes: 10,000 entradas más las seis variantes del plan, en minúsculas, de 8 o más caracteres, sin repetidas, con el commit completo, la suma SHA-256 del original y el aviso de la licencia MIT, y una suma propia de la lista que detecta cambios — `test-node/common-passwords.test.ts` — hecho cuando: falla porque el archivo no existe — cubre: CA2
+- [x] T006 Guardar las 10,000 contraseñas del ADR 0009, tras comprobar la suma del original, y las seis variantes — `src/server/auth/common-passwords.ts` — hecho cuando: T005 pasa y ESLint no lo marca — cubre: CA2 — depende: T005
+  - nota: suma del original comprobada al descargarlo; gitleaks y semgrep corren en el CI (Docker apagado en local)
 
 ## Tests (antes de implementar)
 
