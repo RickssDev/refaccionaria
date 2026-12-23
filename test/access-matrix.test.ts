@@ -26,7 +26,7 @@ beforeAll(async () => {
   site = await authApp()
   for (const role of ROLES) cookies[role] = await site.login(await createUser({ role }))
   const tempExpiresAt = new Date(site.clock.now().getTime() + 3_600_000).toISOString()
-  const pending = await createUser({ role: 'admin', password: 'K7TM-9QXR-4HVP', mustChange: true, tempExpiresAt })
+  const pending = await createUser({ role: 'admin', mustChange: true, tempExpiresAt })
   cookies.temporal = sessionCookie(await site.post('/login', { correo: pending.email, clave: pending.password })) ?? ''
 })
 const send = (method: string, path: string, cookie?: string) => {

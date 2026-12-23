@@ -45,6 +45,8 @@ a { color: var(--color-primary); text-underline-offset: var(--subrayado); }
 /* Barra */
 .bar { border-bottom: var(--line-strong) solid var(--color-text); background: var(--color-bg); }
 .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--bar-min); }
+/* Con una letra más ancha (la del equipo mientras carga la propia), el menú baja en vez de salirse */
+.bar .wrap:has(> .nav) { flex-wrap: wrap; column-gap: var(--space-3); row-gap: 0; }
 .brand {
   display: inline-flex;
   align-items: center;

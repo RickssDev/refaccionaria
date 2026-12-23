@@ -184,6 +184,18 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
     for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(8)
   }, 60_000)
 
+  // Mientras carga la fuente propia se ve la del equipo, que puede ser más ancha (en Linux se salía 7 px).
+  it.each([320, 390])('con una letra más ancha, la barra no se sale a %i px', async (width) => {
+    const right = await visit(width, async (tab) => {
+      await tab.goto(`${base}/login`)
+      return tab.evaluate<number>(`(() => {
+        for (const el of document.querySelectorAll('.bar, .bar *')) el.style.fontFamily = 'monospace'
+        return Math.max(...[...document.querySelectorAll('.bar *')].map((el) => el.getBoundingClientRect().right))
+      })()`)
+    })
+    expect(right).toBeLessThanOrEqual(width)
+  }, 60_000)
+
   it('axe detecta un campo sin etiqueta (control de la prueba)', async () => {
     const found = await visit(390, async (tab) => {
       await tab.goto(`${base}/login`)
