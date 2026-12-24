@@ -47,7 +47,7 @@
   }
  },
  "mode": "persuadir en portada y ficha; operar en las demás",
- "note": "Índice: evaluate.mjs mide cada página con su archivo de pages. K9 a K14 se aplican a todas; la portada admite 600 KB y 10 fotos de muestra, el acceso 5 y el panel 0; los titulares, 3 líneas en la tienda y 2 en el panel. Los de tipo aparte y los textos extremos de CA13 no los mide evaluate.mjs.",
+ "note": "Índice: evaluate.mjs mide cada página con su archivo de pages. K9 a K14 se aplican a todas; la portada admite 600 KB y 10 fotos de muestra, el acceso 5 y el panel 0; los titulares, 3 líneas en la tienda y 2 en el panel. No los mide evaluate.mjs, y su resultado está en design.md: K4 (tarjetas por fila), K15 (sin escenas), K16 (colores anteriores, por la puerta de tokens) y los textos extremos de CA13.",
  "pages": {
   "admin": "criterios-admin.json",
   "catalogo": "criterios-catalogo.json",
@@ -429,24 +429,6 @@
    "type": "max_samples",
    "value": 0,
    "ca": "CA10"
-  },
-  {
-   "id": "K4",
-   "name": "Tarjetas por fila: 3, 2 y 1 a 1440, 390 y 320 px",
-   "type": "aparte",
-   "ca": "CA5"
-  },
-  {
-   "id": "K15",
-   "name": "Sin escenas de desplazamiento",
-   "type": "aparte",
-   "ca": "CA4"
-  },
-  {
-   "id": "K16",
-   "name": "Sin colores anteriores (puerta de tokens)",
-   "type": "aparte",
-   "ca": "CA9"
   }
  ]
 }
