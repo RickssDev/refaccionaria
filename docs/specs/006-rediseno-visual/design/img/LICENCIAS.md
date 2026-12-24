@@ -21,3 +21,18 @@ repo. Dos fotos dejan ver la marca de la refacción (la pinza de freno y la bote
 moto ni dice que el negocio la venda, pero conviene que sean las primeras en sustituirse.
 
 Los dibujos de `../dibujos/` son propios (`data-origen="dibujada"`).
+
+## Logotipos de marcas de moto (`../marcas/`)
+
+Son marcas registradas de sus dueños. Se usan solo en "Marcas de moto" de la portada, para decir a qué motos les
+quedan las piezas (decisión del usuario, 2026-12-24); no indican que el negocio sea distribuidor. "Dominio público"
+se refiere al derecho de autor del archivo, no a la marca. De cada archivo se dejaron solo los trazos.
+
+| Archivo | Fuente | Subido por | Licencia del archivo | Cambios |
+|---|---|---|---|---|
+| `bajaj.svg` | [Commons: Bajaj Auto logo](https://commons.wikimedia.org/wiki/File:Bajaj_Auto_logo.svg) | Wdwdbot | dominio público | ninguno en el dibujo |
+| `honda.svg` | [Commons: Honda Logo](https://commons.wikimedia.org/wiki/File:Honda_Logo.svg) | Юкатан | dominio público | rojo `#CC0000`, el del logotipo en honda.mx |
+| `italika.svg` | [Commons: Logo de Italika](https://commons.wikimedia.org/wiki/File:Logo_de_Italika.svg) | ManuelContreras1996 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es), que pide dar crédito y conservar la licencia | ninguno en el dibujo |
+| `suzuki.svg` | [Commons: Suzuki logo 2025](https://commons.wikimedia.org/wiki/File:Suzuki_logo_2025.svg) | Akonnchiroll | dominio público | ninguno en el dibujo |
+| `vento.svg` | [vento.com](https://www.vento.com/) | la marca | sin licencia publicada | de blanco a `#141211` |
+| `yamaha.svg` | [Commons: Yamaha Motor Co logo](https://commons.wikimedia.org/wiki/File:Yamaha_Motor_Co_logo.svg) | EEIM | dominio público | ninguno en el dibujo |

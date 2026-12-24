@@ -1,6 +1,6 @@
 ---
 spec: 006-rediseno-visual
-status: draft
+status: approved         # aprobado por el usuario el 2026-12-24
 exploration: loop
 threshold: 80
 floor: 3
@@ -42,15 +42,15 @@ recorrerlas todas, a ancho de computadora o de celular, [ver.html](design/ver.ht
 | Puertas `G-*` | contraste 4.5:1, toque 44 px, foco, tokens, un `h1`, sin desborde ni solapamiento, sin JS, reducido, sin red | 228/228 en 19 páginas a 390, 900 y 1440 px | ✅ |
 | K1 · Portada, primera pantalla (CA1, CA3) | "Refaccionaria", "Elige tu moto", "Marca"; "Ver piezas" a 1440 px | a la vista; a 390 px caben también los tres campos y el botón | ✅ |
 | K2 · Portada, orden (CA4) | el de la spec | en orden | ✅ |
-| K3 · Portada, largo (CA4) | ≤ 5 pantallas a 1440 px | 3.7 | ✅ |
+| K3 · Portada, largo (CA4) | ≤ 5 pantallas a 1440 px | 3.8 | ✅ |
 | K4 · Tarjetas por fila (CA5) | 3, 2 y 1 a 1440, 390 y 320 px | 3, 2 y 1 (medido aparte) | ✅ |
 | K5 · Listado (CA5) | primera fila completa con precio a 1440 px | a la vista | ✅ |
 | K6 · Ficha (CA6) | nombre, precio, disponibilidad y WhatsApp | a la vista a 390 y 1440 px, disponible y agotada | ✅ |
 | K7 · Panel (CA8) | "Administrar personal", "Dar de alta" | a la vista a 390 y 1440 px | ✅ |
 | K8 · Acceso (CA7) | "Entrar", "Crear cuenta" | a la vista a 390 y 1440 px, también con error | ✅ |
 | K9 · JavaScript | ≤ 100 KB | 0 en el candidato; el real se mide en `/implement` | ✅ |
-| K10 · Peso | portada ≤ 600 KB; las demás ≤ 450 KB | 319 KB; la mayor de las demás, 142 KB | ✅ |
-| K11, K12, K13 | CLS ≤ 0.1; titulares ≤ 3 líneas (≤ 2 en el panel); fuentes de marca | 0; cumple; cargadas | ✅ |
+| K10 · Peso | portada ≤ 600 KB; las demás ≤ 450 KB | 343 KB; la mayor de las demás, 142 KB | ✅ |
+| K11, K12, K13 | CLS ≤ 0.1; titulares ≤ 3 líneas (≤ 2 en el panel); fuentes de marca | 0.003; cumple; cargadas | ✅ |
 | K14 · Fotos de muestra (CA10) | ≤ 10 en la portada, 0 en el panel | 10 (8 fotos y 2 siluetas); 0 | ✅ |
 | K15, K16 (CA4, CA9) | sin escenas; ningún color anterior | ninguna; ninguno (puerta de tokens) | ✅ |
 | Textos extremos (CA13) | nombres, motos y títulos de 250 letras y con marcado, sin romper la página | 0 fallos en 19 páginas a 320, 390 y 1440 px | ✅ |
@@ -121,10 +121,15 @@ gente y el cambio de rol, `personal` y `personal-confirmar`.
 - **Avisos:** filete a la izquierda, ícono y texto; amarillo para avisar y rojo para un error.
 - **Panel:** barra negra con quién está dentro y "Salir", menú a la izquierda desde 900 px y arriba por debajo, y
   cajas blancas sobre gris. En celular, quién está dentro va bajo la marca.
+- **Marcas de moto:** el logotipo de cada marca (`design/marcas/`, `data-origen="marca"`) en caja blanca, con el
+  nombre como texto alternativo. Es el único lugar con logotipos y con colores fuera de los tokens; fuentes en
+  [LICENCIAS.md](design/img/LICENCIAS.md).
 - **Ícono del sitio** ([favicon.svg](design/favicon.svg)): la "R" sobre las franjas, en trazos; se lee a 16 px en
   pestaña clara y oscura.
 - **Imagen al compartir** ([compartir-general.html](design/compartir-general.html)), 1200 × 630: el cielo de la
-  portada, el título en una zona de 680 px con 72 px de margen, y la marca sobre el negro.
+  portada, el título en una zona de 680 px con 72 px de margen, y la marca sobre el negro. La de una pieza
+  ([compartir-producto.png](design/compartir-producto.png)) es la tarjeta de pieza en grande: dibujo sobre gris a la
+  izquierda; nombre, nº de parte, etiqueta de moto y precio a la derecha; franjas y marca sobre negro abajo.
 
 ## Cambios a incorporar al sistema
 
@@ -143,6 +148,7 @@ gente y el cambio de rol, `personal` y `personal-confirmar`.
 | `--color-danger`, `--color-danger-bg` | fijo | `#9B1C1C`, `#FBE9E7` | — | más oscuro que el rojo de acción, siempre con ícono y texto |
 | `--color-success`, `--color-success-bg` | fijo | `#1F6B3A`, `#E6F2EA` | — | disponible, activa |
 | `--color-warning`, `--color-warning-bg` | fijo | `#7A4B00`, `#FDF1CF` | — | pendiente y avisos |
+| `--color-pieza-metal`, `--color-pieza-brillo`, `--color-pieza-fibra` | fijo | `#8F8983`, `#EFECE8`, `#5B4A41` | — | tonos propios de los dibujos de pieza; nunca en texto ni controles |
 | Foco | fijo | 3 px `--color-text`; sobre negro, `--sol-2` | — | visible en los dos fondos |
 | `--font-display` | fijo | Saira 800 (OFL, `@fontsource/saira`, 14 KB) | — | cuadrada y ancha, afín a la letra del logo; solo títulos, precios y marcas. Dependencia nueva: ADR en `/plan` |
 | `--text-hero` | fluido | 34 px | 66 px | título de la portada |
@@ -150,6 +156,7 @@ gente y el cambio de rol, `personal` y `personal-confirmar`.
 | `--radius` | fijo | 6 px | — | un solo radio |
 | `--page-max` | fijo | 1280 px | — | caben 3 tarjetas y el filtro |
 | `--space-gutter` | corte 900 px | 16 px | 32 px | sin cambio |
+| Medidas de componentes | según componente | las del CSS de `c3` | — | la primera tarea de `/implement` les pone nombre de token, sin cambiar ningún valor |
 | Se retiran | — | papel crema, azul de sello, hoja dentada, renglón de remisión, sello girado, índice punteado y las escenas de la portada | — | spec 006 · CA4 y CA9 |
 
 **Dirección creativa.** Cambia de "Remisión" (papel, tinta y sello) a "Atardecer": tienda clara, barra negra y las
@@ -187,3 +194,6 @@ borde y una sombra naranja de 4 px en 150 ms; con movimiento reducido, sin trans
 | 2026-12-24 | diseño | El dibujo se repite entre piezas parecidas (4 balatas seguidas) | la etiqueta amarilla de la moto las distingue | evaluador |
 | 2026-12-24 | supuesto | Bajo el botón de una pieza agotada decía "Te confirmamos que le queda antes de que pagues" | "Pregúntanos cuándo vuelve a llegar."; el botón y el mensaje de WhatsApp no cambian | evaluador · este documento |
 | 2026-12-24 | refinado | Ajustes a `c3` después de puntuarlo: etiqueta igual en la ficha, gris en resultados con moto elegida, modelos y horarios sin partir, y fondo del panel hasta abajo | medido completo otra vez: 228/228 y 136/136; no se pidió otra nota porque solo corrigen lo que señaló el evaluador | este documento |
+| 2026-12-24 | refinado | "Marcas de moto" con el nombre escrito | logotipos reales en cajas blancas iguales, a 152 × 64 px como máximo, con el aviso "Los logotipos son de sus dueños. Indican para qué motos hay piezas."; medido otra vez, sin fallos | usuario |
+| 2026-12-24 | diseño | Vento solo publica su logotipo en blanco | el mismo trazo en `#141211`, para que se lea en caja blanca | este documento |
+| 2026-12-24 | refinado | Al planear: la tarjeta para compartir una pieza y tres tonos de los dibujos no estaban escritos | se anotan; ninguna pantalla cambia. La tarjeta usa las piezas y colores ya aprobados | `/plan` |

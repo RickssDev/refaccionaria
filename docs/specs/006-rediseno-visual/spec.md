@@ -68,7 +68,9 @@ también las pantallas de admin que ya existen.
 - [ ] CA10 · Dada una foto de muestra, cuando se ve en la tienda, entonces lleva el rótulo "Foto de
   muestra" y su autor, origen y licencia quedan registrados en el proyecto. Ninguna foto representa el
   local, el personal, los clientes ni una pieza concreta a la venta. Una pieza sin foto muestra el dibujo
-  de su tipo. No se usan imágenes ni textos de la tienda de referencia, ni logotipos de las marcas de moto.
+  de su tipo. No se usan imágenes ni textos de la tienda de referencia. Los logotipos de las marcas de moto
+  aparecen solo en "Marcas de moto" de la portada, sin deformar, con su nombre para lectores de pantalla y
+  con el aviso de que son de sus dueños; su origen queda registrado.
 - [ ] CA11 · Dada cualquier página, cuando se muestra, entonces no anuncia nada que la tienda aún no
   tenga: sin carrito, descuentos, opiniones, meses sin intereses, devoluciones ni cifras inventadas.
 - [ ] CA12 · Dado lo que ya hacían las specs 002, 003 y 004, cuando se usa el diseño nuevo, entonces sigue
@@ -192,7 +194,8 @@ Ninguna.
 | 2026-12-24 | implícita | Número de la spec | 006: `security.md`, el roadmap y la spec 004 ya llaman 005 a Google y la recuperación | `docs/roadmap.md` |
 | 2026-12-24 | implícita | ¿Dividir tienda y panel, si pasa de 10 criterios? | Una sola spec: el usuario pidió todas las vistas y comparten colores y componentes; separarlas dejaría dos diseños conviviendo | usuario · `docs/constitution.md` P21 |
 | 2026-12-24 | contradicción | La búsqueda vacía muestra un mensaje en la portada (002 CA3) y lleva al catálogo en 003 CA3; ahora hay un solo buscador | Lleva al catálogo completo en todas las páginas | usuario |
-| 2026-12-24 | supuesto | Marcas de moto en la portada | Con su nombre escrito, sin logotipos: no hay permiso para usarlos | /specify |
+| 2026-12-24 | supuesto | Marcas de moto en la portada | Con su nombre escrito, sin logotipos: no hay permiso para usarlos → reemplazado por la decisión siguiente | /specify |
+| 2026-12-24 | diseño | Marcas de moto en la portada, al ver las pantallas | Con sus logotipos reales, solo en esa sección. Son marcas registradas de terceros: se usan para decir a qué motos les quedan las piezas, con un aviso | usuario |
 | 2026-12-24 | supuesto | Peso de la portada con fotos | Sube de 450 a 600 KB; las demás páginas no cambian | /specify |
 | 2026-12-24 | supuesto | Tipografía | La define el ciclo de diseño; debe distinguir 0/O y 1/l/I en los números de parte | `docs/design/brief.md` |
 | 2026-12-24 | diseño | ¿Qué aspecto tienen las pantallas? | Las del candidato `c3`: franjas del atardecer del logo como firma, Saira en títulos y precios, Atkinson en texto y datos | [design.md](design.md) |
@@ -210,3 +213,4 @@ Ninguna.
 |---|---|---|
 | 2026-12-24 | Creada en `draft` | /specify, petición del usuario |
 | 2026-12-24 | Aprobada; la búsqueda vacía lleva al catálogo | usuario |
+| 2026-12-24 | CA10: logotipos reales en "Marcas de moto" | usuario |
