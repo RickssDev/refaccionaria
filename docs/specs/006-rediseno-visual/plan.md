@@ -1,6 +1,6 @@
 ---
 spec: 006-rediseno-visual
-status: draft
+status: approved         # aprobado por el usuario el 2026-12-24
 constitution_version: 1.0.1
 created: 2026-12-24
 ---
@@ -42,7 +42,7 @@ catálogo. No hay migraciones, paquetes ni JavaScript nuevos: el menú y el filt
 | P21 Solo el sistema de diseño | ✅ | Primera tarea: `system.md` 2.0.0 y `tokens.css`. La última quita los tokens en retiro | lint: Stylelint; test: `test-node/tokens.test.ts`, `test-node/design-assets.test.ts`, `test-node/paleta.test.ts` |
 | P22 SEO en rutas públicas | ✅ | No cambian títulos, descripciones, canónicas ni qué se indexa | test: `test/home-seo.test.ts`, `test/catalog-seo.test.ts`; Lighthouse SEO ≥ 90 |
 
-Resultado: 19 ✅, 3 ➖, 0 ❌.
+Resultado: 19 cumplen, 3 no aplican y ninguno se viola.
 
 ## Cambios por módulo
 | Módulo | Cambio | Riesgo |
