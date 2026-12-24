@@ -10,7 +10,7 @@ updated: 2026-12-24
 | # | Objetivo | Criterio de éxito | Spec | Estado |
 |---|---|---|---|---|
 | 1 | Proyecto base | `pnpm install`, `dev`, `test`, `lint`, `typecheck` y `build` funcionan; Worker con D1 local; dependencias verificadas en un ADR; gitleaks, semgrep y SCA instalados; CI de GitHub en verde; auditoría de la plantilla hecha | [001](specs/001-proyecto-base/spec.md) | cumplido (v0.1.0) |
-| 2 | Landing, catálogo y panel | Landing y catálogo con buscador por moto y nº de parte, indexables; login con correo o Google y recuperación por correo; paneles admin, empleado y cliente con inventario, precios, gastos, ganancias y nómina semanal. Riesgos: RS2.a, RS2.b, RS2.c; RS4.a, RS4.b, RS4.c; OB1.a, OB1.b; SE1.a, SE1.b, SE2.a, SE3.a, SE3.b | [002](specs/002-portada-tienda/spec.md), [003](specs/003-catalogo-productos/spec.md), [004](specs/004-acceso-roles/spec.md) | pendiente |
+| 2 | Landing, catálogo y panel | Landing y catálogo con buscador por moto y nº de parte, indexables; login con correo o Google y recuperación por correo; paneles admin, empleado y cliente con inventario, precios, gastos, ganancias y nómina semanal. Riesgos: RS2.a, RS2.b, RS2.c; RS4.a, RS4.b, RS4.c; OB1.a, OB1.b; SE1.a, SE1.b, SE2.a, SE3.a, SE3.b | [002](specs/002-portada-tienda/spec.md), [003](specs/003-catalogo-productos/spec.md), [004](specs/004-acceso-roles/spec.md), [006](specs/006-rediseno-visual/spec.md) | pendiente |
 | 3 | Carrito, promociones, envíos y pagos | Carrito ("nota"), cupones y promociones; envío por CP (centro gratis); pago con Checkout Pro en sandbox y "efectivo en tienda" con ticket; pedido pagado solo por webhook verificado. Riesgos: RS1.a, RS1.b, RS1.c; RD1.a, RD1.b | — | pendiente |
 | 4 | Chatbot de la tienda | Asistente que busca productos, consulta precio, existencias, promociones y carrito, y solicita asesor humano, sin inventar datos. Riesgos: RS3.a, RS3.b, RS3.c; RD2.a, RD2.b (RD2.c: fuera, antes de publicar; ver Pendientes) | — | pendiente |
 
@@ -23,7 +23,7 @@ registros acordada y dominio definido.
 - Proveedor de correo con plan gratuito (ADR).
 - Retención de registros contables y de auditoría (con el cliente).
 - Dominio y URL canónica.
-- Diseño visual: al usuario le parece que falta mucho; pidió priorizar la funcionalidad y retomarlo después (2026-12-23).
+- Diseño visual: en curso en la [spec 006](specs/006-rediseno-visual/spec.md), que va antes que la 005 (usuario, 2026-12-24).
 - **004/T047** → sin comprobar: que Chrome rellene la contraseña guardada (sí se comprobó que ofrece guardarla); aceptado por el usuario el 2026-12-23.
 - Spec 005: entrar con Google y recuperar la contraseña por correo (parte pendiente del login del objetivo 2).
 - Un segundo admin: si el único pierde su contraseña, hoy nadie más puede darle otra (spec 004).
