@@ -100,8 +100,8 @@ Correcciones:
 El empleado tiene permisos limitados y el cliente solo debe ver sus pedidos.
 
 Correcciones:
-- RS2.a Matriz de permisos por rol en `src/shared` usada por la API y la SPA — estado: implementada en las páginas del servidor (004); pendiente en la API y la SPA hasta la primera spec que las use
-- RS2.b Tests 401/403 por ruta (P9) — estado: implementada (004; `test/access-matrix.test.ts`, `test/routes-registry.test.ts`)
+- RS2.a Matriz de permisos por rol en `src/shared` usada por la API y la SPA — estado: mitigada en las páginas del servidor (v0.4.0); pendiente en la API y la SPA hasta la primera spec que las use
+- RS2.b Tests 401/403 por ruta (P9) — estado: mitigada (v0.4.0; `test/access-matrix.test.ts`, `test/routes-registry.test.ts`)
 - RS2.c Comprobación de propiedad en recursos del cliente (pedidos, direcciones) — estado: pendiente
 
 ### RS3 · Alta — Inyección de prompt y fuga de datos por el chatbot (LLM01, LLM02, LLM06 del Top 10 para LLM)
@@ -116,6 +116,6 @@ Correcciones:
 Fuerza bruta, enumeración de cuentas y abuso del correo de recuperación.
 
 Correcciones:
-- RS4.a Límite por IP y por cuenta con bloqueo temporal (429) — estado: implementada (004; `test/auth-throttle.test.ts`, `test/auth-abuse.test.ts`)
-- RS4.b Mensajes genéricos que no revelan si la cuenta existe — estado: implementada al entrar (004); pendiente en la recuperación (005)
+- RS4.a Límite por IP y por cuenta con bloqueo temporal (429) — estado: mitigada (v0.4.0; `test/auth-throttle.test.ts`, `test/auth-abuse.test.ts`)
+- RS4.b Mensajes genéricos que no revelan si la cuenta existe — estado: mitigada al entrar (v0.4.0); pendiente en la recuperación (005)
 - RS4.c Tokens de recuperación de un solo uso, con vencimiento de 30 min y guardados como hash — estado: pendiente

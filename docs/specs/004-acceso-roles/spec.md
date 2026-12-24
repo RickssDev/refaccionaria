@@ -1,7 +1,8 @@
 ---
 id: 004
 slug: acceso-roles
-status: implemented
+status: released
+released: v0.4.0 (2026-12-24)
 created: 2026-12-23
 extends: [002, 003]
 ---
@@ -236,3 +237,4 @@ Ninguna.
 | 2026-12-23 | Creada en `draft` | /specify |
 | 2026-12-23 | Aprobada | usuario |
 | 2026-12-23 | CA9, cobertura de RD2 y tres decisiones | /analyze r1 (A3, A8, A19) |
+| 2026-12-24 | /review r2 aprobada y liberada en v0.4.0, sin despliegue | /review, /release |
