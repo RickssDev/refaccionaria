@@ -1,0 +1,452 @@
+{
+ "spec": "006-rediseno-visual",
+ "widths": [
+  390,
+  900,
+  1440
+ ],
+ "threshold": 80,
+ "floor": 3,
+ "budget": 5,
+ "tokens": {
+  "colors": [
+   "#FFFFFF",
+   "#F5F3F1",
+   "#141211",
+   "#5A5450",
+   "#C9C4BE",
+   "#3A3633",
+   "#C9302C",
+   "#A82420",
+   "#8A837D",
+   "#E2DEDA",
+   "#F5DA83",
+   "#F6AE4D",
+   "#E96A47",
+   "#D43F3B",
+   "#9B1C1C",
+   "#FBE9E7",
+   "#1F6B3A",
+   "#E6F2EA",
+   "#7A4B00",
+   "#FDF1CF"
+  ]
+ },
+ "gates": {
+  "contrast": 4.5,
+  "touch": 44,
+  "external_hosts": []
+ },
+ "rubric": {
+  "weights": {
+   "jerarquia": 25,
+   "primera_pantalla": 25,
+   "sistema": 20,
+   "lectura": 20,
+   "plantilla": 10
+  }
+ },
+ "mode": "persuadir en portada y ficha; operar en las demás",
+ "note": "Índice: evaluate.mjs mide cada página con su archivo de pages. K9 a K14 se aplican a todas; la portada admite 600 KB y 10 fotos de muestra, el acceso 5 y el panel 0; los titulares, 3 líneas en la tienda y 2 en el panel. Los de tipo aparte y los textos extremos de CA13 no los mide evaluate.mjs.",
+ "pages": {
+  "admin": "criterios-admin.json",
+  "catalogo": "criterios-catalogo.json",
+  "contrasena": "criterios-contrasena.json",
+  "cuenta": "criterios-cuenta.json",
+  "empleado": "criterios-empleado.json",
+  "entrar-error": "criterios-entrar-error.json",
+  "entrar": "criterios-entrar.json",
+  "ficha-agotada": "criterios-ficha-agotada.json",
+  "ficha": "criterios-ficha.json",
+  "no-encontrada": "criterios-no-encontrada.json",
+  "personal-alta": "criterios-personal-alta.json",
+  "personal-confirmar": "criterios-personal-confirmar.json",
+  "personal-temporal": "criterios-personal-temporal.json",
+  "personal": "criterios-personal.json",
+  "portada": "criterios-portada.json",
+  "registro-error": "criterios-registro-error.json",
+  "resultados": "criterios-resultados.json",
+  "sin-permiso": "criterios-sin-permiso.json",
+  "sin-resultados": "criterios-sin-resultados.json"
+ },
+ "kpis": [
+  {
+   "id": "K7",
+   "name": "Acción principal",
+   "type": "above_fold_all",
+   "texts": [
+    "Hola, Marisol",
+    "Administrar personal",
+    "Salir"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA8"
+  },
+  {
+   "id": "K5",
+   "name": "Primera fila completa con precio",
+   "type": "above_fold_all",
+   "texts": [
+    "Aceite 4T 10W-40 semisintético",
+    "$239.00",
+    "$169.00",
+    "$2,100.00"
+   ],
+   "widths": [
+    1440
+   ],
+   "ca": "CA5"
+  },
+  {
+   "id": "K8-contrasena",
+   "name": "Acción principal",
+   "type": "above_fold_all",
+   "texts": [
+    "Pon tu propia contraseña",
+    "Guardar y continuar"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA7"
+  },
+  {
+   "id": "K8-cuenta",
+   "name": "Tus datos y salir",
+   "type": "above_fold_all",
+   "texts": [
+    "Mi cuenta",
+    "Salir",
+    "Jorge Medina",
+    "Ir al catálogo"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA7"
+  },
+  {
+   "id": "K7-empleado",
+   "name": "Quién está dentro y cómo salir",
+   "type": "above_fold_all",
+   "texts": [
+    "Hola, Luis",
+    "Salir"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA8"
+  },
+  {
+   "id": "K8-entrar-error",
+   "name": "Error y acción principal",
+   "type": "above_fold_all",
+   "texts": [
+    "Correo o contraseña incorrectos.",
+    "Entrar"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA7"
+  },
+  {
+   "id": "K8",
+   "name": "Acción principal",
+   "type": "above_fold_all",
+   "texts": [
+    "Entra a tu cuenta",
+    "Correo",
+    "Contraseña",
+    "Entrar"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA7"
+  },
+  {
+   "id": "K6-ficha-agotada",
+   "name": "Primera pantalla",
+   "type": "above_fold_all",
+   "texts": [
+    "Balatas delanteras",
+    "$185.00",
+    "Agotado",
+    "Pregunta por WhatsApp"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA6"
+  },
+  {
+   "id": "K6",
+   "name": "Primera pantalla",
+   "type": "above_fold_all",
+   "texts": [
+    "Balatas delanteras",
+    "$185.00",
+    "Pregunta por WhatsApp",
+    "Disponible"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA6"
+  },
+  {
+   "id": "K8-no-encontrada",
+   "name": "Qué pasó y cómo seguir",
+   "type": "above_fold_all",
+   "texts": [
+    "No encontramos esta página"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA7"
+  },
+  {
+   "id": "K7-personal-alta",
+   "name": "Error y acción",
+   "type": "above_fold_all",
+   "texts": [
+    "Revisa 1 dato.",
+    "Crear cuenta"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA8"
+  },
+  {
+   "id": "K7-personal-confirmar",
+   "name": "La pregunta y sus dos salidas",
+   "type": "above_fold_all",
+   "texts": [
+    "¿Desactivar la cuenta de Luis Ortega?",
+    "Desactivar cuenta",
+    "Cancelar"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA8"
+  },
+  {
+   "id": "K7-personal-temporal",
+   "name": "La contraseña y qué hacer con ella",
+   "type": "above_fold_all",
+   "texts": [
+    "QKH5-2LLB-QRLE",
+    "Ya la entregué"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA8"
+  },
+  {
+   "id": "K7-personal",
+   "name": "Acción principal",
+   "type": "above_fold_all",
+   "texts": [
+    "Personal",
+    "Dar de alta"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA8"
+  },
+  {
+   "id": "K1",
+   "name": "Primera pantalla",
+   "type": "above_fold_all",
+   "texts": [
+    "Refaccionaria",
+    "Elige tu moto",
+    "Marca"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA1, CA3"
+  },
+  {
+   "id": "K1b",
+   "name": "El botón a la vista",
+   "type": "above_fold_all",
+   "texts": [
+    "Ver piezas"
+   ],
+   "widths": [
+    1440
+   ],
+   "ca": "CA3"
+  },
+  {
+   "id": "K2",
+   "name": "Orden",
+   "type": "order",
+   "texts": [
+    "Elige tu moto",
+    "Envío gratis en zona centro",
+    "Tipos de pieza",
+    "Lo que más se pide",
+    "Marcas de moto",
+    "Servicios del taller"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA4"
+  },
+  {
+   "id": "K3",
+   "name": "Largo",
+   "type": "max_page_screens",
+   "value": 5,
+   "ca": "CA4"
+  },
+  {
+   "id": "K8-registro-error",
+   "name": "Error y acción principal",
+   "type": "above_fold_all",
+   "texts": [
+    "Revisa 2 datos.",
+    "Crear cuenta"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA7"
+  },
+  {
+   "id": "K5-resultados",
+   "name": "Qué se buscó, para qué moto y la primera pieza",
+   "type": "above_fold_all",
+   "texts": [
+    "Resultados para «balatas»",
+    "Tu moto: Italika FT150 2020",
+    "BD-FT150"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA2, CA5"
+  },
+  {
+   "id": "K7-sin-permiso",
+   "name": "Qué pasó y cómo seguir",
+   "type": "above_fold_all",
+   "texts": [
+    "Esta página es solo para admin",
+    "Ir a mi inicio"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA8"
+  },
+  {
+   "id": "K5-sin-resultados",
+   "name": "Qué pasó y cómo seguir",
+   "type": "above_fold_all",
+   "texts": [
+    "No encontramos «valero»",
+    "Escríbenos por WhatsApp"
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA7"
+  },
+  {
+   "id": "K9",
+   "name": "JavaScript",
+   "type": "max_js_bytes",
+   "value": 102400,
+   "ca": "P22"
+  },
+  {
+   "id": "K10",
+   "name": "Peso de la primera visita",
+   "type": "max_bytes",
+   "value": 460800,
+   "ca": "brief"
+  },
+  {
+   "id": "K11",
+   "name": "Estabilidad visual",
+   "type": "max_cls",
+   "value": 0.1,
+   "ca": "criterios §4"
+  },
+  {
+   "id": "K12",
+   "name": "Titulares",
+   "type": "max_heading_lines",
+   "value": 2,
+   "ca": "criterios §4"
+  },
+  {
+   "id": "K13",
+   "name": "Fuentes de marca",
+   "type": "fonts_loaded",
+   "families": [
+    "Saira",
+    "Atkinson Hyperlegible Next"
+   ],
+   "ca": "CA9"
+  },
+  {
+   "id": "K14",
+   "name": "Fotos de muestra",
+   "type": "max_samples",
+   "value": 0,
+   "ca": "CA10"
+  },
+  {
+   "id": "K4",
+   "name": "Tarjetas por fila: 3, 2 y 1 a 1440, 390 y 320 px",
+   "type": "aparte",
+   "ca": "CA5"
+  },
+  {
+   "id": "K15",
+   "name": "Sin escenas de desplazamiento",
+   "type": "aparte",
+   "ca": "CA4"
+  },
+  {
+   "id": "K16",
+   "name": "Sin colores anteriores (puerta de tokens)",
+   "type": "aparte",
+   "ca": "CA9"
+  }
+ ]
+}

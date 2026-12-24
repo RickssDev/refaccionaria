@@ -1,0 +1,114 @@
+{
+ "spec": "006-rediseno-visual",
+ "mode": "operar",
+ "page": "catalogo",
+ "widths": [
+  390,
+  900,
+  1440
+ ],
+ "threshold": 80,
+ "floor": 3,
+ "budget": 5,
+ "tokens": {
+  "colors": [
+   "#FFFFFF",
+   "#F5F3F1",
+   "#141211",
+   "#5A5450",
+   "#C9C4BE",
+   "#3A3633",
+   "#C9302C",
+   "#A82420",
+   "#8A837D",
+   "#E2DEDA",
+   "#F5DA83",
+   "#F6AE4D",
+   "#E96A47",
+   "#D43F3B",
+   "#9B1C1C",
+   "#FBE9E7",
+   "#1F6B3A",
+   "#E6F2EA",
+   "#7A4B00",
+   "#FDF1CF"
+  ]
+ },
+ "gates": {
+  "contrast": 4.5,
+  "touch": 44,
+  "external_hosts": []
+ },
+ "rubric": {
+  "weights": {
+   "jerarquia": 25,
+   "primera_pantalla": 25,
+   "sistema": 20,
+   "lectura": 20,
+   "plantilla": 10
+  }
+ },
+ "kpis": [
+  {
+   "id": "K5",
+   "name": "Primera fila completa con precio",
+   "type": "above_fold_all",
+   "texts": [
+    "Aceite 4T 10W-40 semisintético",
+    "$239.00",
+    "$169.00",
+    "$2,100.00"
+   ],
+   "widths": [
+    1440
+   ],
+   "ca": "CA5"
+  },
+  {
+   "id": "K9",
+   "name": "JavaScript",
+   "type": "max_js_bytes",
+   "value": 102400,
+   "ca": "P22"
+  },
+  {
+   "id": "K10",
+   "name": "Peso de la primera visita",
+   "type": "max_bytes",
+   "value": 460800,
+   "ca": "brief"
+  },
+  {
+   "id": "K11",
+   "name": "Estabilidad visual",
+   "type": "max_cls",
+   "value": 0.1,
+   "ca": "criterios §4"
+  },
+  {
+   "id": "K12",
+   "name": "Titulares",
+   "type": "max_heading_lines",
+   "value": 3,
+   "ca": "criterios §4"
+  },
+  {
+   "id": "K13",
+   "name": "Fuentes de marca",
+   "type": "fonts_loaded",
+   "families": [
+    "Saira",
+    "Atkinson Hyperlegible Next",
+    "Atkinson Hyperlegible Mono"
+   ],
+   "ca": "CA9"
+  },
+  {
+   "id": "K14",
+   "name": "Fotos de muestra",
+   "type": "max_samples",
+   "value": 0,
+   "ca": "CA10"
+  }
+ ]
+}

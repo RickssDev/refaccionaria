@@ -103,7 +103,8 @@ también las pantallas de admin que ya existen.
 No aplica: no añade ni cambia operaciones. Los eventos de la spec 004 se conservan (CA12).
 
 ## Diseño
-Rediseño de todas las pantallas públicas y del panel: `/design-spec 006` genera los candidatos.
+Rediseño de todas las pantallas públicas y del panel. Acta: [design.md](design.md) (candidato `c3`, 85/100); para
+verlas todas, [design/ver.html](design/ver.html).
 Sistema actual: [docs/design/system.md](../../design/system.md).
 
 **Qué debe sentir quien llega:** que está en una refaccionaria surtida y seria, donde encuentra su pieza en
@@ -194,6 +195,7 @@ Ninguna.
 | 2026-12-24 | supuesto | Marcas de moto en la portada | Con su nombre escrito, sin logotipos: no hay permiso para usarlos | /specify |
 | 2026-12-24 | supuesto | Peso de la portada con fotos | Sube de 450 a 600 KB; las demás páginas no cambian | /specify |
 | 2026-12-24 | supuesto | Tipografía | La define el ciclo de diseño; debe distinguir 0/O y 1/l/I en los números de parte | `docs/design/brief.md` |
+| 2026-12-24 | diseño | ¿Qué aspecto tienen las pantallas? | Las del candidato `c3`: franjas del atardecer del logo como firma, Saira en títulos y precios, Atkinson en texto y datos | [design.md](design.md) |
 
 ## Notas para /plan
 - Todas las pantallas leen los mismos tokens: cambiar los colores afecta a todo el sitio a la vez. Migrar por
