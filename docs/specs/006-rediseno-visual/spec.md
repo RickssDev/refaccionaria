@@ -1,7 +1,7 @@
 ---
 id: 006
 slug: rediseno-visual
-status: approved
+status: draft
 created: 2026-12-24
 extends: [002, 003, 004]
 ---
@@ -66,16 +66,27 @@ también las pantallas de admin que ya existen.
   amarillo para detalles. No queda crema ni azul de la paleta anterior. El nombre y el logo del negocio
   no aparecen.
 - [ ] CA10 · Dada una foto de muestra, cuando se ve en la tienda, entonces lleva el rótulo "Foto de
-  muestra" y su autor, origen y licencia quedan registrados en el proyecto. Ninguna foto representa el
+  muestra" ("Fotos de muestra" si la sección agrupa varias) y su autor, origen y licencia quedan registrados en
+  el proyecto. Las dos siluetas del banner, sacadas de una foto y sin nadie reconocible, se registran igual pero
+  no llevan rótulo. Ninguna foto representa el
   local, el personal, los clientes ni una pieza concreta a la venta. Una pieza sin foto muestra el dibujo
   de su tipo. No se usan imágenes ni textos de la tienda de referencia. Los logotipos de las marcas de moto
   aparecen solo en "Marcas de moto" de la portada, sin deformar, con su nombre para lectores de pantalla y
   con el aviso de que son de sus dueños; su origen queda registrado.
 - [ ] CA11 · Dada cualquier página, cuando se muestra, entonces no anuncia nada que la tienda aún no
-  tenga: sin carrito, descuentos, opiniones, meses sin intereses, devoluciones ni cifras inventadas.
+  tenga: sin carrito, descuentos, opiniones, meses sin intereses, devoluciones ni cifras inventadas. La única
+  excepción son las tres promesas del negocio (002 CA5), que hablan de envío y pago en línea: se quedan como
+  están y el sitio no se publica hasta que esas funciones existan.
 - [ ] CA12 · Dado lo que ya hacían las specs 002, 003 y 004, cuando se usa el diseño nuevo, entonces sigue
   igual salvo lo que esta spec reemplaza de forma explícita: filtros sin JavaScript, base de datos caída,
-  permisos, límites de intentos, auditoría, títulos, descripciones y direcciones para buscadores.
+  permisos, límites de intentos, auditoría, títulos, descripciones y direcciones para buscadores. Además de lo
+  dicho en CA2 a CA5, reemplaza:
+  - "Catálogo" a la vista en el menú a 390 px (002 CA1): pasa al botón "Menú".
+  - El formulario de la portada que juntaba moto y texto, con el botón "Buscar refacción" (002 CA2 y CA3): "Elige
+    tu moto" lleva con "Ver piezas" al catálogo de esa moto, y ahí el buscador de la barra la conserva.
+  - "Mi cuenta" dentro del menú (004 CA9): pasa a la barra, siempre a la vista.
+  - La imagen al compartir una pieza en forma de remisión con sello (003 CA8): pasa a tarjeta con dibujo, nombre,
+    nº de parte, moto y precio.
 - [ ] CA13 · (abuso) Dado un texto muy largo, sin espacios o con marcado en el buscador de la barra, en el
   nombre de una pieza o en el de una persona, cuando se muestra, entonces se lee como texto literal, no se
   ejecuta nada y no tapa ni saca de la pantalla ningún control, a 320, 390 y 1440 px.
@@ -136,9 +147,9 @@ disponible; inicio de admin, inicio de empleado y "Personal" con sus estados.
 **Piezas a diseñar:** encabezado, menú, tarjeta de pieza, selector de moto, dibujos de los tipos de pieza,
 ícono del sitio e imagen al compartir.
 
-**Documentos que cambian con aprobación del usuario:** la dirección "Remisión", el brief y la lista de clichés
-descartaban el negro con rojo, las tarjetas con foto y el fondo blanco. El usuario eligió lo contrario el
-2026-12-24.
+**Documentos que cambian con aprobación del usuario:** la dirección "Remisión" y la lista de clichés descartaban
+el negro con rojo, las tarjetas con foto y el fondo blanco. El usuario eligió lo contrario el 2026-12-24. El brief
+decía lo mismo, pero guarda la entrevista original y no se edita: la decisión nueva queda en la dirección creativa.
 
 ## Criterios de diseño
 Modo: persuadir (portada y ficha) y operar (listado, acceso y panel) · umbral 80 · mínimo por punto 3 ·
@@ -159,7 +170,7 @@ presupuesto 5 candidatos.
 | K11 | Estabilidad visual | CLS ≤ 0.1 | criterios §4 |
 | K12 | Titulares | ≤ 3 líneas en la tienda y ≤ 2 en el panel | criterios §4 |
 | K13 | Fuentes de marca cargadas | las del sistema nuevo | sistema → Tipografía |
-| K14 | Fotos de muestra | ≤ 10 en la portada y 0 en el panel, todas rotuladas | CA10 |
+| K14 | Fotos de muestra | ≤ 10 en la portada, contando las 2 siluetas, y 0 en el panel; las fotos, rotuladas | CA10 |
 | K15 | Escenas de desplazamiento | ninguna | CA4 |
 | K16 | Colores anteriores | 0 apariciones de `#F5EFE3`, `#FFFDF7` y `#1F45A0` | CA9 |
 
@@ -198,6 +209,8 @@ Ninguna.
 | 2026-12-24 | diseño | Marcas de moto en la portada, al ver las pantallas | Con sus logotipos reales, solo en esa sección. Son marcas registradas de terceros: se usan para decir a qué motos les quedan las piezas, con un aviso | usuario |
 | 2026-12-24 | supuesto | Peso de la portada con fotos | Sube de 450 a 600 KB; las demás páginas no cambian | /specify |
 | 2026-12-24 | supuesto | Tipografía | La define el ciclo de diseño; debe distinguir 0/O y 1/l/I en los números de parte | `docs/design/brief.md` |
+| 2026-12-24 | contradicción | CA11 prohíbe anunciar lo que no existe y CA4 pide las tres promesas, que hablan de envío y pago en línea | Se quedan como están; `docs/deployment.md` impide publicar sin esas funciones | usuario |
+| 2026-12-24 | implícita | El diseño aprobado cambia cuatro detalles de 002, 003 y 004 que esta spec no nombraba | Se escriben en CA12 | /analyze A8 · [design.md](design.md) |
 | 2026-12-24 | diseño | ¿Qué aspecto tienen las pantallas? | Las del candidato `c3`: franjas del atardecer del logo como firma, Saira en títulos y precios, Atkinson en texto y datos | [design.md](design.md) |
 
 ## Notas para /plan
@@ -214,3 +227,4 @@ Ninguna.
 | 2026-12-24 | Creada en `draft` | /specify, petición del usuario |
 | 2026-12-24 | Aprobada; la búsqueda vacía lleva al catálogo | usuario |
 | 2026-12-24 | CA10: logotipos reales en "Marcas de moto" | usuario |
+| 2026-12-24 | CA10, CA11, CA12 y K14 aclarados, sin cambiar ninguna pantalla | /analyze A7, A8, A14 y A16 |
