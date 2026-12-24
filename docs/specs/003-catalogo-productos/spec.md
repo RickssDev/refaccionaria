@@ -72,6 +72,7 @@ roadmap y atiende la brecha SE3 de `docs/seo.md` (`robots.txt` y `sitemap.xml`).
   privadas y la búsqueda, y enlaza el sitemap. El sitemap lista con direcciones absolutas la
   portada, el catálogo, cada categoría, cada marca y cada ficha de producto activo. Fuera de
   producción o sin URL configurada, `robots.txt` no permite indexar nada.
+  → el bloqueo de las rutas privadas, reemplazado por 004 CA9: no se bloquean y llevan `noindex`
 - [x] CA10 · Dado el entorno local cuando arranca con la base vacía, o el de staging cuando se
   despliega, entonces el catálogo tiene los datos de prueba marcados como tales. Son al menos 6 categorías, las 6 marcas
   del brief con modelos y rangos de años, y 30 productos, que incluyen agotados, universales,
@@ -251,3 +252,4 @@ de 44 px (P20).
 | 2026-12-21 | Implementada de nuevo y /review r2 aprobada | /implement, /review |
 | 2026-12-21 | Liberada en v0.2.0, sin despliegue | /release |
 | 2026-12-23 | Comportamiento modificado por 002 en v0.3.0 (CA3) | /release |
+| 2026-12-24 | Comportamiento modificado por 004 en v0.4.0 (CA9 y enlace "Mi cuenta" en la barra) | /release |

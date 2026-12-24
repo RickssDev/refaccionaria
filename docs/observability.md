@@ -99,8 +99,8 @@ Eventos elegidos (decisión del usuario, 2026-12-03).
 El usuario eligió al principio auditar solo dinero e inventario. ASVS 2 (V7/V16) espera registrar eventos de
 autenticación; sin ellos no se puede investigar un acceso indebido.
 Correcciones:
-- OB1.a Registrar logins exitosos y fallidos y accesos denegados como log técnico estructurado (sin datos personales) — estado: implementada (004)
-- OB1.b Confirmar con el usuario si se añaden a la auditoría formal — estado: implementada (004): el usuario eligió auditar solo cuentas y roles (2026-12-23)
+- OB1.a Registrar logins exitosos y fallidos y accesos denegados como log técnico estructurado (sin datos personales) — estado: mitigada (v0.4.0)
+- OB1.b Confirmar con el usuario si se añaden a la auditoría formal — estado: mitigada (v0.4.0): el usuario eligió auditar solo cuentas y roles (2026-12-23)
 
 ## Brechas por confirmar
 - Retención de auditoría y registros contables — depende de: acuerdo con el cliente — cómo confirmarla: preguntar al cliente y actualizar `.ai/project.yaml → observability.audit.retention`.

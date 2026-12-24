@@ -4,6 +4,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [SemVer](https://semver.org/lang/es/). Lo mantiene `/release`.
 
 ## [Unreleased]
+
+## [0.4.0] - 2026-12-24
 ### Added
 - Cuentas de cliente: registro con correo, entrar, salir, datos propios y cambio de contraseña (spec 004).
 - Inicio propio para admin y empleado, y "Personal": el admin da de alta con una contraseña temporal de 72
