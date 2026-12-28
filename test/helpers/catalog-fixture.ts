@@ -279,6 +279,12 @@ export function attr(tag: string, name: string): string | null {
 }
 
 /** Bloques `<li class="renglon…">…</li>` del listado, en orden. */
+/** Tarjetas de pieza de un listado (006): cada `<li>` es un solo enlace. */
+export function tarjetas(html: string): string[] {
+  return html.match(/<li><a class="tarjeta[^"]*"[\s\S]*?<\/li>/g) ?? []
+}
+
+/** Renglones de la portada, hasta que se rediseñe (T040). */
 export function renglones(html: string): string[] {
   return html.match(/<li class="renglon[^"]*"[\s\S]*?<\/li>/g) ?? []
 }

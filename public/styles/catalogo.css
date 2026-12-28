@@ -1,0 +1,105 @@
+/*
+ * Spec 006: catálogo, resultados y ficha, desde el candidato c3. Solo tokens (P21); lo común está en
+ * base.css. Los cortes son los de system.md: 900 y 1200 px.
+ */
+
+/* Listado con el filtro a un lado */
+.cat-cabeza { padding-bottom: var(--space-4); }
+.cat-cabeza h1 + p { margin-top: var(--space-2); }
+.cat { display: grid; gap: var(--space-5); padding-bottom: var(--space-8); }
+.cat > * { min-width: 0; }
+.cat .aviso { margin-bottom: var(--space-5); }
+.cat-subtitulo { margin-bottom: var(--space-4); }
+.tu-moto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  margin-bottom: var(--space-4);
+  padding: var(--hueco-10) var(--space-4) var(--hueco-2);
+  border-radius: var(--radius);
+  background: var(--sol-1);
+}
+.tu-moto p { font-weight: 700; }
+.tu-moto .enlace { min-width: 0; overflow-wrap: anywhere; }
+.tu-moto .enlace:hover { color: var(--color-text); text-decoration-thickness: var(--subrayado); }
+
+/* "Tu moto" y tipos de pieza: un botón los abre en celular */
+.filtro .btn { width: 100%; }
+.filtro > summary { list-style: none; }
+.filtro > summary::-webkit-details-marker { display: none; }
+.lateral { display: grid; gap: var(--space-5); padding-top: var(--space-4); }
+.panel-moto { display: grid; gap: var(--space-4); padding: var(--hueco-20); border-radius: var(--radius); background: var(--color-bar); color: var(--color-on-bar); }
+.panel-moto h2 { font-size: var(--text-h2-caja); }
+.panel-moto .moto { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.panel-moto .field:first-of-type { grid-column: 1 / -1; }
+.panel-moto select { text-overflow: ellipsis; }
+.lista-tipos h2 { margin-bottom: var(--space-2); font-size: var(--text-h3); }
+.lista-tipos a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-min);
+  border-bottom: var(--border-width) solid var(--color-rule);
+  text-decoration: none;
+}
+.lista-tipos a:hover { color: var(--color-primary); }
+
+/* Sin resultados */
+.vacio { display: grid; gap: var(--space-5); align-content: start; }
+.vacio .tu-moto { margin-bottom: 0; }
+.vacio-texto { max-width: var(--vacio-medida); font-size: var(--text-h3); }
+.foto-whatsapp { display: grid; gap: var(--space-3); align-content: start; justify-items: start; padding: var(--space-5); border-radius: var(--radius); background: var(--sol-2); }
+.lista-columnas h2 { margin-bottom: var(--space-3); font-size: var(--text-h2); }
+.lista-columnas ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-5); }
+.lista-columnas a { min-height: var(--control); font-weight: 700; }
+
+@media (min-width: 900px) {
+  .cat { grid-template-columns: var(--filtro-ancho) minmax(0, 1fr); gap: var(--space-6); }
+  .cat .piezas { grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+
+  /* El panel se ve siempre. El navegador que no sepa mostrarlo conserva el botón. */
+  @supports selector(::details-content) {
+    .filtro > summary { display: none; }
+    .filtro::details-content { display: block; height: auto; content-visibility: visible; }
+    .lateral { padding-top: 0; }
+  }
+}
+
+@media (min-width: 900px) and (min-height: 800px) {
+  .filtro { position: sticky; top: var(--space-4); align-self: start; }
+}
+
+@media (min-width: 1200px) {
+  .cat .piezas { grid-template-columns: repeat(3, 1fr); gap: var(--hueco-20); }
+}
+
+/* Ficha */
+.ficha { display: grid; gap: var(--space-4); padding-bottom: var(--space-7); }
+.ficha > * { min-width: 0; }
+.ficha-cabeza h1 + p { margin-top: var(--space-2); }
+.ficha-img { display: grid; place-items: center; height: var(--ficha-foto); border-radius: var(--radius); background: var(--color-surface-2); }
+.ficha-img img { width: auto; height: var(--ficha-dibujo); }
+.compra { display: grid; gap: var(--space-3); align-content: start; }
+.compra-precio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.compra .precio { font-size: var(--text-precio-ficha); line-height: var(--leading-none); }
+.compra .queda { padding: var(--hueco-10) var(--hueco-14); font-size: var(--text-body); }
+.compra .btn { width: 100%; }
+.detalle { display: grid; gap: var(--space-6); }
+.detalle > * { min-width: 0; }
+.detalle h2 { margin-bottom: var(--space-3); font-size: var(--text-h2-caja); }
+.detalle p + p { margin-top: var(--space-3); }
+.motos li { display: flex; justify-content: space-between; gap: var(--space-3); min-width: 0; padding-block: var(--hueco-10); border-bottom: var(--border-width) solid var(--color-rule); overflow-wrap: anywhere; }
+.motos .junto { font-weight: 700; }
+.datos div { display: grid; grid-template-columns: var(--datos-dt) minmax(0, 1fr); gap: var(--space-3); padding-block: var(--hueco-10); border-bottom: var(--border-width) solid var(--color-rule); }
+.datos dt { color: var(--color-text-muted); }
+.datos dd { font-weight: 700; }
+
+@media (min-width: 900px) {
+  .ficha { grid-template-columns: 1.1fr 1fr; grid-template-rows: auto 1fr; gap: var(--space-4) var(--space-7); }
+  .ficha-img { grid-row: 1 / 3; grid-column: 1; height: auto; min-height: var(--ficha-foto); }
+  .ficha-cabeza,
+  .compra { grid-column: 2; }
+  .compra { gap: var(--space-4); }
+  .detalle { grid-template-columns: repeat(3, 1fr); }
+}

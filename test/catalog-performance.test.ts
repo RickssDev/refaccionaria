@@ -63,7 +63,7 @@ describe('rendimiento con 2,000 productos (RNF, TM4)', () => {
     const times: number[] = []
     // La página que se mide es la que se cree: portada con productos y búsqueda con moto (002 CA3, CA4).
     if (path === '/') expect(text((await get(path)).html)).toContain('Lo que más se pide')
-    if (path.includes('&marca=') && path.startsWith('/buscar')) expect(text((await get(path)).html)).toContain('Para tu Italika FT150 2020')
+    if (path.includes('&marca=') && path.startsWith('/buscar')) expect(text((await get(path)).html)).toContain('Tu moto: Italika FT150 2020')
     for (let i = 0; i < REQUESTS; i++) {
       const start = performance.now()
       const { res } = await get(path)

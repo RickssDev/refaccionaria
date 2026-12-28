@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { type Tab, type TabOptions, openTab } from './browser'
-import { desborde, encabezado } from './diseno-navegador'
+import { catalogo, desborde, encabezado } from './diseno-navegador'
 import { catalogoDemo } from '../scripts/seed/catalogo-demo'
 import { ROOT, removeDir } from './helpers'
 
@@ -220,9 +220,13 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
 
   // Spec 002, ADR 0007: axe sin violaciones serias ni críticas (P20).
   describe('axe (002, P20)', () => {
+    // axe se salta lo que hay dentro de un `<details>` cerrado, aunque desde 900 px se vea.
+    const abrirFiltro = (tab: Tab) => tab.evaluate(`document.querySelector('.filtro')?.setAttribute('open', '')`)
+
     it.each(AXE_PAGES.flatMap((path) => [390, 1440].map((width) => [width, path] as const)))('sin violaciones a %i px en %s', async (width, path) => {
       const found = await withTab({ width }, async (tab) => {
         await tab.goto(`${base}${path}`)
+        await abrirFiltro(tab)
         return tab.axe()
       })
       expect(found).toEqual([])
@@ -236,8 +240,9 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
     })
 
     it('detecta un campo sin etiqueta (control de la prueba)', async () => {
-      const found = await withTab({ width: 390 }, async (tab) => {
+      const found = await withTab({ width: 1440 }, async (tab) => {
         await tab.goto(`${base}/catalogo`)
+        await abrirFiltro(tab)
         await tab.evaluate(`document.querySelector('label[for="marca"]').remove()`)
         return tab.axe()
       })
@@ -246,6 +251,7 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
   })
 
   encabezado({ withTab, origen: () => direct })
+  catalogo({ withTab, origen: () => direct, base: () => base })
 
   // Spec 002: lo que solo se comprueba con la página dibujada.
   describe('portada en el navegador (002)', () => {
@@ -307,9 +313,9 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
       }
     }, 60_000)
 
-    it('"Ver pieza" va separado de su flecha en catálogo, resultados y portada (/review R17)', async () => {
+    it('"Ver pieza" va separado de su flecha en la portada (/review R17)', async () => {
       await withTab({ width: 390 }, async (tab) => {
-        for (const path of ['/', '/catalogo', '/buscar?q=balatas']) {
+        for (const path of ['/']) {
           await tab.goto(`${direct}${path}`)
           const gaps = await tab.evaluate<string[]>(`[...document.querySelectorAll('.renglon .ver')].map((a) => getComputedStyle(a).columnGap)`)
           expect(gaps.length, path).toBeGreaterThan(0)

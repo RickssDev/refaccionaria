@@ -150,3 +150,171 @@ export function encabezado({ withTab, origen }: Navegador): void {
     }, 60_000)
   })
 }
+
+/** Páginas del catálogo, con y sin estado de error (se sirven con copia en `base`). */
+const LISTADOS = ['/catalogo', '/buscar?q=balatas']
+const LARGO = 'Refaccióninterminable'.repeat(12).slice(0, 250)
+
+type Peso = { total: number; js: number; cls: number }
+
+/** Bytes de la primera visita, de JavaScript, y cuánto brinca la página al cargar. */
+async function pesar(tab: Tab, url: string): Promise<Peso> {
+  await tab.send('Network.enable', {})
+  await tab.send('Network.setCacheDisabled', { cacheDisabled: true })
+  await tab.goto(url)
+  return tab.evaluate<Peso>(`(async () => {
+    await document.fonts.ready
+    await new Promise((ok) => setTimeout(ok, 300))
+    const all = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+      .filter((e) => !/\\/@vite\\/|\\/@react|node_modules/.test(e.name))
+    const cls = await new Promise((ok) => {
+      let total = 0
+      new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) total += e.value }).observe({ type: 'layout-shift', buffered: true })
+      setTimeout(() => ok(total), 100)
+    })
+    const size = (list) => list.reduce((n, e) => n + (e.encodedBodySize || 0), 0)
+    return { total: size(all), js: size(all.filter((e) => /\\.js(\\?|$)/.test(e.name))), cls }
+  })()`)
+}
+
+export function catalogo({ withTab, origen, base }: Navegador & { base: () => string }): void {
+  describe('catálogo, resultados y ficha en el navegador (006 CA5, CA6, CA13)', () => {
+    it.each([
+      [1440, 3],
+      [900, 2],
+      [390, 2],
+      [320, 1],
+    ])('a %i px hay %i tarjetas por fila', async (width, porFila) => {
+      await withTab({ width }, async (tab) => {
+        for (const path of LISTADOS) {
+          await tab.goto(`${origen()}${path}`)
+          const tops = await tab.evaluate<number[]>(`[...document.querySelectorAll('.piezas > li')].map((li) => Math.round(li.getBoundingClientRect().top + scrollY))`)
+          expect(tops.length, path).toBeGreaterThan(3)
+          expect(tops.filter((t) => t === tops[0]).length, path).toBe(porFila)
+        }
+      })
+    }, 60_000)
+
+    it('la primera fila del catálogo se ve completa, con su precio, a 1440 × 900 (CA5)', async () => {
+      await withTab({ width: 1440, height: 900 }, async (tab) => {
+        await tab.goto(`${origen()}/catalogo`)
+        const partes = Object.fromEntries([1, 2, 3].flatMap((n) => [[`nombre ${n}`, `.piezas > li:nth-child(${n}) h2`], [`precio ${n}`, `.piezas > li:nth-child(${n}) .precio`]]))
+        expect(await noSeVen(tab, partes)).toEqual([])
+      })
+    }, 60_000)
+
+    it.each([
+      [390, 844],
+      [1440, 900],
+    ])('la ficha dice lo que importa sin desplazarse a %i × %i (CA6)', async (width, height) => {
+      await withTab({ width, height }, async (tab) => {
+        for (const slug of ['balatas-delanteras-ft150', 'kit-arrastre-ft150']) {
+          await tab.goto(`${origen()}/producto/${slug}`)
+          const partes = { nombre: 'h1', imagen: '.ficha-img img', precio: '.compra .precio', disponibilidad: '.compra .estado', WhatsApp: '.compra a[href^="https://wa.me/"]' }
+          expect(await noSeVen(tab, partes), slug).toEqual([])
+        }
+      })
+    }, 60_000)
+
+    it.each([
+      [390, true],
+      [390, false],
+      [900, true],
+      [900, false],
+      [1440, true],
+      [1440, false],
+    ])('a %i px "Tu moto" y los tipos se alcanzan con el teclado (JavaScript: %s)', async (width, js) => {
+      await withTab({ width }, async (tab) => {
+        await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true })
+        await tab.send('Emulation.setScriptExecutionDisabled', { value: !js })
+        await tab.goto(`${origen()}/catalogo`)
+        const visto = () => tab.evaluate<string>(`(() => { const el = document.activeElement; return el.checkVisibility({ contentVisibilityAuto: true }) && el.getBoundingClientRect().height > 0 ? (el.closest('details.filtro') ? el.id || el.textContent.trim().replace(/\\s+/g, ' ') : '') : 'no se ve' })()`)
+        const orden: string[] = []
+        for (let i = 0; i < 45 && !orden.includes('Cables 4'); i++) {
+          await tecla(tab, 'Tab', 9)
+          const nombre = await visto()
+          if (nombre === '') continue
+          orden.push(nombre)
+          if (nombre.startsWith('Filtrar')) await tecla(tab, 'Enter', 13)
+        }
+        const panel = ['marca', 'modelo', 'anio', 'Ver piezas']
+        expect(orden.slice(0, width < 900 ? 5 : 4)).toEqual(width < 900 ? ['Filtrar por moto o tipo de pieza', ...panel] : panel)
+        expect(orden.at(-1)).toBe('Cables 4')
+      })
+    }, 60_000)
+
+    it('con el filtro abierto a 390 px no hay violaciones, y axe detecta una etiqueta que falta', async () => {
+      await withTab({ width: 390 }, async (tab) => {
+        await tab.goto(`${origen()}/catalogo`)
+        await tocar(tab, '.filtro > summary')
+        expect(await tab.evaluate(`document.querySelector('#marca').checkVisibility()`)).toBe(true)
+        expect(await tab.axe()).toEqual([])
+        await tab.evaluate(`document.querySelector('label[for="marca"]').remove()`)
+        expect((await tab.axe()).map((v) => v.id)).toContain('select-name')
+      })
+    }, 60_000)
+
+    it.each([320, 390, 900])('todo lo que se toca mide 44 px a %i px (P20)', async (width) => {
+      await withTab({ width }, async (tab) => {
+        for (const path of ['/catalogo?marca=italika&modelo=ft150&anio=2020', '/buscar?q=balatas&marca=italika', '/buscar?q=valero', '/producto/balatas-delanteras-ft150', '/no-existe']) {
+          await tab.goto(`${origen()}${path}`)
+          await tab.evaluate(`document.querySelector('.filtro')?.setAttribute('open', '')`)
+          const { total, chicos } = await toque(tab, 'main')
+          expect(total, path).toBeGreaterThan(1)
+          expect(chicos, path).toEqual([])
+        }
+      })
+    }, 60_000)
+
+    // 003/T057: un modelo largo se recorta con puntos y no empuja el año fuera del panel.
+    it.each([320, 390, 900, 1440])('un modelo largo no saca nada del panel "Tu moto" a %i px', async (width) => {
+      await withTab({ width }, async (tab) => {
+        await tab.goto(`${origen()}/catalogo?marca=italika&modelo=ft150`)
+        const r = await tab.evaluate<{ fuera: string[]; anio: number; alto: number }>(`(() => {
+          const modelo = document.querySelector('#modelo')
+          modelo.selectedOptions[0].textContent = ${JSON.stringify(LARGO)}
+          const p = document.querySelector('.panel-moto').getBoundingClientRect()
+          const fuera = [...document.querySelectorAll('.panel-moto select, .panel-moto button')].filter((el) => { const b = el.getBoundingClientRect(); return b.left < p.left || b.right > p.right }).map((el) => el.id)
+          return { fuera, anio: document.querySelector('#anio').getBoundingClientRect().width, alto: modelo.getBoundingClientRect().height }
+        })()`)
+        expect(r.fuera).toEqual([])
+        expect(r.anio).toBeGreaterThan(90)
+        expect(r.alto).toBeLessThan(60)
+      })
+    }, 60_000)
+
+    it.each([320, 390, 1440])('un nombre, una moto y un título de 250 letras no sacan nada de la pantalla a %i px (CA13)', async (width) => {
+      await withTab({ width }, async (tab) => {
+        const paginas: [string, string[]][] = [
+          ['/catalogo?marca=italika&modelo=ft150&anio=2020', ['h1', '.tu-moto p', '.tarjeta h2', '.tarjeta .parte', '.tarjeta .queda', '.tarjeta .precio']],
+          ['/producto/balatas-delanteras-ft150', ['h1', '.migas li:last-child span', '.ficha-cabeza .mono', '.compra .queda b', '.motos li', '.datos dd', '.detalle p']],
+        ]
+        for (const [path, partes] of paginas) {
+          await tab.goto(`${origen()}${path}`)
+          const faltan = await tab.evaluate<string[]>(`${JSON.stringify(partes)}.filter((s) => { const el = document.querySelector(s); if (el) el.textContent = ${JSON.stringify(LARGO)}; return !el })`)
+          expect(faltan, path).toEqual([])
+          expect(await desborde(tab, width), path).toBeLessThanOrEqual(0)
+          // Dentro de una tarjeta lo que sobra se cortaría sin ensanchar la página: tampoco debe pasar.
+          expect(await tab.evaluate(`[...document.querySelectorAll('.tarjeta')].filter((t) => t.scrollWidth > t.clientWidth).length`), path).toBe(0)
+        }
+        for (const path of ['/__404', '/__503']) {
+          await tab.goto(`${base()}${path}`)
+          await tab.evaluate(`document.querySelector('h1').textContent = ${JSON.stringify(LARGO)}`)
+          expect(await desborde(tab, width), path).toBeLessThanOrEqual(0)
+        }
+      })
+    }, 60_000)
+
+    it('la primera visita pesa hasta 450 KB, con 100 KB de JavaScript y sin brincos (P22)', async () => {
+      await withTab({ width: 390 }, async (tab) => {
+        for (const path of ['/catalogo', '/buscar?q=balatas', '/producto/balatas-delanteras-ft150']) {
+          const p = await pesar(tab, `${origen()}${path}`)
+          expect(p.total, path).toBeGreaterThan(20 * 1024)
+          expect(p.total, path).toBeLessThanOrEqual(450 * 1024)
+          expect(p.js, path).toBeLessThanOrEqual(100 * 1024)
+          expect(p.cls, path).toBeLessThanOrEqual(0.1)
+        }
+      })
+    }, 60_000)
+  })
+}

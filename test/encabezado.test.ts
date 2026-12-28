@@ -70,7 +70,7 @@ describe.each(PAGINAS)('%s: encabezado y pie (CA1)', (_nombre, path, status, DB)
 
   it('un solo campo de búsqueda en la página, con su etiqueta, hacia /buscar (CA2)', async () => {
     const html = await abrir(path, status, DB)
-    expect(tags(html, 'input').filter((i) => attr(i, 'name') === 'q')).toHaveLength(1)
+    expect(tags(html, 'input').filter((i) => attr(i, 'name') === 'q' && attr(i, 'type') !== 'hidden')).toHaveLength(1)
     const form = buscador(html)
     expect(attr(tags(form, 'form')[0] ?? '', 'action')).toBe('/buscar')
     expect(attr(tags(form, 'form')[0] ?? '', 'method')).toBe('get')

@@ -1,16 +1,8 @@
 import { formatMxn } from '../../../shared/domain/money'
 import type { Compat, ProductListItem } from '../../../shared/schemas/catalog'
+import { years } from './etiquetas'
 import { Sello } from './sello'
-
-/** Rango de años con raya: "2019–2024", o un solo año. */
-export const years = (from: number, to: number) => (from === to ? String(from) : `${from}–${to}`)
-
-/** Imagen del producto o, si no tiene, el dibujo de su categoría (CA6). */
-export function imageOf(item: Pick<ProductListItem, 'image' | 'imageAlt' | 'categoryDrawing' | 'categoryName'>) {
-  const drawingAlt = `Dibujo de ${item.categoryName.toLowerCase()}`
-  if (item.image !== null) return { src: item.image, alt: item.imageAlt ?? drawingAlt }
-  return { src: `/img/categorias/${item.categoryDrawing}.svg`, alt: drawingAlt }
-}
+import { imageOf } from './tarjeta'
 
 /** Sello de compatibilidad del renglón: el rango de la moto elegida que incluye su año, si no el primero. */
 function compatText(compat: Compat[], prefer?: RenglonProps['moto']): string {

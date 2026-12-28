@@ -1,28 +1,32 @@
 export type PaginacionProps = {
   page: number
   pageCount: number
+  /** Piezas en todas las páginas. */
+  total: number
   /** Dirección de una página, con los demás parámetros de la consulta. */
   hrefFor: (page: number) => string
 }
 
 /** Anterior y siguiente, sin JavaScript; nada si hay una sola página. */
-export function Paginacion({ page, pageCount, hrefFor }: PaginacionProps) {
+export function Paginacion({ page, pageCount, total, hrefFor }: PaginacionProps) {
   if (pageCount <= 1) return null
   return (
     <nav class="paginas" aria-label="Páginas del listado">
-      {page > 1 && (
-        <a class="btn btn-secondary" href={hrefFor(page - 1)} rel="prev">
-          ← Anterior
-        </a>
-      )}
       <p>
-        Página {page} de {pageCount}
+        Página {page} de {pageCount} · {total} piezas
       </p>
-      {page < pageCount && (
-        <a class="btn btn-secondary" href={hrefFor(page + 1)} rel="next">
-          Siguiente →
-        </a>
-      )}
+      <div class="acciones">
+        {page > 1 && (
+          <a class="btn" href={hrefFor(page - 1)} rel="prev">
+            Anterior
+          </a>
+        )}
+        {page < pageCount && (
+          <a class="btn" href={hrefFor(page + 1)} rel="next">
+            Siguiente
+          </a>
+        )}
+      </div>
     </nav>
   )
 }

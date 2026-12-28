@@ -9,8 +9,8 @@ import {
   get,
   h1s,
   loadCatalogFixture,
-  renglones,
   tags,
+  tarjetas,
   text,
   waLink,
 } from './helpers/catalog-fixture'
@@ -24,7 +24,7 @@ describe('búsqueda por texto (CA3)', () => {
     const { res, html } = await get('/buscar?q=bd+ft150')
     expect(res.status).toBe(200)
     expect(h1s(html)).toEqual(['Resultados para «bd ft150»'])
-    const parts = renglones(html).map(partOf)
+    const parts = tarjetas(html).map(partOf)
     expect(parts[0]).toBe('BD-FT150')
     expect(parts.indexOf('KBDT-FT150')).toBeGreaterThan(0)
   })
@@ -36,7 +36,7 @@ describe('búsqueda por texto (CA3)', () => {
 
   it('el campo conserva el texto buscado', async () => {
     const { html } = await get('/buscar?q=bd+ft150')
-    const inputs = tags(html, 'input').filter((i) => attr(i, 'name') === 'q')
+    const inputs = tags(html, 'input').filter((i) => attr(i, 'name') === 'q' && attr(i, 'type') !== 'hidden')
     expect(inputs.map((i) => attr(i, 'value'))).toEqual(['bd ft150'])
   })
 
@@ -44,9 +44,14 @@ describe('búsqueda por texto (CA3)', () => {
     const { res, html } = await get('/buscar?q=valero')
     expect(res.status).toBe(200)
     expect(h1s(html)).toEqual(['No encontramos «valero»'])
-    expect(renglones(html)).toHaveLength(0)
-    expect(text(html)).toContain('Elige tu moto')
-    expect(tags(html, 'a').map((a) => attr(a, 'href'))).toContain(waLink(WA_GENERIC))
+    expect(tarjetas(html)).toHaveLength(0)
+    expect(text(html)).toContain('elige tu moto y te mostramos solo lo que le queda')
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
+    expect(text(main)).toContain('Elegir mi moto')
+    const links = tags(main, 'a').map((a) => attr(a, 'href'))
+    expect(links).toContain(waLink(WA_GENERIC))
+    // Los tipos siguen a la mano, una sola vez.
+    expect(links.filter((h) => h?.startsWith('/catalogo/'))).toEqual(['llantas', 'balatas', 'baleros', 'aceites', 'filtros', 'bujias', 'transmision', 'cables'].map((t) => `/catalogo/${t}`))
   })
 
   it.each(['', '%20%20%20', '+'])('búsqueda vacía o solo con espacios (q=%s) → al catálogo completo', async (q) => {
@@ -75,8 +80,19 @@ describe('búsqueda por texto (CA3)', () => {
 // Specs 002 y 006: `/buscar` con texto, moto o ambos (tabla del plan 006, CA2; TM2, TM3).
 describe('búsqueda con moto (002 CA3, 006 CA2)', () => {
   const FT150 = 'marca=italika&modelo=ft150&anio=2020'
-  const slugs = (html: string) => renglones(html).map((r) => r.match(/href="\/producto\/([a-z0-9-]+)"/)?.[1])
+  const slugs = (html: string) => tarjetas(html).map((r) => r.match(/href="\/producto\/([a-z0-9-]+)"/)?.[1])
   const hrefs = (html: string) => tags(html, 'a').map((a) => attr(a, 'href'))
+  /** El panel "Tu moto" de la página: si llega abierto, a dónde envía, el texto que lleva y lo elegido. */
+  const filtro = (html: string) => {
+    const d = html.match(/<details[^>]*\sid="tu-moto"[\s\S]*?<\/details>/)?.[0] ?? ''
+    const form = tags(d, 'form')[0] ?? ''
+    return {
+      abierto: /^<details[^>]*\sopen(?=[\s>=])/.test(d),
+      action: attr(form, 'action'),
+      q: tags(d, 'input').filter((i) => attr(i, 'name') === 'q').map((i) => attr(i, 'value')),
+      elegido: tags(d, 'option').filter((o) => /\sselected/.test(o)).map((o) => attr(o, 'value')),
+    }
+  }
   /** Valor de cada campo del buscador de la barra. */
   const again = (html: string) => {
     const f = html.slice(html.indexOf('<header'), html.indexOf('</header>')).match(/<form\b[^>]*action="\/buscar"[\s\S]*?<\/form>/)?.[0] ?? ''
@@ -105,10 +121,11 @@ describe('búsqueda con moto (002 CA3, 006 CA2)', () => {
     const { res, html } = await get(`/buscar?q=balatas&${FT150}`)
     expect(res.status).toBe(200)
     expect(h1s(html)).toEqual(['Resultados para «balatas»'])
-    expect(text(html)).toContain('Para tu Italika FT150 2020')
+    expect(text(html)).toContain('2 piezas para tu moto')
+    expect(text(html)).toContain('Tu moto: Italika FT150 2020')
     expect(slugs(html).sort()).toEqual(['balatas-delanteras-ft150', 'juego-balatas-ft150'])
     expect(html).toMatch(/<meta name="robots" content="noindex">/)
-    const link = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].find((m) => text(m[0]) === 'Ver para todas las motos')?.[0] ?? ''
+    const link = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].find((m) => text(m[0]) === 'Ver «balatas» para todas las motos')?.[0] ?? ''
     expect(attr(link, 'href')).toBe('/buscar?q=balatas')
     const universal = await get(`/buscar?q=balero&${FT150}`)
     expect(slugs(universal.html)).toEqual(expect.arrayContaining(['balero-rueda-6204', 'balero-direccion-ft150']))
@@ -119,21 +136,35 @@ describe('búsqueda con moto (002 CA3, 006 CA2)', () => {
     const { html } = await get('/buscar?q=balatas&marca=italika&modelo=ft150&anio=2016')
     expect(h1s(html)).toEqual(['No encontramos «balatas» para tu Italika FT150 2016'])
     expect(hrefs(html)).toContain('/buscar?q=balatas')
-    expect(text(html)).toContain('Ver para todas las motos')
+    expect(text(html)).toContain('Ver «balatas» para todas las motos')
   })
 
   it.each([
-    ['solo la marca', 'marca=italika', '/catalogo?marca=italika#tu-moto'],
-    ['marca y modelo', 'marca=italika&modelo=ft150', '/catalogo?marca=italika&modelo=ft150#tu-moto'],
-    ['modelo de otra marca', 'marca=honda&modelo=ft150&anio=2020', '/catalogo?marca=honda#tu-moto'],
-    ['año fuera del rango del modelo', 'marca=italika&modelo=ft150&anio=1990', '/catalogo?marca=italika&modelo=ft150#tu-moto'],
-  ])('moto a medias (%s): resultados del texto con aviso', async (_caso, moto, link) => {
+    ['solo la marca', 'marca=italika', ['italika']],
+    ['marca y modelo', 'marca=italika&modelo=ft150', ['italika', 'ft150']],
+    ['modelo de otra marca', 'marca=honda&modelo=ft150&anio=2020', ['honda']],
+    ['año fuera del rango del modelo', 'marca=italika&modelo=ft150&anio=1990', ['italika', 'ft150']],
+  ])('moto a medias (%s): resultados del texto con aviso y el filtro abierto para terminarla', async (_caso, moto, elegido) => {
     const { res, html } = await get(`/buscar?q=balatas&${moto}`)
     expect(res.status).toBe(200)
     expect(text(html)).toContain('Mostramos piezas de todas las motos')
+    expect(slugs(html).length).toBeGreaterThan(2)
     expect(slugs(html)).toEqual(slugs((await get('/buscar?q=balatas')).html))
-    expect(hrefs(html)).toContain(link)
-    expect(text(html)).not.toMatch(/Para tu /)
+    expect(hrefs(html)).toContain('#tu-moto')
+    expect(filtro(html)).toMatchObject({ abierto: true, elegido })
+    expect(text(html)).not.toMatch(/para tu moto/i)
+    // Sin resultados también se dice y se puede terminar.
+    const nada = (await get(`/buscar?q=valero&${moto}`)).html
+    expect(text(nada)).toContain('Buscamos en piezas de todas las motos')
+    expect(filtro(nada)).toMatchObject({ abierto: true, elegido })
+  })
+
+  it('en resultados el filtro busca el mismo texto en la moto que se elija; sin resultados lleva al catálogo', async () => {
+    expect(filtro((await get('/buscar?q=balatas')).html)).toEqual({ abierto: false, action: '/buscar', q: ['balatas'], elegido: [] })
+    expect(filtro((await get(`/buscar?q=balatas&${FT150}`)).html)).toEqual({ abierto: false, action: '/buscar', q: ['balatas'], elegido: ['italika', 'ft150', '2020'] })
+    expect(filtro((await get('/buscar?q=valero')).html)).toEqual({ abierto: false, action: '/catalogo', q: [], elegido: [] })
+    // Lo que envía el filtro sin elegir nada: los mismos resultados.
+    expect(slugs((await get('/buscar?q=balatas&marca=&modelo=&anio=')).html)).toEqual(slugs((await get('/buscar?q=balatas')).html))
   })
 
   it.each(['marca=no-existe', 'marca=italika&modelo=no-existe&anio=2020', 'modelo=ft150', 'marca=italika&anio=2020', 'anio=2020', 'marca=italika&modelo=ft150&anio=abcd'])(
@@ -160,7 +191,7 @@ describe('búsqueda con moto (002 CA3, 006 CA2)', () => {
     for (const q of ['%25', '_', "' OR 1=1 --", '%25%25%25']) {
       const { res, html } = await get(`/buscar?q=${encodeURIComponent(decodeURIComponent(q))}&${FT150}`)
       expect(res.status, q).toBe(200)
-      expect(renglones(html), q).toHaveLength(0)
+      expect(tarjetas(html), q).toHaveLength(0)
     }
   })
 })
@@ -170,7 +201,7 @@ describe('orden de los resultados (CA3)', () => {
   beforeAll(addSearchOrderFixture)
 
   it('"bd ft150": la exacta, después la de prefijo y después la que lo contiene', async () => {
-    const parts = renglones((await get('/buscar?q=bd+ft150')).html).map(partOf)
+    const parts = tarjetas((await get('/buscar?q=bd+ft150')).html).map(partOf)
     expect(parts[0]).toBe('BD-FT150')
     expect(parts[1]).toBe(SEARCH_ORDER.prefix.part)
     expect(parts.indexOf(SEARCH_ORDER.contains.part)).toBeGreaterThan(1)
@@ -194,8 +225,8 @@ describe('paginación con moto (002 CA3)', () => {
     expect(Object.fromEntries(url.searchParams)).toEqual({ q: 'paginada', marca: 'italika', modelo: 'ft150', anio: '2020', pagina: '2' })
     const second = await get(next)
     expect(second.res.status).toBe(200)
-    expect(renglones(second.html).length).toBeGreaterThan(0)
-    expect(text(second.html)).toContain('Para tu Italika FT150 2020')
+    expect(tarjetas(second.html).length).toBeGreaterThan(0)
+    expect(text(second.html)).toContain('Tu moto: Italika FT150 2020')
   })
 })
 
@@ -209,7 +240,7 @@ describe('sello de una pieza con dos rangos del mismo modelo (/review 002 R1)', 
     ['/catalogo', '', '2016', '2015–2017'],
   ])('%s con %sla moto de %s dice el rango que la incluye', async (path, q, anio, rango) => {
     const { html } = await get(`${path}?${q}marca=italika&modelo=ft150&anio=${anio}`)
-    const own = renglones(html).filter((r) => r.includes(TWO_RANGES.slug))
+    const own = tarjetas(html).filter((r) => r.includes(TWO_RANGES.slug))
     expect(own).toHaveLength(1)
     expect(text(own[0] ?? '')).toContain(`Le queda a Italika FT150 ${rango} y 1 más`)
   })

@@ -113,7 +113,7 @@ async function catalogo(c: Ctx): Promise<Response> {
     description: 'Refacciones para moto y cuatrimoto con precio y disponibilidad: busca por tu moto, por tipo de pieza o por número de parte.',
     basePath: '/catalogo',
   })
-  return c.html(<CatalogoPage {...base} actual="todo" migas={[INICIO, { label: 'Catálogo' }]} seo={seo} h1="Catálogo de refacciones" listado={list} />)
+  return c.html(<CatalogoPage {...base} aMedias={marca !== undefined} actual="todo" migas={[INICIO, { label: 'Catálogo' }]} seo={seo} h1="Catálogo de refacciones" listado={list} />)
 }
 
 /** Número de página de una categoría o marca; `null` si no es válido. */
