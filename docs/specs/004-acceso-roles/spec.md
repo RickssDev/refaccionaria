@@ -64,6 +64,7 @@ firme, un empleado podría ver ganancias o salarios, y un cliente, datos de otro
   cuenta y paneles no aparecen en buscadores ni en el mapa del sitio: llevan la indicación de no indexarse y
   `robots.txt` no las bloquea, para que los buscadores puedan leerla (reemplaza la parte de 003 CA9 que pedía
   bloquear las rutas privadas).
+  → el lugar de "Mi cuenta", reemplazado por 006 CA12: va en la barra
 - [x] CA10 · (abuso) Dado un atacante que prueba contraseñas, cuando falla 5 veces en 15 minutos con un
   mismo correo, o 20 veces desde una misma conexión, entonces los intentos se rechazan durante 15
   minutos, aun con la contraseña correcta, con un aviso de cuánto esperar. Registrar más de 5 cuentas
@@ -238,3 +239,4 @@ Ninguna.
 | 2026-12-23 | Aprobada | usuario |
 | 2026-12-23 | CA9, cobertura de RD2 y tres decisiones | /analyze r1 (A3, A8, A19) |
 | 2026-12-24 | /review r2 aprobada y liberada en v0.4.0, sin despliegue | /review, /release |
+| 2026-12-28 | Comportamiento modificado por 006 en v0.5.0 (CA9 y panel propio del cliente) | /release |

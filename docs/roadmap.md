@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-24
+updated: 2026-12-28
 ---
 
 # Roadmap
@@ -23,7 +23,7 @@ registros acordada y dominio definido.
 - Proveedor de correo con plan gratuito (ADR).
 - Retención de registros contables y de auditoría (con el cliente).
 - Dominio y URL canónica.
-- Diseño visual: en curso en la [spec 006](specs/006-rediseno-visual/spec.md), que va antes que la 005 (usuario, 2026-12-24).
+- Diseño visual: resuelto en la [spec 006](specs/006-rediseno-visual/spec.md) (v0.5.0).
 - **004/T047** → sin comprobar: que Chrome rellene la contraseña guardada (sí se comprobó que ofrece guardarla); aceptado por el usuario el 2026-12-23.
 - Spec 005: entrar con Google y recuperar la contraseña por correo (parte pendiente del login del objetivo 2).
 - Un segundo admin: si el único pierde su contraseña, hoy nadie más puede darle otra (spec 004).
@@ -91,13 +91,22 @@ registros acordada y dominio definido.
 - **002/R20** → probar título, descripción y canónica completos en `/?…` y `/buscar` con moto.
 - **002/R21** → límite de visitas o caché antes de publicar, y límite de tiempo en `/buscar`.
 - **002/R22** → no lanzar más lecturas en `/` tras el límite de 2 s.
-- **002/R23** → regla de semgrep que prohíba `raw()` fuera de `layout.tsx`.
+- **002/R23** → resuelto en la spec 006: `raw()` queda limitado a dos archivos; `test-node/html-crudo.test.ts`.
 - **002/R24** → una sola función para resolver la moto en `/catalogo` y `/buscar`.
 - **002/R25** → sin objeto desde la spec 006: se quitó el dibujo del local; `test-node/paleta.test.ts` comprueba que no vuelva.
 
 ### Deuda aceptada en la review de 004 (v0.4.0)
 - **004/R16** → quitar de las páginas privadas las etiquetas para compartir.
-- **004/R17** → asociar la consecuencia a la pregunta de confirmación, llevar el foco a los avisos de resultado y usar `h3` en las personas del inicio de admin.
+- **004/R17** → asociar la consecuencia a la pregunta de confirmación y usar `h3` en las personas del inicio de admin; el foco en los avisos de resultado, resuelto en la spec 006.
 - **004/R18** → incluir en axe los avisos moderados y comprobar qué página ve un empleado en `/admin`.
 - **004/R19** → resuelto en la spec 006: el círculo se calcula con `--opcion-marca`; `public/styles/acceso.css` pasa stylelint, que prohíbe valores sueltos.
 - **004/R20** → una sola definición de las 72 horas, los roles y la conversión a hexadecimal.
+
+### Deuda aceptada en la review de 006 (v0.5.0)
+- **006/R27** → en celular el foco va de la marca al buscador y vuelve arriba (así está en `design.md`).
+- **006/R28** → VoiceOver en Safari no anuncia como lista las listas sin viñetas.
+- **006/R29** → el menú del celular no dice horario ni teléfono, solo "Dónde estamos".
+- **006/R30** → textos de años, "le queda a" y "N piezas" repetidos en varios archivos.
+- **006/R31** → una pieza sin marca se declara con el nombre del negocio para los buscadores.
+- **006/R32** → carga diferida también en la primera fila de tarjetas.
+- **006/R33** → los inicios de admin y empleado comparten título.

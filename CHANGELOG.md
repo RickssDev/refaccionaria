@@ -4,6 +4,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [SemVer](https://semver.org/lang/es/). Lo mantiene `/release`.
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-28
 ### Added
 - Buscador, tipos de pieza y WhatsApp arriba en todas las páginas de la tienda (spec 006).
 - "Marcas de moto" en la portada, con sus logotipos, y número de piezas por tipo (spec 006).
