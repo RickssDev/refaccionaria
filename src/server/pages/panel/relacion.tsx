@@ -25,7 +25,7 @@ export type RelacionProps = {
   staff: StaffMember[]
   /** Muestra la vigencia de las temporales. */
   detalle?: boolean
-  /** Lo que va al final de cada renglón. */
+  /** Lo que va al final de cada fila. */
   accion?: (m: StaffMember) => Child
 }
 

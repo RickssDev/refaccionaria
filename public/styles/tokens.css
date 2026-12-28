@@ -98,7 +98,7 @@
   --leading-h2: 1.1;
   --leading-control: 1.2;
   --leading-pieza: 1.25;
-  --leading-renglon: 1.3;
+  --leading-linea: 1.3;
   --leading-queda: 1.35;
   --leading-small: 1.4;
   --leading-body: 1.5;
@@ -201,76 +201,6 @@
 
   /* Movimiento */
   --duration-fast: 150ms;
-
-  /* En retiro (006): los quita T071 cuando ninguna hoja los use. */
-  --color-surface: #FFFFFF;
-  --color-focus: #141211;
-  --text-display: clamp(44px, 4.6vw, 68px);
-  --leading-display: 1.05;
-  --tracking-display: -0.02em;
-  --shadow-1: 0 1px 0 var(--color-rule), 0 2px 6px rgb(29 27 23 / 8%);
-  --measure: 34rem;
-  --bar-min: 60px;
-  --brand-text: 20px;
-  --brand-small: 13px;
-  --brand-mark: 32px;
-  --brand-mark-text: 18px;
-  --leading-tight: 1.1;
-  --line-double: 3px;
-  --dentado: 10px;
-  --dentado-paso: 12px;
-  --dentado-radio: 6px;
-  --dentado-borde: 6.5px;
-  --lamina: 80px;
-  --lamina-ancha: 88px;
-  --lamina-ficha: 160px;
-  --text-renglon: 18px;
-  --text-importe: 20px;
-  --text-precio: 34px;
-  --dibujo: 82%;
-  --dibujo-ficha: 92%;
-  --subrayado-nav: 6px;
-  --tracking-h1: -0.01em;
-  --punteado-ajuste: -4px;
-  --pulsar: 1px;
-  --text-lema: 20px;
-  --lema-medida: 24em;
-  --datos-etiqueta: 84px;
-  --anaquel-dibujo: 72px;
-  --repisa: 4px;
-  --lamina-portada: 48px;
-  --lamina-portada-ancha: 72px;
-  --col-sello: 272px;
-  --col-importe: 100px;
-  --col-ver: 96px;
-  --col-sello-ancha: 320px;
-  --col-importe-ancha: 140px;
-  --col-ver-ancha: 120px;
-  --calle-alto: min(78svh, 640px);
-  --calle-nota: 30rem;
-  --escena-alto: 100svh;
-  --escena-tope: calc(50svh - 220px);
-  --busca-foto-min: 160px;
-  --opacity-preimpreso: 0.65;
-  --panel-min: 70svh;
-  --col-rol: 96px;
-  --lema-barra: 8.5em;
-  --toldo-alto: 32px;
-  --duration-tinta: 160ms;
-  --duration-sello: 360ms;
-  --duration-pieza: 500ms;
-  --duration-toldo: 700ms;
-  --duration-hoja: 900ms;
-  --duration-llegada: 1400ms;
-  --duration-reveal: 800ms;
-  --delay-pieza-1: 250ms;
-  --delay-pieza-2: 350ms;
-  --delay-pieza-3: 450ms;
-  --delay-sello: 300ms;
-  --delay-llegada: 500ms;
-  --stagger: 80ms;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Por debajo de 380 px. */
@@ -318,19 +248,5 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;
-    --duration-tinta: 0ms;
-    --duration-sello: 0ms;
-    --duration-pieza: 0ms;
-    --duration-toldo: 0ms;
-    --duration-hoja: 0ms;
-    --duration-llegada: 0ms;
-    --duration-reveal: 0ms;
-    --delay-pieza-1: 0ms;
-    --delay-pieza-2: 0ms;
-    --delay-pieza-3: 0ms;
-    --delay-sello: 0ms;
-    --delay-llegada: 0ms;
-    --stagger: 0ms;
-    --pulsar: 0px;
   }
 }

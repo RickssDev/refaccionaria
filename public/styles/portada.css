@@ -23,7 +23,7 @@
 .promesas li { display: flex; gap: var(--space-3); min-width: 0; padding-block: var(--hueco-14); }
 .promesas li > div { min-width: 0; overflow-wrap: anywhere; }
 .promesas li + li { border-top: var(--border-width) solid var(--color-text); }
-.promesas b { display: block; line-height: var(--leading-renglon); }
+.promesas b { display: block; line-height: var(--leading-linea); }
 .promesas span { display: block; font-size: var(--text-small); line-height: var(--leading-small); }
 .promesas .icono { width: var(--icono-grande); height: var(--icono-grande); stroke-width: 1.75; }
 

@@ -50,7 +50,7 @@ button.enlace { padding: 0; border: 0; background: none; color: inherit; font-fa
 .panel-columnas,
 .panel-lateral { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; }
 
-/* Personal: un renglón por persona, con lo que se puede hacer debajo */
+/* Personal: una fila por persona, con lo que se puede hacer debajo */
 .caja .titulo-pagina { margin-bottom: var(--space-2); }
 .personal > li { display: grid; gap: var(--space-2) var(--space-4); padding-block: var(--hueco-14); border-bottom: var(--border-width) solid var(--color-rule); }
 .sr-only + .personal > li:first-child { padding-top: 0; }
@@ -127,7 +127,7 @@ button.enlace { padding: 0; border: 0; background: none; color: inherit; font-fa
   .barra-panel .solo-ancho,
   .quien { display: block; }
   .barra-panel .solo-celular { display: none; }
-  .quien { flex: 0 1 auto; font-size: var(--text-small); line-height: var(--leading-renglon); text-align: right; }
+  .quien { flex: 0 1 auto; font-size: var(--text-small); line-height: var(--leading-linea); text-align: right; }
   .quien small { display: block; color: var(--color-on-bar-muted); font-size: inherit; }
   .panel { display: grid; grid-template-columns: var(--panel-nav) minmax(0, 1fr); }
   .panel-nav { padding-top: var(--space-4); border-right: var(--border-width) solid var(--color-rule); border-bottom: 0; }

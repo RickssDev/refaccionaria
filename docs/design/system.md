@@ -106,7 +106,7 @@ externo (P17). Saira 800 es de `@fontsource/saira` (ADR 0010). Cifras siempre ta
 | `--leading-h2` | 1.1 | — | fijo | `h2` y `h3` |
 | `--leading-control` | 1.2 | — | fijo | Botones, acciones de la barra, nombre del tipo y contraseña temporal |
 | `--leading-pieza` | 1.25 | — | fijo | Nombre de la pieza |
-| `--leading-renglon` | 1.3 | — | fijo | Campos, promesas, etiquetas de estado y lema |
+| `--leading-linea` | 1.3 | — | fijo | Campos, promesas, etiquetas de estado y lema |
 | `--leading-queda` | 1.35 | — | fijo | Etiqueta "Le queda a" |
 | `--leading-small` | 1.4 | — | fijo | `--text-small` |
 | `--leading-body` | 1.5 | — | fijo | Texto |
@@ -392,82 +392,6 @@ Las 19 pantallas del diseño aprobado están en
 - El nombre del negocio sigue siendo "Refaccionaria"; no se usan el nombre ni el logo de referencia.
 - Productos y precios de ejemplo se rotulan "Precios de ejemplo" hasta tener datos reales.
 - Ningún valor literal de color, tamaño o espaciado fuera de los tokens (P21, verificado por lint).
-
-## En retiro (006)
-
-Tokens de la 1.0.0 que aún usa alguna hoja mientras se rediseña cada página. Ningún estilo nuevo los usa; la tarea T071
-los borra junto con esta sección. `--color-surface` y `--color-focus` ya llevan los colores nuevos.
-
-| Token | Valor | Dónde queda |
-|---|---|---|
-| `--color-surface` | `#FFFFFF` | catalogo.css, acceso.css, dibujos en JSX |
-| `--color-focus` | `#141211` | catalogo.css |
-| `--text-display` | `clamp(44px, 4.6vw, 68px)` | portada.css |
-| `--leading-display` | 1.05 | portada.css |
-| `--tracking-display` | -0.02em | portada.css |
-| `--shadow-1` | `0 1px 0 var(--color-rule), 0 2px 6px rgb(29 27 23 / 8%)` | catalogo.css, acceso.css |
-| `--measure` | 34rem | catalogo.css, portada.css, acceso.css |
-| `--bar-min` | 60px | catalogo.css |
-| `--brand-text` | 20px | catalogo.css |
-| `--brand-small` | 13px | catalogo.css |
-| `--brand-mark` | 32px | catalogo.css |
-| `--brand-mark-text` | 18px | catalogo.css |
-| `--leading-tight` | 1.1 | catalogo.css |
-| `--line-double` | 3px | catalogo.css, portada.css, acceso.css |
-| `--dentado` | 10px | catalogo.css |
-| `--dentado-paso` | 12px | catalogo.css |
-| `--dentado-radio` | 6px | catalogo.css |
-| `--dentado-borde` | 6.5px | catalogo.css |
-| `--lamina` | 80px | catalogo.css |
-| `--lamina-ancha` | 88px | catalogo.css |
-| `--lamina-ficha` | 160px | catalogo.css |
-| `--text-renglon` | 18px | catalogo.css, portada.css, acceso.css |
-| `--text-importe` | 20px | catalogo.css |
-| `--text-precio` | 34px | catalogo.css |
-| `--dibujo` | 82% | catalogo.css |
-| `--dibujo-ficha` | 92% | catalogo.css |
-| `--subrayado-nav` | 6px | catalogo.css |
-| `--tracking-h1` | -0.01em | catalogo.css |
-| `--punteado-ajuste` | -4px | catalogo.css |
-| `--pulsar` | 1px | catalogo.css |
-| `--text-lema` | 20px | portada.css |
-| `--lema-medida` | 24em | portada.css |
-| `--datos-etiqueta` | 84px | portada.css |
-| `--anaquel-dibujo` | 72px | portada.css |
-| `--repisa` | 4px | portada.css |
-| `--lamina-portada` | 48px | portada.css |
-| `--lamina-portada-ancha` | 72px | portada.css |
-| `--col-sello` | 272px | portada.css |
-| `--col-importe` | 100px | portada.css |
-| `--col-ver` | 96px | portada.css |
-| `--col-sello-ancha` | 320px | portada.css |
-| `--col-importe-ancha` | 140px | portada.css |
-| `--col-ver-ancha` | 120px | portada.css |
-| `--calle-alto` | `min(78svh, 640px)` | portada.css |
-| `--calle-nota` | 30rem | portada.css |
-| `--escena-alto` | 100svh | portada.css |
-| `--escena-tope` | `calc(50svh - 220px)` | portada.css |
-| `--busca-foto-min` | 160px | portada.css |
-| `--opacity-preimpreso` | 0.65 | portada.css |
-| `--panel-min` | 70svh | acceso.css |
-| `--col-rol` | 96px | acceso.css |
-| `--lema-barra` | 8.5em | catalogo.css |
-| `--toldo-alto` | 32px | acceso.css |
-| `--duration-tinta` | 160ms | portada.css |
-| `--duration-sello` | 360ms | portada.css |
-| `--duration-pieza` | 500ms | portada.css |
-| `--duration-toldo` | 700ms | portada.css |
-| `--duration-hoja` | 900ms | portada.css |
-| `--duration-llegada` | 1400ms | portada.css |
-| `--duration-reveal` | 800ms | portada.css |
-| `--delay-pieza-1` | 250ms | portada.css |
-| `--delay-pieza-2` | 350ms | portada.css |
-| `--delay-pieza-3` | 450ms | portada.css |
-| `--delay-sello` | 300ms | portada.css |
-| `--delay-llegada` | 500ms | portada.css |
-| `--stagger` | 80ms | portada.css |
-| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | catalogo.css, portada.css |
-| `--ease-expo` | `cubic-bezier(0.16, 1, 0.3, 1)` | portada.css |
 
 ## Decisiones
 

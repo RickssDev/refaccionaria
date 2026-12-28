@@ -9,7 +9,7 @@ export function imageOf(item: Pick<ProductListItem, 'image' | 'imageAlt' | 'cate
   return { src: `/img/categorias/${item.categoryDrawing}.svg`, alt: drawingAlt }
 }
 
-/** Nombre de la pieza: las medidas con guion ("10W-40") no se parten entre renglones. */
+/** Nombre de la pieza: las medidas con guion ("10W-40") no se parten entre líneas. */
 export function NombrePieza({ children }: { children: string }) {
   return <>{children.split(/(\s+)/).map((w) => (/^(?=.*\d)[\w./]{1,8}-[\w./]{1,8}[,;:]?$/.test(w) ? <span class="junto">{w}</span> : w))}</>
 }

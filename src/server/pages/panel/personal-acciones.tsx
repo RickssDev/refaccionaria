@@ -22,7 +22,7 @@ function Opcion({ m, titulo, efecto, confirmar, boton, peligro }: { m: StaffMemb
   )
 }
 
-/** Acciones de un renglón de "Personal" (CA5, CA6). */
+/** Acciones de una persona en "Personal" (CA5, CA6). */
 export function Acciones({ m, abierta }: { m: StaffMember; abierta: boolean }) {
   return (
     <details class="admin" open={abierta}>
@@ -90,7 +90,7 @@ function pregunta(m: StaffMember, accion: Confirmacion) {
   }
 }
 
-/** Pregunta en el renglón de la persona, con su consecuencia. */
+/** Pregunta junto a la persona, con su consecuencia. */
 export function Confirmar({ m, accion }: { m: StaffMember; accion: Confirmacion }) {
   const p = pregunta(m, accion)
   return (

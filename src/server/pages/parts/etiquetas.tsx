@@ -7,10 +7,10 @@ export type Moto = { brand: string; model: string; year: number }
 /** Rango de años con raya: "2019–2024", o un solo año. */
 export const years = (from: number, to: number) => (from === to ? String(from) : `${from}–${to}`)
 
-/** Los espacios no parten el texto si cabe entero en un renglón; uno larguísimo sí se parte (CA13). */
+/** Los espacios no parten el texto si cabe entero en una línea; uno larguísimo sí se parte (CA13). */
 export const sinPartir = (s: string) => s.replace(/ /g, '\u00a0')
 
-/** Marca y modelo con sus años: los años nunca se parten entre renglones (system.md → Le queda a). */
+/** Marca y modelo con sus años: los años nunca se parten entre líneas (system.md → Le queda a). */
 export function MotoYAnios({ compat: c, mas = 0 }: { compat: Compat; mas?: number }) {
   return (
     <>

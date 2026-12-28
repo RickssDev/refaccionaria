@@ -1,7 +1,7 @@
 import { type Horario, NEGOCIO, direccionTexto, horarioTexto } from '../../../shared/config/negocio'
 
-/** Horario de un renglón con las horas juntas: "9:00 a 18:00" no se parte entre dos líneas. */
-export function HorarioRenglon({ horario }: { horario: Horario }) {
+/** Horario en una línea, con las horas juntas: "9:00 a 18:00" no se parte entre dos líneas. */
+export function HorarioLinea({ horario }: { horario: Horario }) {
   const [dias = '', horas = ''] = horarioTexto(horario).split(' de ')
   return (
     <>
@@ -61,7 +61,7 @@ export function Pie({ demo }: { demo: boolean }) {
             <p>{direccionTexto()}</p>
             {NEGOCIO.horario.map((h) => (
               <p>
-                <HorarioRenglon horario={h} />
+                <HorarioLinea horario={h} />
               </p>
             ))}
             <a href={`tel:${NEGOCIO.telefono.internacional}`}>{NEGOCIO.telefono.texto}</a>

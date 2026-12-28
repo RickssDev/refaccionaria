@@ -4,6 +4,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [SemVer](https://semver.org/lang/es/). Lo mantiene `/release`.
 
 ## [Unreleased]
+### Added
+- Buscador, tipos de pieza y WhatsApp arriba en todas las páginas de la tienda (spec 006).
+- "Marcas de moto" en la portada, con sus logotipos, y número de piezas por tipo (spec 006).
+
+### Changed
+- Diseño nuevo en la tienda, las cuentas y los paneles: fondo claro, barra negra, botones rojos y franjas de
+  atardecer (spec 006).
+- Catálogo y resultados en tarjetas con dibujo, "Le queda a", número de parte y precio, con "Tu moto" a un lado
+  (spec 006).
+- Panel con menú a la vista, estados con ícono y texto, y confirmación antes de quitar un acceso (spec 006).
+- Una búsqueda vacía lleva al catálogo completo (spec 006).
+- Ícono del sitio e imágenes al compartir con el diseño nuevo (spec 006).
+
+### Removed
+- Movimiento y escenas de la portada (spec 006).
 
 ## [0.4.0] - 2026-12-24
 ### Added

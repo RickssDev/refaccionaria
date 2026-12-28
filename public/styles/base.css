@@ -135,7 +135,7 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
   color: var(--color-text);
   font-family: inherit;
   font-size: var(--text-body);
-  line-height: var(--leading-renglon);
+  line-height: var(--leading-linea);
 }
 
 .field input[aria-invalid="true"] { border: var(--line-strong) solid var(--color-danger); }
@@ -162,7 +162,7 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
   cursor: pointer;
 }
 
-/* Marca, modelo y año: la marca en su renglón y, si es larga, con puntos */
+/* Marca, modelo y año: la marca en su línea y, si es larga, con puntos */
 .moto { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 .moto .field:first-of-type { grid-column: 1 / -1; }
 .moto select { text-overflow: ellipsis; }
@@ -186,7 +186,7 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
   line-height: var(--leading-marca);
   text-decoration: none;
 }
-.marca small { display: none; color: var(--color-on-bar-muted); font-family: var(--font-sans); font-size: var(--text-mini); font-weight: 400; line-height: var(--leading-renglon); }
+.marca small { display: none; color: var(--color-on-bar-muted); font-family: var(--font-sans); font-size: var(--text-mini); font-weight: 400; line-height: var(--leading-linea); }
 .marca-letra {
   display: grid;
   flex: none;
@@ -342,6 +342,9 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 /* Le queda a, y etiquetas de estado */
 .queda { padding: var(--hueco-6) var(--hueco-10); border-radius: var(--radius-md); background: var(--sol-1); font-size: var(--text-queda); line-height: var(--leading-queda); }
 .queda b { display: block; }
+@media (max-width: 899px) {
+  .tarjeta .queda { padding: var(--hueco-5) var(--space-2); }
+}
 .queda-gris { background: var(--color-surface-2); }
 .estado {
   display: inline-flex;
@@ -354,7 +357,7 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
   color: var(--color-text);
   font-size: var(--text-small);
   font-weight: 700;
-  line-height: var(--leading-renglon);
+  line-height: var(--leading-linea);
 }
 .estado .icono { width: var(--icono-etiqueta); height: var(--icono-etiqueta); }
 .estado-bien { background: var(--color-success-bg); color: var(--color-success); }

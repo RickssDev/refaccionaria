@@ -6,7 +6,7 @@ import { Cerro, Salto } from './parts/cielo'
 import { CamposMoto, motosData } from './parts/filtro-moto'
 import { Icono, type IconoNombre } from './parts/iconos'
 import { MarcasDeMoto } from './parts/marcas'
-import { HorarioRenglon } from './parts/pie'
+import { HorarioLinea } from './parts/pie'
 import { Tarjeta } from './parts/tarjeta'
 
 // Portada de la tienda (specs 002 y 006), construida desde el candidato c3 de la 006.
@@ -179,7 +179,7 @@ function Taller() {
                 {horario.map((h, i) => (
                   <>
                     {i > 0 && <br />}
-                    <HorarioRenglon horario={h} />
+                    <HorarioLinea horario={h} />
                   </>
                 ))}
               </dd>

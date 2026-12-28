@@ -32,9 +32,10 @@ registros acordada y dominio definido.
 - Facturación electrónica (CFDI): no se pidió; confirmar con el cliente.
 - Observaciones del evaluador de diseño (`docs/design/acta-sistema.md`): resueltas en el diseño de la portada (spec 002).
 - **001/R25** → resuelto: fuentes autoalojadas (spec 003) y metadatos e íconos de la raíz (spec 002).
-- Sustituir las 2 fotos de muestra de la portada por fotos propias (spec 002).
+- Sustituir por fotos propias las 8 fotos de tipos de pieza y las 2 siluetas de muestra (spec 006); primero la pinza de freno y la botella de aceite, que dejan ver una marca. Lista y licencias en [LICENCIAS.md](specs/006-rediseno-visual/design/img/LICENCIAS.md).
+- Confirmar con el cliente el uso de los logotipos de "Marcas de moto" antes de publicar; el de Vento no tiene licencia publicada (spec 006).
 - Datos reales del negocio en `src/shared/config/negocio.ts` y `datosDePrueba: false` antes de publicar (spec 002; lista "Antes de publicar" de [deployment.md](deployment.md)).
-- **003/T057** → en la hoja lateral del catálogo a 1440 px se corta un modelo largo ya elegido ("Pulsar NS200"); aceptado por el usuario el 2026-12-21.
+- **003/T057** → resuelto en la spec 006: un modelo largo cabe en "Tu moto" de 320 a 1440 px; `test-node/diseno-navegador.ts` (lo corre `lighthouse.test.ts`).
 
 ### Deuda aceptada en la review de 001 (v0.1.0)
 - **001/R5** → el SQL armado en una variable intermedia lo detecta semgrep (`pnpm security`, job `security`), no `pnpm lint`.
@@ -60,7 +61,7 @@ registros acordada y dominio definido.
 - **003/R15** → `og:url` igual a la canónica en `/buscar` y la 404.
 - **003/R16** → ayudas compartidas en `test-node` y directorio temporal en `beforeAll`.
 - **003/R17** → título "· Página N" en las páginas > 1, o quitarlo del plan.
-- **003/R18** → índice de tipos en 2 columnas como en c3.
+- **003/R18** → sin objeto desde la spec 006: los tipos son tarjetas en la portada y una lista en el catálogo; `test-node/diseno-navegador.ts` (lo corre `lighthouse.test.ts`).
 - **003/R19** → anunciar el cambio de opciones del filtro y deshabilitar Año sin modelo.
 - **003/R20** → origen y `alt` de la imagen según sea dibujo o foto propia (con el panel).
 - **003/R22** → manejador común de categoría y marca, y log `catalog.unavailable` compartido.
@@ -82,21 +83,21 @@ registros acordada y dominio definido.
 - **002/R9** → prueba del aviso de moto a medias sin resultados.
 - **002/R10** → ciudad, estado y CP en su campo del JSON-LD.
 - **002/R11** → la prueba de recursos pide también `/og/portada.png`.
-- **002/R12** → medir peso, JS y CLS de la portada en la prueba de navegador.
-- **002/R14** → sin JavaScript, M-1 y M-4 quietas como dice el acta, o corregir el acta.
-- **002/R15** → sin JavaScript, anunciar el error de búsqueda vacía (`autofocus`).
-- **002/R16** → nombres de "Lo que más se pide" en menos líneas entre 900 y 1199 px.
-- **002/R19** → título y `alt` de la imagen al compartir según `system.md`, o anotar la excepción.
+- **002/R12** → resuelto en la spec 006: peso, JavaScript y saltos de la portada medidos a 390 y 1440 px en `test-node/diseno-navegador.ts` (lo corre `lighthouse.test.ts`).
+- **002/R14** → sin objeto desde la spec 006: la portada ya no tiene escenas ni movimiento al desplazarse; `test/home-page.test.ts`.
+- **002/R15** → sin objeto desde la spec 006: la búsqueda vacía lleva al catálogo completo, sin error; `test/catalog-search.test.ts` y `test-node/lighthouse.test.ts`.
+- **002/R16** → sin objeto desde la spec 006: "Lo que más se pide" son tarjetas; `test-node/diseno-navegador.ts` (lo corre `lighthouse.test.ts`).
+- **002/R19** → resuelto en la spec 006: la imagen y su texto alterno dicen lo mismo que el título de la portada; `test-node/og-images.test.ts` y `test/home-seo.test.ts`.
 - **002/R20** → probar título, descripción y canónica completos en `/?…` y `/buscar` con moto.
 - **002/R21** → límite de visitas o caché antes de publicar, y límite de tiempo en `/buscar`.
 - **002/R22** → no lanzar más lecturas en `/` tras el límite de 2 s.
 - **002/R23** → regla de semgrep que prohíba `raw()` fuera de `layout.tsx`.
 - **002/R24** → una sola función para resolver la moto en `/catalogo` y `/buscar`.
-- **002/R25** → leer de la configuración el rótulo del dibujo del local.
+- **002/R25** → sin objeto desde la spec 006: se quitó el dibujo del local; `test-node/paleta.test.ts` comprueba que no vuelva.
 
 ### Deuda aceptada en la review de 004 (v0.4.0)
 - **004/R16** → quitar de las páginas privadas las etiquetas para compartir.
 - **004/R17** → asociar la consecuencia a la pregunta de confirmación, llevar el foco a los avisos de resultado y usar `h3` en las personas del inicio de admin.
 - **004/R18** → incluir en axe los avisos moderados y comprobar qué página ve un empleado en `/admin`.
-- **004/R19** → calcular con tokens el círculo de la opción de rol.
+- **004/R19** → resuelto en la spec 006: el círculo se calcula con `--opcion-marca`; `public/styles/acceso.css` pasa stylelint, que prohíbe valores sueltos.
 - **004/R20** → una sola definición de las 72 horas, los roles y la conversión a hexadecimal.

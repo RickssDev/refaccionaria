@@ -1,7 +1,7 @@
 import { MENSAJE_GENERAL, NEGOCIO, direccionTexto, whatsappUrl } from '../../../shared/config/negocio'
 import type { MotoSeleccion } from './filtro-moto'
 import { Icono } from './iconos'
-import { Franjas, HorarioRenglon, Marca } from './pie'
+import { Franjas, HorarioLinea, Marca } from './pie'
 
 export type EncabezadoProps = {
   /** Página actual en el menú. Con `dentro`, la página es una pieza de ese tipo, no su listado. */
@@ -70,7 +70,7 @@ export function Encabezado({ actual, busca = {} }: EncabezadoProps) {
                 {NEGOCIO.horario.map((h, i) => (
                   <>
                     {i > 0 && ' · '}
-                    <HorarioRenglon horario={h} />
+                    <HorarioLinea horario={h} />
                   </>
                 ))}
               </li>
