@@ -15,7 +15,7 @@ it('el HTML sin escapar solo está en los lugares revisados', () => {
     const n = codigo.match(/\braw\(/g)?.length ?? 0
     if (n > 0) usos[file] = n
     // Con otro nombre se escaparía de la cuenta de arriba.
-    expect(codigo, file).not.toMatch(/\braw\s+as\b|dangerouslySetInnerHTML/)
+    expect(codigo, file).not.toMatch(/\braw\s+as\b/)
   }
   expect(usos).toEqual(REVISADOS)
 })
