@@ -1,7 +1,7 @@
 ---
 id: 006
 slug: rediseno-visual
-status: draft
+status: approved         # aprobado por el usuario el 2026-12-28
 created: 2026-12-24
 extends: [002, 003, 004]
 ---

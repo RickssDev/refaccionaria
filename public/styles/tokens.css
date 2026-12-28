@@ -1,5 +1,13 @@
 /* Tokens del sistema de diseño (docs/design/system.md). Única fuente de valores visuales (P21). */
-/* Fuentes autoalojadas (@fontsource 5.3.0, OFL-1.1: /fonts/OFL.txt). Solo el subconjunto latino. */
+/* Fuentes autoalojadas (@fontsource, OFL-1.1: /fonts/OFL.txt). Solo el subconjunto latino. */
+
+@font-face {
+  font-family: 'Saira';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url('/fonts/saira-latin-800-normal.woff2') format('woff2'), url('/fonts/saira-latin-800-normal.woff') format('woff');
+}
 
 @font-face {
   font-family: 'Atkinson Hyperlegible Next';
@@ -35,34 +43,66 @@
 
 :root {
   /* Color */
-  --color-bg: #F5EFE3;
-  --color-surface: #FFFDF7;
-  --color-text: #1D1B17;
-  --color-text-muted: #5B554A;
-  --color-primary: #1F45A0;
+  --color-bg: #FFFFFF;
+  --color-surface-2: #F5F3F1;
+  --color-text: #141211;
+  --color-text-muted: #5A5450;
+  --color-bar: #141211;
+  --color-on-bar: #FFFFFF;
+  --color-on-bar-muted: #C9C4BE;
+  --color-bar-rule: #3A3633;
+  --color-primary: #C9302C;
+  --color-primary-strong: #A82420;
   --color-on-primary: #FFFFFF;
-  --color-border: #8A8273;
-  --color-rule: #D9CFBC;
-  --color-focus: #1F45A0;
-  --color-danger: #A42A1F;
+  --color-border: #8A837D;
+  --color-rule: #E2DEDA;
+  --color-danger: #9B1C1C;
+  --color-danger-bg: #FBE9E7;
   --color-success: #1F6B3A;
-  --color-warning: #8A5A00;
-  --color-warning-bg: #FBEFD0;
+  --color-success-bg: #E6F2EA;
+  --color-warning: #7A4B00;
+  --color-warning-bg: #FDF1CF;
+  --color-pieza-metal: #8F8983;
+  --color-pieza-brillo: #EFECE8;
+  --color-pieza-fibra: #5B4A41;
+  --sol-1: #F5DA83;
+  --sol-2: #F6AE4D;
+  --sol-3: #E96A47;
+  --sol-4: #D43F3B;
 
   /* Tipografía */
+  --font-display: 'Saira', system-ui, sans-serif;
   --font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
-  --text-display: clamp(44px, 4.6vw, 68px);
-  --text-h1: clamp(28px, 2.2vw + 20px, 44px);
-  --text-h2: 22px;
+  --text-hero: clamp(34px, 4.6vw, 66px);
+  --text-h1: clamp(30px, 2vw + 20px, 44px);
+  --text-h2: clamp(24px, 1vw + 20px, 32px);
+  --text-h2-caja: 24px;
+  --text-h3: 20px;
   --text-body: 17px;
+  --text-boton-grande: 18px;
   --text-small: 15px;
-  --leading-display: 1.05;
-  --leading-h1: 1.15;
-  --leading-h2: 1.2;
-  --leading-body: 1.5;
+  --text-mini: 14px;
+  --text-pieza: 17px;
+  --text-queda: 14px;
+  --text-precio-tarjeta: 24px;
+  --text-precio-ficha: 40px;
+  --text-marca: 18px;
+  --text-marca-letra: 22px;
+  --text-accion: 13px;
+  --text-clave: clamp(24px, 7vw, 36px);
+  --leading-none: 1;
+  --leading-hero: 1.02;
+  --leading-marca: 1.05;
+  --leading-h1: 1.1;
+  --leading-h2: 1.1;
+  --leading-control: 1.2;
+  --leading-pieza: 1.25;
+  --leading-renglon: 1.3;
+  --leading-queda: 1.35;
   --leading-small: 1.4;
-  --tracking-display: -0.02em;
+  --leading-body: 1.5;
+  --clave-espacio: 0.02em;
 
   /* Espaciado */
   --space-1: 4px;
@@ -73,30 +113,110 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
+  --hueco-1: 1px;
+  --hueco-2: 2px;
+  --hueco-3: 3px;
+  --hueco-5: 5px;
+  --hueco-6: 6px;
+  --hueco-10: 10px;
+  --hueco-14: 14px;
+  --hueco-18: 18px;
+  --hueco-20: 20px;
+  --seccion: 48px;
   --space-gutter: 16px;
 
-  /* Radios, bordes y sombras */
-  --radius-sm: 2px;
+  /* Radios, bordes, franjas y sombras */
+  --radius: 6px;
   --radius-md: 4px;
-  --radius-lg: 6px;
+  --radius-sm: 2px;
+  --radius-full: 99px;
   --border-width: 1px;
-  --shadow-1: 0 1px 0 var(--color-rule), 0 2px 6px rgb(29 27 23 / 8%);
+  --line-strong: 2px;
+  --focus-width: 3px;
+  --nav-tipos: 3px;
+  --nav-activa: 4px;
+  --aviso-filete: 6px;
+  --subrayado: 3px;
+  --franja-alto: 8px;
+  --franjas: linear-gradient(var(--sol-1) 0 25%, var(--sol-2) 25% 50%, var(--sol-3) 50% 75%, var(--sol-4) 75%);
+  --cielo: linear-gradient(var(--sol-1) 0 38%, var(--sol-2) 38% 66%, var(--sol-3) 66% 86%, var(--sol-4) 86%);
+  --sombra-tarjeta: 0 4px 0 var(--sol-2);
+  --sombra-opcion: inset 0 0 0 1px var(--color-text);
+  --opacity-agotado: 0.45;
 
-  /* Medidas */
+  /* Controles y anchos */
   --touch-min: 44px;
-  --measure: 34rem;
-  --page-max: 1200px;
+  --control: 48px;
+  --boton-grande: 52px;
+  --icono: 24px;
+  --icono-chico: 20px;
+  --icono-etiqueta: 18px;
+  --icono-grande: 32px;
+  --opcion-marca: 11px;
+  --page-max: 1280px;
+  --simple-medida: 46rem;
+  --vacio-medida: 34em;
+  --datos-dt: 5.5em;
 
-  /* Componentes del catálogo (spec 003, /review R2) */
+  /* Encabezado */
+  --marca-cuadro: 32px;
+  --marca-cuadro-pie: 36px;
+  --accion-ancho: 56px;
+  --busca-boton: 56px;
+
+  /* Portada */
+  --hero-medida: 11em;
+  --hero-texto: 27em;
+  --cielo-alto: 372px;
+  --moto-ancho: 148px;
+  --moto-sube: -30px;
+  --moto-derecha: 10%;
+  --moto-suelo: 96px;
+  --cerro-alto: 70px;
+  --elige-boton: 200px;
+  --dibujo-portada: 42%;
+  --dibujo-portada-max: 150px;
+  --marca-caja: 104px;
+  --marca-logo-ancho: 152px;
+  --marca-logo-alto: 64px;
+
+  /* Catálogo y ficha */
+  --dibujo-tarjeta: 190px;
+  --filtro-ancho: 260px;
+  --ficha-foto: 216px;
+  --ficha-dibujo: 88%;
+
+  /* Acceso y panel */
+  --acceso-form: 440px;
+  --acceso-cielo: 150px;
+  --acceso-moto: 102px;
+  --acceso-cerro: 44px;
+  --panel-cabeza: 118px;
+  --panel-nav: 232px;
+  --panel-lateral: 360px;
+  --formulario-panel: 560px;
+  --accion-texto: 260px;
+  --col-estado: 232px;
+  --col-accion: 96px;
+
+  /* Movimiento */
+  --duration-fast: 150ms;
+
+  /* En retiro (006): los quita T071 cuando ninguna hoja los use. */
+  --color-surface: #FFFFFF;
+  --color-focus: #141211;
+  --text-display: clamp(44px, 4.6vw, 68px);
+  --leading-display: 1.05;
+  --tracking-display: -0.02em;
+  --shadow-1: 0 1px 0 var(--color-rule), 0 2px 6px rgb(29 27 23 / 8%);
+  --measure: 34rem;
   --bar-min: 60px;
   --brand-text: 20px;
   --brand-small: 13px;
   --brand-mark: 32px;
   --brand-mark-text: 18px;
   --leading-tight: 1.1;
-  --line-strong: 2px;
   --line-double: 3px;
-  --focus-width: 3px;
   --dentado: 10px;
   --dentado-paso: 12px;
   --dentado-radio: 6px;
@@ -104,23 +224,15 @@
   --lamina: 80px;
   --lamina-ancha: 88px;
   --lamina-ficha: 160px;
-  --filtro-ancho: 320px;
   --text-renglon: 18px;
-  --leading-renglon: 1.3;
   --text-importe: 20px;
   --text-precio: 34px;
-  --text-boton-grande: 18px;
-  --boton-grande: 52px;
   --dibujo: 82%;
   --dibujo-ficha: 92%;
-  --subrayado: 3px;
   --subrayado-nav: 6px;
   --tracking-h1: -0.01em;
-  --opacity-agotado: 0.55;
   --punteado-ajuste: -4px;
   --pulsar: 1px;
-
-  /* Portada (spec 002) */
   --text-lema: 20px;
   --lema-medida: 24em;
   --datos-etiqueta: 84px;
@@ -140,25 +252,10 @@
   --escena-tope: calc(50svh - 220px);
   --busca-foto-min: 160px;
   --opacity-preimpreso: 0.65;
-
-  /* Acceso y paneles (spec 004) */
-  --acceso-form: 440px;
-  --panel-nav: 200px;
-  --panel-lateral: 320px;
   --panel-min: 70svh;
-  --nav-activa: 4px;
   --col-rol: 96px;
-  --col-accion: 96px;
-  --datos-dt: 6em;
   --lema-barra: 8.5em;
   --toldo-alto: 32px;
-  --text-clave: clamp(24px, 1.6vw + 18px, 40px);
-  --clave-espacio: 0.04em;
-  --opcion-marca: 11px;
-
-  /* Movimiento */
-  --duration-fast: 150ms;
-  --duration-base: 250ms;
   --duration-tinta: 160ms;
   --duration-sello: 360ms;
   --duration-pieza: 500ms;
@@ -174,14 +271,46 @@
   --stagger: 80ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
-/* Corte de 900 px: margen lateral de pantalla. */
+/* Por debajo de 380 px. */
+@media (max-width: 379px) {
+  :root {
+    --text-marca: 16px;
+  }
+}
+
+/* Corte de 900 px. */
 @media (min-width: 900px) {
   :root {
+    --text-pieza: 18px;
+    --text-queda: 15px;
+    --text-precio-tarjeta: 26px;
+    --text-precio-ficha: 52px;
+    --text-marca: 24px;
+    --text-marca-letra: 30px;
+    --text-accion: 15px;
+    --seccion: 56px;
     --space-gutter: 32px;
+    --marca-cuadro: 44px;
+    --accion-ancho: 80px;
+    --moto-ancho: 284px;
+    --cerro-alto: 112px;
+    --ficha-foto: 380px;
+    --ficha-dibujo: 330px;
+    --acceso-cielo: 270px;
+    --acceso-moto: 196px;
+    --acceso-cerro: 80px;
+    --panel-cabeza: 68px;
+  }
+}
+
+/* Corte de 1200 px. */
+@media (min-width: 1200px) {
+  :root {
+    --filtro-ancho: 300px;
+    --col-estado: 340px;
+    --col-accion: 120px;
   }
 }
 
@@ -189,14 +318,13 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;
-    --duration-base: 0ms;
-    --duration-reveal: 0ms;
     --duration-tinta: 0ms;
     --duration-sello: 0ms;
     --duration-pieza: 0ms;
     --duration-toldo: 0ms;
     --duration-hoja: 0ms;
     --duration-llegada: 0ms;
+    --duration-reveal: 0ms;
     --delay-pieza-1: 0ms;
     --delay-pieza-2: 0ms;
     --delay-pieza-3: 0ms;

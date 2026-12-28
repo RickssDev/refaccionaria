@@ -59,8 +59,8 @@ export function pageSeo(env: Pick<Bindings, 'ENVIRONMENT' | 'SITE_URL'>, request
   }
 }
 
-/** `--color-bg` de tokens.css: el color de la barra del navegador (CA7; lo comprueba design-assets.test.ts). */
-const THEME_COLOR = '#F5EFE3'
+/** `--color-bar` de tokens.css: el color de la barra del navegador (CA7; lo comprueba design-assets.test.ts). */
+const THEME_COLOR = '#141211'
 
 /** Entornos que muestran los datos de prueba, rotulados (CA10). */
 const DEMO_ENVIRONMENTS: ReadonlySet<string> = new Set(['local', 'staging'])

@@ -1,0 +1,56 @@
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { ROOT, read } from './helpers'
+
+// Letra de los títulos (spec 006, CA9; ADR 0010): los archivos son los que se verificaron del paquete
+// `@fontsource/saira`, con su licencia, y ninguna letra se pide a otro sitio (P17).
+
+const SAIRA = {
+  'saira-latin-800-normal.woff2': 'ca7a9220a7b6e47bc36d6dfbee1eb11a6375c5aa4fc57c62b27f63ee05be1163',
+  'saira-latin-800-normal.woff': 'd6cfbacfe514f9853a39cbcba9044c00ea38fd40e85809abd0425ac3b8fab5bf',
+}
+
+const faces = () => [...read('public/styles/tokens.css').matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1] ?? '')
+
+describe('letras del sitio (006 CA9)', () => {
+  it.each(Object.entries(SAIRA))('%s es el archivo verificado en el ADR 0010', (name, sha) => {
+    const file = join(ROOT, 'public/fonts', name)
+    expect(existsSync(file), `falta public/fonts/${name}`).toBe(true)
+    expect(createHash('sha256').update(readFileSync(file)).digest('hex')).toBe(sha)
+    expect(read('docs/adr/0010-direccion-atardecer-y-saira.md')).toContain(sha)
+  })
+
+  it('OFL.txt lleva el aviso de cada familia', () => {
+    const ofl = read('public/fonts/OFL.txt')
+    for (const owner of ['The Atkinson Hyperlegible Next Project Authors', 'The Atkinson Hyperlegible Mono Project Authors', 'The Saira Project Authors']) expect(ofl).toContain(owner)
+    expect(ofl).toContain('SIL OPEN FONT LICENSE Version 1.1')
+  })
+
+  it('cada letra declarada se muestra sin esperar a descargarse y sale de /fonts/', () => {
+    expect(faces().length).toBeGreaterThanOrEqual(5)
+    expect(faces().some((f) => f.includes("font-family: 'Saira'") && f.includes('font-weight: 800'))).toBe(true)
+    for (const face of faces()) {
+      expect(face).toMatch(/font-display:\s*swap/)
+      const urls = [...face.matchAll(/url\(\s*['"]?([^'")]+)/g)].map((m) => m[1] ?? '')
+      expect(urls.length).toBeGreaterThan(0)
+      for (const u of urls) {
+        expect(u).toMatch(/^\/fonts\/[\w-]+\.woff2?$/)
+        expect(existsSync(join(ROOT, 'public', u)), u).toBe(true)
+      }
+    }
+  })
+
+  it('no sobra ni falta ninguna: cada archivo de letra está declarado', () => {
+    const files = readdirSync(join(ROOT, 'public/fonts')).filter((f) => /\.woff2?$/.test(f))
+    expect(files.length).toBeGreaterThan(0)
+    for (const f of files) expect(faces().join('\n'), f).toContain(`/fonts/${f}`)
+  })
+
+  it('ninguna hoja de estilos pide algo a otro sitio', () => {
+    const sheets = readdirSync(join(ROOT, 'public/styles')).filter((f) => f.endsWith('.css'))
+    expect(sheets.length).toBeGreaterThan(0)
+    for (const f of sheets) expect(read(`public/styles/${f}`), f).not.toMatch(/@import|url\(\s*['"]?(?:https?:)?\/\//i)
+  })
+})

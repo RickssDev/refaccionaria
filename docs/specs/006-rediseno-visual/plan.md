@@ -1,6 +1,6 @@
 ---
 spec: 006-rediseno-visual
-status: draft
+status: approved         # aprobado por el usuario el 2026-12-28
 constitution_version: 1.0.1
 created: 2026-12-24
 ---

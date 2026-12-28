@@ -24,8 +24,18 @@ busca en las capturas.
 | Hero genérico con ilustración stock y "Bienvenido a X" | La tarea principal del usuario visible desde el inicio |
 | Grid de cards idénticas sin jerarquía | Elemento destacado y variaciones de tamaño |
 | Dashboard de métricas decorativas | Solo indicadores que llevan a una decisión |
-| Negro con rojo/naranja y cromo, estética "racing" | Papel crema, tinta y un azul de sello |
-| Foto de producto recortada sobre blanco genérico | Foto sin recorte sobre superficie real, o pieza dibujada con su medida |
-| Rejilla de tarjetas iguales con botón "Comprar" | Renglones de remisión con nº de parte, moto que le queda e importe |
-| Letra itálica o angulada "de velocidad" | Atkinson Hyperlegible, recta y legible |
-| Banners de ofertas gritando descuentos | Promoción como renglón destacado con el precio anterior tachado, sin ruido |
+| Cromo y estética "racing" | Fondo claro y las franjas del logo, planas |
+| Tarjetas de producto sin nº de parte ni moto | Cada tarjeta dice nº de parte, a qué moto le queda y precio |
+| Letra itálica o angulada "de velocidad" | Saira y Atkinson Hyperlegible, rectas |
+| Banners de ofertas gritando descuentos | Promoción en su tarjeta, con el precio anterior tachado, sin ruido |
+
+## Dejaron de aplicar
+
+El usuario los pidió el 2026-12-24 (colores del logo y una tienda como la de referencia; acta de la
+[spec 006](../specs/006-rediseno-visual/design.md)). Se conserva la parte que sigue en la tabla.
+
+| Cliché | Qué se conserva |
+|---|---|
+| Negro con rojo/naranja | sin cromo ni estética "racing" |
+| Rejilla de tarjetas iguales | cada tarjeta dice nº de parte y moto |
+| Foto de producto recortada sobre blanco | las piezas van dibujadas, sobre gris |

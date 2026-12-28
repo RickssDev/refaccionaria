@@ -90,6 +90,6 @@ describe('íconos y color de tema (CA7)', () => {
       ['icon', '/favicon.svg', 'image/svg+xml', null],
       ['apple-touch-icon', '/apple-touch-icon.png', null, null],
     ])
-    expect(meta(html, 'theme-color')).toBe('#F5EFE3')
+    expect(meta(html, 'theme-color')).toBe('#141211')
   })
 })
