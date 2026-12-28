@@ -41,14 +41,16 @@ const row = (html: string, name: string) => html.slice(html.indexOf('<ul class="
 const salir = (html: string) => block(html, /<form[^>]*action="\/salir"/, '</form>')
 
 describe('qué ve cada rol', () => {
-  it('cliente: la tienda con "Mi cuenta", sus datos, y sin menú de panel', async () => {
+  it('cliente: su propio panel, aparte de la tienda, con su nombre, su menú y sus datos', async () => {
     const jorge = await createUser({ name: 'Jorge Medina' })
     const { html } = await pageAs(jorge, '/cuenta')
-    expect(h1s(html)).toEqual(['Mi cuenta'])
-    const cuenta = tags(block(html, '<header', '</header>'), 'a').find((a) => attr(a, 'href') === '/login') ?? ''
-    expect(attr(cuenta, 'aria-current')).toBe('page')
-    expect(html).not.toContain('panel-nav')
-    expect(text(html)).toContain('Jorge Medina')
+    expect(h1s(html)).toEqual(['Hola, Jorge'])
+    const menu = block(html, '<nav class="panel-nav"', '</nav>')
+    expect(links(menu)).toEqual(['/cuenta', '/'])
+    expect(text(menu)).toBe('Mi cuenta Ver la tienda')
+    expect(text(block(html, '<header', '</header>'))).toContain('Jorge Medina Cliente')
+    // Nada del encabezado ni del pie de la tienda.
+    expect(html).not.toMatch(/name="q"|<footer/)
     expect(text(html)).toContain(jorge.email)
     expect(salir(html)).toMatch(/method="post"/)
   })
@@ -260,15 +262,12 @@ describe('acceso y cuenta con el diseño de la tienda (006)', () => {
 
   /** Cada pantalla del acceso y de la cuenta, con su HTML. */
   async function pantallas(): Promise<[string, string][]> {
-    const cliente = await site.login(await createUser({ name: 'Jorge Medina' }))
     return [
       ['entrar', (await page('/login')).html],
       ['entrar con error', await (await site.post('/login', { correo: 'nadie@ejemplo.test', clave: 'no es esta' })).text()],
       ['crear cuenta', (await page('/registro')).html],
       ['crear cuenta con errores', await (await site.post('/registro', { nombre: 'Jorge', correo: 'jorge@', clave: 'password' })).text()],
       ['poner contraseña', (await page('/contrasena', await conClave(await nuevaTemporal()))).html],
-      ['mi cuenta', (await page('/cuenta', cliente)).html],
-      ['sin permiso', (await page('/admin', cliente)).html],
       ['formulario enorme', await (await site.post('/registro', { nombre: 'a'.repeat(20_000), correo: 'a@ejemplo.test', clave: 'una frase propia' })).text()],
     ]
   }
@@ -354,9 +353,12 @@ describe('panel con el diseño nuevo (006)', () => {
   async function pantallas(): Promise<[string, string, string | null][]> {
     const cookie = await site.login(admin)
     const deLuis = await site.login(luis)
+    const deJorge = await site.login(await createUser({ name: 'Jorge Medina' }))
     return [
       ['inicio de admin', (await page('/admin', cookie)).html, '/admin'],
       ['inicio de empleado', (await page('/empleado', deLuis)).html, '/empleado'],
+      ['cuenta de cliente', (await page('/cuenta', deJorge)).html, '/cuenta'],
+      ['sin permiso, cliente', (await page('/admin', deJorge)).html, null],
       ['personal', (await page('/admin/personal', cookie)).html, '/admin/personal'],
       ['personal, abierta', (await page(`/admin/personal?abrir=${luis.id}`, cookie)).html, '/admin/personal'],
       ['personal, pregunta', (await page(`/admin/personal?abrir=${luis.id}&confirmar=desactivar`, cookie)).html, '/admin/personal'],
@@ -371,7 +373,7 @@ describe('panel con el diseño nuevo (006)', () => {
   it('sin la hoja temporal, con quién está dentro, "Salir", un solo menú y la sección actual', async () => {
     for (const [nombre, html, seccion] of await pantallas()) {
       expect(tags(html, 'link').filter((l) => attr(l, 'rel') === 'stylesheet').map((l) => attr(l, 'href')), nombre).toEqual(['/styles/tokens.css', '/styles/base.css', '/styles/acceso.css'])
-      const quien = html.includes('Panel de admin') ? 'Marisol Vega Admin' : 'Luis Ortega Empleado'
+      const quien = html.includes('Panel de admin') ? 'Marisol Vega Admin' : html.includes('Panel de cliente') ? 'Jorge Medina Cliente' : 'Luis Ortega Empleado'
       expect(text(barra(html)), nombre).toContain(quien)
       expect(salir(barra(html)), nombre).toMatch(/method="post"/)
       expect(html.match(/class="panel-nav"/g), nombre).toHaveLength(1)

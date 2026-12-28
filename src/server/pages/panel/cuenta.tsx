@@ -1,8 +1,10 @@
 import type { Child } from 'hono/jsx'
 import type { Account } from '../../auth/session'
 import type { Bindings } from '../../env'
-import { Aviso, AvisoErrores, AvisoEspera, Campo, ESTILOS, type Errores, SCRIPTS, Salir, seoPrivada } from '../acceso/campos'
-import { Layout } from '../layout'
+import { Aviso, AvisoErrores, AvisoEspera, Campo, type Errores } from '../acceso/campos'
+import { PanelLayout } from '../panel-layout'
+
+export const primerNombre = (a: Pick<Account, 'name'>) => a.name.split(/\s+/)[0] ?? a.name
 
 /** Resultado de cambiar la contraseña, que se muestra en la página del rol. */
 export type EstadoClave = { errores?: Errores; espera?: number; cambiada?: boolean }
@@ -61,31 +63,26 @@ export function CambiarClave({ email, errores }: { email: string; errores?: Erro
   )
 }
 
-/** "Mi cuenta" del cliente (CA1, CA4, CA7). */
+/** Panel del cliente (004 CA1, CA4, CA7; 006 CA8). */
 export function CuentaPage({ env, url, account, clave }: { env: Bindings; url: string; account: Account; clave: EstadoClave }) {
   return (
-    <Layout seo={seoPrivada(env, url, 'Mi cuenta', 'Tus datos y tu contraseña en la refaccionaria.')} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
-      <div class="wrap cuenta">
-        <div class="titulo-pagina">
-          <h1>Mi cuenta</h1>
-          <Salir />
-        </div>
-        <AvisoClave {...clave} />
-        <div class="cuenta-bloques">
-          <DatosCuenta
-            titulo="Tus datos"
-            datos={[
-              ['Nombre', account.name],
-              ['Correo', account.email],
-            ]}
-          >
-            <a class="btn btn-primary" href="/catalogo">
-              Ir al catálogo
-            </a>
-          </DatosCuenta>
-          <CambiarClave email={account.email} errores={clave.errores} />
-        </div>
+    <PanelLayout env={env} url={url} account={account} titulo="Mi cuenta" description="Tus datos y tu contraseña en la refaccionaria." current="/cuenta">
+      <h1>Hola, {primerNombre(account)}</h1>
+      <AvisoClave {...clave} />
+      <div class="panel-columnas">
+        <DatosCuenta
+          titulo="Tus datos"
+          datos={[
+            ['Nombre', account.name],
+            ['Correo', account.email],
+          ]}
+        >
+          <a class="btn btn-primary" href="/catalogo">
+            Ir al catálogo
+          </a>
+        </DatosCuenta>
+        <CambiarClave email={account.email} errores={clave.errores} />
       </div>
-    </Layout>
+    </PanelLayout>
   )
 }

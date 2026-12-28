@@ -1,10 +1,8 @@
-import type { Account, Session } from '../../auth/session'
+import type { Session } from '../../auth/session'
 import type { Bindings } from '../../env'
 import { PanelLayout, ROL } from '../panel-layout'
-import { AvisoClave, CambiarClave, DatosCuenta, type EstadoClave } from './cuenta'
+import { AvisoClave, CambiarClave, DatosCuenta, type EstadoClave, primerNombre } from './cuenta'
 import { finDeSesion } from './fecha'
-
-export const primerNombre = (a: Pick<Account, 'name'>) => a.name.split(/\s+/)[0] ?? a.name
 
 export type InicioProps = { env: Bindings; url: string; session: Session; now: Date; clave: EstadoClave }
 

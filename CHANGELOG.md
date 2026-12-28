@@ -14,6 +14,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 - Catálogo y resultados en tarjetas con dibujo, "Le queda a", número de parte y precio, con "Tu moto" a un lado
   (spec 006).
 - Panel con menú a la vista, estados con ícono y texto, y confirmación antes de quitar un acceso (spec 006).
+- "Mi cuenta" del cliente es su propio panel, aparte de la tienda, como el de admin y el de empleado (spec 006).
 - Una búsqueda vacía lleva al catálogo completo (spec 006).
 - Ícono del sitio e imágenes al compartir con el diseño nuevo (spec 006).
 

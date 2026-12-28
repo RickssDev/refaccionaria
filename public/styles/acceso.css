@@ -22,10 +22,8 @@
 .simple > .angosta { width: 100%; max-width: var(--formulario-panel); }
 button.enlace { padding: 0; border: 0; background: none; color: inherit; font-family: inherit; font-size: inherit; text-decoration: underline; text-underline-offset: var(--subrayado); cursor: pointer; }
 
-/* Mi cuenta */
-.cuenta { display: grid; gap: var(--space-5); padding-block: var(--space-5) var(--space-8); }
-.cuenta-bloques { display: grid; gap: var(--space-5); }
-.cuenta .datos + .btn { margin-top: var(--hueco-20); }
+/* Datos de la cuenta con su acción */
+.caja .datos + .btn { margin-top: var(--hueco-20); }
 
 /* Barra del panel: quién está dentro, bajo la marca en celular */
 .barra-panel .wrap { display: flex; gap: var(--space-3); max-width: none; padding-block: var(--space-2); }
@@ -121,7 +119,6 @@ button.enlace { padding: 0; border: 0; background: none; color: inherit; font-fa
   .otra { align-self: start; }
   .otra .salto { top: var(--hueco-14); }
   .otra-texto { padding: var(--space-3) var(--space-6) var(--space-6); }
-  .cuenta-bloques { grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; }
 
   .barra-panel .wrap { padding-block: var(--space-2); }
   .barra-panel .solo-ancho,

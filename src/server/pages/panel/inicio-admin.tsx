@@ -1,9 +1,9 @@
 import type { StaffMember } from '../../auth/users'
 import { Aviso } from '../acceso/campos'
 import { PanelLayout } from '../panel-layout'
-import { AvisoClave, CambiarClave, DatosCuenta } from './cuenta'
+import { AvisoClave, CambiarClave, DatosCuenta, primerNombre } from './cuenta'
 import { finDeSesion, vigencia } from './fecha'
-import { type InicioProps, primerNombre } from './inicio-empleado'
+import type { InicioProps } from './inicio-empleado'
 import { Relacion } from './relacion'
 
 /** Quien recibió su contraseña temporal y todavía no la cambia. No interrumpe ni mueve el foco. */

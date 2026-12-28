@@ -184,6 +184,12 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T072 Actualizar SEO (`h1` de la portada, íconos, color de tema, imagen al compartir y su texto alterno) y el roadmap: 002/R12, 002/R19, 003/T057 y 004/R19 resueltas; 002/R14, 002/R15, 002/R16, 002/R25 y 003/R18 sin objeto; y las fotos que hay que sustituir, que ya no son las 2 de la portada anterior — `docs/seo.md`, `docs/roadmap.md` — hecho cuando: cada fila citada dice su estado y la prueba que lo demuestra — depende: T067
 - [ ] T073 Medir las 19 pantallas de la build, revisar que ninguna tenga cifras inventadas y dejar que el usuario las recorra — `docs/specs/006-rediseno-visual/design/criterios.json` — hecho cuando: `evaluate.mjs` pasa en las 19 con las puertas y KPIs del acta · verificación manual: el usuario ve la tienda y el panel en su navegador, en computadora y celular, y da su visto bueno — cubre: CA1, CA3, CA4, CA5, CA6, CA7, CA8, CA11 — depende: T071
   - nota: 2026-12-28, `evaluate.mjs` pasa en las 19 pantallas de la build (la ficha agotada, con el nombre y el precio de una pieza agotada de los datos de prueba); falta el recorrido del usuario
+  - nota: recorrido del 2026-12-28: "el diseño se mira bien"; pidió que el panel del cliente sea independiente de la tienda → T074 y T075
+- [x] T074 Probar que el cliente tiene su propio panel: barra con su nombre y rol, menú "Mi cuenta" y "Ver la tienda", sin buscador ni pie, también en "sin permiso" — `test/account-pages.test.ts`, `test-node/account-pages.test.ts` — hecho cuando: falla porque usa el encabezado de la tienda — cubre: CA8, CA13 — depende: T067
+  - nota: añadida durante /implement: petición del usuario en T073
+- [x] T075 Pasar "Mi cuenta" y el "sin permiso" del cliente a la estructura del panel — `src/server/pages/panel-layout.tsx`, `src/server/pages/panel/cuenta.tsx`, `src/server/pages/acceso/sin-permiso.tsx` — hecho cuando: T074 pasa · verificación manual: `evaluate.mjs` con `criterios-cuenta.json` y a 390 y 1440 px contra el panel de empleado — cubre: CA8, CA12, CA13 — depende: T074
+  - nota: añadida durante /implement: petición del usuario en T073
+  - nota: `evaluate.mjs` pasa en `cuenta`; capturas a 390 y 1440 px con la misma estructura que el panel de empleado. `primerNombre` pasa a `cuenta.tsx`, que ya importaban los otros inicios
 
 ## Integración y documentación
 - [x] T090 Actualizar la arquitectura con lo que lista "Impacto en arquitectura" del plan — `docs/architecture.md` — hecho cuando: rutas, páginas, configuración, estilos, recursos y herramientas describen el código — depende: T071
@@ -207,7 +213,7 @@ Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T0
 | CA5 | T025, T026, T027, T073 | T028, T029, T030, T031 |
 | CA6 | T025, T027, T073 | T032 |
 | CA7 | T027, T050, T051, T073 | T033, T052, T053, T054, T055 |
-| CA8 | T060, T061, T073 | T062, T063, T064, T065, T066 |
+| CA8 | T060, T061, T073, T074 | T062, T063, T064, T065, T066, T075 |
 | CA9 | T003, T005, T008, T010, T017, T070 | T001, T002, T004, T006, T009, T011, T013, T023, T067, T071 |
 | CA10 | T005, T025, T040 | T006, T007, T028, T045, T046, T049 |
 | CA11 | T015, T050, T060, T073 | T046 |

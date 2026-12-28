@@ -149,8 +149,8 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
     it('cliente, empleado y contraseña temporal', async () => {
       await visit(width, async (tab) => {
         await login(tab, JORGE)
-        await check(tab, 'Mi cuenta')
-        expect(await missing(tab, ['Salir', 'Ir al catálogo'])).toEqual([])
+        await check(tab, 'Hola, Jorge')
+        expect(await missing(tab, ['Salir', 'Mi cuenta', 'Ver la tienda', 'Ir al catálogo'])).toEqual([])
         await login(tab, LUIS)
         await check(tab, 'Hola, Luis')
         await tab.goto(`${base}/admin`)
@@ -221,7 +221,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await tab.goto(`${base}/registro`)
       await look('Crea tu cuenta')
       await login(tab, JORGE)
-      await look('Mi cuenta')
+      await look('Hola, Jorge')
       await login(tab, LUIS)
       await look('Hola, Luis')
       await tab.goto(`${base}/admin`)
@@ -272,7 +272,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await tab.navigate(fill({ nombre: 'Ana', correo: 'ana@ejemplo.test', clave: 'password' }) + submit('main form'))
       await revisa('Crea tu cuenta', ['main input', 'main .error span'])
       await login(tab, JORGE)
-      await revisa('Mi cuenta', ['main dd'])
+      await revisa('Hola, Jorge', ['main dd', 'header .solo-celular', 'header .quien b'])
       await login(tab, DANIELA, TEMPORARY)
       await revisa('Pon tu propia contraseña', ['main dd'])
       await login(tab, JORGE)

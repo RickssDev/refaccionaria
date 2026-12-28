@@ -22,7 +22,10 @@ const MENU: Record<Role, Enlace[]> = {
     { href: ROLE_HOME.empleado, texto: 'Inicio', icono: 'casa' },
     { href: '/', texto: 'Ver la tienda', icono: 'tienda' },
   ],
-  cliente: [],
+  cliente: [
+    { href: ROLE_HOME.cliente, texto: 'Mi cuenta', icono: 'cuenta' },
+    { href: '/', texto: 'Ver la tienda', icono: 'tienda' },
+  ],
 }
 
 function Menu({ account, current }: { account: Account; current?: string }) {
@@ -53,7 +56,7 @@ export type PanelProps = {
   children?: Child
 }
 
-/** Estructura de los paneles (system.md → Panel; 006 CA8): base de los paneles de las próximas specs. */
+/** Estructura de los paneles (system.md → Panel; 006 CA8), aparte de la tienda: base de los paneles de las próximas specs. */
 export function PanelLayout({ env, url, account, titulo, description, current, children }: PanelProps) {
   return (
     <Documento seo={seoPrivada(env, url, titulo, description)} styles={ESTILOS} scripts={SCRIPTS}>

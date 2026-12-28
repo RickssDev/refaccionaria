@@ -3,7 +3,7 @@ import type { Bindings } from '../../env'
 import { PanelLayout } from '../panel-layout'
 import { Icono } from '../parts/iconos'
 import { vigencia } from './fecha'
-import { primerNombre } from './inicio-empleado'
+import { primerNombre } from './cuenta'
 
 export type TemporalProps = {
   env: Bindings

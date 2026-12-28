@@ -53,10 +53,11 @@ también las pantallas de admin que ya existen.
 - [ ] CA6 · Dada la ficha de una pieza a 390 × 844 px y a 1440 × 900 px, cuando carga, entonces sin
   desplazarse se ven el nombre, la imagen, el precio, la disponibilidad y "Pregunta por WhatsApp". Debajo
   están las motos en las que entra, los datos de la pieza en una tabla y la descripción.
-- [ ] CA7 · Dadas las pantallas de entrar, crear cuenta, cambiar contraseña, "Mi cuenta", sin permiso,
+- [ ] CA7 · Dadas las pantallas de entrar, crear cuenta, cambiar contraseña, sin permiso (sin haber entrado),
   página no encontrada y servicio no disponible, cuando se abren, entonces usan el mismo encabezado,
   colores y componentes que la tienda, y cada mensaje de error sigue junto a su campo.
-- [ ] CA8 · Dado el panel de admin o de empleado, cuando se abre, entonces usa los mismos colores y
+- [ ] CA8 · Dado el panel de admin, de empleado o de cliente, cuando se abre, entonces es independiente de la tienda
+  (barra y menú propios, sin buscador, tipos de pieza ni pie, y "Ver la tienda" para volver), usa los mismos colores y
   componentes, muestra en qué sección está la persona y deja a la vista la acción principal de cada
   pantalla ("Administrar personal", "Dar de alta"). Las acciones que quitan acceso se distinguen de las
   demás por color y por texto. A 390 px el menú y la relación de personal se usan sin desplazamiento
@@ -85,6 +86,7 @@ también las pantallas de admin que ya existen.
   - El formulario de la portada que juntaba moto y texto, con el botón "Buscar refacción" (002 CA2 y CA3): "Elige
     tu moto" lleva con "Ver piezas" al catálogo de esa moto, y ahí el buscador de la barra la conserva.
   - "Mi cuenta" dentro del menú (004 CA9): pasa a la barra, siempre a la vista.
+  - "Mi cuenta" del cliente con el encabezado de la tienda (004): pasa a su propio panel.
   - La imagen al compartir una pieza en forma de remisión con sello (003 CA8): pasa a tarjeta con dibujo, nombre,
     nº de parte, moto y precio.
 - [ ] CA13 · (abuso) Dado un texto muy largo, sin espacios o con marcado en el buscador de la barra, en el
@@ -228,3 +230,4 @@ Ninguna.
 | 2026-12-24 | Aprobada; la búsqueda vacía lleva al catálogo | usuario |
 | 2026-12-24 | CA10: logotipos reales en "Marcas de moto" | usuario |
 | 2026-12-24 | CA10, CA11, CA12 y K14 aclarados, sin cambiar ninguna pantalla | /analyze A7, A8, A14 y A16 |
+| 2026-12-28 | CA7, CA8 y CA12: el cliente tiene su propio panel, como admin y empleado | usuario, en el recorrido de T073 |

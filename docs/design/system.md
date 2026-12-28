@@ -303,7 +303,7 @@ Ruta en catálogo, ficha y búsqueda, en `--text-small`, separadas por "›". Ca
 última es texto con `aria-current="page"`.
 
 ### Panel
-Barra negra con quién está dentro y "Salir"; menú a la izquierda desde 900 px y arriba por debajo; cajas blancas
+Es el de admin, empleado y cliente, y no lleva nada del encabezado ni del pie de la tienda. Barra negra con quién está dentro y "Salir"; menú a la izquierda desde 900 px y arriba por debajo; cajas blancas
 sobre `--color-surface-2`. En celular, quién está dentro va bajo la marca.
 
 **Personal:** un renglón por persona, con el rol y el estado en columnas desde 900 px y el total al pie. Las acciones

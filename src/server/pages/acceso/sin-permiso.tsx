@@ -36,14 +36,6 @@ export function forbiddenPage(c: Context<AppEnv>, permission: Permission = 'pane
       enlace={account.role === 'cliente' ? 'Volver a mi cuenta' : 'Ir a mi inicio'}
     />
   )
-  if (account.role === 'cliente') {
-    return c.html(
-      <Layout seo={seoPrivada(c.env, c.req.url, 'Sin permiso', DESCRIPTION)} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
-        <div class="wrap simple">{contenido}</div>
-      </Layout>,
-      403,
-    )
-  }
   return c.html(
     <PanelLayout env={c.env} url={c.req.url} account={account} titulo="Sin permiso" description={DESCRIPTION}>
       <div class="simple">{contenido}</div>
