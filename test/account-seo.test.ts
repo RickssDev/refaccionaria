@@ -56,10 +56,10 @@ it('las páginas públicas llevan a "Mi cuenta", igual con y sin sesión', async
   for (const path of ['/', '/catalogo', '/catalogo/llantas', '/producto/balatas-delanteras-ft150', '/buscar?q=balatas', '/no-existe']) {
     const [out, inside] = await Promise.all([site.get(path), site.get(path, { cookie: cookies.admin ?? null })])
     const html = await out.text()
-    const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? ''
-    const link = tags(nav, 'a').find((a) => attr(a, 'href') === '/login')
-    expect(link, path).toBeDefined()
-    expect(text(nav), path).toMatch(/^Catálogo .*Mi cuenta$/)
+    // En la barra y fuera del menú: se ve sin abrir nada (006 CA1).
+    const barra = html.slice(html.indexOf('<header'), html.indexOf('</header>')).replace(/<details[\s\S]*?<\/details>/, '')
+    expect(tags(barra, 'a').filter((a) => attr(a, 'href') === '/login'), path).toHaveLength(1)
+    expect(text(barra), path).toMatch(/WhatsApp Mi cuenta$/)
     expect(await inside.text(), path).toBe(html)
   }
 })

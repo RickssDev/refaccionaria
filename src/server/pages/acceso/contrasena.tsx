@@ -7,7 +7,7 @@ import { AYUDA_CLAVE, AvisoErrores, AvisoEspera, Campo, ESTILOS, type Errores, S
 export function ContrasenaPage({ env, url, account, errores = {}, espera }: { env: Bindings; url: string; account: Account; errores?: Errores; espera?: number }) {
   const seo = seoPrivada(env, url, 'Pon tu propia contraseña', 'Cambia la contraseña temporal por una tuya para seguir.')
   return (
-    <Layout seo={seo} demo={false} current="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
+    <Layout seo={seo} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
       <div class="wrap">
         <div class="page-head">
           <h1>Pon tu propia contraseña</h1>

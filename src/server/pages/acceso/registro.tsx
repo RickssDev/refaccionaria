@@ -17,7 +17,7 @@ export type RegistroProps = {
 export function RegistroPage({ env, url, nombre, correo, errores = {}, espera }: RegistroProps) {
   const seo = seoPrivada(env, url, 'Crea tu cuenta', 'Crea tu cuenta de la refaccionaria con tu nombre, tu correo y una contraseña.')
   return (
-    <Layout seo={seo} demo={false} current="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
+    <Layout seo={seo} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
       <div class="wrap">
         <div class="page-head">
           <h1>Crea tu cuenta</h1>

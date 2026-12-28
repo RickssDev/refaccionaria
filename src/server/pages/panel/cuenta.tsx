@@ -66,7 +66,7 @@ export function CambiarClave({ email, errores }: { email: string; errores?: Erro
 /** "Mi cuenta" del cliente (CA1, CA4, CA7). */
 export function CuentaPage({ env, url, account, clave }: { env: Bindings; url: string; account: Account; clave: EstadoClave }) {
   return (
-    <Layout seo={seoPrivada(env, url, 'Mi cuenta', 'Tus datos y tu contraseña en la refaccionaria.')} demo={false} current="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
+    <Layout seo={seoPrivada(env, url, 'Mi cuenta', 'Tus datos y tu contraseña en la refaccionaria.')} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
       <div class="wrap">
         <div class="page-head cab">
           <h1>Mi cuenta</h1>

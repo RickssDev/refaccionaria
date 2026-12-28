@@ -36,8 +36,8 @@ describe('búsqueda por texto (CA3)', () => {
 
   it('el campo conserva el texto buscado', async () => {
     const { html } = await get('/buscar?q=bd+ft150')
-    const input = tags(html, 'input').find((i) => attr(i, 'name') === 'q')
-    expect(attr(input ?? '', 'value')).toBe('bd ft150')
+    const inputs = tags(html, 'input').filter((i) => attr(i, 'name') === 'q')
+    expect(inputs.map((i) => attr(i, 'value'))).toEqual(['bd ft150'])
   })
 
   it('sin resultados: "No encontramos «valero»", elegir moto y WhatsApp', async () => {
@@ -61,49 +61,48 @@ describe('búsqueda por texto (CA3)', () => {
     expect(res.headers.get('Location')).toBe('/catalogo')
   })
 
-  it('búsqueda vacía desde la portada → de vuelta a la portada con su aviso (002 CA3)', async () => {
-    const { res } = await get('/buscar?q=%20&origen=portada')
-    expect(res.status).toBe(302)
-    expect(res.headers.get('Location')).toBe('/?busqueda=vacia#buscar')
-  })
-
-  // /analyze A17: un origen ajeno nunca cambia el destino.
-  it.each(['https://evil.com', '//evil.com', '/\\evil.com', 'javascript:alert(1)'])('origen ajeno (%s) → al catálogo', async (origen) => {
-    const { res } = await get(`/buscar?q=&origen=${encodeURIComponent(origen)}`)
-    expect(res.status).toBe(302)
-    expect(res.headers.get('Location')).toBe('/catalogo')
+  // /analyze A17, 006 TM3: `origen` y `busqueda` ya no existen; ningún valor cambia el destino.
+  it.each(['portada', 'vacia', 'https://evil.com', '//evil.com', '/\\evil.com', 'javascript:alert(1)'])('origen y busqueda "%s" → al catálogo', async (valor) => {
+    const v = encodeURIComponent(valor)
+    for (const qs of [`q=&origen=${v}`, `q=%20&busqueda=${v}`, `origen=${v}&busqueda=${v}`]) {
+      const { res } = await get(`/buscar?${qs}`)
+      expect(res.status, qs).toBe(302)
+      expect(res.headers.get('Location'), qs).toBe('/catalogo')
+    }
   })
 })
 
-// Spec 002: `/buscar` con texto, moto o ambos (tabla del plan, CA2, CA3; TM2, TM6).
-describe('búsqueda desde la portada con moto (002 CA2, CA3)', () => {
+// Specs 002 y 006: `/buscar` con texto, moto o ambos (tabla del plan 006, CA2; TM2, TM3).
+describe('búsqueda con moto (002 CA3, 006 CA2)', () => {
   const FT150 = 'marca=italika&modelo=ft150&anio=2020'
   const slugs = (html: string) => renglones(html).map((r) => r.match(/href="\/producto\/([a-z0-9-]+)"/)?.[1])
   const hrefs = (html: string) => tags(html, 'a').map((a) => attr(a, 'href'))
-  /** Valor de cada campo del formulario "Buscar otra vez". */
+  /** Valor de cada campo del buscador de la barra. */
   const again = (html: string) => {
-    const f = [...html.matchAll(/<form\b[^>]*action="\/buscar"[\s\S]*?<\/form>/g)][0]?.[0] ?? ''
+    const f = html.slice(html.indexOf('<header'), html.indexOf('</header>')).match(/<form\b[^>]*action="\/buscar"[\s\S]*?<\/form>/)?.[0] ?? ''
     return Object.fromEntries(tags(f, 'input').map((i) => [attr(i, 'name'), attr(i, 'value')]))
   }
 
   it.each([
-    [`q=&${FT150}`, `/catalogo?${FT150}`],
-    [`q=&${FT150}&origen=portada`, `/catalogo?${FT150}`],
-    ['q=+&marca=italika&modelo=&anio=&origen=portada', '/catalogo?marca=italika'],
-    ['q=&marca=italika&modelo=ft150&anio=', '/catalogo?marca=italika&modelo=ft150'],
-  ])('solo moto (%s) → al catálogo con lo elegido', async (qs, to) => {
+    // El campo de la barra vacío: el catálogo completo, aunque la página lleve una moto (006 CA2).
+    [`q=&${FT150}`, '/catalogo'],
+    [`q=%20%20&${FT150}`, '/catalogo'],
+    ['q=+&marca=italika&modelo=&anio=', '/catalogo'],
+    ['q=&marca=italika&modelo=ft150&anio=', '/catalogo'],
+    ['q=&marca=honda&modelo=ft150&anio=2020', '/catalogo'],
+    ['marca=&modelo=&anio=&q=+', '/catalogo'],
+    // Una dirección con moto y sin campo de texto sigue llevando a esa moto.
+    [FT150, `/catalogo?${FT150}`],
+    ['marca=italika&modelo=ft150', '/catalogo?marca=italika&modelo=ft150'],
+    ['marca=italika', '/catalogo?marca=italika'],
+  ])('sin texto (%s) → %s', async (qs, to) => {
     const { res } = await get(`/buscar?${qs}`)
     expect(res.status).toBe(302)
     expect(res.headers.get('Location')).toBe(to)
   })
 
-  it('campos de moto vacíos y sin texto → de vuelta a la portada con su aviso', async () => {
-    const { res } = await get('/buscar?marca=&modelo=&anio=&q=+&origen=portada')
-    expect(res.headers.get('Location')).toBe('/?busqueda=vacia#buscar')
-  })
-
   it('texto y moto: solo lo que coincide y le queda, incluidos los universales', async () => {
-    const { res, html } = await get(`/buscar?q=balatas&${FT150}&origen=portada`)
+    const { res, html } = await get(`/buscar?q=balatas&${FT150}`)
     expect(res.status).toBe(200)
     expect(h1s(html)).toEqual(['Resultados para «balatas»'])
     expect(text(html)).toContain('Para tu Italika FT150 2020')
@@ -138,18 +137,20 @@ describe('búsqueda desde la portada con moto (002 CA2, CA3)', () => {
   })
 
   it.each(['marca=no-existe', 'marca=italika&modelo=no-existe&anio=2020', 'modelo=ft150', 'marca=italika&anio=2020', 'anio=2020', 'marca=italika&modelo=ft150&anio=abcd'])(
-    'moto imposible (%s) → 404 propia, con y sin texto',
+    'moto imposible (%s) → 404 propia, con texto, con el campo vacío y sin él',
     async (moto) => {
       expect((await get(`/buscar?q=balatas&${moto}`)).res.status).toBe(404)
       expect((await get(`/buscar?q=&${moto}`)).res.status).toBe(404)
+      expect((await get(`/buscar?${moto}`)).res.status).toBe(404)
     },
   )
 
-  it('"Buscar otra vez" conserva la moto y sin moto no la inventa', async () => {
+  it('el buscador de la barra conserva el texto y la moto completa, y sin moto no la inventa', async () => {
     const moto = { marca: 'italika', modelo: 'ft150', anio: '2020' }
     expect(again((await get(`/buscar?q=balatas&${FT150}`)).html)).toEqual({ q: 'balatas', ...moto })
     expect(again((await get(`/buscar?q=zzz&${FT150}`)).html)).toEqual({ q: 'zzz', ...moto })
     expect(again((await get('/buscar?q=balatas')).html)).toEqual({ q: 'balatas' })
+    expect(again((await get('/buscar?q=balatas&marca=italika')).html)).toEqual({ q: 'balatas' })
   })
 
   it('cada parámetro con comillas o comodines es dato: 404 o sin resultados, nunca otro listado', async () => {

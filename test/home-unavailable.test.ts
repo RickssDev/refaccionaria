@@ -36,11 +36,11 @@ describe.each(CASES)('base que %s (CA10)', (_label, DB, errorName) => {
     expect(Date.now() - start).toBeLessThan(3000)
     expect(res.status).toBe(200)
     const t = text(html)
-    for (const s of [NEGOCIO.descripcion, direccionTexto(), NEGOCIO.telefono.texto, 'Elige tu moto', 'Buscar refacción', 'Servicios del taller', ...NEGOCIO.promesas.map((p) => p.titulo)]) {
+    for (const s of [NEGOCIO.descripcion, direccionTexto(), NEGOCIO.telefono.texto, 'Elige tu moto', 'Ver piezas', 'Servicios del taller', ...NEGOCIO.promesas.map((p) => p.titulo)]) {
       expect(t).toContain(s)
     }
     expect(tags(html, 'a').map((a) => attr(a, 'href'))).toEqual(
-      expect.arrayContaining([waLink(WA_GENERIC), ...NEGOCIO.anaquel.map((a) => `/catalogo/${a.slug}`)]),
+      expect.arrayContaining([waLink(WA_GENERIC), ...NEGOCIO.tipos.map((t) => `/catalogo/${t.slug}`)]),
     )
     expect(html).toMatch(/<select[^>]*name="marca"/)
     expect(options(html, 'marca')).toEqual([])

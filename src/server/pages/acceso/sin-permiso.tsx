@@ -19,7 +19,7 @@ export function forbiddenPage(c: Context<AppEnv>, permission: Permission = 'pane
         ? ['No pudimos hacer esto', 'La operación no salió de esta página. Vuelve a abrirla e inténtalo otra vez.', '/login', 'Ir a mi cuenta']
         : ['Primero pon tu propia contraseña', 'Entraste con una contraseña temporal. Cámbiala para seguir.', '/contrasena', 'Poner mi contraseña']
     return c.html(
-      <Layout seo={seoPrivada(c.env, c.req.url, 'Sin permiso', DESCRIPTION)} demo={false} current="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
+      <Layout seo={seoPrivada(c.env, c.req.url, 'Sin permiso', DESCRIPTION)} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
         <div class="wrap">
           <Contenido titulo={titulo} texto={texto} href={href} enlace={enlace} />
         </div>
@@ -38,7 +38,7 @@ export function forbiddenPage(c: Context<AppEnv>, permission: Permission = 'pane
   )
   if (account.role === 'cliente') {
     return c.html(
-      <Layout seo={seoPrivada(c.env, c.req.url, 'Sin permiso', DESCRIPTION)} demo={false} current="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
+      <Layout seo={seoPrivada(c.env, c.req.url, 'Sin permiso', DESCRIPTION)} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
         <div class="wrap">{contenido}</div>
       </Layout>,
       403,

@@ -2,6 +2,11 @@ import type { MotoOption } from '../../../shared/schemas/catalog'
 
 export type MotoSeleccion = { marca?: string; modelo?: string; anio?: number }
 
+/** La moto con sus tres datos, o nada si falta alguno. */
+export function completa({ marca, modelo, anio }: MotoSeleccion): Required<MotoSeleccion> | undefined {
+  return marca === undefined || modelo === undefined || anio === undefined ? undefined : { marca, modelo, anio }
+}
+
 /** Marcas y modelos para `filtro-moto.js`, en `data-motos`: `[marca, [[modelo, nombre, desde, hasta]]]`. */
 export const motosData = (brands: MotoOption[]) => JSON.stringify(brands.map((b) => [b.slug, b.models.map((m) => [m.slug, m.name, m.yearFrom, m.yearTo])]))
 

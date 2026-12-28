@@ -1,52 +1,11 @@
 /*
- * Spec 003: catálogo, ficha, búsqueda y páginas de error. Construido desde el candidato c3
- * (design/candidatos/c3-*.html) con las observaciones 1–3 del acta. Solo tokens (P21): las medidas
- * propias de estos componentes están en tokens.css y en system.md → "Medidas de los componentes del
- * catálogo" (/review R2).
+ * TEMPORAL (spec 006): lo que aún usan las páginas sin rediseñar. Se carga después de base.css en toda
+ * página que no diga que ya está rediseñada, y se borra con la última (T067).
  */
 
-/* Base */
-* { box-sizing: border-box; }
-html { background: var(--color-bg); }
-body {
-  margin: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-a { color: var(--color-primary); text-underline-offset: var(--subrayado); }
-:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--line-strong); }
-.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--space-gutter); }
-.sr-only {
-  position: absolute;
-  width: var(--border-width);
-  height: var(--border-width);
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.saltar {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-min);
-  left: var(--space-4);
-  top: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-surface);
-  color: var(--color-text);
-  transform: translateY(-200%);
-}
-.saltar:focus { transform: none; }
-
-/* Barra */
+/* Barra de los paneles */
 .bar { border-bottom: var(--line-strong) solid var(--color-text); background: var(--color-bg); }
 .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--bar-min); }
-/* Con una letra más ancha (la del equipo mientras carga la propia), el menú baja en vez de salirse */
-.bar .wrap:has(> .nav) { flex-wrap: wrap; column-gap: var(--space-3); row-gap: 0; }
 .brand {
   display: inline-flex;
   align-items: center;
@@ -78,37 +37,8 @@ a { color: var(--color-primary); text-underline-offset: var(--subrayado); }
   line-height: var(--leading-tight);
   max-width: var(--lema-barra);
 }
-.nav { display: flex; align-items: center; gap: var(--space-1); }
-.nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-min);
-  padding: 0 var(--space-2);
-  color: var(--color-text);
-  text-decoration: none;
-  white-space: nowrap;
-  border-radius: var(--radius-md);
-}
-.nav a:hover { background: var(--color-surface); }
-.nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: var(--line-strong); text-underline-offset: var(--subrayado-nav); }
-.nav .nav-wide { display: none; }
 @media (min-width: 600px) {
   .brand small { max-width: none; }
-  .nav a { padding: 0 var(--space-3); }
-}
-
-/* Migas */
-.migas { font-size: var(--text-small); color: var(--color-text-muted); padding: var(--space-2) 0 0; }
-.migas ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; }
-.migas li + li::before { content: "/"; padding: 0 var(--space-2); color: var(--color-border); }
-.migas a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--touch-min);
-  min-height: var(--touch-min);
-  padding: 0 var(--space-1);
-  color: var(--color-text-muted);
 }
 
 /* Encabezado de página */
@@ -153,43 +83,10 @@ a { color: var(--color-primary); text-underline-offset: var(--subrayado); }
 
 /* Formulario */
 .moto { border: 0; padding: 0; margin: 0 0 var(--space-4); display: grid; gap: var(--space-3); grid-template-columns: 1fr 1fr; }
-.field { display: grid; gap: var(--space-1); }
-.field label { font-weight: 700; font-size: var(--text-small); }
-.field select,
-.field input {
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-surface);
-  min-height: var(--touch-min);
-  padding: 0 var(--space-3);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  width: 100%;
-}
 .or { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-muted); font-size: var(--text-small); margin: var(--space-5) 0 var(--space-3); }
 .or::before,
 .or::after { content: ""; flex: 1; border-top: var(--border-width) dashed var(--color-border); }
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--space-5);
-  border-radius: var(--radius-md);
-  border: var(--border-width) solid transparent;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
-}
-.btn:active { transform: translateY(var(--pulsar)); }
-.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
-.btn-primary:hover { background: var(--color-text); }
-.btn-secondary { background: var(--color-surface); color: var(--color-text); border-color: var(--color-text); }
-.btn-secondary:hover { background: var(--color-bg); }
-.btn-block { width: 100%; margin-top: var(--space-4); font-size: var(--text-boton-grande); min-height: var(--boton-grande); }
+.btn-block { margin-top: var(--space-4); }
 
 /* Secciones */
 .section { padding: var(--space-7) 0; }
@@ -286,10 +183,6 @@ a { color: var(--color-primary); text-underline-offset: var(--subrayado); }
 .indice a .flecha { order: 2; color: var(--color-primary); }
 .indice a:hover { color: var(--color-primary); }
 
-/* Búsqueda en una línea */
-.busca { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); align-items: end; margin: 0 0 var(--space-5); }
-.busca .btn { width: 100%; }
-
 /* Ficha */
 .ficha { display: grid; gap: var(--space-5); padding-bottom: var(--space-5); }
 .ficha .foto-grande { height: var(--lamina-ficha); aspect-ratio: auto; }
@@ -333,12 +226,7 @@ a { color: var(--color-primary); text-underline-offset: var(--subrayado); }
 .aviso p { max-width: var(--measure); margin: 0 0 var(--space-4); }
 .lista-titulo { font-size: var(--text-h2); line-height: var(--leading-h2); margin: 0 0 var(--space-4); }
 
-/* Pie */
-.pie { border-top: var(--line-strong) solid var(--color-text); padding: var(--space-5) 0; font-size: var(--text-small); color: var(--color-text-muted); }
-.pie p { margin: 0; }
-
 @media (min-width: 900px) {
-  .nav .nav-wide { display: inline-flex; }
   .page-head { padding: var(--space-4) 0 var(--space-5); }
   .resumen > span { flex-basis: auto; }
   .sheet { padding: var(--space-6) var(--space-6) var(--space-7); }
@@ -358,8 +246,6 @@ a { color: var(--color-primary); text-underline-offset: var(--subrayado); }
     border-bottom: var(--line-double) double var(--color-text);
   }
   .lista-head span:first-child { grid-column: 2; }
-  .busca { grid-template-columns: minmax(0, 1fr) auto; }
-  .busca .btn { width: auto; }
   .ficha { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: var(--space-7); align-items: start; }
   .ficha .foto-grande { height: auto; aspect-ratio: 1; }
   .ficha .foto-grande img { width: var(--dibujo); height: var(--dibujo); }

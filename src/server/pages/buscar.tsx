@@ -4,29 +4,13 @@ import type { MotoOption } from '../../shared/schemas/catalog'
 import type { CategoryCount } from '../catalog/repository'
 import type { Listado } from './catalogo'
 import { Layout, type Seo } from './layout'
-import { FiltroMoto, type MotoSeleccion } from './parts/filtro-moto'
+import { FiltroMoto, type MotoSeleccion, completa } from './parts/filtro-moto'
 import { IndiceTipos } from './parts/indice'
 import { Migas } from './parts/migas'
 import { Paginacion, pageHref } from './parts/paginacion'
 import { Renglon } from './parts/renglon'
 
 const MIGAS = [{ label: 'Inicio', href: '/' }, { label: 'Búsqueda' }]
-
-/** Campo de búsqueda en una línea; conserva el texto buscado y la moto elegida. */
-function Busca({ q, selected, block = false }: { q: string; selected: MotoSeleccion; block?: boolean }) {
-  return (
-    <form class={block ? undefined : 'busca'} action="/buscar" method="get" role="search" aria-label="Buscar por pieza o nº de parte">
-      {Object.entries(selected).map(([name, value]) => value !== undefined && <input type="hidden" name={name} value={String(value)} />)}
-      <div class="field">
-        <label for="q">Pieza o nº de parte</label>
-        <input id="q" name="q" class="mono" type="search" value={q} maxlength={100} autocomplete="off" />
-      </div>
-      <button class={block ? 'btn btn-primary btn-block' : 'btn btn-primary'} type="submit">
-        Buscar refacción
-      </button>
-    </form>
-  )
-}
 
 export type BuscarPageProps = {
   seo: Seo
@@ -57,7 +41,7 @@ export function BuscarPage({ seo, demo, q, listado, brands, categories, selected
   const otras = <OtrasMotos q={q} selected={selected} moto={moto} aMedias={aMedias} />
   if (listado.total === 0) {
     return (
-      <Layout seo={seo} demo={demo}>
+      <Layout seo={seo} demo={demo} busca={{ q, moto: moto && completa(selected) }}>
         <div class="wrap">
           <Migas items={MIGAS} />
           <div class="page-head">
@@ -78,8 +62,6 @@ export function BuscarPage({ seo, demo, q, listado, brands, categories, selected
           <div class="vacio">
             <div>
               <FiltroMoto brands={brands} selected={selected} title="Elige tu moto" folio="Búsqueda" />
-              <p class="or">o escribe otra vez</p>
-              <Busca q={q} selected={selected} block />
             </div>
             <div>
               <IndiceTipos categories={categories} title="Busca por tipo de pieza" />
@@ -101,7 +83,7 @@ export function BuscarPage({ seo, demo, q, listado, brands, categories, selected
     )
   }
   return (
-    <Layout seo={seo} demo={demo}>
+    <Layout seo={seo} demo={demo} busca={{ q, moto: moto && completa(selected) }}>
       <div class="wrap">
         <Migas items={MIGAS} />
         <div class="page-head">
@@ -115,7 +97,6 @@ export function BuscarPage({ seo, demo, q, listado, brands, categories, selected
             {otras}
           </p>
         </div>
-        <Busca q={q} selected={selected} />
         <div class="lista-head" aria-hidden="true">
           <span>Pieza y compatibilidad</span>
           <span>Importe</span>

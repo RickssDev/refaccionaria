@@ -1,7 +1,7 @@
 import { MENSAJE_GENERAL, NEGOCIO, direccionTexto, horarioTexto, whatsappUrl } from '../../shared/config/negocio'
 import type { MotoOption, ProductListItem } from '../../shared/schemas/catalog'
 import { Layout, type Seo } from './layout'
-import { BuscaPortada } from './parts/busca-portada'
+import { CamposMoto, motosData } from './parts/filtro-moto'
 import { Local } from './parts/local'
 import { Renglon } from './parts/renglon'
 
@@ -151,7 +151,22 @@ function CuentaClara() {
   )
 }
 
-function Buscador({ brands, vacia }: { brands: MotoOption[]; vacia: boolean }) {
+/** "Elige tu moto" (006 CA2): `GET /catalogo` con marca, modelo y año, usable sin JavaScript. */
+function EligeTuMoto({ brands }: { brands: MotoOption[] }) {
+  return (
+    <form class="sheet" action="/catalogo" method="get" aria-labelledby="elige-titulo" data-motos={motosData(brands)} data-reveal>
+      <div class="sheet-head">
+        <h3 id="elige-titulo">Elige tu moto</h3>
+      </div>
+      <CamposMoto brands={brands} selected={{}} />
+      <button class="btn btn-primary btn-block" type="submit">
+        Ver piezas
+      </button>
+    </form>
+  )
+}
+
+function Buscador({ brands }: { brands: MotoOption[] }) {
   return (
     <section class="section" id="buscar" aria-labelledby="buscar-titulo">
       <div class="wrap busca-grid">
@@ -175,7 +190,7 @@ function Buscador({ brands, vacia }: { brands: MotoOption[]; vacia: boolean }) {
             <figcaption>Foto de muestra · disco y caliper, donde trabajan las balatas</figcaption>
           </figure>
         </div>
-        <BuscaPortada brands={brands} vacia={vacia} />
+        <EligeTuMoto brands={brands} />
       </div>
     </section>
   )
@@ -271,18 +286,16 @@ export type PortadaProps = {
   /** Slugs de las categorías que existen; `null` si la base no respondió (CA10). */
   categories: string[] | null
   products: ProductListItem[]
-  /** Búsqueda vacía: el error va junto al campo (CA3). */
-  vacia: boolean
 }
 
-export function PortadaPage({ seo, demo, brands, categories, products, vacia }: PortadaProps) {
+export function PortadaPage({ seo, demo, brands, categories, products }: PortadaProps) {
   return (
-    <Layout seo={seo} demo={demo} current="portada" styles={['/styles/portada.css']} headScripts={['/js/portada.js']} scripts={['/js/filtro-moto.js']}>
+    <Layout seo={seo} demo={demo} styles={['/styles/portada.css']} headScripts={['/js/portada.js']} scripts={['/js/filtro-moto.js']}>
       <Presentacion />
       <Anaquel categories={categories} />
       <Calle />
       <CuentaClara />
-      <Buscador brands={brands} vacia={vacia} />
+      <Buscador brands={brands} />
       <MasPedido products={products} demo={demo} />
       <Taller />
     </Layout>

@@ -43,7 +43,8 @@ describe('qué ve cada rol', () => {
     const jorge = await createUser({ name: 'Jorge Medina' })
     const { html } = await pageAs(jorge, '/cuenta')
     expect(h1s(html)).toEqual(['Mi cuenta'])
-    expect(block(html, '<nav class="nav"', '</nav>')).toMatch(/href="\/login"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/login"/)
+    const cuenta = tags(block(html, '<header', '</header>'), 'a').find((a) => attr(a, 'href') === '/login') ?? ''
+    expect(attr(cuenta, 'aria-current')).toBe('page')
     expect(html).not.toContain('panel-nav')
     expect(text(html)).toContain('Jorge Medina')
     expect(text(html)).toContain(jorge.email)

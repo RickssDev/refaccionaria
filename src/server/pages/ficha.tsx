@@ -34,7 +34,7 @@ export function FichaPage({ seo, demo, product: p }: { seo: Seo; demo: boolean; 
   const img = imageOf(p)
   const first = p.compat[0]
   return (
-    <Layout seo={seo} demo={demo} current="catalogo">
+    <Layout seo={seo} demo={demo} actual={{ tipo: p.category.slug, dentro: true }}>
       <div class="wrap">
         <Migas
           items={[

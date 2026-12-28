@@ -37,7 +37,7 @@ function between(html: string, from: string, to: string): string {
   expect(j, to).toBeGreaterThan(i)
   return html.slice(i, j)
 }
-const nav = (html: string) => between(html, '<nav class="nav"', '</nav>')
+const menu = (html: string) => between(html, '<details', '</details>')
 const footer = (html: string) => between(html, '<footer', '</footer>')
 const taller = (html: string) => between(html, 'id="taller"', '</section>')
 
@@ -73,18 +73,18 @@ describe('orden y contenido (CA1, CA5)', () => {
   it('primero el negocio, después las promesas, el buscador, los productos y los servicios (K4)', async () => {
     vi.spyOn(NEGOCIO, 'servicios', 'get').mockReturnValue(['Un servicio'])
     const t = text((await get('/')).html)
-    const orden = ['Escríbenos por WhatsApp', NEGOCIO.promesas[0]?.titulo ?? '', 'Elige tu moto', 'Buscar refacción', 'Lo que más se pide', 'Servicios del taller', 'Dónde estamos']
+    const orden = ['Escríbenos por WhatsApp', NEGOCIO.promesas[0]?.titulo ?? '', 'Elige tu moto', 'Ver piezas', 'Lo que más se pide', 'Servicios del taller', 'Dónde estamos']
     const main = t.slice(t.indexOf(NEGOCIO.descripcion))
     const pos = orden.map((s) => main.indexOf(s))
     expect(pos.every((p) => p >= 0), JSON.stringify(pos)).toBe(true)
     expect(pos).toEqual([...pos].sort((a, b) => a - b))
   })
 
-  it('el menú lleva a Catálogo, Servicios y Dónde estamos', async () => {
+  it('el menú del encabezado lleva a todo el catálogo, Servicios y Dónde estamos (006 CA1)', async () => {
     vi.spyOn(NEGOCIO, 'servicios', 'get').mockReturnValue(['Un servicio'])
     const { html } = await get('/')
-    expect(hrefs(nav(html))).toEqual(['/catalogo', '#servicios', '#taller', '/login'])
-    expect(text(nav(html))).toBe('Catálogo Servicios Dónde estamos Mi cuenta')
+    expect(hrefs(menu(html)).slice(-3)).toEqual(['/catalogo', '/#servicios', '/#taller'])
+    expect(text(menu(html))).toMatch(/Todo el catálogo Servicios Dónde estamos$/)
     expect(html).toContain('id="servicios"')
     expect(html).toContain('id="taller"')
   })
@@ -155,38 +155,29 @@ describe('orden y contenido (CA1, CA5)', () => {
   })
 })
 
-describe('buscador (CA2, CA3)', () => {
-  const form = (html: string) => between(html, '<form', '</form>')
+describe('"Elige tu moto" (006 CA2, CA12)', () => {
+  const form = (html: string) => between(html, '<form class="sheet"', '</form>')
 
-  it('formulario GET a /buscar, usable sin JavaScript, con etiquetas', async () => {
+  it('formulario GET a /catalogo, usable sin JavaScript, con etiquetas y sin campo de texto', async () => {
     const f = form((await get('/')).html)
-    expect(attr(tags(f, 'form')[0] ?? '', 'action')).toBe('/buscar')
+    expect(attr(tags(f, 'form')[0] ?? '', 'action')).toBe('/catalogo')
     expect(attr(tags(f, 'form')[0] ?? '', 'method')).toBe('get')
     expect(options(f, 'marca')).toEqual(expect.arrayContaining(catalogoDemo.brands.map((b) => b.slug)))
     expect(options(f, 'modelo')).toEqual([])
     const labels = tags(f, 'label').map((l) => attr(l, 'for'))
-    expect(labels).toEqual(['marca', 'modelo', 'anio', 'q'])
+    expect(labels).toEqual(['marca', 'modelo', 'anio'])
     for (const id of labels) expect(f).toContain(`id="${id}"`)
-    expect(tags(f, 'input').some((i) => attr(i, 'name') === 'origen' && attr(i, 'value') === 'portada')).toBe(true)
+    expect(tags(f, 'input')).toEqual([])
     expect(tags(f, 'button').map((b) => attr(b, 'type'))).toEqual(['submit'])
+    expect(text(between(f, '<button', '</button>'))).toBe('Ver piezas')
   })
 
-  it('sin error en reposo', async () => {
-    const f = form((await get('/')).html)
-    expect(f).not.toMatch(/role="alert"|aria-invalid|aria-describedby/)
-  })
-
-  it('búsqueda vacía: mensaje anunciado y unido al campo', async () => {
+  it('/?busqueda=vacia es la portada de siempre: el aviso ya no existe', async () => {
+    const cuerpo = (html: string) => html.slice(html.indexOf('<body'))
     const { res, html } = await get('/?busqueda=vacia')
     expect(res.status).toBe(200)
-    const f = form(html)
-    const input = tags(f, 'input').find((i) => attr(i, 'name') === 'q') ?? ''
-    expect(attr(input, 'aria-invalid')).toBe('true')
-    const id = attr(input, 'aria-describedby')
-    const p = tags(f, 'p').find((t) => attr(t, 'id') === id) ?? ''
-    expect(attr(p, 'role')).toBe('alert')
-    expect(text(f)).toContain('Escribe un nº de parte o el nombre de la pieza')
-    expect(html).toContain('id="buscar"')
+    expect(cuerpo(html)).toBe(cuerpo((await get('/')).html))
+    expect(html).not.toMatch(/role="alert"|aria-invalid/)
   })
 })
 
@@ -243,7 +234,7 @@ describe('servicios del taller (CA11)', () => {
     const { html } = await get('/')
     expect(html).not.toContain('id="servicios"')
     expect(text(html)).not.toContain('Servicios del taller')
-    expect(hrefs(nav(html))).toEqual(['/catalogo', '#taller', '/login'])
+    expect(hrefs(menu(html)).slice(-2)).toEqual(['/catalogo', '/#taller'])
     expect(html).toContain('id="taller"')
   })
 })
@@ -256,7 +247,7 @@ describe('rótulos de prueba y de muestra (CA5, K10)', () => {
     expect(text(taller(html))).toContain('Datos de prueba')
     expect(text(html)).toContain('Servicios de ejemplo')
     for (const path of ['/', '/catalogo']) {
-      expect(text(footer((await get(path, vars)).html)), path).toContain(`${direccionTexto()} (dato de prueba)`)
+      expect(text(footer((await get(path, vars)).html)), path).toMatch(/[Dd]irección y teléfono (de prueba|inventados)/)
     }
     // 003 CA10: el catálogo de producción no habla de datos de prueba fuera de la dirección.
     if (vars === PROD) expect(text((await get('/catalogo', vars)).html)).not.toContain('Datos de prueba')
@@ -271,7 +262,7 @@ describe('rótulos de prueba y de muestra (CA5, K10)', () => {
   it('con los datos reales, los rótulos se van', async () => {
     vi.spyOn(NEGOCIO, 'datosDePrueba', 'get').mockReturnValue(false)
     const { html } = await get('/', PROD)
-    expect(text(html)).not.toMatch(/dato de prueba|Datos de prueba|Servicios de ejemplo/)
+    expect(text(html)).not.toMatch(/ de prueba|inventados|Servicios de ejemplo/)
   })
 
   it('exactamente dos fotos de muestra, cada una rotulada, también en producción', async () => {

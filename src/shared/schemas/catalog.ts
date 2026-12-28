@@ -26,14 +26,12 @@ export const CatalogQuery = z.object({
     .string()
     .transform((s) => s.trim().slice(0, 100).trim())
     .optional(),
-  // Solo `portada`; cualquier otro valor se ignora y nunca cambia la redirección (/analyze A17).
-  origen: z.literal('portada').optional().catch(undefined),
 })
 export type CatalogQuery = z.output<typeof CatalogQuery>
 
-const KEYS = ['marca', 'modelo', 'anio', 'pagina', 'q', 'origen'] as const
+const KEYS = ['marca', 'modelo', 'anio', 'pagina', 'q'] as const
 /** Campos del filtro que el formulario en dos pasos envía vacíos: vacío equivale a no elegido. */
-const OPTIONAL_WHEN_EMPTY: readonly string[] = ['marca', 'modelo', 'anio', 'origen']
+const OPTIONAL_WHEN_EMPTY: readonly string[] = ['marca', 'modelo', 'anio']
 
 /** Lee los parámetros conocidos (el primero si se repiten; los ajenos se ignoran) y los valida. */
 export function parseCatalogQuery(params: URLSearchParams) {
@@ -48,16 +46,6 @@ export function parseCatalogQuery(params: URLSearchParams) {
   return { ...result, data }
 }
 
-/** Parámetros de la portada (spec 002): solo `busqueda=vacia`; lo demás se ignora sin error (CA3, CA9, TM6). */
-export const HomeQuery = z.object({ busqueda: z.literal('vacia').optional().catch(undefined) })
-export type HomeQuery = z.output<typeof HomeQuery>
-
-/** Lee los parámetros de la portada; nunca falla. */
-export function parseHomeQuery(params: URLSearchParams): HomeQuery {
-  const { busqueda } = HomeQuery.parse({ busqueda: params.get('busqueda') ?? undefined })
-  return busqueda === undefined ? {} : { busqueda }
-}
-
 /** Compatibilidad de una pieza con un modelo de moto, con su rango de años. */
 export const Compat = z.object({
   brand: z.string(),
@@ -67,7 +55,7 @@ export const Compat = z.object({
 })
 export type Compat = z.infer<typeof Compat>
 
-/** Renglón del listado: sin costo ni existencia, solo `available` (TM3). */
+/** Pieza del listado: sin costo ni existencia, solo `available` (TM3). */
 export const ProductListItem = z.object({
   slug: CatalogSlug,
   name: z.string(),
@@ -83,7 +71,7 @@ export const ProductListItem = z.object({
 })
 export type ProductListItem = z.infer<typeof ProductListItem>
 
-/** Ficha: el renglón más la descripción, la marca de la pieza y la categoría. */
+/** Ficha: la pieza del listado más la descripción, la marca de la pieza y la categoría. */
 export const ProductDetail = ProductListItem.extend({
   description: z.string().nullable(),
   partBrand: z.string().nullable(),

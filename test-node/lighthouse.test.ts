@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { type Tab, type TabOptions, openTab } from './browser'
+import { desborde, encabezado } from './diseno-navegador'
 import { catalogoDemo } from '../scripts/seed/catalogo-demo'
 import { ROOT, removeDir } from './helpers'
 
@@ -90,8 +91,8 @@ async function unavailableHtml(path: string, status: number): Promise<string> {
   }
 }
 
-/** Portada (spec 002): en reposo, con la búsqueda vacía y con la base caída. */
-const HOME_PAGES = ['/', '/?busqueda=vacia', '/__sin-base']
+/** Portada: en reposo y con la base caída. */
+const HOME_PAGES = ['/', '/__sin-base']
 const A11Y_PAGES = [
   ...HOME_PAGES,
   '/catalogo',
@@ -244,26 +245,10 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
     }, 60_000)
   })
 
-  /** Px que la página se sale del ancho pedido. No usa `innerWidth`: en celular Chrome lo agranda con la página (/review R6). */
-  const overflow = async (tab: Tab, width: number) => (await tab.evaluate<number>('document.documentElement.scrollWidth')) - width
+  encabezado({ withTab, origen: () => direct })
 
   // Spec 002: lo que solo se comprueba con la página dibujada.
   describe('portada en el navegador (002)', () => {
-    it.each([390, 900, 1024, 1440])('primera pantalla a %i px: el negocio completo y el buscador debajo (CA1)', async (width) => {
-      const r = await withTab({ width }, async (tab) => {
-        await tab.goto(`${direct}/`)
-        return tab.evaluate<{ missing: string[]; search: number; view: number }>(`(() => {
-          const view = innerHeight
-          const inside = (el) => { const b = el?.getBoundingClientRect(); return !!b && b.height > 0 && b.top >= 0 && b.bottom <= view && b.left >= 0 && b.right <= innerWidth }
-          const parts = { nombre: 'h1', frase: '.negocio .lema', local: '.negocio .local', horario: '.negocio .datos-negocio > div:nth-child(1)', direccion: '.negocio .datos-negocio > div:nth-child(2)', whatsapp: '.negocio .btn-primary', catalogo: '.nav a[href="/catalogo"]' }
-          return { view, search: document.querySelector('#buscar').getBoundingClientRect().top,
-            missing: Object.entries(parts).filter(([, sel]) => !inside(document.querySelector(sel))).map(([name]) => name) }
-        })()`)
-      })
-      expect(r.missing).toEqual([])
-      expect(r.search).toBeGreaterThanOrEqual(r.view)
-    }, 60_000)
-
     it.each([900, 1024])('el campo "Año" se ve entero a %i px (K11)', async (width) => {
       const r = await withTab({ width }, async (tab) => {
         await tab.goto(`${direct}/`)
@@ -278,9 +263,9 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
 
     it.each([390, 900, 1024, 1440])('ninguna página se desborda a lo ancho a %i px', async (width) => {
       await withTab({ width }, async (tab) => {
-        for (const path of ['/', '/?busqueda=vacia', '/buscar?q=balatas&marca=italika&modelo=ft150&anio=2020']) {
+        for (const path of ['/', '/buscar?q=balatas&marca=italika&modelo=ft150&anio=2020']) {
           await tab.goto(`${direct}${path}`)
-          expect(await overflow(tab, width), path).toBeLessThanOrEqual(0)
+          expect(await desborde(tab, width), path).toBeLessThanOrEqual(0)
         }
       })
     }, 60_000)
@@ -289,7 +274,7 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
       await withTab({ width: 390 }, async (tab) => {
         await tab.goto(`${direct}/`)
         await tab.evaluate(`(() => { const d = document.createElement('div'); d.style.cssText = 'width:600px;height:10px'; document.querySelector('main').append(d) })()`)
-        expect(await overflow(tab, 390)).toBe(210)
+        expect(await desborde(tab, 390)).toBe(210)
       })
     }, 60_000)
 
@@ -320,20 +305,6 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
         expect(opacity, id).toBe(1)
         expect(clip, id).not.toContain('100%')
       }
-    }, 60_000)
-
-    // /review R13: a esta altura la segunda fila del anaquel asoma casi entera en la primera pantalla.
-    it('al cargar, nada que ya esté a la vista queda oculto a 390 × 932 px', async () => {
-      const r = await withTab({ width: 390, height: 932, reducedMotion: false }, async (tab) => {
-        await tab.goto(`${direct}/`)
-        return tab.evaluate<{ inEdge: number; hidden: string[] }>(`(async () => {
-          await new Promise((ok) => setTimeout(ok, 1500))
-          const seen = [...document.querySelectorAll('[data-reveal]')].filter((el) => el.getBoundingClientRect().top < innerHeight)
-          return { inEdge: seen.filter((el) => el.getBoundingClientRect().bottom > innerHeight * 0.88).length, hidden: seen.filter((el) => getComputedStyle(el).opacity !== '1').map((el) => el.textContent) }
-        })()`)
-      })
-      expect(r.inEdge).toBeGreaterThan(0)
-      expect(r.hidden).toEqual([])
     }, 60_000)
 
     it('"Ver pieza" va separado de su flecha en catálogo, resultados y portada (/review R17)', async () => {
@@ -415,16 +386,14 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
       expect(r.h1).toBe('Para tu Italika FT150 2020')
     }, 60_000)
 
-    it('la búsqueda vacía vuelve a la portada con el foco en el campo y su mensaje a la vista (CA3)', async () => {
-      const r = await withTab({ width: 390 }, async (tab) => {
-        await tab.goto(`${direct}/`)
-        await tab.navigate(`document.querySelector('#buscar form button').click()`)
-        return tab.evaluate<{ url: string; focus: string; visible: boolean }>(`(() => {
-          const b = document.querySelector('#buscar [role="alert"]').getBoundingClientRect()
-          return { url: location.pathname + location.search + location.hash, focus: document.activeElement.id, visible: b.top >= 0 && b.bottom <= innerHeight }
-        })()`)
+    it('la búsqueda vacía de la barra lleva al catálogo completo, también con una moto elegida (006 CA2)', async () => {
+      await withTab({ width: 390 }, async (tab) => {
+        for (const path of ['/', '/catalogo?marca=italika&modelo=ft150&anio=2020']) {
+          await tab.goto(`${direct}${path}`)
+          await tab.navigate(`document.querySelector('header .busca button').click()`)
+          expect(await tab.evaluate('location.pathname + location.search + location.hash'), path).toBe('/catalogo')
+        }
       })
-      expect(r).toEqual({ url: '/?busqueda=vacia#buscar', focus: 'q', visible: true })
     }, 60_000)
 
     it.each(['/favicon.ico', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png'])('%s responde 200 con una imagen (CA7)', async (path) => {

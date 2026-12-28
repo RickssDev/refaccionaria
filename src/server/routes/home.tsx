@@ -1,6 +1,6 @@
 import type { Context } from 'hono'
 import { NEGOCIO } from '../../shared/config/negocio'
-import { type MotoOption, type ProductListItem, parseHomeQuery } from '../../shared/schemas/catalog'
+import type { MotoOption, ProductListItem } from '../../shared/schemas/catalog'
 import { homeCategories, motoOptions, topProducts } from '../catalog/repository'
 import type { AppEnv } from '../env'
 import { pageSeo, showsDemo, siteOrigin } from '../pages/layout'
@@ -42,7 +42,6 @@ async function withLimit<T>(work: Promise<T>, ms: number): Promise<T> {
  * línea `catalog.unavailable` con la ruta y el tipo de error, sin parámetros ni mensajes (CA10, P14).
  */
 export async function home(c: Context<AppEnv>): Promise<Response> {
-  const { busqueda } = parseHomeQuery(new URL(c.req.url).searchParams)
   const demo = showsDemo(c.env)
   let data = WITHOUT_DB
   try {
@@ -58,5 +57,5 @@ export async function home(c: Context<AppEnv>): Promise<Response> {
     imageAlt: `${NEGOCIO.nombre}: ${NEGOCIO.descripcion}`,
     jsonLd: negocioJsonLd(siteOrigin(c.env, c.req.url)),
   })
-  return c.html(<PortadaPage seo={seo} demo={demo} vacia={busqueda === 'vacia'} {...data} />)
+  return c.html(<PortadaPage seo={seo} demo={demo} {...data} />)
 }

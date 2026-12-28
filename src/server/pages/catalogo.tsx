@@ -3,7 +3,8 @@ import { MENSAJE_GENERAL, whatsappUrl } from '../../shared/config/negocio'
 import type { MotoOption, ProductListItem } from '../../shared/schemas/catalog'
 import type { CategoryCount } from '../catalog/repository'
 import { Layout, type Seo } from './layout'
-import { FiltroMoto, type MotoSeleccion } from './parts/filtro-moto'
+import type { EncabezadoProps } from './parts/encabezado'
+import { FiltroMoto, type MotoSeleccion, completa } from './parts/filtro-moto'
 import { IndiceTipos } from './parts/indice'
 import { type Miga, Migas } from './parts/migas'
 import { Paginacion } from './parts/paginacion'
@@ -31,6 +32,8 @@ export type CatalogoPageProps = {
   brands: MotoOption[]
   selected: MotoSeleccion
   categories: CategoryCount[]
+  /** Qué marca el encabezado como página actual. */
+  actual?: EncabezadoProps['actual']
 }
 
 const piezas = (n: number) => (n === 1 ? '1 pieza' : `${n} piezas`)
@@ -66,9 +69,15 @@ function Resumen({ moto, listado, sinPiezas = false }: Pick<CatalogoPageProps, '
 
 /** Catálogo, categoría y marca (CA1, CA2, CA4): lista de remisión con la hoja "Tu moto". */
 export function CatalogoPage(props: CatalogoPageProps) {
-  const { seo, demo, migas, h1, moto, sinPiezas = false, listado, brands, selected, categories } = props
+  const { seo, demo, migas, h1, moto, sinPiezas = false, listado, brands, selected, categories, actual } = props
   return (
-    <Layout seo={seo} demo={demo} current="catalogo" scripts={['/js/filtro-moto.js']}>
+    <Layout
+      seo={seo}
+      demo={demo}
+      actual={actual}
+      busca={{ moto: moto && completa(selected) }}
+      scripts={['/js/filtro-moto.js']}
+    >
       <div class="wrap">
         <Migas items={migas} />
         <div class="cat-grid">

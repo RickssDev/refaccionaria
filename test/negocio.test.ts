@@ -88,6 +88,12 @@ describe('configuración del negocio (CA5, CA6, CA11)', () => {
     }
   })
 
+  it('los 8 tipos del menú son las categorías que existen, con su nombre y en su orden (006 CA1)', () => {
+    const categorias = [...catalogoDemo.categories].sort((a, b) => a.sort - b.sort).map((c) => ({ slug: c.slug, nombre: c.name }))
+    expect(categorias).toHaveLength(8)
+    expect(NEGOCIO.tipos).toEqual(categorias)
+  })
+
   it('el número de WhatsApp va en formato internacional', () => {
     expect(NEGOCIO.whatsapp).toMatch(/^52\d{10}$/)
   })

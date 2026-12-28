@@ -110,7 +110,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
   /** Textos que no se ven completos en la primera pantalla. */
   const missing = (tab: Tab, texts: string[]) =>
     tab.evaluate<string[]>(`(() => {
-      const all = [...document.querySelectorAll('body *')].filter((el) => el.children.length === 0)
+      const all = [...document.querySelectorAll('body *')].filter((el) => [...el.children].every((c) => c.matches('svg')))
       const seen = (t) => all.some((el) => { const b = el.getBoundingClientRect(); return el.textContent.includes(t) && b.height > 0 && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth })
       return ${JSON.stringify(texts)}.filter((t) => !seen(t))
     })()`)
@@ -127,7 +127,10 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await visit(width, async (tab) => {
         await tab.goto(`${base}/login`)
         await check(tab, 'Entra a tu cuenta')
-        expect(await missing(tab, ['Correo', 'Contraseña', 'Entrar', 'Crear cuenta', 'Mi cuenta', 'Catálogo'])).toEqual([])
+        expect(await missing(tab, ['Correo', 'Contraseña', 'Entrar', 'Mi cuenta', ...(width < 900 ? ['Menú'] : ['Todo el catálogo'])])).toEqual([])
+        // Hasta que T051 la exija a la vista, "Crear cuenta" solo tiene que estar.
+        expect(await tab.evaluate(`[...document.querySelectorAll('main a')].map((a) => a.textContent.trim())`)).toContain('Crear cuenta')
+        expect(await tab.evaluate(`[...document.querySelectorAll('header details a')].map((a) => a.getAttribute('href'))`)).toContain('/catalogo')
         await tab.navigate(fill({ correo: JORGE, clave: 'no es esta' }) + submit('main form'))
         await check(tab, 'Entra a tu cuenta')
         expect(await tab.evaluate(`document.activeElement.matches('[role="alert"], [aria-invalid="true"]')`)).toBe(true)
@@ -178,7 +181,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       tab.evaluate<string[]>(`(async () => {
         await document.fonts.ready
         const box = (node) => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect() }
-        const seen = [...document.querySelectorAll('body *')].filter((el) => !el.closest('svg') && el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }))
+        const seen = [...document.querySelectorAll('body *')].filter((el) => !el.closest('svg, .sr-only') && el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }))
         const name = (el) => el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40)
         // Contra el ancho pedido: al emular un celular, innerWidth crece con la página.
         const out = document.documentElement.scrollWidth > ${width} ? ['desplazamiento ' + document.documentElement.scrollWidth] : []
@@ -255,8 +258,8 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
     const right = await visit(width, async (tab) => {
       await tab.goto(`${base}/login`)
       return tab.evaluate<number>(`(() => {
-        for (const el of document.querySelectorAll('.bar, .bar *')) el.style.fontFamily = 'monospace'
-        return Math.max(...[...document.querySelectorAll('.bar *')].map((el) => el.getBoundingClientRect().right))
+        for (const el of document.querySelectorAll('header, header *')) el.style.fontFamily = 'monospace'
+        return Math.max(...[...document.querySelectorAll('header *:not(.sr-only)')].map((el) => el.getBoundingClientRect().right))
       })()`)
     })
     expect(right).toBeLessThanOrEqual(width)

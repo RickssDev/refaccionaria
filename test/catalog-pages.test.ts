@@ -47,10 +47,13 @@ describe('catálogo (CA1, CA6, CA7)', () => {
     expect(renglones(html)).toHaveLength(24)
   })
 
-  it('el menú lleva a la cuenta (004 CA9)', async () => {
+  it('la barra lleva a la cuenta y a WhatsApp, y el menú a todo el catálogo (004 CA9, 006 CA1)', async () => {
     const { html } = await get('/catalogo')
-    const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? ''
-    expect(tags(nav, 'a').map((a) => attr(a, 'href'))).toEqual(['/catalogo', waLink(WA_GENERIC), '/login'])
+    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'))
+    const menu = header.match(/<details[\s\S]*?<\/details>/)?.[0] ?? ''
+    const links = (s: string) => tags(s, 'a').map((a) => attr(a, 'href'))
+    expect(links(menu)).toContain('/catalogo')
+    expect(links(header.replace(menu, '')).slice(-2)).toEqual([waLink(WA_GENERIC), '/login'])
   })
 
   it('todas las páginas juntas: cada producto activo una vez, disponibles primero y agotados al final con su sello', async () => {
