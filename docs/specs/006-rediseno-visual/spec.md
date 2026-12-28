@@ -85,6 +85,8 @@ también las pantallas de admin que ya existen.
   - "Catálogo" a la vista en el menú a 390 px (002 CA1): pasa al botón "Menú".
   - El formulario de la portada que juntaba moto y texto, con el botón "Buscar refacción" (002 CA2 y CA3): "Elige
     tu moto" lleva con "Ver piezas" al catálogo de esa moto, y ahí el buscador de la barra la conserva.
+  - El dibujo del tipo en las tarjetas de piezas sin imagen propia (003 CA6): se repite, así que no se lee en voz
+    alta; en la ficha sí se describe.
   - "Mi cuenta" dentro del menú (004 CA9): pasa a la barra, siempre a la vista.
   - "Mi cuenta" del cliente con el encabezado de la tienda (004): pasa a su propio panel.
   - La imagen al compartir una pieza en forma de remisión con sello (003 CA8): pasa a tarjeta con dibujo, nombre,
@@ -230,4 +232,5 @@ Ninguna.
 | 2026-12-24 | Aprobada; la búsqueda vacía lleva al catálogo | usuario |
 | 2026-12-24 | CA10: logotipos reales en "Marcas de moto" | usuario |
 | 2026-12-24 | CA10, CA11, CA12 y K14 aclarados, sin cambiar ninguna pantalla | /analyze A7, A8, A14 y A16 |
+| 2026-12-28 | CA12: el dibujo del tipo en la tarjeta es decorativo | /review R12, aprobado por el usuario |
 | 2026-12-28 | CA7, CA8 y CA12: el cliente tiene su propio panel, como admin y empleado | usuario, en el recorrido de T073 |

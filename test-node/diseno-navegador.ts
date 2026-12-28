@@ -299,6 +299,22 @@ export function catalogo({ withTab, origen, base }: Navegador & { base: () => st
       })
     }, 60_000)
 
+    // /review R14: de nada sirve decir qué elegir primero si sale cortado.
+    it.each([320, 390, 900, 1200])('en "Elige tu moto" y "Tu moto", lo que dice cada lista cabe entero a %i px', async (width) => {
+      await withTab({ width }, async (tab) => {
+        for (const path of ['/', '/catalogo']) {
+          await tab.goto(`${origen()}${path}`)
+          const cortados = await tab.evaluate<string[]>(`(() => {
+            for (const d of document.querySelectorAll('details.filtro')) d.open = true
+            const lapiz = document.createElement('canvas').getContext('2d')
+            const all = [...document.querySelectorAll('.moto select')].map((s) => { const c = getComputedStyle(s); lapiz.font = c.font; return [s.options[0].text, lapiz.measureText(s.options[0].text).width, s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight)] })
+            return all.length === 3 ? all.filter(([, texto, cabe]) => texto > cabe).map(([t]) => t) : ['no están las tres listas']
+          })()`)
+          expect(cortados, path).toEqual([])
+        }
+      })
+    }, 60_000)
+
     it('con el filtro abierto a 390 px no hay violaciones, y axe detecta una etiqueta que falta', async () => {
       await withTab({ width: 390 }, async (tab) => {
         await tab.goto(`${origen()}/catalogo`)

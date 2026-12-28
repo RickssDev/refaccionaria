@@ -441,17 +441,22 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await tab.send('Emulation.setScriptExecutionDisabled', { value: true })
       await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}`)
       await tab.navigate(`document.querySelector('.opciones .btn-danger').click()`)
+      // El navegador lleva el foco al ancla un momento después de cargar.
+      for (let i = 0; i < 40 && (await focused(tab)) !== 'confirmar'; i++) await new Promise((r) => setTimeout(r, 50))
+      expect(await focused(tab)).toBe('confirmar')
       await press(tab, 'Tab', 9)
       expect(await focused(tab)).toMatch(/^Hacer |^Desactivar cuenta/)
     })
   }, 60_000)
 
-  it('con colores forzados se distingue la sección actual del menú (CA8)', async () => {
-    await visit(390, async (tab) => {
+  it.each([[390, 'borderBottomColor'], [1440, 'borderLeftColor']] as const)('con colores forzados solo la sección actual del menú lleva filete a %i px (CA8)', async (width, lado) => {
+    await visit(width, async (tab) => {
       await login(tab, ADMIN)
       await coloresForzados(tab)
-      const bordes = await tab.evaluate<string[]>(`['.panel-nav a[aria-current]', '.panel-nav a:not([aria-current])'].map((s) => getComputedStyle(document.querySelector(s)).borderBottomColor)`)
-      expect(bordes[0]).not.toBe(bordes[1])
+      const bordes = await tab.evaluate<string[]>(`['.panel-nav a[aria-current]', '.panel-nav a:not([aria-current])'].map((s) => getComputedStyle(document.querySelector(s)).${lado})`)
+      const fondo = await tab.evaluate('(() => { const d = document.createElement("i"); d.style.color = "Canvas"; document.body.append(d); return getComputedStyle(d).color })()')
+      expect(bordes[1]).toBe(fondo)
+      expect(bordes[0]).not.toBe(fondo)
     })
   }, 60_000)
 

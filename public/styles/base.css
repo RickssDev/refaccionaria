@@ -249,12 +249,12 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 /* Abierto, ocupa una tercera fila bajo el buscador y empuja la página: nunca tapa lo que tiene el foco. Su ancho no
    cuenta para la columna de "Menú"; la lista mide lo que la barra. */
 @media (max-width: 899px) {
-  .barra .wrap:has(> .menu-tienda[open]) { grid-template-rows: auto auto 1fr; }
+  .barra .wrap { grid-template-rows: auto auto 1fr; }
   .menu-tienda[open] { grid-area: 1 / 1 / span 3; align-self: start; }
   .menu-tienda[open] ~ .busca { grid-row: 2; }
 }
 .menu-lista { width: 0; min-width: 100%; margin-top: calc(var(--control) + var(--space-2)); }
-.menu-lista ul { display: grid; grid-template-columns: 1fr 1fr; width: calc(100cqw); margin-top: var(--space-3); }
+.menu-lista ul { display: grid; grid-template-columns: 1fr 1fr; width: calc(100vw - 2 * var(--space-gutter)); width: calc(100cqw); margin-top: var(--space-3); }
 .menu-lista a { display: flex; align-items: center; min-height: var(--touch-min); }
 .menu-lista a[aria-current] { font-weight: 700; text-decoration-thickness: var(--subrayado); }
 .franjas { height: var(--franja-alto); background: var(--franjas); }
@@ -275,6 +275,7 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 @media (max-width: 379px) {
   .barra:not(.barra-panel) .marca-letra { display: none; }
   .barra .accion { padding-inline: 0; }
+  .moto { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (min-width: 900px) {

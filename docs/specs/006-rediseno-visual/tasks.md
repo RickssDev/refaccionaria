@@ -202,12 +202,14 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T078 Conservar el fondo blanco de los logotipos y distinguir la sección actual con colores forzados — `public/styles/portada.css`, `public/styles/acceso.css`, `public/styles/base.css` — hecho cuando: T076 pasa · verificación manual: captura con colores forzados — cubre: CA3, CA8 — depende: T076
   - nota: añadida por /review: R2, R8
   - nota: verificación manual: captura de las marcas y de la barra de tipos con colores forzados
+  - nota: segunda vuelta: el filete del panel con colores forzados también desde 900 px, con su prueba a 1440 px
 - [x] T079 Probar las tres pantallas de aviso que faltan, el panel sin nada de la tienda y con el valor esperado escrito, la sección actual de un admin en `/empleado`, el ícono de cada estado y acción de peligro, "Hacer empleado" como peligro, el error de "Rol" y la frase de "Crear cuenta" — `test/account-pages.test.ts`, `test/helpers/textos-prohibidos.ts` — hecho cuando: falla por lo que aún no se cumple; lo que ya pase, comprobado rompiéndolo — cubre: CA7, CA8, CA11 — depende: T075
   - nota: añadida por /review: R4, R11, R15, R16, R20, R21, R23
   - nota: comprobado quitando el botón de un aviso y metiendo los tipos de pieza en el panel
 - [x] T080 Probar en el navegador el foco en el aviso de éxito, el regreso a la persona al cerrar, la pregunta sin JavaScript y los textos de 250 letras en la contraseña temporal y los inicios — `test-node/account-pages.test.ts` — hecho cuando: falla por el foco; lo que ya pase, comprobado rompiéndolo — cubre: CA8, CA13 — depende: T075
   - nota: añadida por /review: R6, R9, R10
   - nota: comprobado dejando sin partir la contraseña temporal
+  - nota: la prueba sin JavaScript espera a que el foco llegue a la pregunta; 23 repeticiones sin fallo
 - [x] T081 Marcar como peligro "Hacer empleado", poner su ícono al confirmar, y llevar el foco al aviso, a la pregunta y de vuelta a la persona — `src/server/pages/panel/personal-acciones.tsx`, `src/server/pages/panel/relacion.tsx`, `public/js/acceso.js` — hecho cuando: T079 y T080 pasan en "Personal" — cubre: CA8 — depende: T079, T080
   - nota: añadida por /review: R9, R10, R16, R21
   - nota: la persona se ancla en su fila (`relacion.tsx`), no en `personal.tsx`; `evaluate.mjs` pasa en `personal` y `personal-confirmar`
@@ -225,6 +227,7 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: solo el dibujo del tipo queda sin texto; la imagen propia de la pieza lo conserva (003 CA6)
 - [x] T087 Decir lo mismo desde el script del filtro y poner en gris el aviso sin moto elegida — `public/js/filtro-moto.js`, `src/server/pages/buscar.tsx`, `public/styles/catalogo.css` — hecho cuando: T084 pasa — cubre: CA5 — depende: T084
   - nota: añadida por /review: R14, R17
+  - nota: segunda vuelta: "Primero la marca" salía cortado; un campo por renglón en el filtro lateral y por debajo de 380 px (`base.css`, `catalogo.css`), con prueba del ancho en el navegador
 - [x] T088 Revisar también los trazos de los íconos en la prueba de colores y limitar el HTML sin escapar a sus dos archivos — `test-node/design-assets.test.ts`, `test-node/html-crudo.test.ts`, `test/helpers/catalog-fixture.ts` — hecho cuando: pasan, y fallan al meter un color en `TRAZOS` o un `raw()` en otra página — cubre: CA9, CA13 — depende: T075
   - nota: añadida por /review: R3, R7, R25
   - nota: comprobado con un `fill="#f00"` en `TRAZOS` y un `raw()` en otra página

@@ -31,6 +31,7 @@
 .filtro > summary::-webkit-details-marker { display: none; }
 .lateral { display: grid; gap: var(--space-5); padding-top: var(--space-4); }
 .panel-moto { display: grid; gap: var(--space-4); padding: var(--hueco-20); border-radius: var(--radius); background: var(--color-bar); color: var(--color-on-bar); }
+.panel-moto .moto { grid-template-columns: minmax(0, 1fr); }
 .panel-moto h2 { font-size: var(--text-h2-caja); }
 .lista-tipos h2 { margin-bottom: var(--space-2); font-size: var(--text-h3); }
 .lista-tipos a {
