@@ -404,6 +404,8 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       expect(await focused(tab)).toBe('Desactivar')
       await tab.navigate('document.activeElement.click()')
       expect(await focused(tab)).toBe('confirmar')
+      // Sin ancla: con ella, el navegador regresaba el foco a la pregunta un momento después.
+      expect(await tab.evaluate('location.hash')).toBe('')
       await press(tab, 'Tab', 9)
       expect(await focused(tab)).toBe('Desactivar cuenta')
       await press(tab, 'Tab', 9)
@@ -422,6 +424,8 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       expect(await focused(tab)).toBe('Cerrar a Rosa Mena')
       await tab.navigate('document.activeElement.click()')
       expect(await tab.evaluate(`document.querySelectorAll('.pregunta, details[open]').length`)).toBe(0)
+      // El navegador atiende el ancla al dibujar la página.
+      await tab.evaluate('new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))')
       await press(tab, 'Tab', 9)
       expect(await focused(tab)).toBe('Administrar a Rosa Mena')
 

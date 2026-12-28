@@ -69,6 +69,9 @@ const destino =
   document.querySelector('#confirmar') || document.querySelector('[aria-invalid="true"]') || aviso || document.querySelector('.admin[open] > summary')
 if (destino) destino.focus()
 
+/** El ancla de la pregunta es para quien no tiene JavaScript: con las dos, el navegador movía el foco otra vez, más tarde. */
+for (const a of document.querySelectorAll('.opciones a[href$="#confirmar"]')) a.hash = ''
+
 /** Al volver atrás, el navegador puede mostrar la página guardada: se pide otra vez (CA4). */
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) location.reload()

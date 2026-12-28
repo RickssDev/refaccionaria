@@ -213,6 +213,7 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T081 Marcar como peligro "Hacer empleado", poner su ícono al confirmar, y llevar el foco al aviso, a la pregunta y de vuelta a la persona — `src/server/pages/panel/personal-acciones.tsx`, `src/server/pages/panel/relacion.tsx`, `public/js/acceso.js` — hecho cuando: T079 y T080 pasan en "Personal" — cubre: CA8 — depende: T079, T080
   - nota: añadida por /review: R9, R10, R16, R21
   - nota: la persona se ancla en su fila (`relacion.tsx`), no en `personal.tsx`; `evaluate.mjs` pasa en `personal` y `personal-confirmar`
+  - nota: con JavaScript la opción pierde su ancla: el navegador movía el foco otra vez a la pregunta (lo mostró el CI; comprobado en una página aparte y con su prueba)
 - [x] T082 Marcar la sección del admin en `/empleado`, usar la etiqueta de estado en la contraseña temporal y ligar el error de "Rol" a sus opciones — `src/server/pages/panel/inicio-empleado.tsx`, `src/server/pages/panel/temporal.tsx`, `src/server/pages/panel/alta.tsx` — hecho cuando: T079 pasa en esas pantallas — cubre: CA8 — depende: T079
   - nota: añadida por /review: R11, R15, R16
   - nota: `evaluate.mjs` pasa en `empleado`, `personal-alta` y `personal-temporal`
