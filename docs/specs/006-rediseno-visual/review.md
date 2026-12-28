@@ -5,7 +5,7 @@ round: 2
 date: 2026-12-28
 base: 6d9a22b
 head: d3f4cdd
-human_signoff: pending
+human_signoff: RickssDev 2026-12-28
 ---
 
 # Review · 006 Rediseño visual
