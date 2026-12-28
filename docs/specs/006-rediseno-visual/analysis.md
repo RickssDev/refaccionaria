@@ -1,19 +1,20 @@
 ---
 result: pass
-round: 3
+round: 4
 mode: delta
 constitution_version: 1.0.1
-date: 2026-12-24
-spec_sha: c6c3adab9b90
-plan_sha: 5091ac88598c
-tasks_sha: 04803e400e31
+date: 2026-12-28
+spec_sha: 02debf5ba97a
+plan_sha: 6f792f424f07
+tasks_sha: 48a82bb5a5bb
 ---
 
 # Análisis · 006 Rediseño visual
 
 ## Resumen
-Pasa: los cinco hallazgos de la ronda 2 están resueltos y no hay abiertos. Son retoques en 19 tareas y dos filas del
-plan, sin cambios de enfoque, rutas ni pantallas; se revisó sin subagente, releyendo cada línea cambiada.
+Pasa: en su recorrido (T073) el usuario pidió que el panel del cliente sea independiente de la tienda. Cambian CA7, CA8 y
+CA12, dos filas de la trazabilidad y se añaden T074 (prueba) y T075 (cambio). Es la estructura de panel ya aprobada, sin
+rutas, permisos ni datos nuevos; se revisó sin subagente, releyendo cada línea cambiada, y después de implementarlo.
 Conteo: CRÍTICA 0 · ALTA 0 · MEDIA 0 · BAJA 0
 
 ## Cobertura
@@ -21,16 +22,10 @@ Conteo: CRÍTICA 0 · ALTA 0 · MEDIA 0 · BAJA 0
 |---|---|
 | Criterios con tarea de test e implementación | 13 / 13 |
 | Amenazas con control y test | 7 / 7 |
-| Principios de la constitución evaluados | P2, P20 y P21 (lo que tocó el cambio); 22 / 22 en la ronda 1 |
+| Principios de la constitución evaluados | P2, P9, P20 y P21 (lo que tocó el cambio); 22 / 22 en la ronda 1 |
 
 ## Seguimiento de rondas anteriores
-| ID | Severidad | Estado | Evidencia |
-|---|---|---|---|
-| A18 | ALTA | resuelto | T005 acepta las dos fotos de la 002 por su propio registro hasta T049, que quita la excepción y comprueba que la regla falla |
-| A19 | MEDIA | resuelto | T034 retira los dos casos que CA3 y CA4 reemplazan y dice dónde quedan cubiertos (T042, T043); "Crear cuenta" a la vista vuelve en T051 |
-| A20 | MEDIA | resuelto | plan → `retiro.css` y `layout.tsx`; T030, T032, T033, T046, T053, T054 y T062 la quitan; T025, T040, T050 y T060 lo comprueban |
-| A21 | BAJA | resuelto | T044 nombra solo los símbolos que retira |
-| A22 | BAJA | resuelto | T071 corrige menciones en las tres carpetas |
+Sin hallazgos abiertos.
 
 ## Hallazgos nuevos
 Ninguno.
