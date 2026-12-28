@@ -158,12 +158,13 @@ const LARGO = 'Refaccióninterminable'.repeat(12).slice(0, 250)
 type Peso = { total: number; js: number; cls: number }
 
 /** Bytes de la primera visita, de JavaScript, y cuánto brinca la página al cargar. */
-async function pesar(tab: Tab, url: string): Promise<Peso> {
+async function pesar(tab: Tab, url: string, recorrer = false): Promise<Peso> {
   await tab.send('Network.enable', {})
   await tab.send('Network.setCacheDisabled', { cacheDisabled: true })
   await tab.goto(url)
   return tab.evaluate<Peso>(`(async () => {
     await document.fonts.ready
+    if (${recorrer}) for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((ok) => setTimeout(ok, 60)) }
     await new Promise((ok) => setTimeout(ok, 300))
     const all = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
       .filter((e) => !/\\/@vite\\/|\\/@react|node_modules/.test(e.name))
@@ -314,6 +315,67 @@ export function catalogo({ withTab, origen, base }: Navegador & { base: () => st
           expect(p.js, path).toBeLessThanOrEqual(100 * 1024)
           expect(p.cls, path).toBeLessThanOrEqual(0.1)
         }
+      })
+    }, 60_000)
+  })
+}
+
+export function portada({ withTab, origen, base }: Navegador & { base: () => string }): void {
+  /** La portada con datos y con la base caída. */
+  const paginas = (): [string, string][] => [
+    ['/', `${origen()}/`],
+    ['/__sin-base', `${base()}/__sin-base`],
+  ]
+
+  describe('portada rediseñada en el navegador (006 CA3, CA4, CA13)', () => {
+    it.each([
+      [390, 844, ['marca']],
+      [1440, 900, ['marca', 'modelo', 'anio', 'botón']],
+    ] as const)('a %i × %i se ve qué es, el buscador y "Elige tu moto" sin desplazarse (CA3)', async (width, height, campos) => {
+      const todos = { marca: '#marca', modelo: '#modelo', anio: '#anio', botón: '#elige form button' }
+      await withTab({ width, height }, async (tab) => {
+        for (const [path, url] of paginas()) {
+          await tab.goto(url)
+          const partes = { negocio: 'header .marca', titular: 'h1', buscador: 'header input[name="q"]', 'Elige tu moto': '#elige h2', ...Object.fromEntries(campos.map((c) => [c, todos[c]])) }
+          expect(await noSeVen(tab, partes), path).toEqual([])
+        }
+      })
+    }, 60_000)
+
+    it('mide cinco pantallas o menos a 1440 px y "Lo que más se pide" trae sus tarjetas, tres por fila', async () => {
+      await withTab({ width: 1440, height: 900 }, async (tab) => {
+        await tab.goto(`${origen()}/`)
+        expect(await tab.evaluate<number>('document.documentElement.scrollHeight')).toBeLessThanOrEqual(4500)
+        const tops = await tab.evaluate<number[]>(`[...document.querySelectorAll('.piezas > li')].map((li) => Math.round(li.getBoundingClientRect().top + scrollY))`)
+        expect(tops).toHaveLength(6)
+        expect(tops.filter((t) => t === tops[0])).toHaveLength(3)
+      })
+    }, 60_000)
+
+    it.each([320, 390, 900, 1440])('nada se sale de la pantalla ni mide menos de 44 px a %i px, también con un nombre de 250 letras (CA13)', async (width) => {
+      await withTab({ width }, async (tab) => {
+        for (const [path, url] of paginas()) {
+          await tab.goto(url)
+          expect(await desborde(tab, width), path).toBeLessThanOrEqual(0)
+          const { total, chicos } = await toque(tab, 'main')
+          expect(total, path).toBeGreaterThan(10)
+          expect(chicos, path).toEqual([])
+          const partes = ['h1', '.promesas b', '.tipos b', '#taller dd', ...(path === '/' ? ['.tarjeta h3', '.tarjeta .queda'] : [])]
+          const faltan = await tab.evaluate<string[]>(`${JSON.stringify(partes)}.filter((s) => { const el = document.querySelector(s); if (el) el.textContent = ${JSON.stringify(LARGO)}; return !el })`)
+          expect(faltan, path).toEqual([])
+          expect(await desborde(tab, width), path).toBeLessThanOrEqual(0)
+          expect(await tab.evaluate(`[...document.querySelectorAll('.tarjeta, .tipo')].filter((t) => t.scrollWidth > t.clientWidth).length`), path).toBe(0)
+        }
+      })
+    }, 60_000)
+
+    it.each([390, 1440])('recorrida entera pesa hasta 600 KB, con 100 KB de JavaScript y sin brincos, a %i px (P22)', async (width) => {
+      await withTab({ width }, async (tab) => {
+        const p = await pesar(tab, `${origen()}/`, true)
+        expect(p.total).toBeGreaterThan(150 * 1024)
+        expect(p.total).toBeLessThanOrEqual(600 * 1024)
+        expect(p.js).toBeLessThanOrEqual(100 * 1024)
+        expect(p.cls).toBeLessThanOrEqual(0.1)
       })
     }, 60_000)
   })

@@ -93,8 +93,6 @@ describe('fotos, siluetas y logotipos (006 CA9, CA10)', () => {
     readdirSync(join(ROOT, 'public/img'), { recursive: true, encoding: 'utf8' })
       .map((f) => `/img/${f.replaceAll('\\', '/')}`)
       .filter((f) => /\.\w+$/.test(f) && !/^\/img\/(productos|categorias)\//.test(f))
-  /** Hasta T049, la portada anterior conserva sus dos fotos, anotadas en la spec 002. */
-  const RETIRO = served().filter((f) => f.startsWith('/img/portada/'))
 
   it('hay una foto por tipo de pieza, las dos siluetas y los seis logotipos', () => {
     expect(files('public/img/tipos')).toEqual(TIPOS.map((t) => `${t}.webp`))
@@ -108,13 +106,11 @@ describe('fotos, siluetas y logotipos (006 CA9, CA10)', () => {
     const rows = [...read(LICENCIAS).matchAll(/^\|(.*)\|$/gm)].map((m) => m[1] ?? '').filter((r) => r.includes('`/img/'))
     const listed = rows.flatMap((r) => [...r.matchAll(/`(\/img\/[\w/.-]+)`/g)].map((m) => m[1] ?? ''))
     expect(listed.length).toBeGreaterThan(0)
-    expect([...listed].sort()).toEqual(served().filter((f) => !RETIRO.includes(f)).sort())
+    expect([...listed].sort()).toEqual(served().sort())
     for (const r of rows) {
       expect(r, r).toMatch(/\]\(https:\/\//)
       expect(r, r).toMatch(/Pexels License|Unsplash License|dominio público|CC BY-SA 4\.0|sin licencia publicada/)
     }
-    const old = read('docs/specs/002-portada-tienda/design/img/LICENCIAS.md')
-    for (const f of RETIRO) expect(old, f).toContain(`\`${f.split('/').pop()}\``)
   })
 
   it('ninguna foto lleva datos de la cámara ni de quien la editó', () => {
@@ -179,50 +175,27 @@ describe('dibujos escritos en JSX (P21)', () => {
   })
 })
 
-describe('movimiento de la portada (P21, CA1)', () => {
-  const css = () => read('public/styles/portada.css').replace(/\/\*[\s\S]*?\*\//g, '')
-  /** Contenido de cada bloque que empieza por `head`, con sus llaves emparejadas. */
-  const blocks = (text: string, head: RegExp): string[] => {
-    const out: string[] = []
-    for (const m of text.matchAll(new RegExp(head.source, 'g'))) {
-      const start = text.indexOf('{', m.index)
-      let depth = 0
-      let end = start
-      for (; end < text.length; end++) {
-        if (text[end] === '{') depth += 1
-        if (text[end] === '}' && --depth === 0) break
-      }
-      out.push(text.slice(start + 1, end))
-    }
-    return out
-  }
+describe('movimiento (P21, 006 CA4)', () => {
+  const hojas = readdirSync(join(ROOT, 'public/styles')).filter((f) => f.endsWith('.css') && f !== 'tokens.css')
+  const css = (f: string) => read(`public/styles/${f}`).replace(/\/\*[\s\S]*?\*\//g, '')
 
-  it('solo anima transform, opacity y clip-path', () => {
-    const frames = blocks(css(), /@keyframes [\w-]+/)
-    expect(frames.length).toBeGreaterThanOrEqual(3)
-    for (const f of frames) for (const [, prop] of f.matchAll(/([\w-]+)\s*:/g)) expect(['transform', 'opacity']).toContain(prop)
-    const transitions = [...css().matchAll(/transition(?:-property)?\s*:\s*([^;]+);/g)].map((m) => m[1] ?? '')
-    expect(transitions.length).toBeGreaterThan(0)
-    for (const t of transitions) {
-      for (const part of t.replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, '()').split(',')) expect(part.trim(), t).toMatch(/^(transform|opacity|clip-path|none)\b/)
-    }
+  it('ninguna hoja anima nada: no hay escenas ni entradas', () => {
+    expect(hojas).toEqual(expect.arrayContaining(['base.css', 'catalogo.css', 'portada.css']))
+    for (const f of hojas) expect(css(f), f).not.toMatch(/@keyframes|\banimation|scroll-timeline|view-timeline|scroll-behavior/)
+    for (const f of readdirSync(join(ROOT, 'public/js'))) expect(read(`public/js/${f}`), f).not.toMatch(/IntersectionObserver|requestAnimationFrame|\.animate\(/)
   })
 
-  it('ninguna duración ni espera literal', () => {
-    expect(css()).not.toMatch(/(?<![\w-])\d*\.?\d+m?s\b/)
-  })
-
-  it('las animaciones y transiciones solo existen sin movimiento reducido', () => {
-    const allowed = blocks(css(), /@media \(prefers-reduced-motion: no-preference\)/)
-    expect(allowed.length).toBeGreaterThan(0)
-    const outside = allowed.reduce((rest, b) => rest.replace(b, ''), css())
-    expect(outside).not.toMatch(/\b(animation|transition)[\w-]*\s*:|@keyframes/)
-  })
-
-  it('lo que oculta o mueve contenido depende de la marca que pone el script', () => {
-    for (const [, sel = '', body = ''] of css().matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      if (/\bopacity\s*:\s*0\s*;|clip-path\s*:|var\(--(p|x|s)\b/.test(body) && !/^\s*(from|to|\d+%)/.test(sel)) expect(sel).toMatch(/\.js\b/)
-    }
+  it('las transiciones duran lo que dicen los tokens, que valen 0 con movimiento reducido', () => {
+    const usados = hojas.flatMap((f) => [...css(f).matchAll(/transition[\w-]*\s*:\s*([^;]+);/g)].flatMap(([, valor = '']) => {
+      const duraciones = [...valor.matchAll(/var\((--duration-[\w-]+)\)/g)].map((m) => m[1] ?? '')
+      expect(duraciones.length, `${f}: ${valor}`).toBeGreaterThan(0)
+      expect(valor, f).not.toMatch(/(?<![\w-])\d*\.?\d+m?s\b/)
+      return duraciones
+    }))
+    expect(usados.length).toBeGreaterThan(0)
+    const tokens = read('public/styles/tokens.css')
+    const reducido = tokens.slice(tokens.indexOf('prefers-reduced-motion: reduce'))
+    for (const t of new Set(usados)) expect(reducido, t).toMatch(new RegExp(`${t}:\\s*0ms;`))
   })
 })
 

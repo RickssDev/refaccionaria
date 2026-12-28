@@ -266,12 +266,6 @@ export async function topProducts(db: D1Database, opts: Visibility & { featured:
   return top.map((r) => toItem(r, compat))
 }
 
-/** Slugs de las categorías que existen, en su orden y sin contar productos (002 CA4, TM5). */
-export async function homeCategories(db: D1Database): Promise<string[]> {
-  const { results } = await db.prepare('SELECT slug FROM categories ORDER BY sort, slug').all<{ slug: string }>()
-  return results.map((r) => r.slug)
-}
-
 export function findCategory(db: D1Database, slug: string): Promise<Category | null> {
   return db.prepare('SELECT id, slug, name, title, drawing FROM categories WHERE slug = ?').bind(slug).first<Category>()
 }

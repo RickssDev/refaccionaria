@@ -111,6 +111,7 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 .btn-primary:hover { background: var(--color-primary-strong); border-color: var(--color-primary-strong); color: var(--color-on-primary); }
 .btn-block { width: 100%; min-height: var(--boton-grande); font-size: var(--text-boton-grande); }
 
+.seccion-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); margin-bottom: var(--space-5); }
 .acciones { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .enlace { display: inline-flex; align-items: center; min-height: var(--touch-min); font-weight: 700; }
 .enlace:hover { color: var(--color-primary); }
@@ -132,6 +133,11 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
   font-size: var(--text-body);
   line-height: var(--leading-renglon);
 }
+
+/* Marca, modelo y año: la marca en su renglón y, si es larga, con puntos */
+.moto { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.moto .field:first-of-type { grid-column: 1 / -1; }
+.moto select { text-overflow: ellipsis; }
 
 /* Encabezado: datos del negocio, barra y tipos de pieza */
 .datos-barra { display: none; background: var(--color-bar); color: var(--color-on-bar-muted); border-bottom: var(--border-width) solid var(--color-bar-rule); font-size: var(--text-small); }
@@ -327,6 +333,12 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 .estado-pendiente { background: var(--color-warning-bg); color: var(--color-warning); }
 .estado-mal { background: var(--color-danger-bg); color: var(--color-danger); }
 
+/* Tabla de datos, y la invitación a mandar una foto */
+.datos div { display: grid; grid-template-columns: var(--datos-dt) minmax(0, 1fr); gap: var(--space-3); padding-block: var(--hueco-10); border-bottom: var(--border-width) solid var(--color-rule); }
+.datos dt { color: var(--color-text-muted); }
+.datos dd { font-weight: 700; }
+.foto-whatsapp { display: grid; gap: var(--space-3); align-content: start; justify-items: start; padding: var(--space-5); border-radius: var(--radius); background: var(--sol-2); }
+
 /* Avisos */
 .aviso { display: flex; gap: var(--space-3); padding: var(--space-4); border-left: var(--aviso-filete) solid var(--sol-2); border-radius: var(--radius); background: var(--color-warning-bg); }
 .aviso .btn { margin-top: var(--space-3); }
@@ -346,6 +358,11 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
   .piezas { grid-template-columns: repeat(3, 1fr); gap: var(--hueco-20); }
   .tarjeta-texto { padding: var(--space-4); }
 }
+
+/* Cielo: franjas con las siluetas; portada y acceso */
+.cielo { position: relative; overflow: hidden; background: var(--cielo); }
+.salto { width: var(--moto-ancho); height: auto; }
+.cerro { position: absolute; inset: auto 0 -1px; width: 100%; height: var(--cerro-alto); object-fit: fill; transform: scaleX(-1); }
 
 /* Pie */
 .pie { background: var(--color-bar); color: var(--color-on-bar); }

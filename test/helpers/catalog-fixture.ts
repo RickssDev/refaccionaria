@@ -284,11 +284,6 @@ export function tarjetas(html: string): string[] {
   return html.match(/<li><a class="tarjeta[^"]*"[\s\S]*?<\/li>/g) ?? []
 }
 
-/** Renglones de la portada, hasta que se rediseñe (T040). */
-export function renglones(html: string): string[] {
-  return html.match(/<li class="renglon[^"]*"[\s\S]*?<\/li>/g) ?? []
-}
-
 /** Opciones `value` de un `<select name="…">`. */
 export function options(html: string, name: string): string[] {
   const select = html.match(new RegExp(`<select[^>]*name="${name}"[^>]*>([\\s\\S]*?)</select>`))?.[1] ?? ''

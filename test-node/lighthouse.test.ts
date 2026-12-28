@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { type Tab, type TabOptions, openTab } from './browser'
-import { catalogo, desborde, encabezado } from './diseno-navegador'
+import { catalogo, desborde, encabezado, portada } from './diseno-navegador'
 import { catalogoDemo } from '../scripts/seed/catalogo-demo'
 import { ROOT, removeDir } from './helpers'
 
@@ -235,7 +235,7 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
     it('las páginas de la portada son la portada (control de la prueba)', async () => {
       for (const path of HOME_PAGES) {
         const html = await (await fetch(`${base}${path}`)).text()
-        expect(html, path).toMatch(/<h1\b[^>]*>Refaccionaria<\/h1>/)
+        expect(html, path).toMatch(/<h1\b[^>]*>Refacciones para tu moto y cuatrimoto<\/h1>/)
       }
     })
 
@@ -252,21 +252,10 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
 
   encabezado({ withTab, origen: () => direct })
   catalogo({ withTab, origen: () => direct, base: () => base })
+  portada({ withTab, origen: () => direct, base: () => base })
 
   // Spec 002: lo que solo se comprueba con la página dibujada.
-  describe('portada en el navegador (002)', () => {
-    it.each([900, 1024])('el campo "Año" se ve entero a %i px (K11)', async (width) => {
-      const r = await withTab({ width }, async (tab) => {
-        await tab.goto(`${direct}/`)
-        return tab.evaluate<{ width: number; inside: boolean }>(`(() => {
-          const f = document.querySelector('#anio').getBoundingClientRect(), s = document.querySelector('#buscar form').getBoundingClientRect()
-          return { width: f.width, inside: f.left >= s.left && f.right <= s.right }
-        })()`)
-      })
-      expect(r.inside).toBe(true)
-      expect(r.width).toBeGreaterThan(200)
-    }, 60_000)
-
+  describe('portada en el navegador (002, 006)', () => {
     it.each([390, 900, 1024, 1440])('ninguna página se desborda a lo ancho a %i px', async (width) => {
       await withTab({ width }, async (tab) => {
         for (const path of ['/', '/buscar?q=balatas&marca=italika&modelo=ft150&anio=2020']) {
@@ -284,87 +273,11 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
       })
     }, 60_000)
 
-    // /review R5: si la entrada con movimiento falla, el buscador se queda invisible.
-    it.each([390, 1440])('con movimiento, todo lo que entra termina a la vista a %i px', async (width) => {
-      const r = await withTab({ width, reducedMotion: false }, async (tab) => {
-        await tab.goto(`${direct}/`)
-        return tab.evaluate<{ hidden: number; shown: { id: string; opacity: number; clip: string }[] }>(`(async () => {
-          const wait = (ms) => new Promise((ok) => setTimeout(ok, ms))
-          const all = [...document.querySelectorAll('[data-reveal]')]
-          const isHidden = (el) => { const s = getComputedStyle(el); return s.opacity === '0' || s.clipPath.includes('100%') }
-          const hidden = all.filter(isHidden).length
-          // Cada elemento se queda a la vista hasta terminar de entrar; en total espera hasta 15 s de más.
-          let left = 15_000
-          const done = (el) => { const s = getComputedStyle(el); return s.opacity === '1' && !s.clipPath.includes('100%') }
-          const shown = [...all, ...document.querySelectorAll('.lista-sheet .sello')]
-          for (const el of shown) {
-            el.scrollIntoView({ block: 'center', behavior: 'instant' })
-            for (; left > 0 && !done(el); left -= 50) await wait(50)
-          }
-          return { hidden, shown: shown.map((el) => { const s = getComputedStyle(el); return { id: el.className || el.textContent, opacity: Number(s.opacity), clip: s.clipPath } }) }
-        })()`)
-      })
-      // Al cargar había algo por entrar: la prueba no pasa porque nada se mueva.
-      expect(r.hidden).toBeGreaterThan(0)
-      expect(r.shown.length).toBeGreaterThan(8)
-      for (const { id, opacity, clip } of r.shown) {
-        expect(opacity, id).toBe(1)
-        expect(clip, id).not.toContain('100%')
-      }
-    }, 60_000)
-
-    it('"Ver pieza" va separado de su flecha en la portada (/review R17)', async () => {
-      await withTab({ width: 390 }, async (tab) => {
-        for (const path of ['/']) {
-          await tab.goto(`${direct}${path}`)
-          const gaps = await tab.evaluate<string[]>(`[...document.querySelectorAll('.renglon .ver')].map((a) => getComputedStyle(a).columnGap)`)
-          expect(gaps.length, path).toBeGreaterThan(0)
-          for (const g of gaps) expect(Number.parseFloat(g), path).toBeGreaterThan(0)
-        }
-      })
-    }, 60_000)
-
-    // /analyze A1 y A18: en ningún punto de la escena un texto baja de 4.5:1 ni un sello queda a medias.
-    it.each([390, 1440])('"Cuenta clara" se lee en toda la escena a %i px (P20)', async (width) => {
-      const steps = await withTab({ width, reducedMotion: false }, async (tab) => {
-        await tab.goto(`${direct}/`)
-        return tab.evaluate<{ p: number; ratios: number[]; stamps: number[] }[]>(`(async () => {
-          const wait = (ms) => new Promise((ok) => setTimeout(ok, ms))
-          const rgb = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number)
-          const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
-          const scene = document.querySelector('[data-scene="cuenta"]')
-          const paper = rgb(getComputedStyle(scene.querySelector('.sheet')).backgroundColor)
-          const alpha = (el) => { let a = 1; for (let e = el; e && e !== document.documentElement; e = e.parentElement) a *= Number(getComputedStyle(e).opacity); return a }
-          const ratio = (el) => { const a = alpha(el), ink = rgb(getComputedStyle(el).color).map((v, i) => v * a + paper[i] * (1 - a)); return (lum(paper) + 0.05) / (lum(ink) + 0.05) }
-          const top = scene.getBoundingClientRect().top + scrollY - innerHeight, end = scene.getBoundingClientRect().bottom + scrollY - innerHeight * 0.5
-          const out = []
-          for (let i = 0; i <= 12; i++) {
-            const p = i / 12
-            scrollTo({ top: top + (end - top) * p, behavior: 'instant' })
-            // Más que la transición del sello (360 ms) y su espera (300 ms).
-            await wait(800)
-            out.push({ p, ratios: [...scene.querySelectorAll('dt, dd')].map(ratio), stamps: [...scene.querySelectorAll('dt')].map((d) => Number(getComputedStyle(d, '::after').opacity)) })
-          }
-          return out
-        })()`)
-      })
-      expect(steps.length).toBe(13)
-      for (const { p, ratios, stamps } of steps) {
-        expect(ratios).toHaveLength(6)
-        expect(Math.min(...ratios), `avance ${p}`).toBeGreaterThanOrEqual(4.5)
-        for (const s of stamps) expect([0, 1], `sello a medias en ${p}`).toContain(s)
-      }
-      // La escena se mueve de verdad: al principio faltan sellos y al final están todos.
-      expect(steps[0]?.stamps).toContain(0)
-      expect(steps.at(-1)?.stamps).toEqual([1, 1, 1])
-      expect(steps.some(({ ratios }) => Math.min(...ratios) < 7)).toBe(true)
-    }, 60_000)
-
     it('el selector se acota en cadena y lleva a los resultados de esa moto (CA2)', async () => {
       const r = await withTab({ width: 390 }, async (tab) => {
         await tab.goto(`${direct}/`)
         const chain = await tab.evaluate<{ models: string[]; years: string[]; other: { models: string[]; years: string[]; model: string; year: string } }>(`(() => {
-          const f = document.querySelector('#buscar form').elements
+          const f = document.querySelector('#elige form').elements
           const pick = (el, v) => { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })) }
           const values = (el) => [...el.options].map((o) => o.value).filter(Boolean)
           pick(f.marca, 'italika'); const models = values(f.modelo)
@@ -375,7 +288,7 @@ describe.skipIf(!chromePath && !inCi)('Lighthouse (P20, P22)', () => {
           pick(f.marca, 'italika'); pick(f.modelo, 'ft150'); f.anio.value = '2020'
           return { models, years, other }
         })()`)
-        await tab.navigate(`document.querySelector('#buscar form button').click()`)
+        await tab.navigate(`document.querySelector('#elige form button').click()`)
         return { ...chain, url: await tab.evaluate<string>('location.pathname + location.search'), h1: await tab.evaluate<string>(`document.querySelector('h1').textContent`) }
       })
       // Las listas completas: ni un modelo ni un año de más (/review R2).

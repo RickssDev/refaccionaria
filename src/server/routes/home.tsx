@@ -1,7 +1,7 @@
 import type { Context } from 'hono'
 import { NEGOCIO } from '../../shared/config/negocio'
 import type { MotoOption, ProductListItem } from '../../shared/schemas/catalog'
-import { homeCategories, motoOptions, topProducts } from '../catalog/repository'
+import { type CategoryCount, listCategories, motoOptions, topProducts } from '../catalog/repository'
 import type { AppEnv } from '../env'
 import { pageSeo, showsDemo, siteOrigin } from '../pages/layout'
 import { PORTADA_IMAGE, PortadaPage, negocioJsonLd } from '../pages/portada'
@@ -9,15 +9,15 @@ import { PORTADA_IMAGE, PortadaPage, negocioJsonLd } from '../pages/portada'
 /** Lo más que la portada espera a la base antes de salir sin ella (002 CA10, TM4). */
 const READ_LIMIT_MS = 2000
 
-type HomeData = { brands: MotoOption[]; categories: string[] | null; products: ProductListItem[] }
+type HomeData = { brands: MotoOption[]; categories: CategoryCount[] | null; products: ProductListItem[] }
 
-/** Lo que hay sin base: selector vacío, anaquel de la configuración y sin productos. */
+/** Lo que hay sin base: selector vacío, los tipos de la configuración sin conteo y sin productos. */
 const WITHOUT_DB: HomeData = { brands: [], categories: null, products: [] }
 
 async function readHome(db: D1Database, includeDemo: boolean): Promise<HomeData> {
   const [brands, categories, products] = await Promise.all([
     motoOptions(db),
-    homeCategories(db),
+    listCategories(db, { includeDemo }),
     topProducts(db, { includeDemo, featured: NEGOCIO.destacados, now: new Date() }),
   ])
   return { brands, categories, products }
@@ -49,12 +49,13 @@ export async function home(c: Context<AppEnv>): Promise<Response> {
   } catch (err) {
     c.get('log').error('catalog.unavailable', { route: '/', error_name: err instanceof Error ? err.name : 'unknown' })
   }
+  const title = `${NEGOCIO.nombre} · Refacciones para tu moto`
   const seo = pageSeo(c.env, c.req.url, {
-    title: `${NEGOCIO.nombre} · Refacciones para tu moto`,
+    title,
     description: 'Refacciones para moto y cuatrimoto con su precio y las motos en las que entran. Busca por tu moto o por nº de parte, o pregúntanos por WhatsApp.',
     basePath: '/',
     imagePath: PORTADA_IMAGE,
-    imageAlt: `${NEGOCIO.nombre}: ${NEGOCIO.descripcion}`,
+    imageAlt: title,
     jsonLd: negocioJsonLd(siteOrigin(c.env, c.req.url)),
   })
   return c.html(<PortadaPage seo={seo} demo={demo} {...data} />)

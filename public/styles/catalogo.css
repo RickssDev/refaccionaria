@@ -31,9 +31,6 @@
 .lateral { display: grid; gap: var(--space-5); padding-top: var(--space-4); }
 .panel-moto { display: grid; gap: var(--space-4); padding: var(--hueco-20); border-radius: var(--radius); background: var(--color-bar); color: var(--color-on-bar); }
 .panel-moto h2 { font-size: var(--text-h2-caja); }
-.panel-moto .moto { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-.panel-moto .field:first-of-type { grid-column: 1 / -1; }
-.panel-moto select { text-overflow: ellipsis; }
 .lista-tipos h2 { margin-bottom: var(--space-2); font-size: var(--text-h3); }
 .lista-tipos a {
   display: flex;
@@ -49,7 +46,6 @@
 .vacio { display: grid; gap: var(--space-5); align-content: start; }
 .vacio .tu-moto { margin-bottom: 0; }
 .vacio-texto { max-width: var(--vacio-medida); font-size: var(--text-h3); }
-.foto-whatsapp { display: grid; gap: var(--space-3); align-content: start; justify-items: start; padding: var(--space-5); border-radius: var(--radius); background: var(--sol-2); }
 .lista-columnas h2 { margin-bottom: var(--space-3); font-size: var(--text-h2); }
 .lista-columnas ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-5); }
 .lista-columnas a { min-height: var(--control); font-weight: 700; }
@@ -91,9 +87,6 @@
 .detalle p + p { margin-top: var(--space-3); }
 .motos li { display: flex; justify-content: space-between; gap: var(--space-3); min-width: 0; padding-block: var(--hueco-10); border-bottom: var(--border-width) solid var(--color-rule); overflow-wrap: anywhere; }
 .motos .junto { font-weight: 700; }
-.datos div { display: grid; grid-template-columns: var(--datos-dt) minmax(0, 1fr); gap: var(--space-3); padding-block: var(--hueco-10); border-bottom: var(--border-width) solid var(--color-rule); }
-.datos dt { color: var(--color-text-muted); }
-.datos dd { font-weight: 700; }
 
 @media (min-width: 900px) {
   .ficha { grid-template-columns: 1.1fr 1fr; grid-template-rows: auto 1fr; gap: var(--space-4) var(--space-7); }

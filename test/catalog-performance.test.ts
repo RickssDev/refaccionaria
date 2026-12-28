@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { countForMoto, findProduct, listCatalog, searchCatalog, topProducts } from '../src/server/catalog/repository'
+import { countForMoto, findProduct, listCatalog, listCategories, searchCatalog, topProducts } from '../src/server/catalog/repository'
 import { searchKey } from '../src/shared/domain/normalize'
 import { get, loadCatalogFixture, text } from './helpers/catalog-fixture'
 
@@ -129,5 +129,18 @@ describe('planes de consulta con 2,000 productos (RNF, TM4)', () => {
       expect(plan.filter((d) => /^SCAN (?!v$)/.test(d)), `${sql}\n${plan.join('\n')}`).toEqual([])
       if (/inventory_movements/.test(sql)) expect(plan.join('\n'), sql).toContain('inventory_movements_product')
     }
+  })
+  // 006 CA4: la portada y el catálogo cuentan las piezas de cada tipo. Los 8 tipos se leen enteros; las piezas, no.
+  it('las piezas por tipo se cuentan por índice: solo se recorren los tipos', async () => {
+    const seen: { sql: string; binds: unknown[] }[] = []
+    const cats = await listCategories(recordingDb(seen), { includeDemo: true })
+    expect(cats.find((c) => c.slug === 'balatas')?.count).toBeGreaterThan(EXTRA_PRODUCTS)
+    expect(seen).toHaveLength(1)
+    const { results } = await env.DB.prepare(['EXPLAIN QUERY PLAN', seen[0]?.sql].join(' '))
+      .bind(...(seen[0]?.binds ?? []))
+      .all<{ detail: string }>()
+    const plan = results.map((r) => r.detail)
+    expect(plan.filter((d) => d.startsWith('SCAN')).every((d) => /^SCAN c\b/.test(d)), plan.join('\n')).toBe(true)
+    expect(plan.join('\n')).toMatch(/SEARCH p USING (COVERING )?INDEX/)
   })
 })

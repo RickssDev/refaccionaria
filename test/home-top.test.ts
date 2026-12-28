@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { homeCategories, topProducts } from '../src/server/catalog/repository'
+import { listCategories, topProducts } from '../src/server/catalog/repository'
 import { catalogoDemo } from '../scripts/seed/catalogo-demo'
 import { EXTRA, addSales, demoStock, loadCatalogFixture } from './helpers/catalog-fixture'
 
@@ -132,9 +132,9 @@ describe('los más pedidos (CA4)', () => {
   })
 })
 
-// /analyze A19: caso propio, escrito antes que la función.
-describe('categorías de la portada (CA4, CA9)', () => {
-  it('devuelve los slugs de las categorías que existen, en su orden, sin contar productos', async () => {
+// 006 CA4: la portada dice cuántas piezas hay de cada tipo, con la misma consulta que el catálogo.
+describe('piezas por tipo (006 CA4)', () => {
+  it('todos los tipos en su orden con sus piezas activas, en una sola consulta', async () => {
     const seen: string[] = []
     const db = new Proxy(env.DB, {
       get(target, key) {
@@ -142,9 +142,13 @@ describe('categorías de la portada (CA4, CA9)', () => {
         return Reflect.get(target, key) as unknown
       },
     })
-    const expected = [...catalogoDemo.categories].sort((a, b) => a.sort - b.sort).map((c) => c.slug)
-    expect(await homeCategories(db)).toEqual(expected)
+    const extra: Record<string, number> = { balatas: 2 }
+    const esperado = [...catalogoDemo.categories]
+      .sort((a, b) => a.sort - b.sort)
+      .map((c) => [c.slug, catalogoDemo.products.filter((p) => p.active && p.category === c.slug).length + (extra[c.slug] ?? 0)])
+    expect((await listCategories(db, { includeDemo: true })).map((c) => [c.slug, c.count])).toEqual(esperado)
     expect(seen).toHaveLength(1)
-    expect(seen[0]).not.toMatch(/count|products/i)
+    // En producción solo cuentan las reales; los tipos vacíos siguen con 0.
+    expect((await listCategories(env.DB, { includeDemo: false })).filter((c) => c.count > 0).map((c) => [c.slug, c.count])).toEqual([['balatas', 1]])
   })
 })

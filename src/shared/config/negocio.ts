@@ -28,8 +28,6 @@ export type Negocio = {
   destacados: string[]
   /** Los tipos de pieza del menú, en su orden: slug de la categoría y nombre (006 CA1). */
   tipos: { slug: string; nombre: string }[]
-  /** Seis tipos de pieza de la portada: slug de la categoría, nombre y dibujo de `/img/categorias`. */
-  anaquel: { slug: string; nombre: string; dibujo: string }[]
 }
 
 export const NEGOCIO: Negocio = {
@@ -61,14 +59,6 @@ export const NEGOCIO: Negocio = {
     { slug: 'bujias', nombre: 'Bujías' },
     { slug: 'transmision', nombre: 'Transmisión' },
     { slug: 'cables', nombre: 'Cables' },
-  ],
-  anaquel: [
-    { slug: 'llantas', nombre: 'Llantas', dibujo: 'llantas' },
-    { slug: 'balatas', nombre: 'Balatas', dibujo: 'balatas' },
-    { slug: 'baleros', nombre: 'Baleros', dibujo: 'baleros' },
-    { slug: 'aceites', nombre: 'Aceites', dibujo: 'aceites' },
-    { slug: 'filtros', nombre: 'Filtros', dibujo: 'filtros' },
-    { slug: 'bujias', nombre: 'Bujías', dibujo: 'bujias' },
   ],
 }
 
