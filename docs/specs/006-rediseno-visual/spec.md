@@ -1,7 +1,8 @@
 ---
 id: 006
 slug: rediseno-visual
-status: implemented
+status: released
+released: v0.5.0 (2026-12-28)
 created: 2026-12-24
 extends: [002, 003, 004]
 ---
@@ -234,3 +235,4 @@ Ninguna.
 | 2026-12-24 | CA10, CA11, CA12 y K14 aclarados, sin cambiar ninguna pantalla | /analyze A7, A8, A14 y A16 |
 | 2026-12-28 | CA12: el dibujo del tipo en la tarjeta es decorativo | /review R12, aprobado por el usuario |
 | 2026-12-28 | CA7, CA8 y CA12: el cliente tiene su propio panel, como admin y empleado | usuario, en el recorrido de T073 |
+| 2026-12-28 | /review r2 aprobada y liberada en v0.5.0, sin despliegue | /review, /release |

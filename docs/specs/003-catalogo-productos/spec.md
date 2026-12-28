@@ -58,6 +58,7 @@ roadmap y atiende la brecha SE3 de `docs/seo.md` (`robots.txt` y `sitemap.xml`).
 - [x] CA6 · Dado cualquier producto, cuando aparece en el listado o en su ficha, entonces muestra
   su imagen con un texto alternativo que la describe. Si el producto no tiene imagen propia,
   muestra el dibujo de su categoría. Las imágenes no mueven el contenido al cargar.
+  → el texto del dibujo de categoría en las tarjetas, reemplazado por 006 CA12: es decorativo
 - [x] CA7 · Dado un precio, cuando se muestra en cualquier lugar del catálogo, entonces se lee en
   pesos mexicanos con separador de miles y dos decimales, exactamente igual al registrado: $1,234.50.
 - [x] CA8 · Dadas las páginas del catálogo, de categoría, de marca y de ficha en producción con la
@@ -67,6 +68,7 @@ roadmap y atiende la brecha SE3 de `docs/seo.md` (`robots.txt` y `sitemap.xml`).
   parte, y su imagen al compartir repite la hoja de remisión con su sello e importe. Las
   direcciones con filtros, búsqueda o paginación no se indexan y su canónica apunta a la página
   base.
+  → la forma de la imagen al compartir, reemplazada por 006 CA12
 - [x] CA9 · Dado el sitio en producción con la URL configurada, cuando un buscador pide
   `robots.txt` y `sitemap.xml`, entonces `robots.txt` permite las rutas públicas, bloquea las
   privadas y la búsqueda, y enlaza el sitemap. El sitemap lista con direcciones absolutas la
@@ -253,3 +255,4 @@ de 44 px (P20).
 | 2026-12-21 | Liberada en v0.2.0, sin despliegue | /release |
 | 2026-12-23 | Comportamiento modificado por 002 en v0.3.0 (CA3) | /release |
 | 2026-12-24 | Comportamiento modificado por 004 en v0.4.0 (CA9 y enlace "Mi cuenta" en la barra) | /release |
+| 2026-12-28 | Comportamiento modificado por 006 en v0.5.0 (listados en tarjetas, CA6 y CA8) | /release |

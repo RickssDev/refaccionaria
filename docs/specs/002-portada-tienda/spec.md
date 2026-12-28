@@ -37,16 +37,19 @@ catálogo.
   imagen del local, el horario, la dirección y "Escríbenos por WhatsApp". El buscador no está en esa
   primera pantalla: viene después de lo que vende el negocio y de sus promesas. "Catálogo" está a la
   vista en el menú en los dos anchos.
+  → reemplazado por 006 CA1, CA3 y CA12
 - [x] CA2 · Dado el selector de moto, cuando el visitante elige una marca, entonces solo puede
   elegir modelos de esa marca y, después, solo los años registrados para ese modelo. Al pulsar
   "Buscar refacción" llega a los resultados del catálogo filtrados por esa moto. Lo mismo funciona
   con JavaScript desactivado.
+  → el botón, reemplazado por 006 CA12: "Ver piezas"
 - [x] CA3 · Dado el campo de búsqueda, cuando el visitante escribe un nº de parte o el nombre de una
   pieza y busca, entonces llega a los resultados del catálogo para ese texto. Si busca sin moto elegida y con el
   campo vacío o solo con espacios, no sale de la portada y ve el mensaje "Escribe un nº de parte o el
   nombre de la pieza", anunciado a lectores de pantalla. Si además eligió su moto completa (marca,
   modelo y año), ve solo las piezas que coinciden con el texto y le quedan a esa moto, con un enlace
   para ver las de todas las motos.
+  → la búsqueda vacía, reemplazada por 006 CA2: lleva al catálogo; el campo pasa a la barra
 - [x] CA4 · Dados productos activos con existencia, cuando se muestra "Lo que más se pide",
   entonces aparecen hasta 6 productos ordenados por unidades vendidas en los últimos 30 días. Si
   hay menos de 6 con ventas, se completa con los que el admin marcó como destacados. Si no hay ni
@@ -234,3 +237,4 @@ riqueza visual y movimiento 15 (usuario, 2026-12-14).
 | 2026-12-22 | `implemented`: T001–T092 hechas | /implement |
 | 2026-12-23 | /review r2 aprobada y liberada en v0.3.0, sin despliegue | /review, /release |
 | 2026-12-24 | Comportamiento modificado por 004 en v0.4.0 (enlace "Mi cuenta" en la barra) | /release |
+| 2026-12-28 | Comportamiento modificado por 006 en v0.5.0 (CA1, CA2, CA3) | /release |

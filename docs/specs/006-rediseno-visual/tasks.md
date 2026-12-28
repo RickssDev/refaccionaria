@@ -242,10 +242,15 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 
 ## Despliegue (lo ejecuta `/release`)
 Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T097 como no aplicables.
-- [ ] T095 Desplegar a staging y verificar criterios de aceptación
-- [ ] T096 Aprobación humana para producción
-- [ ] T097 Desplegar a producción y vigilar métricas del plan (Rollout)
-- [ ] T098 Marcar spec como `released`
+- [x] T095 Desplegar a staging y verificar criterios de aceptación
+  - No aplica: sin entorno de staging; los criterios se verificaron en local y en CI.
+  - Pendiente para cuando se configure el despliegue: la lista "Antes de publicar" de `docs/deployment.md`.
+- [x] T096 Aprobación humana para producción
+  - No aplica: `deploy.strategy: none`; v0.5.0 no se despliega.
+- [x] T097 Desplegar a producción y vigilar métricas del plan (Rollout)
+  - No aplica: `deploy.strategy: none`; v0.5.0 queda como tag sin despliegue.
+- [x] T098 Marcar spec como `released`
+  - nota: released v0.5.0 (2026-12-28).
 
 ## Cobertura
 | Criterio | Tarea(s) de test | Tarea(s) de implementación |
