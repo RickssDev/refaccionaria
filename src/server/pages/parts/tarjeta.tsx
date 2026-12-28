@@ -27,7 +27,7 @@ export type TarjetaProps = {
 /**
  * Tarjeta de pieza (system.md): un solo enlace, sin existencias ni costos (003 CA1, TM3). Se lee en voz
  * alta como se ve: nombre, nº de parte, moto, estado y precio. El dibujo va al final y se sube con CSS,
- * para que lo primero que se oiga sea el nombre de la pieza.
+ * para que lo primero que se oiga sea el nombre de la pieza; el del tipo, que se repite, no se lee.
  */
 export function Tarjeta({ item, moto, exact = false, titulo: Titulo = 'h2' }: TarjetaProps) {
   const img = imageOf(item)
@@ -46,7 +46,7 @@ export function Tarjeta({ item, moto, exact = false, titulo: Titulo = 'h2' }: Ta
           <span class="ver">Ver pieza</span>
         </div>
         <div class="tarjeta-img">
-          <img src={img.src} alt={img.alt} width="200" height="200" loading="lazy" decoding="async" data-origen="dibujada" />
+          <img src={img.src} alt={item.image === null ? '' : img.alt} width="200" height="200" loading="lazy" decoding="async" data-origen="dibujada" />
         </div>
       </a>
     </li>

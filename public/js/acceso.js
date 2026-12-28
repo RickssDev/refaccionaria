@@ -62,11 +62,11 @@ for (const form of document.querySelectorAll('form[method="post"]')) {
   })
 }
 
-/** El foco va a la pregunta, al primer campo con error, al aviso o, al cancelar, de vuelta en "Administrar". */
-const alerta = document.querySelector('.aviso[role="alert"]')
-if (alerta) alerta.tabIndex = -1
+/** El foco va a la pregunta, al primer campo con error, al aviso (de error o de lo que se guardó) o, al cancelar, de vuelta en "Administrar". */
+const aviso = document.querySelector('.aviso[role="alert"]') || document.querySelector('.aviso-bien, .titulo-pagina + .aviso')
+if (aviso) aviso.tabIndex = -1
 const destino =
-  document.querySelector('#confirmar') || document.querySelector('[aria-invalid="true"]') || alerta || document.querySelector('.admin[open] > summary')
+  document.querySelector('#confirmar') || document.querySelector('[aria-invalid="true"]') || aviso || document.querySelector('.admin[open] > summary')
 if (destino) destino.focus()
 
 /** Al volver atrás, el navegador puede mostrar la página guardada: se pide otra vez (CA4). */

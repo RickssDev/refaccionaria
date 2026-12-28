@@ -34,7 +34,7 @@ export function CamposMoto({ brands, selected }: { brands: MotoOption[]; selecte
       <div class="field">
         <label for="modelo">Modelo</label>
         <select id="modelo" name="modelo">
-          <option value="">{brand === undefined ? '—' : 'Elige'}</option>
+          <option value="">{brand === undefined ? 'Primero la marca' : 'Elige'}</option>
           {(brand?.models ?? []).map((m) => (
             <option value={m.slug} selected={m.slug === selected.modelo}>
               {m.name}
@@ -45,7 +45,7 @@ export function CamposMoto({ brands, selected }: { brands: MotoOption[]; selecte
       <div class="field">
         <label for="anio">Año</label>
         <select id="anio" name="anio">
-          <option value="">{model === undefined ? '—' : 'Elige'}</option>
+          <option value="">{model === undefined ? 'Primero el modelo' : 'Elige'}</option>
           {yearList.map((y) => (
             <option value={String(y)} selected={y === selected.anio}>
               {y}

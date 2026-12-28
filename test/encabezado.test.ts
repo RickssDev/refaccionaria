@@ -152,6 +152,7 @@ describe('el buscador conserva lo que se buscó (CA2, TM2)', () => {
     ['/buscar?q=balatas&marca=italika', { q: 'balatas' }],
     ['/buscar?q=valero&marca=italika&modelo=ft150', { q: 'valero' }],
     ['/buscar?q=balatas&marca=italika&modelo=ft150&anio=1990', { q: 'balatas' }],
+    ['/catalogo?marca=italika&modelo=ft150&anio=1990', { q: '' }],
     ['/catalogo?marca=italika&modelo=ft150', { q: '' }],
     ['/catalogo?marca=italika', { q: '' }],
     ['/catalogo/marca/italika', { q: '' }],

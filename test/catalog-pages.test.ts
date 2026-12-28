@@ -78,9 +78,13 @@ describe('catálogo (CA1, CA6, CA7)', () => {
 
   it('cada tarjeta: imagen con alt y medidas, enlace a la ficha, nº de parte, compatibilidad y precio', async () => {
     const all = await allTarjetas('/catalogo')
+    const vistos = { propia: 0, generica: 0 }
     for (const r of all) {
       const img = tags(r, 'img')[0] ?? ''
-      expect(attr(img, 'alt'), r).toBeTruthy()
+      // La imagen propia se describe; el dibujo del tipo se repite entre piezas y no dice nada nuevo (/review R12).
+      const generica = attr(img, 'src')?.startsWith('/img/categorias/') === true
+      vistos[generica ? 'generica' : 'propia'] += 1
+      expect(img, r).toMatch(generica ? /\salt=""/ : /\salt="[^"]{5,}"/)
       expect(attr(img, 'width'), r).toMatch(/^\d+$/)
       expect(attr(img, 'height'), r).toMatch(/^\d+$/)
       expect(attr(img, 'src'), r).toMatch(/^\/img\/(productos|categorias)\/[a-z0-9-]+\.svg$/)
@@ -88,6 +92,7 @@ describe('catálogo (CA1, CA6, CA7)', () => {
       expect(text(r), r).toMatch(/\$\d{1,3}(,\d{3})*\.\d{2}/)
       expect(text(r), r).toMatch(/Le queda a |Universal: revisa la medida/)
     }
+    expect(Math.min(vistos.propia, vistos.generica)).toBeGreaterThan(0)
   })
 
   // 006 CA5: toda la tarjeta es un enlace. WCAG 2.5.3 (/review 003 R1): se llama como se ve, sin otro
@@ -250,6 +255,24 @@ describe('filtro por moto (CA2)', () => {
     expect(filtroAbierto(html)).toBe(true)
   })
 
+  it('modelo y año dicen qué elegir primero (/review R14)', async () => {
+    const primera = (html: string, name: string) => text(html.match(new RegExp(`<select[^>]*name="${name}"[^>]*>([\\s\\S]*?)</option>`))?.[1] ?? '')
+    const vacio = (await get('/catalogo')).html
+    expect([primera(vacio, 'modelo'), primera(vacio, 'anio')]).toEqual(['Primero la marca', 'Primero el modelo'])
+    const conMarca = (await get('/catalogo?marca=italika')).html
+    expect([primera(conMarca, 'modelo'), primera(conMarca, 'anio')]).toEqual(['Elige', 'Primero el modelo'])
+  })
+
+  it('cada menú de la página tiene un nombre distinto (/review R13)', async () => {
+    for (const path of ['/catalogo', '/buscar?q=balatas']) {
+      const { html } = await get(path)
+      const nombres = tags(html, 'nav').map((n) => attr(n, 'aria-label') ?? text(html.match(new RegExp(`id="${attr(n, 'aria-labelledby') ?? ''}"[^>]*>([^<]*)`))?.[1] ?? ''))
+      expect(nombres.length, path).toBeGreaterThan(3)
+      expect(nombres, path).not.toContain('')
+      expect(new Set(nombres).size, `${path}: ${nombres.join(', ')}`).toBe(nombres.length)
+    }
+  })
+
   it('el filtro se abre solo cuando falta terminar la moto', async () => {
     for (const [path, abierto] of [['/catalogo', false], ['/catalogo/llantas', false], ['/catalogo/marca/italika', false], ['/catalogo?marca=italika', true], ['/catalogo?marca=italika&modelo=ft150', true], ['/catalogo?marca=honda&modelo=ft150&anio=2020', true]] as const) {
       expect(filtroAbierto((await get(path)).html), path).toBe(abierto)
@@ -309,7 +332,7 @@ describe('ficha de producto (CA5, CA6, CA7)', () => {
     }
     expect(t).toContain(p.description ?? '')
     // /review R9: acotado a su lugar; "Balatas", "Italika FT150" y los años salen también en el nombre,
-    // las migas y el sello.
+    // las migas y la etiqueta "Le queda a".
     const dl = html.match(/<dl\b[\s\S]*?<\/dl>/)?.[0] ?? ''
     const datos = [...dl.matchAll(/<dt>([^<]*)<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/g)].map((m) => [m[1], m[2]])
     expect(datos).toEqual([['Nº de parte', 'BD-FT150'], ['Marca', p.partBrand], ['Tipo', 'Balatas']])

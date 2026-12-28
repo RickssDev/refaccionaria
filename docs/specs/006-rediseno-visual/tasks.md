@@ -192,10 +192,49 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: añadida durante /implement: petición del usuario en T073
   - nota: `evaluate.mjs` pasa en `cuenta`; capturas a 390 y 1440 px con la misma estructura que el panel de empleado. `primerNombre` pasa a `cuenta.tsx`, que ya importaban los otros inicios
 
+## Correcciones de la revisión
+- [x] T076 Probar en el navegador que el foco nunca queda bajo el menú abierto, que el teléfono mide 44 px a 1440 px, que un texto largo no tapa controles ni con moto elegida, y que las marcas y la sección actual se distinguen con colores forzados — `test-node/diseno-navegador.ts`, `test-node/account-pages.test.ts` — hecho cuando: falla por el menú, el teléfono, las marcas y la sección actual; lo que ya pase, comprobado rompiéndolo — cubre: CA1, CA3, CA8, CA13 — depende: T075
+  - nota: añadida por /review: R1, R2, R8, R19, R22, R24
+  - nota: comprobado rompiendo el enlace largo de "Tu moto"; el menú, el teléfono, las marcas, la "R" y la sección actual fallaron antes de su arreglo
+- [x] T077 Hacer que el menú abierto empuje el contenido en vez de taparlo, dar alto de toque al teléfono, dejar la "R" en el panel y responder al foco en la tarjeta como al señalarla — `public/styles/base.css` — hecho cuando: T076 pasa en lo del encabezado — cubre: CA1, CA5, CA8 — depende: T076
+  - nota: añadida por /review: R1, R12, R19, R22
+  - nota: verificación manual: capturas del menú abierto a 390 y 899 px; `evaluate.mjs` pasa en portada, catálogo, resultados, sin resultados, ficha y "Entrar"
+- [x] T078 Conservar el fondo blanco de los logotipos y distinguir la sección actual con colores forzados — `public/styles/portada.css`, `public/styles/acceso.css`, `public/styles/base.css` — hecho cuando: T076 pasa · verificación manual: captura con colores forzados — cubre: CA3, CA8 — depende: T076
+  - nota: añadida por /review: R2, R8
+  - nota: verificación manual: captura de las marcas y de la barra de tipos con colores forzados
+- [x] T079 Probar las tres pantallas de aviso que faltan, el panel sin nada de la tienda y con el valor esperado escrito, la sección actual de un admin en `/empleado`, el ícono de cada estado y acción de peligro, "Hacer empleado" como peligro, el error de "Rol" y la frase de "Crear cuenta" — `test/account-pages.test.ts`, `test/helpers/textos-prohibidos.ts` — hecho cuando: falla por lo que aún no se cumple; lo que ya pase, comprobado rompiéndolo — cubre: CA7, CA8, CA11 — depende: T075
+  - nota: añadida por /review: R4, R11, R15, R16, R20, R21, R23
+  - nota: comprobado quitando el botón de un aviso y metiendo los tipos de pieza en el panel
+- [x] T080 Probar en el navegador el foco en el aviso de éxito, el regreso a la persona al cerrar, la pregunta sin JavaScript y los textos de 250 letras en la contraseña temporal y los inicios — `test-node/account-pages.test.ts` — hecho cuando: falla por el foco; lo que ya pase, comprobado rompiéndolo — cubre: CA8, CA13 — depende: T075
+  - nota: añadida por /review: R6, R9, R10
+  - nota: comprobado dejando sin partir la contraseña temporal
+- [x] T081 Marcar como peligro "Hacer empleado", poner su ícono al confirmar, y llevar el foco al aviso, a la pregunta y de vuelta a la persona — `src/server/pages/panel/personal-acciones.tsx`, `src/server/pages/panel/relacion.tsx`, `public/js/acceso.js` — hecho cuando: T079 y T080 pasan en "Personal" — cubre: CA8 — depende: T079, T080
+  - nota: añadida por /review: R9, R10, R16, R21
+  - nota: la persona se ancla en su fila (`relacion.tsx`), no en `personal.tsx`; `evaluate.mjs` pasa en `personal` y `personal-confirmar`
+- [x] T082 Marcar la sección del admin en `/empleado`, usar la etiqueta de estado en la contraseña temporal y ligar el error de "Rol" a sus opciones — `src/server/pages/panel/inicio-empleado.tsx`, `src/server/pages/panel/temporal.tsx`, `src/server/pages/panel/alta.tsx` — hecho cuando: T079 pasa en esas pantallas — cubre: CA8 — depende: T079
+  - nota: añadida por /review: R11, R15, R16
+  - nota: `evaluate.mjs` pasa en `empleado`, `personal-alta` y `personal-temporal`
+- [x] T083 Quitar "Para comprar" de "Crear cuenta" — `src/server/pages/acceso/registro.tsx` — hecho cuando: T079 pasa — cubre: CA11 — depende: T079
+  - nota: añadida por /review: R23
+- [x] T084 Probar el año fuera de rango en el buscador del catálogo, el dibujo repetido sin texto, los dos menús con nombre distinto, qué elegir primero en modelo y año, y el gris sin moto elegida; y poner al día los textos del diseño anterior — `test/encabezado.test.ts`, `test/catalog-search.test.ts`, `test/catalog-pages.test.ts` — hecho cuando: falla por cada una — cubre: CA2, CA5 — depende: T075
+  - nota: añadida por /review: R5, R12, R13, R14, R17, R25
+- [x] T085 Pasar la moto al buscador del catálogo solo si el año entra en el rango del modelo — `src/server/routes/catalog.tsx`, `src/server/pages/catalogo.tsx` — hecho cuando: T084 pasa en ese caso — cubre: CA2 — depende: T084
+  - nota: añadida por /review: R5
+- [x] T086 Dejar sin texto el dibujo repetido de la tarjeta, nombrar distinto los tipos del lateral y decir qué elegir primero — `src/server/pages/parts/tarjeta.tsx`, `src/server/pages/parts/tipos.tsx`, `src/server/pages/parts/filtro-moto.tsx` — hecho cuando: T084 pasa en esos casos — cubre: CA5 — depende: T084
+  - nota: añadida por /review: R12, R13, R14
+  - nota: solo el dibujo del tipo queda sin texto; la imagen propia de la pieza lo conserva (003 CA6)
+- [x] T087 Decir lo mismo desde el script del filtro y poner en gris el aviso sin moto elegida — `public/js/filtro-moto.js`, `src/server/pages/buscar.tsx`, `public/styles/catalogo.css` — hecho cuando: T084 pasa — cubre: CA5 — depende: T084
+  - nota: añadida por /review: R14, R17
+- [x] T088 Revisar también los trazos de los íconos en la prueba de colores y limitar el HTML sin escapar a sus dos archivos — `test-node/design-assets.test.ts`, `test-node/html-crudo.test.ts`, `test/helpers/catalog-fixture.ts` — hecho cuando: pasan, y fallan al meter un color en `TRAZOS` o un `raw()` en otra página — cubre: CA9, CA13 — depende: T075
+  - nota: añadida por /review: R3, R7, R25
+  - nota: comprobado con un `fill="#f00"` en `TRAZOS` y un `raw()` en otra página
+- [x] T089 Escribir las dos medidas sin token entre las excepciones y corregir la tabla de rutas — `docs/design/system.md`, `docs/seo.md` — hecho cuando: describen el código — cubre: CA9 — depende: T077, T078
+  - nota: añadida por /review: R18, R26
+
 ## Integración y documentación
 - [x] T090 Actualizar la arquitectura con lo que lista "Impacto en arquitectura" del plan — `docs/architecture.md` — hecho cuando: rutas, páginas, configuración, estilos, recursos y herramientas describen el código — depende: T071
 - [x] T091 Actualizar "Rollback" y "Antes de publicar" (fotos y siluetas de muestra, uso de los logotipos, tipos del menú contra las categorías reales) y el changelog — `docs/deployment.md`, `CHANGELOG.md` — hecho cuando: no queda ninguna mención a las dos fotos de la 002 — depende: T071
-- [ ] T092 Marcar la spec como `implemented` — `docs/specs/006-rediseno-visual/spec.md`, `docs/specs/README.md` — hecho cuando: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm security` (o su job de CI) pasan, y los criterios están marcados — depende: T072, T073, T090, T091
+- [ ] T092 Marcar la spec como `implemented` — `docs/specs/006-rediseno-visual/spec.md`, `docs/specs/README.md` — hecho cuando: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm security` (o su job de CI) pasan, y los criterios están marcados — depende: T072, T073, T077, T078, T081, T082, T083, T085, T086, T087, T088, T089, T090, T091
 
 ## Despliegue (lo ejecuta `/release`)
 Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T097 como no aplicables.
@@ -207,29 +246,29 @@ Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T0
 ## Cobertura
 | Criterio | Tarea(s) de test | Tarea(s) de implementación |
 |---|---|---|
-| CA1 | T014, T015, T018, T024, T034, T073 | T019, T020, T023 |
-| CA2 | T015, T016, T024, T026, T034 | T020, T021, T022, T023, T029, T030 |
-| CA3 | T040, T042, T073 | T046, T047 |
+| CA1 | T014, T015, T018, T024, T034, T073, T076 | T019, T020, T023, T077 |
+| CA2 | T015, T016, T024, T026, T034, T084 | T020, T021, T022, T023, T029, T030, T085 |
+| CA3 | T040, T042, T073, T076 | T046, T047, T078 |
 | CA4 | T040, T041, T042, T043, T073 | T045, T046, T047, T049 |
-| CA5 | T025, T026, T027, T073 | T028, T029, T030, T031 |
+| CA5 | T025, T026, T027, T073, T084 | T028, T029, T030, T031, T077, T086, T087 |
 | CA6 | T025, T027, T073 | T032 |
-| CA7 | T027, T050, T051, T073 | T033, T052, T053, T054, T055 |
-| CA8 | T060, T061, T073, T074 | T062, T063, T064, T065, T066, T075 |
-| CA9 | T003, T005, T008, T010, T017, T070 | T001, T002, T004, T006, T009, T011, T013, T023, T067, T071 |
+| CA7 | T027, T050, T051, T073, T079 | T033, T052, T053, T054, T055 |
+| CA8 | T060, T061, T073, T074, T076, T079, T080 | T062, T063, T064, T065, T066, T075, T077, T078, T081, T082 |
+| CA9 | T003, T005, T008, T010, T017, T070, T088 | T001, T002, T004, T006, T009, T011, T013, T023, T067, T071, T089 |
 | CA10 | T005, T025, T040 | T006, T007, T028, T045, T046, T049 |
-| CA11 | T015, T050, T060, T073 | T046 |
+| CA11 | T015, T050, T060, T073, T079 | T046, T083 |
 | CA12 | T014, T016, T024, T025, T040, T041, T050, T060 y las pruebas que no se tocan | T021, T022, T023, T030, T046, T054, T063 |
-| CA13 | T015, T018, T026, T027, T042, T050, T051, T060, T061 | T023, T030, T031, T055, T066 |
+| CA13 | T015, T018, T026, T027, T042, T050, T051, T060, T061, T076, T080, T088 | T023, T030, T031, T055, T066 |
 
 | Amenaza (TM#) | Tarea(s) de control | Tarea(s) de test |
 |---|---|---|
-| TM1 | T020, T028, T062, T063 | T015, T026, T050, T060 |
-| TM2 | T021, T023 | T015, T016 |
+| TM1 | T020, T028, T062, T063, T088 | T015, T026, T050, T060, T088 |
+| TM2 | T021, T023, T085 | T015, T016, T084 |
 | TM3 | T021 | T016 |
 | TM4 | T020, T046 | T015, T041, T042 |
 | TM5 | T007 | T005 |
 | TM6 | T020, T062 | T015, T060 |
-| TM7 | T023, T055, T066 | T018, T051, T061 |
+| TM7 | T023, T055, T066, T077 | T018, T051, T061, T076, T080 |
 
 | Cambio del plan (módulo) | Tarea(s) |
 |---|---|
@@ -255,7 +294,7 @@ Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T0
 | `scripts/og-images.ts`, `scripts/assets/` | T011 |
 | Archivos que se borran | T022, T048, T049, T056 |
 | "Impacto en arquitectura" (`docs/architecture.md`, `seo.md`, `deployment.md`, `roadmap.md`) | T072, T090, T091 |
-| `test/`, `test-node/` | T003, T005, T008, T010, T013–T018, T024–T027, T034, T040–T044, T048, T050, T051, T060, T061, T070 |
+| `test/`, `test-node/` | T003, T005, T008, T010, T013–T018, T024–T027, T034, T040–T044, T048, T050, T051, T060, T061, T070, T074, T076, T079, T080, T084, T088 |
 
 | Requisito no funcional | Tarea(s) de test o verificación manual (T095) |
 |---|---|

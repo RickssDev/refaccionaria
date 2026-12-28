@@ -23,11 +23,19 @@ export function AltaPage({ env, url, account, nombre, correo, rol = 'empleado', 
         <form class="pila" method="post" action="/admin/personal/alta">
           <Campo name="nombre" label="Nombre" autocomplete="off" value={nombre} errores={errores} />
           <Campo name="correo" label="Correo" type="email" autocomplete="off" value={correo} errores={errores} />
-          <fieldset class="roles" aria-describedby={errores.rol === undefined ? undefined : 'rol-error'}>
+          <fieldset class="roles">
             <legend>Rol</legend>
             {ROLES.map((r) => (
               <label>
-                <input type="radio" name="rol" value={r.value} checked={r.value === rol} required />
+                <input
+                  type="radio"
+                  name="rol"
+                  value={r.value}
+                  checked={r.value === rol}
+                  required
+                  aria-invalid={errores.rol === undefined ? undefined : 'true'}
+                  aria-describedby={errores.rol === undefined ? undefined : 'rol-error'}
+                />
                 <span>
                   <b>{r.titulo}</b> <span class="suave">{r.detalle}</span>
                 </span>

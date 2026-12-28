@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ACCOUNTS, PASSWORD, TEMPORARY } from '../scripts/seed-accounts'
 import { type Tab, openTab } from './browser'
-import { LARGO, desborde, toque } from './diseno-navegador'
+import { LARGO, coloresForzados, desborde, tapados, toque } from './diseno-navegador'
 import { ROOT, removeDir } from './helpers'
 
 // Cuentas y paneles en el navegador (spec 004; CA2, CA4, CA5, P20): lo que solo se ve con la página
@@ -272,7 +272,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await tab.navigate(fill({ nombre: 'Ana', correo: 'ana@ejemplo.test', clave: 'password' }) + submit('main form'))
       await revisa('Crea tu cuenta', ['main input', 'main .error span'])
       await login(tab, JORGE)
-      await revisa('Hola, Jorge', ['main dd', 'header .solo-celular', 'header .quien b'])
+      await revisa('Hola, Jorge', ['main h1', 'main dd', 'header .solo-celular', 'header .quien b'])
       await login(tab, DANIELA, TEMPORARY)
       await revisa('Pon tu propia contraseña', ['main dd'])
       await login(tab, JORGE)
@@ -289,9 +289,15 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
         [`/admin/personal?abrir=${LUIS_ID}`, ['.persona b', '.persona span']],
         [`/admin/personal?abrir=${LUIS_ID}&confirmar=desactivar`, ['.persona b', '.persona span', '#confirmar']],
         ['/admin/personal/alta', ['main input:not([type="radio"])']],
+        ['temporal', ['.clave-temporal', '.datos dd', 'main .suave', '.aviso p']],
+        ['/empleado', ['h1', '.datos dd']],
       ]
       for (const [ruta, largos] of rutas) {
-        await tab.goto(`${base}${ruta}`)
+        if (ruta === 'temporal') {
+          await tab.goto(`${base}/admin/personal?abrir=${ROSA_ID}&confirmar=temporal`)
+          await tab.navigate(submit('.pregunta form'))
+          expect(await tab.evaluate('document.querySelector("h1").textContent')).toBe('Contraseña nueva')
+        } else await tab.goto(`${base}${ruta}`)
         const { total, chicos } = await toque(tab, 'header, nav, main')
         expect(total, ruta).toBeGreaterThan(5)
         expect(chicos, ruta).toEqual([])
@@ -301,13 +307,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
         const fuera = await tab.evaluate<string[]>(`[...document.querySelectorAll('.caja, .aviso, .pregunta, header .wrap')].filter((c) => c.scrollWidth > c.clientWidth + 1).map((c) => c.className)`)
         expect(fuera, ruta).toEqual([])
         // Cada control se puede tocar en su centro: ningún texto le quedó encima.
-        const tapados = await tab.evaluate<string[]>(`[...document.querySelectorAll('header button, header a, main a, main button, main summary')].filter((el) => el.checkVisibility()).filter((el) => {
-          el.scrollIntoView({ block: 'center' })
-          const b = el.getBoundingClientRect()
-          const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
-          return !(top && (el.contains(top) || top.contains(el)))
-        }).map((el) => el.innerText.slice(0, 30))`)
-        expect(tapados, ruta).toEqual([])
+        expect(await tapados(tab, 'header, main'), ruta).toEqual([])
       }
     })
   }, 60_000)
@@ -410,6 +410,55 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       expect(await focused(tab)).toBe('Cancelar')
       await tab.navigate('document.activeElement.click()')
       expect(await focused(tab)).toBe('Cerrar a Luis Ortega')
+    })
+  }, 60_000)
+
+  // /review R9 y R10.
+  it('con teclado: el foco va al aviso de lo que se guardó y, al cerrar la pregunta, vuelve a la persona', async () => {
+    await visit(390, async (tab) => {
+      await login(tab, ADMIN)
+      await tab.goto(`${base}/admin/personal?abrir=${ROSA_ID}&confirmar=rol`)
+      await tab.evaluate(`document.querySelector('a.hacer').focus()`)
+      expect(await focused(tab)).toBe('Cerrar a Rosa Mena')
+      await tab.navigate('document.activeElement.click()')
+      expect(await tab.evaluate(`document.querySelectorAll('.pregunta, details[open]').length`)).toBe(0)
+      await press(tab, 'Tab', 9)
+      expect(await focused(tab)).toBe('Administrar a Rosa Mena')
+
+      await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}&confirmar=rol`)
+      await tab.navigate(submit('.pregunta form'))
+      expect(await focused(tab)).toMatch(/^Luis Ortega ahora es admin\./)
+      expect(await tab.evaluate('document.activeElement.getAttribute("role")')).toBe('status')
+      await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}&confirmar=rol`)
+      await tab.navigate(submit('.pregunta form'))
+      expect(await focused(tab)).toMatch(/^Luis Ortega ahora es empleado\./)
+    })
+  }, 60_000)
+
+  it('sin JavaScript, la opción lleva a la pregunta', async () => {
+    await visit(390, async (tab) => {
+      await login(tab, ADMIN)
+      await tab.send('Emulation.setScriptExecutionDisabled', { value: true })
+      await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}`)
+      await tab.navigate(`document.querySelector('.opciones .btn-danger').click()`)
+      await press(tab, 'Tab', 9)
+      expect(await focused(tab)).toMatch(/^Hacer |^Desactivar cuenta/)
+    })
+  }, 60_000)
+
+  it('con colores forzados se distingue la sección actual del menú (CA8)', async () => {
+    await visit(390, async (tab) => {
+      await login(tab, ADMIN)
+      await coloresForzados(tab)
+      const bordes = await tab.evaluate<string[]>(`['.panel-nav a[aria-current]', '.panel-nav a:not([aria-current])'].map((s) => getComputedStyle(document.querySelector(s)).borderBottomColor)`)
+      expect(bordes[0]).not.toBe(bordes[1])
+    })
+  }, 60_000)
+
+  it('a 320 px el panel conserva la "R" de la marca (system.md → Barra)', async () => {
+    await visit(320, async (tab) => {
+      await login(tab, ADMIN)
+      expect(await tab.evaluate(`document.querySelector('header .marca-letra').checkVisibility()`)).toBe(true)
     })
   }, 60_000)
 

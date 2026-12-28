@@ -272,6 +272,31 @@ describe('acceso y cuenta con el diseño de la tienda (006)', () => {
     ]
   }
 
+  /** Avisos de acceso que no llevan a un formulario (/review R4). */
+  async function avisos(): Promise<[string, number, string, Response][]> {
+    const fail = () => Promise.reject(new Error('sin base'))
+    const stmt = { bind: () => stmt, all: fail, first: fail, run: fail, raw: fail }
+    const caida = await authApp({ clock, bindings: { DB: { prepare: () => stmt, batch: fail, exec: fail } as unknown as D1Database } })
+    return [
+      ['operación de otro sitio', 403, 'No pudimos hacer esto', await site.post('/login', { correo: 'a@ejemplo.test', clave: 'x' }, { origin: 'other' })],
+      ['temporal sin cambiar', 403, 'Primero pon tu propia contraseña', await site.post('/admin/personal/alta', {}, { cookie: await conClave(await nuevaTemporal()) })],
+      ['base caída', 503, 'No pudimos abrir las cuentas', await caida.get('/cuenta', { cookie: `__Host-sesion=${'A'.repeat(43)}` })],
+    ]
+  }
+
+  it('los avisos de acceso también usan el encabezado, las hojas y una salida clara (CA7)', async () => {
+    for (const [nombre, status, titulo, res] of await avisos()) {
+      const html = await res.text()
+      expect(res.status, nombre).toBe(status)
+      expect(h1s(html), nombre).toEqual([titulo])
+      expect(tags(html, 'link').filter((l) => attr(l, 'rel') === 'stylesheet').map((l) => attr(l, 'href')).slice(0, 2), nombre).toEqual(['/styles/tokens.css', '/styles/base.css'])
+      expect(input(block(html, '<header', '</header>'), 'q'), nombre).not.toBe('')
+      expect(html, nombre).toMatch(/<footer/)
+      expect(block(html, '<main', '</main>'), nombre).toMatch(/<a class="btn/)
+      expect(prohibidos(text(html)), nombre).toEqual([])
+    }
+  })
+
   it('usan el encabezado de la tienda y sus hojas, sin la temporal ni el dibujo anterior, y no anuncian lo que no hay', async () => {
     for (const [nombre, html] of await pantallas()) {
       expect(tags(html, 'link').filter((l) => attr(l, 'rel') === 'stylesheet').map((l) => attr(l, 'href')), nombre).toEqual(['/styles/tokens.css', '/styles/base.css', '/styles/acceso.css'])
@@ -349,31 +374,32 @@ describe('panel con el diseño nuevo (006)', () => {
   const boton = (html: string, texto: string) => [...html.matchAll(/<(a|button)\b[^>]*>[\s\S]*?<\/\1>/g)].map((m) => m[0]).find((b) => text(b) === texto) ?? ''
   const clase = (html: string, texto: string) => attr(boton(html, texto).match(/^<[^>]*>/)?.[0] ?? '', 'class')?.split(' ') ?? []
 
-  /** Cada pantalla del panel, con la sección que le toca en el menú. */
-  async function pantallas(): Promise<[string, string, string | null][]> {
+  const [LUIS, JORGE] = ['Luis Ortega Empleado', 'Jorge Medina Cliente']
+  /** Cada pantalla del panel, con la sección que le toca en el menú y quién está dentro (si no se dice, Marisol). */
+  async function pantallas(): Promise<[string, string, string | null, string?][]> {
     const cookie = await site.login(admin)
     const deLuis = await site.login(luis)
     const deJorge = await site.login(await createUser({ name: 'Jorge Medina' }))
     return [
       ['inicio de admin', (await page('/admin', cookie)).html, '/admin'],
-      ['inicio de empleado', (await page('/empleado', deLuis)).html, '/empleado'],
-      ['cuenta de cliente', (await page('/cuenta', deJorge)).html, '/cuenta'],
-      ['sin permiso, cliente', (await page('/admin', deJorge)).html, null],
+      ['inicio de empleado', (await page('/empleado', deLuis)).html, '/empleado', LUIS],
+      ['inicio de empleado, visto por admin', (await page('/empleado', cookie)).html, '/admin'],
+      ['cuenta de cliente', (await page('/cuenta', deJorge)).html, '/cuenta', JORGE],
+      ['sin permiso, cliente', (await page('/admin', deJorge)).html, null, JORGE],
       ['personal', (await page('/admin/personal', cookie)).html, '/admin/personal'],
       ['personal, abierta', (await page(`/admin/personal?abrir=${luis.id}`, cookie)).html, '/admin/personal'],
       ['personal, pregunta', (await page(`/admin/personal?abrir=${luis.id}&confirmar=desactivar`, cookie)).html, '/admin/personal'],
       ['alta', (await page('/admin/personal/alta', cookie)).html, '/admin/personal'],
       ['alta con errores', await (await site.post('/admin/personal/alta', { nombre: 'Daniela', correo: luis.email, rol: 'empleado' }, { cookie })).text(), '/admin/personal'],
-      ['sin permiso', (await page('/admin', deLuis)).html, null],
+      ['sin permiso', (await page('/admin', deLuis)).html, null, LUIS],
       // Al final: cierra la sesión de Luis.
       ['contraseña temporal', await (await site.post(`/admin/personal/${luis.id}/temporal`, {}, { cookie })).text(), '/admin/personal'],
     ]
   }
 
   it('sin la hoja temporal, con quién está dentro, "Salir", un solo menú y la sección actual', async () => {
-    for (const [nombre, html, seccion] of await pantallas()) {
+    for (const [nombre, html, seccion, quien = 'Marisol Vega Admin'] of await pantallas()) {
       expect(tags(html, 'link').filter((l) => attr(l, 'rel') === 'stylesheet').map((l) => attr(l, 'href')), nombre).toEqual(['/styles/tokens.css', '/styles/base.css', '/styles/acceso.css'])
-      const quien = html.includes('Panel de admin') ? 'Marisol Vega Admin' : html.includes('Panel de cliente') ? 'Jorge Medina Cliente' : 'Luis Ortega Empleado'
       expect(text(barra(html)), nombre).toContain(quien)
       expect(salir(barra(html)), nombre).toMatch(/method="post"/)
       expect(html.match(/class="panel-nav"/g), nombre).toHaveLength(1)
@@ -381,6 +407,9 @@ describe('panel con el diseño nuevo (006)', () => {
       expect(menu(html).match(/<svg class="icono"/g)?.length, nombre).toBe(tags(menu(html), 'a').length)
       expect(h1s(html), nombre).toHaveLength(1)
       expect(html, nombre).not.toMatch(/class="[^"]*\b(sheet|talon|raya|sello|brand|bar|nota-aviso|page-head|ficha-datos)\b/)
+      // Aparte de la tienda: ni buscador, ni tipos de pieza, ni menú, ni pie; solo la salida a ella (CA8).
+      expect(html, nombre).not.toMatch(/name="q"|tipos-nav|menu-tienda|<footer|href="\/catalogo\//)
+      expect(text(boton(menu(html), 'Ver la tienda')), nombre).toBe('Ver la tienda')
       expect(html, nombre).not.toMatch(/data-origen="muestra"/)
       expect(prohibidos(text(html)), nombre).toEqual([])
       expect(text(html), nombre).not.toMatch(/tal[oó]n/i)
@@ -404,7 +433,28 @@ describe('panel con el diseño nuevo (006)', () => {
     for (const t of ['Generar contraseña', 'Hacer admin']) expect(clase(html, t), t).toEqual(['btn'])
     const pregunta = async (accion: string) => (await page(`/admin/personal?abrir=${luis.id}&confirmar=${accion}`, cookie)).html
     expect(clase(await pregunta('desactivar'), 'Desactivar cuenta')).toEqual(['btn', 'btn-danger-full'])
+    expect(boton(await pregunta('desactivar'), 'Desactivar cuenta')).toMatch(/<svg class="icono"/)
     expect(clase(await pregunta('rol'), 'Hacer admin')).toEqual(['btn', 'btn-primary'])
+    // Bajar a un admin también quita acceso (/review R21).
+    const otra = await createUser({ role: 'admin', name: 'Rosa Elena Cruz' })
+    const deRosa = async (q: string) => (await page(`/admin/personal?abrir=${otra.id}${q}`, cookie)).html
+    expect(clase(await deRosa(''), 'Hacer empleado')).toEqual(['btn', 'btn-danger'])
+    expect(boton(await deRosa(''), 'Hacer empleado')).toMatch(/<svg class="icono"/)
+    expect(clase(await deRosa('&confirmar=rol'), 'Hacer empleado')).toEqual(['btn', 'btn-danger-full'])
+  })
+
+  it('un error en el rol se liga a sus opciones (/review R11)', async () => {
+    const cookie = await site.login(admin)
+    const radios = (html: string) => tags(html, 'input').filter((i) => attr(i, 'type') === 'radio')
+    const mal = await (await site.post('/admin/personal/alta', { nombre: 'Ana', correo: 'ana@ejemplo.test', rol: 'jefe' }, { cookie })).text()
+    expect(mal).toContain('id="rol-error"')
+    expect(radios(mal).map((r) => [attr(r, 'aria-invalid'), attr(r, 'aria-describedby')])).toEqual([['true', 'rol-error'], ['true', 'rol-error']])
+    expect(radios((await page('/admin/personal/alta', cookie)).html).join('')).not.toContain('aria-invalid')
+  })
+
+  it('la contraseña temporal avisa con ícono y texto que se ve una sola vez (/review R16)', async () => {
+    const html = await (await site.post(`/admin/personal/${luis.id}/temporal`, {}, { cookie: await site.login(admin) })).text()
+    expect(html).toMatch(/<span class="estado estado-pendiente"><svg class="icono"[\s\S]*?<\/svg>Se muestra una sola vez<\/span>/)
   })
 
   it('cada estado se dice con ícono y texto', async () => {

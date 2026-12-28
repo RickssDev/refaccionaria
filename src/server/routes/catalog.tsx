@@ -101,7 +101,7 @@ async function catalogo(c: Ctx): Promise<Response> {
     // Fuera de rango → 404 propia, también sin piezas específicas (CA12, /review R3).
     const list = listado(page, pagina, (p) => pageHref('/catalogo', { marca, modelo, anio }, p))
     if (list === null) return notFoundPage(c)
-    return c.html(<CatalogoPage {...base} migas={MIGAS_MOTO} seo={seo} h1={h1} moto={moto} sinPiezas={sinPiezas} listado={list} />)
+    return c.html(<CatalogoPage {...base} migas={MIGAS_MOTO} seo={seo} h1={h1} moto={moto} enRango={fits} sinPiezas={sinPiezas} listado={list} />)
   }
 
   // Catálogo completo o paso intermedio del filtro: listado completo, `noindex` con parámetros (A13).

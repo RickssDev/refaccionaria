@@ -169,11 +169,11 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 
 /* Encabezado: datos del negocio, barra y tipos de pieza */
 .datos-barra { display: none; background: var(--color-bar); color: var(--color-on-bar-muted); border-bottom: var(--border-width) solid var(--color-bar-rule); font-size: var(--text-small); }
-.datos-barra .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--hueco-6); }
+.datos-barra .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .datos-barra ul { display: flex; gap: var(--space-5); }
-.datos-barra a { color: var(--color-on-bar); }
+.datos-barra a { display: inline-flex; align-items: center; min-height: var(--touch-min); color: var(--color-on-bar); }
 .barra { background: var(--color-bar); color: var(--color-on-bar); }
-.barra .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--space-1); padding-block: var(--space-2) var(--space-3); }
+.barra .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--space-1); padding-block: var(--space-2) var(--space-3); container-type: inline-size; }
 .marca {
   display: flex;
   align-items: center;
@@ -246,17 +246,15 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 .busca button:hover { background: var(--color-primary-strong); }
 .menu-tienda > summary { list-style: none; }
 .menu-tienda > summary::-webkit-details-marker { display: none; }
-.menu-lista {
-  position: absolute;
-  z-index: 5;
-  right: 0;
-  left: 0;
-  margin-top: var(--space-2);
-  padding: var(--space-4) var(--space-gutter) var(--space-5);
-  background: var(--color-bar);
-  border-block: var(--border-width) solid var(--color-bar-rule);
+/* Abierto, ocupa una tercera fila bajo el buscador y empuja la página: nunca tapa lo que tiene el foco. Su ancho no
+   cuenta para la columna de "Menú"; la lista mide lo que la barra. */
+@media (max-width: 899px) {
+  .barra .wrap:has(> .menu-tienda[open]) { grid-template-rows: auto auto 1fr; }
+  .menu-tienda[open] { grid-area: 1 / 1 / span 3; align-self: start; }
+  .menu-tienda[open] ~ .busca { grid-row: 2; }
 }
-.menu-lista ul { display: grid; grid-template-columns: 1fr 1fr; }
+.menu-lista { width: 0; min-width: 100%; margin-top: calc(var(--control) + var(--space-2)); }
+.menu-lista ul { display: grid; grid-template-columns: 1fr 1fr; width: calc(100cqw); margin-top: var(--space-3); }
 .menu-lista a { display: flex; align-items: center; min-height: var(--touch-min); }
 .menu-lista a[aria-current] { font-weight: 700; text-decoration-thickness: var(--subrayado); }
 .franjas { height: var(--franja-alto); background: var(--franjas); }
@@ -275,7 +273,7 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 .tipos-nav a[aria-current] { border-bottom-color: var(--color-primary); }
 
 @media (max-width: 379px) {
-  .barra .marca-letra { display: none; }
+  .barra:not(.barra-panel) .marca-letra { display: none; }
   .barra .accion { padding-inline: 0; }
 }
 
@@ -290,6 +288,12 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 @media (min-width: 1200px) {
   .datos-barra { display: block; }
   .busca { margin-inline: var(--space-6); }
+}
+
+/* Con colores forzados, un borde transparente se pinta: el de lo actual lleva otro color */
+@media (forced-colors: active) {
+  .tipos-nav a { border-color: Canvas; }
+  .tipos-nav a[aria-current] { border-color: Canvas Canvas Highlight; }
 }
 
 /* Migas */
@@ -315,7 +319,8 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
   text-decoration: none;
   transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
 }
-.tarjeta:hover { border-color: var(--color-text); box-shadow: var(--sombra-tarjeta); }
+.tarjeta:hover,
+.tarjeta:focus-visible { border-color: var(--color-text); box-shadow: var(--sombra-tarjeta); }
 .tarjeta-img { display: grid; order: -1; place-items: center; padding: var(--space-3); background: var(--color-surface-2); aspect-ratio: 1.25; }
 .tarjeta-img img { width: auto; height: 100%; max-height: var(--dibujo-tarjeta); aspect-ratio: 1; }
 .tarjeta-texto { display: flex; flex: 1; flex-direction: column; gap: var(--hueco-6); min-width: 0; padding: var(--space-3); }
@@ -333,7 +338,8 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
   border-radius: var(--radius);
   font-weight: 700;
 }
-.tarjeta:hover .ver { background: var(--color-text); color: var(--color-on-bar); }
+.tarjeta:hover .ver,
+.tarjeta:focus-visible .ver { background: var(--color-text); color: var(--color-on-bar); }
 .precio { font-family: var(--font-display); font-weight: 800; }
 .agotada .tarjeta-img img,
 .agotada .ficha-img img { opacity: var(--opacity-agotado); }

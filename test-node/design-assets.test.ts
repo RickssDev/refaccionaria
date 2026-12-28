@@ -152,7 +152,7 @@ describe('fotos, siluetas y logotipos (006 CA9, CA10)', () => {
   })
 })
 
-// Spec 002: la portada escribe SVG en JSX y anima; ninguno sale del sistema (P21, CA1).
+// Los íconos se escriben en JSX, con sus trazos aparte; ninguno sale del sistema (P21).
 describe('dibujos escritos en JSX (P21)', () => {
   const files = readdirSync(join(ROOT, 'src/server/pages'), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'))
 
@@ -166,6 +166,14 @@ describe('dibujos escritos en JSX (P21)', () => {
       }
     }
     expect(drawings).toBeGreaterThan(0)
+  })
+
+  // /review R3: los trazos viven en una constante, fuera de su `<svg>`.
+  it('los trazos de los íconos no llevan color propio, salvo rellenar con el del texto', () => {
+    const trazos = read('src/server/pages/parts/iconos.tsx').match(/const TRAZOS = \{([\s\S]*?)\n\}/)?.[1] ?? ''
+    expect(trazos.match(/^ {2}'?[\w-]+'?: '/gm)?.length).toBeGreaterThan(10)
+    expect(trazos).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\bstyle=/i)
+    expect(colors(trazos)).toEqual([])
   })
 
   it('el color de tema es el de la barra (006 CA9)', () => {

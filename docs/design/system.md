@@ -240,7 +240,8 @@ Las que quedan escritas en las hojas de estilo, y por qué:
   dibujo, 4:3 de la foto de tipo y 1:1 del dibujo. No son tamaños.
 - **Trazos y coordenadas de los SVG**, incluido el grosor de los íconos (2, y 1.75 en las promesas).
 - **Ajustes ópticos:** los 2 px que alinean la marca con el margen en celular, el de la opción de rol, que compensa
-  su área de toque, y la posición del enlace "Ir al contenido" mientras está oculto.
+  su área de toque, la posición del enlace "Ir al contenido" mientras está oculto,
+  la moto de "Entrar" al 12 % del borde (`.otra .salto`) y el cerro 1 px más abajo, para que no se vea la unión.
 - **Anillos de la opción de rol:** se calculan desde `--opcion-marca`; su 50 % es un círculo, no un radio.
 - **Columna de la moto en el cielo** en celular: es `--moto-ancho`.
 
@@ -249,7 +250,7 @@ Las que quedan escritas en las hojas de estilo, y por qué:
 ### Encabezado de la tienda
 Barra negra con "Menú" (por debajo de 900 px), marca, buscador, "WhatsApp" y "Mi cuenta". Desde 1200 px, encima,
 horario, dirección y teléfono. Desde 900 px, debajo, los 8 tipos de pieza y "Todo el catálogo". En celular el buscador
-ocupa el segundo renglón. "Menú" se abre sin JavaScript.
+ocupa el segundo renglón. "Menú" se abre sin JavaScript y empuja la página: nunca tapa el buscador.
 
 ### Franjas y cielo
 **Franjas:** `--franjas` a `--franja-alto`, bajo la barra, sobre el pie y al pie de cada foto de tipo. **Cielo:**

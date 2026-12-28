@@ -230,7 +230,13 @@ describe('paginación con moto (002 CA3)', () => {
   })
 })
 
-describe('sello de una pieza con dos rangos del mismo modelo (/review 002 R1)', () => {
+it('amarillo solo con la moto elegida; si falta terminarla, gris (/review R17)', async () => {
+  const clase = async (path: string) => (await get(path)).html.match(/<div class="(tu-moto[^"]*)"/)?.[1]
+  expect(await clase('/buscar?q=balatas&marca=italika&modelo=ft150&anio=2020')).toBe('tu-moto')
+  expect(await clase('/buscar?q=balatas&marca=italika')).toBe('tu-moto tu-moto-gris')
+})
+
+describe('etiqueta "Le queda a" de una pieza con dos rangos del mismo modelo (/review 002 R1)', () => {
   beforeAll(addTwoRangesFixture)
 
   it.each([

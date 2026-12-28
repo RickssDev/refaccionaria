@@ -56,11 +56,11 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
 | `/buscar?q=` | no (búsqueda interna, `noindex`; `Disallow` en `robots.txt`) | ✅ "Resultados para «…» · Refaccionaria" | ✅ propia | ✅ `SITE_URL/catalogo` | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts`, `test/catalog-search.test.ts` |
 | `/robots.txt` | archivo | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | `test/seo-files.test.ts`: en producción con `SITE_URL` permite lo público, bloquea `/api/` y `/buscar` y enlaza el sitemap; si no, `Disallow: /` |
 | `/sitemap.xml` | archivo | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | `test/seo-files.test.ts`: portada, catálogo, categorías, marcas y fichas activas; 503 en texto plano si D1 falla (`test/catalog-unavailable.test.ts`) |
-| 404 propia (fuera de `/api`) | no (`noindex`) | ✅ | ✅ | ➖ | ✅ uno | ➖ | ➖ | `test/errors.test.ts`, `test/catalog-abuse.test.ts` |
+| 404 propia (fuera de `/api`) | no (`noindex`) | ✅ | ✅ | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/errors.test.ts`, `test/catalog-abuse.test.ts` |
 | `/carrito`, `/checkout` | no (privada) | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | sin build |
 | `/login` | no (acceso, `noindex`; sin `Disallow`) | ✅ "Entra a tu cuenta · Refaccionaria" | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts` |
 | `/registro` | no (acceso, `noindex`; sin `Disallow`) | ✅ "Crea tu cuenta · Refaccionaria" | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts` |
-| `/cuenta`, `/contrasena`, `/empleado`, `/admin`, `/admin/personal`, `/admin/personal/alta` | no (privadas, `noindex` y `no-store`) | ✅ el de cada pantalla | ➖ | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts` |
+| `/cuenta`, `/contrasena`, `/empleado`, `/admin`, `/admin/personal`, `/admin/personal/alta` | no (privadas, `noindex` y `no-store`) | ✅ el de cada pantalla | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts`, `test/account-pages.test.ts` |
 
 ## Brechas
 Verificadas sobre la respuesta de `pnpm dev` y las pruebas de la spec 001 (review 001/R25, 2026-12-09).

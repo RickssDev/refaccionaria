@@ -1,5 +1,6 @@
 import type { StaffMember } from '../../auth/users'
 import { Icono } from '../parts/iconos'
+import { filaId } from './relacion'
 
 /** Operaciones que piden confirmar antes; reactivar no cierra nada y se hace directo. */
 export type Confirmacion = 'temporal' | 'rol' | 'desactivar'
@@ -14,7 +15,7 @@ function Opcion({ m, titulo, efecto, confirmar, boton, peligro }: { m: StaffMemb
       <p>
         <b>{titulo}</b> {efecto}
       </p>
-      <a class={peligro ? 'btn btn-danger' : 'btn'} href={`/admin/personal?abrir=${m.id}&confirmar=${confirmar}`}>
+      <a class={peligro ? 'btn btn-danger' : 'btn'} href={`/admin/personal?abrir=${m.id}&confirmar=${confirmar}#confirmar`}>
         {peligro && <Icono nombre="cruz" />}
         {boton}
       </a>
@@ -34,7 +35,7 @@ export function Acciones({ m, abierta }: { m: StaffMember; abierta: boolean }) {
           <>
             <Opcion m={m} titulo="Contraseña temporal nueva." efecto="Cierra sus sesiones; la actual deja de servir." confirmar="temporal" boton="Generar contraseña" />
             {m.role === 'admin' ? (
-              <Opcion m={m} titulo="Cambiar a empleado." efecto="Ya no podrá administrar al personal. Cierra sus sesiones." confirmar="rol" boton="Hacer empleado" />
+              <Opcion m={m} titulo="Cambiar a empleado." efecto="Ya no podrá administrar al personal. Cierra sus sesiones." confirmar="rol" boton="Hacer empleado" peligro />
             ) : (
               <Opcion m={m} titulo="Cambiar a admin." efecto="Podrá administrar al personal. Cierra sus sesiones." confirmar="rol" boton="Hacer admin" />
             )}
@@ -77,7 +78,7 @@ function pregunta(m: StaffMember, accion: Confirmacion) {
       ruta: ruta(m, 'rol'),
       campo: { name: 'rol', value: rol },
       boton: `Hacer ${rol}`,
-      peligro: false,
+      peligro: rol === 'empleado',
     }
   }
   return {
@@ -95,7 +96,7 @@ export function Confirmar({ m, accion }: { m: StaffMember; accion: Confirmacion 
   const p = pregunta(m, accion)
   return (
     <>
-      <a class="enlace hacer" href="/admin/personal">
+      <a class="enlace hacer" href={`/admin/personal#${filaId(m)}`}>
         Cerrar <span class="sr-only">a {m.name}</span>
       </a>
       <div class="pregunta" role="group" aria-labelledby="confirmar">
@@ -106,6 +107,7 @@ export function Confirmar({ m, accion }: { m: StaffMember; accion: Confirmacion 
         <form class="acciones" method="post" action={p.ruta}>
           {p.campo !== null && <input type="hidden" name={p.campo.name} value={p.campo.value} />}
           <button class={p.peligro ? 'btn btn-danger-full' : 'btn btn-primary'} type="submit" data-enviando="Guardando…">
+            {p.peligro && <Icono nombre="cruz" />}
             {p.boton}
           </button>
           <a class="btn" href={`/admin/personal?abrir=${m.id}`}>

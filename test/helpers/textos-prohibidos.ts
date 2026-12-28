@@ -11,6 +11,7 @@ const PROHIBIDOS: readonly [string, RegExp][] = [
   ['meses sin intereses', /meses sin intereses/i],
   ['MSI', /\bMSI\b/],
   ['devoluciones', /devoluci(ón|ones)/i],
+  ['comprar con la cuenta', /\bpara comprar\b/i],
   ['porcentaje', /\d\s*%/],
   ['cifra con "+"', /\+\s*\d|\d\s*\+/],
 ]
@@ -30,6 +31,7 @@ export const EJEMPLOS: readonly (readonly [string, string])[] = [
   ['meses sin intereses', 'A 6 meses sin intereses'],
   ['MSI', 'Hasta 12 MSI'],
   ['devoluciones', 'Devoluciones fáciles'],
+  ['comprar con la cuenta', 'Entra para comprar'],
   ['porcentaje', 'Ahorra 20 %'],
   ['cifra con "+"', '+500 clientes'],
   ['cifra con "+"', '500+ piezas'],

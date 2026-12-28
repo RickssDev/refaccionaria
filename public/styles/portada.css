@@ -45,7 +45,7 @@
 .marcas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 .marcas a { display: grid; place-items: center; min-height: var(--marca-caja); padding: var(--space-3); border: var(--border-width) solid var(--color-rule); border-radius: var(--radius); background: var(--color-bg); text-decoration: none; }
 .marcas a:hover { border-color: var(--color-text); }
-.marcas img { width: var(--marca-logo-ancho); height: var(--marca-logo-alto); object-fit: contain; }
+.marcas img { width: var(--marca-logo-ancho); height: var(--marca-logo-alto); object-fit: contain; background: var(--color-bg); forced-color-adjust: none; }
 .marcas b { font-family: var(--font-display); font-size: var(--text-h3); overflow-wrap: anywhere; }
 .marcas-nota { margin-top: var(--space-3); }
 

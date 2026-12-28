@@ -41,6 +41,18 @@ async function tocar(tab: Tab, selector: string) {
   for (const type of ['mousePressed', 'mouseReleased']) await tab.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
 }
 
+/** Controles de `raiz` que no se pueden tocar en su centro, porque algo les quedó encima. */
+export const tapados = (tab: Tab, raiz: string) =>
+  tab.evaluate<string[]>(`[...document.querySelectorAll(${JSON.stringify(raiz)})].flatMap((r) => [...r.querySelectorAll('a, button, summary, select, input:not([type="hidden"])')]).filter((el) => el.checkVisibility() && !el.matches('.saltar')).filter((el) => {
+    el.scrollIntoView({ block: 'center' })
+    const b = el.getBoundingClientRect(), top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
+    return !(top && (el.contains(top) || top.contains(el)))
+  }).map((el) => (el.innerText || el.name || el.className).slice(0, 30))`)
+
+/** Colores forzados oscuros, como el alto contraste de Windows. */
+export const coloresForzados = (tab: Tab) =>
+  tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }, { name: 'prefers-color-scheme', value: 'dark' }] })
+
 const SIEMPRE = {
   nombre: 'header .marca',
   buscador: 'header input[name="q"]',
@@ -83,6 +95,44 @@ export function encabezado({ withTab, origen }: Navegador): void {
       })
     }, 60_000)
 
+    // /review R1: el menú abierto empuja la página; nunca tapa lo que tiene el foco (WCAG 2.4.11).
+    it.each([320, 390, 899])('con el menú abierto, todo lo que recibe el foco se ve entero a %i px', async (width) => {
+      await withTab({ width }, async (tab) => {
+        await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true })
+        await tab.goto(`${origen()}/catalogo`)
+        await tab.evaluate(`document.querySelector('header summary').focus()`)
+        await tecla(tab, 'Enter', 13)
+        const vistos: string[] = []
+        const conObstaculo: string[] = []
+        // Los 11 enlaces del menú, marca, buscador, Buscar, WhatsApp, y Mi cuenta.
+        for (let i = 0; i < 16; i++) {
+          await tecla(tab, 'Tab', 9)
+          const { name, partes } = await tab.evaluate<{ name: string; partes: number }>(`(() => {
+            const el = document.activeElement, b = el.getBoundingClientRect()
+            const partes = [[0.1, 0.5], [0.5, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]].filter(([x, y]) => { const t = document.elementFromPoint(b.left + b.width * x, b.top + b.height * y); return t && (el.contains(t) || t.contains(el)) }).length
+            return { name: el.getAttribute('name') || el.getAttribute('aria-label') || el.innerText.trim().replace(/\\s+/g, ' '), partes }
+          })()`)
+          vistos.push(name)
+          if (partes < 5) conObstaculo.push(name)
+        }
+        expect(vistos).toEqual(expect.arrayContaining(['Llantas', 'Dónde estamos', 'q', 'Buscar', 'WhatsApp', 'Mi cuenta']))
+        expect(conObstaculo).toEqual([])
+        // El buscador no se mueve de su lugar: sigue justo bajo la marca.
+        expect(await tab.evaluate(`document.querySelector('.busca').getBoundingClientRect().bottom <= document.querySelector('.menu-lista').getBoundingClientRect().top`)).toBe(true)
+        expect(await tab.evaluate(`document.querySelector('header details').open`)).toBe(true)
+        expect(await desborde(tab, width)).toBeLessThanOrEqual(0)
+      })
+    }, 60_000)
+
+    it('con colores forzados se distingue el tipo de pieza actual (CA1)', async () => {
+      await withTab({ width: 1440 }, async (tab) => {
+        await tab.goto(`${origen()}/catalogo/llantas`)
+        await coloresForzados(tab)
+        const bordes = await tab.evaluate<string[]>(`['.tipos-nav a[aria-current]', '.tipos-nav a:not([aria-current])'].map((s) => getComputedStyle(document.querySelector(s)).borderBottomColor)`)
+        expect(bordes[0]).not.toBe(bordes[1])
+      })
+    }, 60_000)
+
     it('el menú también se abre con JavaScript apagado', async () => {
       await withTab({ width: 390 }, async (tab) => {
         await tab.send('Emulation.setScriptExecutionDisabled', { value: true })
@@ -94,7 +144,7 @@ export function encabezado({ withTab, origen }: Navegador): void {
       })
     }, 60_000)
 
-    it.each([320, 390, 900])('todo lo que se toca arriba y en el pie mide 44 px a %i px (P20)', async (width) => {
+    it.each([320, 390, 900, 1440])('todo lo que se toca arriba y en el pie mide 44 px a %i px (P20)', async (width) => {
       await withTab({ width }, async (tab) => {
         await tab.goto(`${origen()}/catalogo`)
         await tab.evaluate(`document.querySelector('header details').open = true`)
@@ -134,9 +184,14 @@ export function encabezado({ withTab, origen }: Navegador): void {
     it.each([320, 390, 1440])('un texto de 100 letras sin espacios no saca nada de la pantalla a %i px (CA13)', async (width) => {
       await withTab({ width }, async (tab) => {
         const q = 'W'.repeat(100)
-        await tab.goto(`${origen()}/buscar?q=${q}`)
-        expect(await tab.evaluate(`document.querySelector('header input[name="q"]').value`)).toBe(q)
-        expect(await desborde(tab, width)).toBeLessThanOrEqual(0)
+        // Con la moto elegida sale además "Ver «…» para todas las motos".
+        for (const moto of ['', '&marca=italika&modelo=ft150&anio=2020']) {
+          await tab.goto(`${origen()}/buscar?q=${q}${moto}`)
+          expect(await tab.evaluate(`document.querySelector('header input[name="q"]').value`)).toBe(q)
+          expect(await tab.evaluate(`document.querySelectorAll('.tu-moto .enlace').length`)).toBe(moto === '' ? 0 : 1)
+          expect(await desborde(tab, width), moto).toBeLessThanOrEqual(0)
+          expect(await tapados(tab, 'header, main'), moto).toEqual([])
+        }
       })
     }, 60_000)
 
@@ -339,6 +394,17 @@ export function portada({ withTab, origen, base }: Navegador & { base: () => str
           const partes = { negocio: 'header .marca', titular: 'h1', buscador: 'header input[name="q"]', 'Elige tu moto': '#elige h2', ...Object.fromEntries(campos.map((c) => [c, todos[c]])) }
           expect(await noSeVen(tab, partes), path).toEqual([])
         }
+      })
+    }, 60_000)
+
+    // /review R2: los logotipos no cambian de color, así que conservan su fondo blanco.
+    it('con colores forzados, cada logotipo de marca conserva su fondo blanco', async () => {
+      await withTab({ width: 1440 }, async (tab) => {
+        await tab.goto(`${origen()}/`)
+        await coloresForzados(tab)
+        const fondos = await tab.evaluate<string[]>(`[...document.querySelectorAll('.marcas img')].map((i) => getComputedStyle(i).backgroundColor)`)
+        expect(fondos.length).toBeGreaterThan(3)
+        expect(new Set(fondos)).toEqual(new Set(['rgb(255, 255, 255)']))
       })
     }, 60_000)
 

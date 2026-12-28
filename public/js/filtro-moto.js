@@ -11,13 +11,13 @@ for (const form of document.querySelectorAll('form[data-motos]')) {
   }
   const models = () => (data.find(([slug]) => slug === marca.value) || ['', []])[1]
   marca.addEventListener('change', () => {
-    fill(modelo, marca.value ? 'Elige' : '—', models().map(([s, n]) => [s, n]))
-    fill(anio, '—', [])
+    fill(modelo, marca.value ? 'Elige' : 'Primero la marca', models().map(([s, n]) => [s, n]))
+    fill(anio, 'Primero el modelo', [])
   })
   modelo.addEventListener('change', () => {
     const m = models().find(([s]) => s === modelo.value)
     const years = []
     if (m) for (let y = m[3]; y >= m[2]; y--) years.push([String(y), String(y)])
-    fill(anio, m ? 'Elige' : '—', years)
+    fill(anio, m ? 'Elige' : 'Primero el modelo', years)
   })
 }

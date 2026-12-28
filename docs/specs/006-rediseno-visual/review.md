@@ -116,7 +116,40 @@ Conteo: bloqueante 1 · importante 3 · menor 29
 - Docs actualizadas (architecture, deployment): sí; `docs/seo.md` con R26.
 
 ## Tareas añadidas
-Pendientes de la decisión del usuario.
+El usuario decidió el 2026-12-28 corregir R1 a R26:
+- T076, T077 ← R1
+- T076, T078 ← R2
+- T088 ← R3
+- T079 ← R4
+- T084, T085 ← R5
+- T080 ← R6
+- T088 ← R7
+- T076, T078 ← R8
+- T080, T081 ← R9
+- T080, T081 ← R10
+- T079, T082 ← R11
+- T077, T084, T086 ← R12
+- T084, T086 ← R13
+- T084, T086, T087 ← R14
+- T079, T082 ← R15
+- T079, T081, T082 ← R16
+- T084, T087 ← R17
+- T089 ← R18
+- T076, T077 ← R19
+- T079 ← R20
+- T079, T081 ← R21
+- T076, T077 ← R22
+- T079, T083 ← R23
+- T076 ← R24
+- T084, T088 ← R25
+- T089 ← R26
 
 ## Aceptados sin tarea
-Pendientes de la decisión del usuario.
+Aceptados por el usuario el 2026-12-28:
+- **R27** → roadmap: en celular el foco va de la marca al buscador y vuelve arriba (así está en `design.md`)
+- **R28** → roadmap: VoiceOver en Safari no anuncia como lista las listas sin viñetas
+- **R29** → roadmap: el menú del celular no dice horario ni teléfono, solo "Dónde estamos"
+- **R30** → roadmap: textos de años, "le queda a" y "N piezas" repetidos en varios archivos
+- **R31** → roadmap: una pieza sin marca se declara con el nombre del negocio para los buscadores
+- **R32** → roadmap: carga diferida también en la primera fila de tarjetas
+- **R33** → roadmap: los inicios de admin y empleado comparten título

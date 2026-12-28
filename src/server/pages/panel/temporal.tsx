@@ -1,6 +1,7 @@
 import type { Account } from '../../auth/session'
 import type { Bindings } from '../../env'
 import { PanelLayout } from '../panel-layout'
+import { Estado } from '../parts/etiquetas'
 import { Icono } from '../parts/iconos'
 import { vigencia } from './fecha'
 import { primerNombre } from './cuenta'
@@ -26,7 +27,7 @@ export function TemporalPage({ env, url, account, titulo, persona, temporal, exp
       <section class="caja angosta temporal">
         <div class="titulo-pagina">
           <h2>Contraseña temporal</h2>
-          <span class="estado estado-pendiente">Se muestra una sola vez</span>
+          <Estado tipo="pendiente">Se muestra una sola vez</Estado>
         </div>
         <p class="clave-temporal" data-copiar>
           {temporal}

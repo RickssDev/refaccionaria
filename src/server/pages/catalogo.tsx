@@ -26,6 +26,8 @@ export type CatalogoPageProps = {
   h1: string
   /** Moto completa elegida en el filtro: encabezado, etiqueta y "Quitar filtro" (CA2). */
   moto?: Moto
+  /** El año entra en el rango del modelo: solo así viaja en el buscador del encabezado (TM2). */
+  enRango?: boolean
   /** La moto no tiene piezas específicas: el aviso y, en el listado, solo los universales (/review R5). */
   sinPiezas?: boolean
   listado: Listado
@@ -42,13 +44,13 @@ const piezas = (n: number) => (n === 1 ? '1 pieza' : `${n} piezas`)
 
 /** Catálogo, categoría y marca (003 CA1, CA2, CA4; 006 CA5): tarjetas, con "Tu moto" y los tipos a un lado. */
 export function CatalogoPage(props: CatalogoPageProps) {
-  const { seo, demo, migas, h1, moto, sinPiezas = false, listado, brands, selected, aMedias = false, categories, actual } = props
+  const { seo, demo, migas, h1, moto, enRango = false, sinPiezas = false, listado, brands, selected, aMedias = false, categories, actual } = props
   return (
     <Layout
       seo={seo}
       demo={demo}
       actual={actual}
-      busca={{ moto: moto && completa(selected) }}
+      busca={{ moto: enRango ? completa(selected) : undefined }}
       styles={['/styles/catalogo.css']}
       scripts={['/js/filtro-moto.js']}
     >

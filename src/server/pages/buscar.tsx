@@ -33,7 +33,7 @@ export type BuscarPageProps = {
 function TuMoto({ q, moto, aMedias, aviso }: Pick<BuscarPageProps, 'q' | 'moto' | 'aMedias'> & { aviso: string }) {
   if (moto === undefined && !aMedias) return null
   return (
-    <div class="tu-moto">
+    <div class={moto === undefined ? 'tu-moto tu-moto-gris' : 'tu-moto'}>
       <p>{moto === undefined ? aviso : `Tu moto: ${moto.brand} ${moto.model} ${moto.year}`}</p>
       {moto === undefined ? (
         <a class="enlace" href="#tu-moto">

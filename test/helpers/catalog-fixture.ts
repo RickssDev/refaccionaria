@@ -278,7 +278,6 @@ export function attr(tag: string, name: string): string | null {
   return m?.[1] === undefined ? null : decode(m[1])
 }
 
-/** Bloques `<li class="renglon…">…</li>` del listado, en orden. */
 /** Tarjetas de pieza de un listado (006): cada `<li>` es un solo enlace. */
 export function tarjetas(html: string): string[] {
   return html.match(/<li><a class="tarjeta[^"]*"[\s\S]*?<\/li>/g) ?? []

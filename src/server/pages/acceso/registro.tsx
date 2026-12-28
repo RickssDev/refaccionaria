@@ -20,7 +20,7 @@ export function RegistroPage({ env, url, nombre, correo, errores = {}, espera }:
       <div class="wrap acceso">
         <div>
           <h1>Crea tu cuenta</h1>
-          <p class="suave">Para comprar y tener tus datos en un solo lugar.</p>
+          <p class="suave">Para tener tus datos en un solo lugar.</p>
           {espera === undefined ? <AvisoErrores errores={errores} /> : <AvisoEspera segundos={espera} accion="intentar" />}
           <form class="pila" method="post" action="/registro">
             <Campo name="nombre" label="Nombre" autocomplete="name" value={nombre} errores={errores} />

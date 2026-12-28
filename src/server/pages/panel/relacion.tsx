@@ -21,6 +21,9 @@ function Vigencia({ m }: { m: StaffMember }) {
   )
 }
 
+/** Ancla de la fila de una persona: "Cerrar" regresa a ella. */
+export const filaId = (m: StaffMember) => `persona-${m.id}`
+
 export type RelacionProps = {
   staff: StaffMember[]
   /** Muestra la vigencia de las temporales. */
@@ -36,7 +39,7 @@ export function Relacion({ staff, detalle = false, accion }: RelacionProps) {
     <>
       <ul class={accion === undefined ? 'personal' : 'personal personal-acciones'}>
         {staff.map((m) => (
-          <li>
+          <li id={filaId(m)}>
             <div class="persona">
               <b>{m.name}</b>
               <span class="chico suave">{m.email}</span>
