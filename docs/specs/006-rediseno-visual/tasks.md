@@ -238,7 +238,7 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 ## Integración y documentación
 - [x] T090 Actualizar la arquitectura con lo que lista "Impacto en arquitectura" del plan — `docs/architecture.md` — hecho cuando: rutas, páginas, configuración, estilos, recursos y herramientas describen el código — depende: T071
 - [x] T091 Actualizar "Rollback" y "Antes de publicar" (fotos y siluetas de muestra, uso de los logotipos, tipos del menú contra las categorías reales) y el changelog — `docs/deployment.md`, `CHANGELOG.md` — hecho cuando: no queda ninguna mención a las dos fotos de la 002 — depende: T071
-- [ ] T092 Marcar la spec como `implemented` — `docs/specs/006-rediseno-visual/spec.md`, `docs/specs/README.md` — hecho cuando: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm security` (o su job de CI) pasan, y los criterios están marcados — depende: T072, T073, T077, T078, T081, T082, T083, T085, T086, T087, T088, T089, T090, T091
+- [x] T092 Marcar la spec como `implemented` — `docs/specs/006-rediseno-visual/spec.md`, `docs/specs/README.md` — hecho cuando: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm security` (o su job de CI) pasan, y los criterios están marcados — depende: T072, T073, T077, T078, T081, T082, T083, T085, T086, T087, T088, T089, T090, T091
 
 ## Despliegue (lo ejecuta `/release`)
 Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T097 como no aplicables.

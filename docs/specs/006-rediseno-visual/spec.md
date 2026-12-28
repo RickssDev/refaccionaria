@@ -1,7 +1,7 @@
 ---
 id: 006
 slug: rediseno-visual
-status: approved         # aprobado por el usuario el 2026-12-28
+status: implemented
 created: 2026-12-24
 extends: [002, 003, 004]
 ---
@@ -29,44 +29,44 @@ también las pantallas de admin que ya existen.
   confundirme.
 
 ## Criterios de aceptación
-- [ ] CA1 · Dada cualquier página pública, cuando un visitante la abre, entonces arriba ve el nombre
+- [x] CA1 · Dada cualquier página pública, cuando un visitante la abre, entonces arriba ve el nombre
   "Refaccionaria", el buscador, "Mi cuenta" y WhatsApp; a 1440 px ve además el horario, la dirección y
   un menú con los tipos de pieza. A 390 px ese menú se abre con un botón "Menú" y contiene todo lo que
   no cabe en la barra. Todo funciona también con JavaScript desactivado.
-- [ ] CA2 · Dado el buscador de la barra, cuando el visitante escribe un nº de parte o el nombre de una
+- [x] CA2 · Dado el buscador de la barra, cuando el visitante escribe un nº de parte o el nombre de una
   pieza y busca, entonces llega a los resultados de 003 CA3. Si la página ya tiene una moto elegida, la
   búsqueda la conserva y ofrece ver las piezas de todas las motos. Si busca vacío, llega al catálogo
   completo desde cualquier página, incluida la portada (reemplaza el mensaje de búsqueda vacía de 002 CA3).
-- [ ] CA3 · Dada la portada a 390 × 844 px y a 1440 × 900 px, cuando carga, entonces sin desplazarse se
+- [x] CA3 · Dada la portada a 390 × 844 px y a 1440 × 900 px, cuando carga, entonces sin desplazarse se
   ve qué es el negocio, el buscador y "Elige tu moto" con su primer campo; a 1440 px se ven los tres
   campos y el botón "Ver piezas" (reemplaza la primera pantalla de 002 CA1).
-- [ ] CA4 · Dada la portada, cuando el visitante la recorre, entonces encuentra en este orden: banner con
+- [x] CA4 · Dada la portada, cuando el visitante la recorre, entonces encuentra en este orden: banner con
   "Elige tu moto", las tres promesas del negocio, los tipos de pieza con imagen, "Lo que más se pide",
   las marcas de moto, "Servicios del taller" y los datos del local. Ya no hay fotos a pantalla completa
   ni escenas que se mueven al bajar. Las secciones que 002 CA4, CA10 y CA11 ocultan se siguen ocultando
   sin dejar huecos.
-- [ ] CA5 · Dado un listado de piezas (catálogo, tipo de pieza, marca o búsqueda), cuando se muestra,
+- [x] CA5 · Dado un listado de piezas (catálogo, tipo de pieza, marca o búsqueda), cuando se muestra,
   entonces cada pieza es una tarjeta con imagen, nombre, nº de parte, a qué moto le queda, precio y
   "Ver pieza", y dice "Agotado" si no hay existencia. Hay 3 tarjetas por fila a 1440 px, 2 a 390 px y 1 a
   320 px. "Tu moto" y los tipos de pieza quedan a un lado a 1440 px y al alcance de un botón a 390 px. El
   orden, la paginación y los avisos sin resultados de la spec 003 no cambian.
-- [ ] CA6 · Dada la ficha de una pieza a 390 × 844 px y a 1440 × 900 px, cuando carga, entonces sin
+- [x] CA6 · Dada la ficha de una pieza a 390 × 844 px y a 1440 × 900 px, cuando carga, entonces sin
   desplazarse se ven el nombre, la imagen, el precio, la disponibilidad y "Pregunta por WhatsApp". Debajo
   están las motos en las que entra, los datos de la pieza en una tabla y la descripción.
-- [ ] CA7 · Dadas las pantallas de entrar, crear cuenta, cambiar contraseña, sin permiso (sin haber entrado),
+- [x] CA7 · Dadas las pantallas de entrar, crear cuenta, cambiar contraseña, sin permiso (sin haber entrado),
   página no encontrada y servicio no disponible, cuando se abren, entonces usan el mismo encabezado,
   colores y componentes que la tienda, y cada mensaje de error sigue junto a su campo.
-- [ ] CA8 · Dado el panel de admin, de empleado o de cliente, cuando se abre, entonces es independiente de la tienda
+- [x] CA8 · Dado el panel de admin, de empleado o de cliente, cuando se abre, entonces es independiente de la tienda
   (barra y menú propios, sin buscador, tipos de pieza ni pie, y "Ver la tienda" para volver), usa los mismos colores y
   componentes, muestra en qué sección está la persona y deja a la vista la acción principal de cada
   pantalla ("Administrar personal", "Dar de alta"). Las acciones que quitan acceso se distinguen de las
   demás por color y por texto. A 390 px el menú y la relación de personal se usan sin desplazamiento
   horizontal.
-- [ ] CA9 · Dada cualquier página del sitio, su ícono y su imagen al compartir, cuando se muestran,
+- [x] CA9 · Dada cualquier página del sitio, su ícono y su imagen al compartir, cuando se muestran,
   entonces usan la paleta nueva: fondo blanco, barra negra, rojo para la acción principal, y naranja y
   amarillo para detalles. No queda crema ni azul de la paleta anterior. El nombre y el logo del negocio
   no aparecen.
-- [ ] CA10 · Dada una foto de muestra, cuando se ve en la tienda, entonces lleva el rótulo "Foto de
+- [x] CA10 · Dada una foto de muestra, cuando se ve en la tienda, entonces lleva el rótulo "Foto de
   muestra" ("Fotos de muestra" si la sección agrupa varias) y su autor, origen y licencia quedan registrados en
   el proyecto. Las dos siluetas del banner, sacadas de una foto y sin nadie reconocible, se registran igual pero
   no llevan rótulo. Ninguna foto representa el
@@ -74,11 +74,11 @@ también las pantallas de admin que ya existen.
   de su tipo. No se usan imágenes ni textos de la tienda de referencia. Los logotipos de las marcas de moto
   aparecen solo en "Marcas de moto" de la portada, sin deformar, con su nombre para lectores de pantalla y
   con el aviso de que son de sus dueños; su origen queda registrado.
-- [ ] CA11 · Dada cualquier página, cuando se muestra, entonces no anuncia nada que la tienda aún no
+- [x] CA11 · Dada cualquier página, cuando se muestra, entonces no anuncia nada que la tienda aún no
   tenga: sin carrito, descuentos, opiniones, meses sin intereses, devoluciones ni cifras inventadas. La única
   excepción son las tres promesas del negocio (002 CA5), que hablan de envío y pago en línea: se quedan como
   están y el sitio no se publica hasta que esas funciones existan.
-- [ ] CA12 · Dado lo que ya hacían las specs 002, 003 y 004, cuando se usa el diseño nuevo, entonces sigue
+- [x] CA12 · Dado lo que ya hacían las specs 002, 003 y 004, cuando se usa el diseño nuevo, entonces sigue
   igual salvo lo que esta spec reemplaza de forma explícita: filtros sin JavaScript, base de datos caída,
   permisos, límites de intentos, auditoría, títulos, descripciones y direcciones para buscadores. Además de lo
   dicho en CA2 a CA5, reemplaza:
@@ -91,7 +91,7 @@ también las pantallas de admin que ya existen.
   - "Mi cuenta" del cliente con el encabezado de la tienda (004): pasa a su propio panel.
   - La imagen al compartir una pieza en forma de remisión con sello (003 CA8): pasa a tarjeta con dibujo, nombre,
     nº de parte, moto y precio.
-- [ ] CA13 · (abuso) Dado un texto muy largo, sin espacios o con marcado en el buscador de la barra, en el
+- [x] CA13 · (abuso) Dado un texto muy largo, sin espacios o con marcado en el buscador de la barra, en el
   nombre de una pieza o en el de una persona, cuando se muestra, entonces se lee como texto literal, no se
   ejecuta nada y no tapa ni saca de la pantalla ningún control, a 320, 390 y 1440 px.
 
