@@ -20,12 +20,12 @@ for (const input of document.querySelectorAll('.clave > input[type="password"]')
   input.after(button)
 }
 
-/** "Copiar contraseña" en el talón (CA5). */
+/** "Copiar contraseña", bajo la contraseña temporal (004 CA5). */
 for (const clave of document.querySelectorAll('[data-copiar]')) {
   if (!navigator.clipboard) continue
   const button = document.createElement('button')
   button.type = 'button'
-  button.className = 'btn btn-primary'
+  button.className = 'btn'
   button.textContent = 'Copiar contraseña'
   const status = document.createElement('span')
   status.className = 'copiado'
@@ -41,7 +41,7 @@ for (const clave of document.querySelectorAll('[data-copiar]')) {
   const row = document.createElement('p')
   row.className = 'copiar'
   row.append(button, status)
-  clave.closest('.talon').append(row)
+  clave.after(row)
 }
 
 /** Un solo envío: el botón dice qué está pasando y los siguientes se ignoran. */
@@ -62,12 +62,15 @@ for (const form of document.querySelectorAll('form[method="post"]')) {
   })
 }
 
-/** El foco va a la pregunta, al primer campo con error, al aviso o, al cancelar, de vuelta en "Administrar". */
-const alerta = document.querySelector('.nota-aviso[role="alert"]')
-if (alerta) alerta.tabIndex = -1
+/** El foco va a la pregunta, al primer campo con error, al aviso (de error o de lo que se guardó) o, al cancelar, de vuelta en "Administrar". */
+const aviso = document.querySelector('.aviso[role="alert"]') || document.querySelector('.aviso-bien, .titulo-pagina + .aviso')
+if (aviso) aviso.tabIndex = -1
 const destino =
-  document.querySelector('#confirmar') || document.querySelector('[aria-invalid="true"]') || alerta || document.querySelector('.admin[open] > summary')
+  document.querySelector('#confirmar') || document.querySelector('[aria-invalid="true"]') || aviso || document.querySelector('.admin[open] > summary')
 if (destino) destino.focus()
+
+/** El ancla de la pregunta es para quien no tiene JavaScript: con las dos, el navegador movía el foco otra vez, más tarde. */
+for (const a of document.querySelectorAll('.opciones a[href$="#confirmar"]')) a.hash = ''
 
 /** Al volver atrás, el navegador puede mostrar la página guardada: se pide otra vez (CA4). */
 window.addEventListener('pageshow', (event) => {

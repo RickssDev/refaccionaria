@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { NEGOCIO } from '../src/shared/config/negocio'
 import { formatMxn } from '../src/shared/domain/money'
-import { EXTRA, MARKUP, PROD, addMarkupFixture, addSales, attr, demoProduct, get, h1s, loadCatalogFixture, renglones, tags, text } from './helpers/catalog-fixture'
+import { EXTRA, MARKUP, PROD, addMarkupFixture, addSales, attr, demoProduct, get, h1s, loadCatalogFixture, tags, tarjetas, text } from './helpers/catalog-fixture'
 
 // Casos de abuso de la portada (spec 002, CA8, CA9; TM1, TM3, TM6).
 const VENDIDAS = 7319
@@ -21,12 +21,11 @@ afterEach(() => vi.restoreAllMocks())
 describe('marcado en los datos de una pieza (CA8, TM1)', () => {
   it('nombre, nº de parte y compatibilidad salen como texto y no crean etiquetas', async () => {
     const { html } = await get('/')
-    const fila = renglones(html)[0] ?? ''
+    const fila = tarjetas(html)[0] ?? ''
     for (const s of [MARKUP.name, MARKUP.part, MARKUP.model]) expect(text(fila)).toContain(s)
     expect(html).not.toMatch(/<script>|<img src=x|<b onclick/i)
     expect(tags(html, 'img').filter((t) => / on\w+=/i.test(t))).toEqual([])
-    const ver = tags(fila, 'a').at(-1) ?? ''
-    expect(attr(ver, 'aria-label')).toBe(`Ver pieza: ${MARKUP.name}`)
+    expect(tags(fila, 'a').map((a) => attr(a, 'href'))).toEqual([`/producto/${MARKUP.slug}`])
   })
 
   it('ni los datos estructurados ni la vista previa llevan el marcado', async () => {
@@ -40,9 +39,11 @@ describe('marcado en los datos de una pieza (CA8, TM1)', () => {
 
   it('un dato del negocio con marcado tampoco cierra el JSON-LD', async () => {
     vi.spyOn(NEGOCIO, 'descripcion', 'get').mockReturnValue('Taller </script><script>alert(9)</script>')
+    vi.spyOn(NEGOCIO, 'lema', 'get').mockReturnValue('Lema </script><script>alert(9)</script>')
     const { html } = await get('/')
     expect(html).not.toContain('<script>alert(9)')
-    expect(text(html)).toContain('Taller </script><script>alert(9)</script>')
+    expect(html).toContain('Taller \\u003c/script\\u003e')
+    expect(text(html)).toContain('Lema </script><script>alert(9)</script>')
   })
 })
 
@@ -64,13 +65,14 @@ describe('direcciones manipuladas (CA9, TM6)', () => {
     const { res, html } = await get(path, PROD)
     expect(res.status).toBe(404)
     expect(res.headers.get('X-Robots-Tag')).toBe('noindex')
-    expect(h1s(html)).not.toEqual([NEGOCIO.nombre])
+    expect(h1s(html)).toHaveLength(1)
+    expect(h1s(html)).not.toEqual(h1s(await base()))
   })
 
   it('la portada sí es indexable (control de los casos anteriores)', async () => {
     const { res, html } = await get('/', PROD)
     expect(res.headers.get('X-Robots-Tag')).toBeNull()
-    expect(h1s(html)).toEqual([NEGOCIO.nombre])
+    expect(h1s(html)).toEqual(['Refacciones para tu moto y cuatrimoto'])
   })
 })
 
@@ -78,7 +80,7 @@ describe('datos internos (CA9, TM3)', () => {
   it('ni inactivos, ni agotados, ni cuánto se vendió, ni cuánto queda, ni costos', async () => {
     for (const path of ['/', '/?incluir=inactivos&stock=1&costo=1']) {
       const { html } = await get(path)
-      expect(renglones(html).length).toBeGreaterThan(1)
+      expect(tarjetas(html).length).toBeGreaterThan(1)
       expect(html).not.toContain(EXTRA.inactive.slug)
       expect(html).not.toContain('kit-arrastre-ft150')
       expect(html).not.toMatch(/Agotado/)

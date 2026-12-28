@@ -11,8 +11,8 @@ import {
   loadCatalogFixture,
   meta,
   options,
-  renglones,
   tags,
+  tarjetas,
   text,
   waLink,
 } from './helpers/catalog-fixture'
@@ -23,54 +23,68 @@ const SIN_PIEZAS = 'Aún no tenemos piezas registradas para esta moto'
 const activeDemo = catalogoDemo.products.filter((p) => p.active)
 const VISIBLE = activeDemo.length + 2
 
-/** Renglones de todas las páginas de una ruta del catálogo. */
-async function allRenglones(path: string) {
+/** Tarjetas de todas las páginas de una ruta del catálogo. */
+async function allTarjetas(path: string) {
   const out: string[] = []
   for (let page = 1; page < 10; page++) {
     const sep = path.includes('?') ? '&' : '?'
     const { res, html } = await get(page === 1 ? path : `${path}${sep}pagina=${page}`)
     if (res.status === 404) break
     expect(res.status).toBe(200)
-    out.push(...renglones(html))
+    out.push(...tarjetas(html))
   }
   return out
 }
 
-const slugOf = (renglon: string) => renglon.match(/href="\/producto\/([a-z0-9-]+)"/)?.[1]
+/** El panel de "Tu moto" y tipos llega abierto (se usa sin JavaScript). */
+const filtroAbierto = (html: string) => {
+  const d = html.match(/<details[^>]*\sid="tu-moto"[^>]*>/)?.[0]
+  if (d === undefined) throw new Error('sin filtro')
+  return /\sopen(?=[\s>=])/.test(d)
+}
+
+const slugOf = (tarjeta: string) => tarjeta.match(/href="\/producto\/([a-z0-9-]+)"/)?.[1]
 
 describe('catálogo (CA1, CA6, CA7)', () => {
-  it('responde HTML con un solo h1 y 24 renglones en la primera página', async () => {
+  it('responde HTML con un solo h1 y 24 tarjetas en la primera página', async () => {
     const { res, html } = await get('/catalogo')
     expect(res.status).toBe(200)
     expect(res.headers.get('Content-Type')).toMatch(/text\/html/)
     expect(h1s(html)).toEqual(['Catálogo de refacciones'])
-    expect(renglones(html)).toHaveLength(24)
+    expect(tarjetas(html)).toHaveLength(24)
   })
 
-  it('el menú lleva a la cuenta (004 CA9)', async () => {
+  it('la barra lleva a la cuenta y a WhatsApp, y el menú a todo el catálogo (004 CA9, 006 CA1)', async () => {
     const { html } = await get('/catalogo')
-    const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? ''
-    expect(tags(nav, 'a').map((a) => attr(a, 'href'))).toEqual(['/catalogo', waLink(WA_GENERIC), '/login'])
+    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'))
+    const menu = header.match(/<details[\s\S]*?<\/details>/)?.[0] ?? ''
+    const links = (s: string) => tags(s, 'a').map((a) => attr(a, 'href'))
+    expect(links(menu)).toContain('/catalogo')
+    expect(links(header.replace(menu, '')).slice(-2)).toEqual([waLink(WA_GENERIC), '/login'])
   })
 
-  it('todas las páginas juntas: cada producto activo una vez, disponibles primero y agotados al final con su sello', async () => {
-    const all = await allRenglones('/catalogo')
+  it('todas las páginas juntas: cada producto activo una vez, disponibles primero y agotados al final con su etiqueta', async () => {
+    const all = await allTarjetas('/catalogo')
     expect(all).toHaveLength(VISIBLE)
     expect(new Set(all.map(slugOf)).size).toBe(VISIBLE)
-    const firstOut = all.findIndex((r) => r.includes('renglon agotado'))
+    const firstOut = all.findIndex((r) => r.includes('tarjeta agotada'))
     expect(firstOut).toBeGreaterThan(0)
     for (const r of all.slice(firstOut)) {
-      expect(r).toContain('renglon agotado')
+      expect(r).toContain('tarjeta agotada')
       expect(text(r)).toContain('Agotado')
     }
     for (const r of all.slice(0, firstOut)) expect(text(r)).not.toContain('Agotado')
   })
 
-  it('cada renglón: imagen con alt y medidas, nombre que enlaza a la ficha, nº de parte, compatibilidad y precio', async () => {
-    const all = await allRenglones('/catalogo')
+  it('cada tarjeta: imagen con alt y medidas, enlace a la ficha, nº de parte, compatibilidad y precio', async () => {
+    const all = await allTarjetas('/catalogo')
+    const vistos = { propia: 0, generica: 0 }
     for (const r of all) {
       const img = tags(r, 'img')[0] ?? ''
-      expect(attr(img, 'alt'), r).toBeTruthy()
+      // La imagen propia se describe; el dibujo del tipo se repite entre piezas y no dice nada nuevo (/review R12).
+      const generica = attr(img, 'src')?.startsWith('/img/categorias/') === true
+      vistos[generica ? 'generica' : 'propia'] += 1
+      expect(img, r).toMatch(generica ? /\salt=""/ : /\salt="[^"]{5,}"/)
       expect(attr(img, 'width'), r).toMatch(/^\d+$/)
       expect(attr(img, 'height'), r).toMatch(/^\d+$/)
       expect(attr(img, 'src'), r).toMatch(/^\/img\/(productos|categorias)\/[a-z0-9-]+\.svg$/)
@@ -78,26 +92,45 @@ describe('catálogo (CA1, CA6, CA7)', () => {
       expect(text(r), r).toMatch(/\$\d{1,3}(,\d{3})*\.\d{2}/)
       expect(text(r), r).toMatch(/Le queda a |Universal: revisa la medida/)
     }
+    expect(Math.min(vistos.propia, vistos.generica)).toBeGreaterThan(0)
   })
 
-  // /review R1: WCAG 2.5.3, el nombre accesible contiene el texto visible.
-  it('el enlace "Ver pieza" lleva su texto visible y el nombre de la pieza en su nombre accesible', async () => {
-    const { html } = await get('/catalogo')
-    const rows = renglones(html)
-    expect(rows.length).toBeGreaterThan(0)
-    for (const r of rows) {
-      const link = r.match(/<a\b[^>]*class="ver"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? ''
-      expect(text(link), r).toMatch(/^Ver pieza/)
+  // 006 CA5: toda la tarjeta es un enlace. WCAG 2.5.3 (/review 003 R1): se llama como se ve, sin otro
+  // nombre encima; así tampoco se pierden el precio ni "Agotado" con un lector de pantalla.
+  it('la tarjeta es un solo enlace que empieza por el nombre de la pieza y dice todo lo que se ve', async () => {
+    const cards = await allTarjetas('/catalogo')
+    expect(cards.length).toBeGreaterThan(24)
+    for (const r of cards) {
+      const links = tags(r, 'a')
+      expect(links, r).toHaveLength(1)
+      expect(links[0], r).not.toMatch(/aria-|title=/)
       const name = text(r.match(/<h2\b[^>]*>[\s\S]*?<\/h2>/)?.[0] ?? '')
       expect(name, r).toBeTruthy()
-      const label = attr(link, 'aria-label') ?? text(link)
-      expect(label, r).toMatch(/^Ver pieza/)
-      expect(label, r).toContain(name)
+      const said = text(r.match(/<a\b[^>]*>[\s\S]*<\/a>/)?.[0] ?? '')
+      expect(said.startsWith(name), r).toBe(true)
+      expect(said, r).toMatch(/(Le queda a |Universal: revisa la medida).*\$[\d,]+\.\d{2} Ver pieza$/)
+      expect(said.includes('Agotado'), r).toBe(r.includes('tarjeta agotada'))
     }
   })
 
-  it('el renglón muestra los datos exactos de la pieza', async () => {
-    const all = await allRenglones('/catalogo')
+  it('los tipos de pieza van al lado con su conteo y su dirección', async () => {
+    const { html } = await get('/catalogo')
+    const nav = html.match(/<nav class="lista-tipos"[\s\S]*?<\/nav>/)?.[0] ?? ''
+    const items = [...nav.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map((m) => [attr(m[0], 'href'), text(m[0])])
+    const extra: Record<string, number> = { balatas: 2 }
+    const count = (slug: string) => activeDemo.filter((p) => p.category === slug).length + (extra[slug] ?? 0)
+    expect(items).toEqual(catalogoDemo.categories.map((c) => [`/catalogo/${c.slug}`, `${c.name} ${count(c.slug)}`]))
+  })
+
+  it('las páginas rediseñadas no cargan la hoja temporal (006)', async () => {
+    for (const [path, propia] of [['/catalogo', true], ['/catalogo/llantas', true], ['/buscar?q=balatas', true], ['/buscar?q=valero', true], ['/producto/balatas-delanteras-ft150', true], ['/no-existe', false]] as const) {
+      const hojas = tags((await get(path)).html, 'link').filter((l) => attr(l, 'rel') === 'stylesheet').map((l) => attr(l, 'href'))
+      expect(hojas, path).toEqual(['/styles/tokens.css', '/styles/base.css', ...(propia ? ['/styles/catalogo.css'] : [])])
+    }
+  })
+
+  it('la tarjeta muestra los datos exactos de la pieza', async () => {
+    const all = await allTarjetas('/catalogo')
     const bd = text(all.find((r) => slugOf(r) === 'balatas-delanteras-ft150') ?? '')
     expect(bd).toContain('Balatas delanteras')
     expect(bd).toContain('BD-FT150')
@@ -105,8 +138,8 @@ describe('catálogo (CA1, CA6, CA7)', () => {
     expect(bd).toContain('$185.00')
   })
 
-  it('universal y sin imagen propia: sello "Universal" y dibujo de su categoría (CA6)', async () => {
-    const all = await allRenglones('/catalogo')
+  it('universal y sin imagen propia: etiqueta "Universal" y dibujo de su categoría (CA6)', async () => {
+    const all = await allTarjetas('/catalogo')
     const llanta = all.find((r) => slugOf(r) === 'llanta-trasera-130-70-17') ?? ''
     expect(text(llanta)).toContain('Universal: revisa la medida')
     expect(text(llanta)).toContain('$1,234.50')
@@ -114,7 +147,7 @@ describe('catálogo (CA1, CA6, CA7)', () => {
   })
 
   it('nunca muestra existencias ni costos (CA1)', async () => {
-    const all = (await allRenglones('/catalogo')).join('\n')
+    const all = (await allTarjetas('/catalogo')).join('\n')
     expect(text(all)).not.toMatch(/existencia|disponibles: \d|quedan \d/i)
     expect(all).not.toContain('$777.77')
   })
@@ -153,10 +186,11 @@ describe('filtro por moto (CA2)', () => {
     expect(h1s(html)).toEqual(['Para tu Italika FT150 2020'])
     const quitar = html.match(/<a\b[^>]*>\s*Quitar filtro\s*<\/a>/)?.[0] ?? ''
     expect(attr(quitar, 'href')).toBe('/catalogo')
-    const slugs = renglones(html).map(slugOf)
+    const slugs = tarjetas(html).map(slugOf)
     expect(slugs).toContain('balatas-delanteras-ft150')
     expect(slugs).not.toContain('filtro-aire-cgl125')
     expect(text(html)).toContain('Le queda a tu Italika FT150 2020')
+    expect(filtroAbierto(html)).toBe(false)
   })
 
   // /review R5 (decisión del usuario): sin piezas específicas, el aviso y debajo los universales.
@@ -165,7 +199,7 @@ describe('filtro por moto (CA2)', () => {
     expect(res.status).toBe(200)
     expect(text(html)).toContain(SIN_PIEZAS)
     expect(tags(html, 'a').map((a) => attr(a, 'href'))).toContain(waLink(WA_GENERIC))
-    const rows = renglones(html)
+    const rows = tarjetas(html)
     expect(rows.length).toBeGreaterThan(0)
     for (const r of rows) expect(text(r), r).toContain('Universal: revisa la medida')
     expect(rows.map(slugOf)).toContain('llanta-trasera-130-70-17')
@@ -175,7 +209,7 @@ describe('filtro por moto (CA2)', () => {
     const { res, html } = await get('/catalogo?marca=italika&modelo=ft150&anio=1990')
     expect(res.status).toBe(200)
     expect(text(html)).toContain(SIN_PIEZAS)
-    expect(renglones(html).map(slugOf)).not.toContain('balatas-delanteras-ft150')
+    expect(tarjetas(html).map(slugOf)).not.toContain('balatas-delanteras-ft150')
   })
 
   // /review R6: sin JavaScript, cambiar solo la marca reenvía el modelo de la anterior.
@@ -216,8 +250,33 @@ describe('filtro por moto (CA2)', () => {
     const italika = catalogoDemo.brands.find((b) => b.slug === 'italika')
     expect(options(html, 'modelo').sort()).toEqual(italika?.models.map((m) => m.slug).sort())
     expect(options(html, 'anio')).toEqual([])
-    expect(renglones(html)).toHaveLength(24)
+    expect(tarjetas(html)).toHaveLength(24)
     expect(h1s(html)).toEqual(['Catálogo de refacciones'])
+    expect(filtroAbierto(html)).toBe(true)
+  })
+
+  it('modelo y año dicen qué elegir primero (/review R14)', async () => {
+    const primera = (html: string, name: string) => text(html.match(new RegExp(`<select[^>]*name="${name}"[^>]*>([\\s\\S]*?)</option>`))?.[1] ?? '')
+    const vacio = (await get('/catalogo')).html
+    expect([primera(vacio, 'modelo'), primera(vacio, 'anio')]).toEqual(['Primero la marca', 'Primero el modelo'])
+    const conMarca = (await get('/catalogo?marca=italika')).html
+    expect([primera(conMarca, 'modelo'), primera(conMarca, 'anio')]).toEqual(['Elige', 'Primero el modelo'])
+  })
+
+  it('cada menú de la página tiene un nombre distinto (/review R13)', async () => {
+    for (const path of ['/catalogo', '/buscar?q=balatas']) {
+      const { html } = await get(path)
+      const nombres = tags(html, 'nav').map((n) => attr(n, 'aria-label') ?? text(html.match(new RegExp(`id="${attr(n, 'aria-labelledby') ?? ''}"[^>]*>([^<]*)`))?.[1] ?? ''))
+      expect(nombres.length, path).toBeGreaterThan(3)
+      expect(nombres, path).not.toContain('')
+      expect(new Set(nombres).size, `${path}: ${nombres.join(', ')}`).toBe(nombres.length)
+    }
+  })
+
+  it('el filtro se abre solo cuando falta terminar la moto', async () => {
+    for (const [path, abierto] of [['/catalogo', false], ['/catalogo/llantas', false], ['/catalogo/marca/italika', false], ['/catalogo?marca=italika', true], ['/catalogo?marca=italika&modelo=ft150', true], ['/catalogo?marca=honda&modelo=ft150&anio=2020', true]] as const) {
+      expect(filtroAbierto((await get(path)).html), path).toBe(abierto)
+    }
   })
 
   it('con marca y modelo: solo los años de ese modelo', async () => {
@@ -226,7 +285,7 @@ describe('filtro por moto (CA2)', () => {
     if (!ft150) throw new Error('sin FT150')
     const years = Array.from({ length: ft150.yearTo - ft150.yearFrom + 1 }, (_, i) => String(ft150.yearTo - i))
     expect(options(html, 'anio')).toEqual(years)
-    expect(renglones(html)).toHaveLength(24)
+    expect(tarjetas(html)).toHaveLength(24)
   })
 
   it('la dirección del filtro se puede compartir: los valores elegidos quedan seleccionados', async () => {
@@ -241,14 +300,14 @@ describe('categoría y marca (CA4)', () => {
     expect(res.status).toBe(200)
     expect(h1s(html)).toEqual(['Llantas para moto'])
     const expected = activeDemo.filter((p) => p.category === 'llantas').map((p) => p.slug).sort()
-    expect(renglones(html).map(slugOf).sort()).toEqual(expected)
+    expect(tarjetas(html).map(slugOf).sort()).toEqual(expected)
   })
 
   it('marca con su título', async () => {
     const { res, html } = await get('/catalogo/marca/italika')
     expect(res.status).toBe(200)
     expect(h1s(html)).toEqual(['Refacciones para Italika'])
-    expect(renglones(html).length).toBeGreaterThan(0)
+    expect(tarjetas(html).length).toBeGreaterThan(0)
   })
 
   it('categoría o marca inexistentes → 404 propia en HTML', async () => {
@@ -268,14 +327,16 @@ describe('ficha de producto (CA5, CA6, CA7)', () => {
     const p = demoProduct('balatas-delanteras-ft150')
     expect(h1s(html)).toEqual(['Balatas delanteras'])
     const t = text(html)
-    for (const s of ['BD-FT150', p.partBrand ?? '', 'Balatas', '$185.00', 'Disponible', 'Motos en las que entra', 'Italika FT150', '2019–2024', 'Descripción']) {
+    for (const s of ['BD-FT150', p.partBrand ?? '', 'Balatas', '$185.00', 'Disponible', 'Motos en las que entra', 'Italika FT150', '2019–2024', 'Datos de la pieza', 'Descripción', 'Te confirmamos que le queda antes de que pagues.']) {
       expect(t, s).toContain(s)
     }
     expect(t).toContain(p.description ?? '')
     // /review R9: acotado a su lugar; "Balatas", "Italika FT150" y los años salen también en el nombre,
-    // las migas y el sello.
-    const dl = html.match(/<dt>Tipo<\/dt>\s*<dd>([^<]*)<\/dd>/)?.[1]
-    expect(dl).toBe('Balatas')
+    // las migas y la etiqueta "Le queda a".
+    const dl = html.match(/<dl\b[\s\S]*?<\/dl>/)?.[0] ?? ''
+    const datos = [...dl.matchAll(/<dt>([^<]*)<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/g)].map((m) => [m[1], m[2]])
+    expect(datos).toEqual([['Nº de parte', 'BD-FT150'], ['Marca', p.partBrand], ['Tipo', 'Balatas']])
+    expect(t).toContain('Le queda a Italika FT150 2019–2024 y 2 más')
     const motos = html.match(/<ul class="motos">([\s\S]*?)<\/ul>/)?.[1] ?? ''
     const items = [...motos.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => text(m[1] ?? ''))
     expect(items).toEqual(['Italika FT150 2019–2024', 'Italika FT125 2018–2023', 'Vento Workman 150 2020–2024'])
@@ -303,6 +364,8 @@ describe('ficha de producto (CA5, CA6, CA7)', () => {
     const agotado = text((await get('/producto/kit-arrastre-ft150')).html)
     expect(agotado).toContain('Agotado')
     expect(agotado).not.toContain('Disponible')
+    expect(agotado).toContain('Pregúntanos cuándo vuelve a llegar.')
+    expect(agotado).not.toContain('antes de que pagues')
     const { html } = await get('/producto/llanta-trasera-130-70-17')
     expect(text(html)).toContain('Universal')
     expect(text(html)).toContain('$1,234.50')

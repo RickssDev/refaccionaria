@@ -6,16 +6,12 @@ import { ESTILOS, seoPrivada } from './campos'
 function mensaje(c: Context<AppEnv>, status: 413 | 503, titulo: string, texto: string): Response | Promise<Response> {
   return c.html(
     <Layout seo={seoPrivada(c.env, c.req.url, titulo, texto)} demo={false} styles={ESTILOS}>
-      <div class="wrap">
-        <div class="page-head">
-          <h1>{titulo}</h1>
-          <p class="lede">{texto}</p>
-        </div>
-        <p>
-          <a class="btn btn-secondary" href="/">
-            Ir a la tienda
-          </a>
-        </p>
+      <div class="wrap simple">
+        <h1>{titulo}</h1>
+        <p>{texto}</p>
+        <a class="btn btn-primary" href="/">
+          Ir a la tienda
+        </a>
       </div>
     </Layout>,
     status,

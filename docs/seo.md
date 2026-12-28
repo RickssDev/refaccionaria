@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-23
+updated: 2026-12-28
 ---
 
 # SEO técnico de Refaccionaria Web
@@ -33,8 +33,9 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
 - Compartir: Open Graph sí; tarjetas `twitter:*` no; imagen general 1200×630 para landing y
   catálogo; imagen por ficha de producto generada desde la tarjeta del sistema de diseño (foto,
   nombre, precio) (decisión del usuario, 2026-12-03).
-- Íconos: monograma provisional hasta que haya logo (`favicon.svg`, `favicon-32.png`,
-  `apple-touch-icon.png`); `theme-color` del sistema de diseño.
+- Íconos: la "R" sobre las cuatro franjas (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`);
+  `theme-color` `#141211`, el negro de la barra (spec 006). No se usan el nombre ni el logo de referencia
+  (decisión del usuario, 2026-12-24).
 - Datos estructurados: `AutoRepair` (negocio local: nombre, dirección, horario, teléfono) en la
   landing; `Product` + `Offer` (precio en MXN, disponibilidad, marca, SKU/nº de parte) en cada
   ficha (decisión del usuario, 2026-12-03).
@@ -45,7 +46,7 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
 ## Inventario de rutas
 | Ruta | Indexable | Título | Descripción | Canónica | `h1` | Open Graph | Datos estructurados | Evidencia |
 |---|---|---|---|---|---|---|---|---|
-| `/` | sí, solo en producción con `SITE_URL` y sin parámetros; si no, `noindex` | ✅ "Refaccionaria · Refacciones para tu moto" | ✅ propia | ✅ absoluta solo con `SITE_URL` | ✅ uno | ✅ `/og/portada.png` | ✅ `AutoRepair` (datos de prueba hasta tener los del negocio) | `test/home-seo.test.ts`, `test/home-abuse.test.ts`, `test-node/lighthouse.test.ts` |
+| `/` | sí, solo en producción con `SITE_URL` y sin parámetros; si no, `noindex` | ✅ "Refaccionaria · Refacciones para tu moto" | ✅ propia | ✅ absoluta solo con `SITE_URL` | ✅ uno: "Refacciones para tu moto y cuatrimoto" | ✅ `/og/portada.png`, con el mismo texto que el `h1` y su texto alterno | ✅ `AutoRepair` (datos de prueba hasta tener los del negocio) | `test/home-seo.test.ts`, `test/home-abuse.test.ts`, `test-node/og-images.test.ts`, `test-node/lighthouse.test.ts` |
 | `/catalogo` | sí, en producción y sin parámetros | ✅ "Catálogo de refacciones para moto · Refaccionaria" | ✅ propia | ✅ `SITE_URL/catalogo` | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts`, `test-node/lighthouse.test.ts` (SEO ≥ 90) |
 | `/catalogo?marca=…&modelo=…&anio=…`, `?pagina=N` | no (`noindex`) | ✅ propio | ✅ propia | ✅ a la base (`/catalogo`, o su categoría o marca) | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts` |
 | `/catalogo/[categoria]` | sí | ✅ "<Título> · Refaccionaria" | ✅ propia | ✅ absoluta | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts` |
@@ -55,11 +56,11 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
 | `/buscar?q=` | no (búsqueda interna, `noindex`; `Disallow` en `robots.txt`) | ✅ "Resultados para «…» · Refaccionaria" | ✅ propia | ✅ `SITE_URL/catalogo` | ✅ uno | ✅ imagen general | ➖ | `test/catalog-seo.test.ts`, `test/catalog-search.test.ts` |
 | `/robots.txt` | archivo | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | `test/seo-files.test.ts`: en producción con `SITE_URL` permite lo público, bloquea `/api/` y `/buscar` y enlaza el sitemap; si no, `Disallow: /` |
 | `/sitemap.xml` | archivo | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | `test/seo-files.test.ts`: portada, catálogo, categorías, marcas y fichas activas; 503 en texto plano si D1 falla (`test/catalog-unavailable.test.ts`) |
-| 404 propia (fuera de `/api`) | no (`noindex`) | ✅ | ✅ | ➖ | ✅ uno | ➖ | ➖ | `test/errors.test.ts`, `test/catalog-abuse.test.ts` |
+| 404 propia (fuera de `/api`) | no (`noindex`) | ✅ | ✅ | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/errors.test.ts`, `test/catalog-abuse.test.ts` |
 | `/carrito`, `/checkout` | no (privada) | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | sin build |
 | `/login` | no (acceso, `noindex`; sin `Disallow`) | ✅ "Entra a tu cuenta · Refaccionaria" | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts` |
 | `/registro` | no (acceso, `noindex`; sin `Disallow`) | ✅ "Crea tu cuenta · Refaccionaria" | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts` |
-| `/cuenta`, `/contrasena`, `/empleado`, `/admin`, `/admin/personal`, `/admin/personal/alta` | no (privadas, `noindex` y `no-store`) | ✅ el de cada pantalla | ➖ | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts` |
+| `/cuenta`, `/contrasena`, `/empleado`, `/admin`, `/admin/personal`, `/admin/personal/alta` | no (privadas, `noindex` y `no-store`) | ✅ el de cada pantalla | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts`, `test/account-pages.test.ts` |
 
 ## Brechas
 Verificadas sobre la respuesta de `pnpm dev` y las pruebas de la spec 001 (review 001/R25, 2026-12-09).
@@ -111,6 +112,7 @@ Correcciones:
 ## Historial
 | Fecha | Cambio | Origen |
 |---|---|---|
+| 2026-12-28 | `h1` de la portada, íconos, color de tema e imagen al compartir del diseño nuevo; las rutas y lo que se indexa no cambian | spec 006, T072 |
 | 2026-12-23 | Rutas de acceso, cuenta y paneles en el inventario; `robots.txt` no las bloquea para que se lea su `noindex` | spec 004, T061 |
 | 2026-12-22 | Inventario de `/` con la portada; SE1.a, SE1.b y SE2.a implementadas | spec 002, T050 |
 | 2026-12-16 | Inventario del catálogo, la ficha, `/buscar`, `robots.txt` y `sitemap.xml`; SE3.a y SE3.b implementadas; presupuesto de JS confirmado | spec 003, T050 |

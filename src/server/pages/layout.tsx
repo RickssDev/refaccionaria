@@ -1,8 +1,10 @@
 import type { Child } from 'hono/jsx'
 import { raw } from 'hono/html'
-import { MENSAJE_GENERAL, NEGOCIO, direccionTexto, whatsappUrl } from '../../shared/config/negocio'
+import { NEGOCIO } from '../../shared/config/negocio'
 import type { Bindings } from '../env'
 import { canonicalFor, isIndexable, siteUrl } from '../middleware/robots'
+import { Encabezado, type EncabezadoProps } from './parts/encabezado'
+import { Pie as PieTienda } from './parts/pie'
 
 // Layout de las páginas públicas con JSX de Hono (ADR 0005): el texto se escapa solo (TM2).
 
@@ -59,8 +61,8 @@ export function pageSeo(env: Pick<Bindings, 'ENVIRONMENT' | 'SITE_URL'>, request
   }
 }
 
-/** `--color-bg` de tokens.css: el color de la barra del navegador (CA7; lo comprueba design-assets.test.ts). */
-const THEME_COLOR = '#F5EFE3'
+/** `--color-bar` de tokens.css: el color de la barra del navegador (CA7; lo comprueba design-assets.test.ts). */
+const THEME_COLOR = '#141211'
 
 /** Entornos que muestran los datos de prueba, rotulados (CA10). */
 const DEMO_ENVIRONMENTS: ReadonlySet<string> = new Set(['local', 'staging'])
@@ -84,8 +86,7 @@ export type DocumentoProps = {
 export type LayoutProps = DocumentoProps & {
   /** Hay datos de prueba en la página: se rotula (CA10). */
   demo: boolean
-  current?: 'catalogo' | 'portada' | 'cuenta'
-}
+} & EncabezadoProps
 
 /** JSON-LD dentro de `<script>`: `<` escapado para que ningún texto cierre la etiqueta (TM2). */
 export function jsonLdText(data: Record<string, unknown>): string {
@@ -124,8 +125,9 @@ export function Documento({ seo, styles = [], headScripts = [], scripts = [], ch
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
           <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+          <link rel="preload" href="/fonts/saira-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
           <link rel="stylesheet" href="/styles/tokens.css" />
-          <link rel="stylesheet" href="/styles/catalogo.css" />
+          <link rel="stylesheet" href="/styles/base.css" />
           {styles.map((href) => (
             <link rel="stylesheet" href={href} />
           ))}
@@ -145,62 +147,12 @@ export function Documento({ seo, styles = [], headScripts = [], scripts = [], ch
   )
 }
 
-export function Pie({ demo = false }: { demo?: boolean }) {
-  return (
-    <footer class="pie">
-      <div class="wrap">
-        <p>
-          <strong>{NEGOCIO.nombre}</strong> · {NEGOCIO.lema} · {direccionTexto()}
-          {NEGOCIO.datosDePrueba && ' (dato de prueba)'}
-        </p>
-        {demo && <p>Datos de prueba: productos, precios e imágenes inventados para probar la tienda.</p>}
-      </div>
-    </footer>
-  )
-}
-
-export function Layout({ demo, current, children, ...documento }: LayoutProps) {
+export function Layout({ demo, actual, busca, children, ...documento }: LayoutProps) {
   return (
     <Documento {...documento}>
-      <header class="bar">
-        <div class="wrap">
-          <a class="brand" href="/">
-            <span class="brand-mark" aria-hidden="true">
-              R
-            </span>
-            <span>
-              {NEGOCIO.nombre}
-              <small>{NEGOCIO.lema}</small>
-            </span>
-          </a>
-          <nav class="nav" aria-label="Principal">
-            <a href="/catalogo" aria-current={current === 'catalogo' ? 'page' : undefined}>
-              Catálogo
-            </a>
-            {current === 'portada' ? (
-              <>
-                {NEGOCIO.servicios.length > 0 && (
-                  <a class="nav-wide" href="#servicios">
-                    Servicios
-                  </a>
-                )}
-                <a class="nav-wide" href="#taller">
-                  Dónde estamos
-                </a>
-              </>
-            ) : (
-              <a class="nav-wide" href={whatsappUrl(MENSAJE_GENERAL)}>
-                Escríbenos
-              </a>
-            )}
-            <a href="/login" aria-current={current === 'cuenta' ? 'page' : undefined}>
-              Mi cuenta
-            </a>
-          </nav>
-        </div>
-      </header>
+      <Encabezado actual={actual} busca={busca} />
       <main id="contenido">{children}</main>
-      <Pie demo={demo} />
+      <PieTienda demo={demo} />
     </Documento>
   )
 }

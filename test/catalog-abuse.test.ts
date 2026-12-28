@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { formatMxn } from '../src/shared/domain/money'
-import { EXTRA, attr, demoProduct, demoStock, get, h1s, loadCatalogFixture, meta, renglones, tags, text } from './helpers/catalog-fixture'
+import { EXTRA, attr, demoProduct, demoStock, get, h1s, loadCatalogFixture, meta, tags, tarjetas, text } from './helpers/catalog-fixture'
 
 beforeAll(loadCatalogFixture)
 
@@ -16,7 +16,7 @@ describe('entradas maliciosas en la búsqueda y los filtros (CA11, TM1, TM2)', (
   it.each(["' OR 1=1 --", '%', '_', '\\', '%%', '" OR ""="'])('q=%s → página normal sin todo el catálogo', async (q) => {
     const { res, html } = await get(`/buscar?q=${encodeURIComponent(q)}`)
     expect(res.status, q).toBe(200)
-    expect(renglones(html), q).toHaveLength(0)
+    expect(tarjetas(html), q).toHaveLength(0)
     expect(h1s(html)[0], q).toBe(`No encontramos «${q}»`)
     expectClean(html, q)
   })
@@ -27,6 +27,15 @@ describe('entradas maliciosas en la búsqueda y los filtros (CA11, TM1, TM2)', (
     expect(html).not.toContain(XSS)
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;')
     expect(h1s(html)[0]).toBe(`No encontramos «${XSS}»`)
+  })
+
+  // 006 TM1: el filtro de resultados repite el texto en un campo oculto.
+  it('un texto con marcado y con resultados no sale del campo oculto del filtro', async () => {
+    const { html } = await get(`/buscar?q=${encodeURIComponent('Balata </script><script>alert(1)')}`)
+    expect(tarjetas(html).length).toBeGreaterThan(0)
+    const hidden = tags(html, 'input').filter((i) => attr(i, 'name') === 'q' && attr(i, 'type') === 'hidden')
+    expect(hidden).toHaveLength(1)
+    expect(hidden[0]).toContain('value="Balata &lt;/script&gt;&lt;script&gt;alert(1)"')
   })
 
   it('un texto de más de 100 caracteres se recorta', async () => {
@@ -69,6 +78,9 @@ describe('entradas maliciosas en la búsqueda y los filtros (CA11, TM1, TM2)', (
     expect((JSON.parse(ld) as { name: string }).name).toBe(EXTRA.xss.name)
     const listed = (await get('/catalogo/balatas')).html
     expect(listed).not.toContain('<script>alert(1)')
+    const card = tarjetas(listed).find((r) => r.includes(`/producto/${EXTRA.xss.slug}`)) ?? ''
+    expect(card).toContain('Balata &lt;/script&gt;&lt;script&gt;alert(1)&lt;/script&gt;')
+    expect(tags(card, 'script')).toHaveLength(0)
   })
 })
 
@@ -123,7 +135,7 @@ describe('direcciones manipuladas (CA12, TM1, TM3, TM4)', () => {
   it('los parámetros ajenos se ignoran', async () => {
     const { res, html } = await get('/catalogo?orden=precio&utm_source=x&debug=1')
     expect(res.status).toBe(200)
-    expect(renglones(html)).toHaveLength(24)
+    expect(tarjetas(html)).toHaveLength(24)
   })
 
   it('ninguna página del catálogo contiene costos ni existencias exactas', async () => {
@@ -148,9 +160,11 @@ describe('direcciones manipuladas (CA12, TM1, TM3, TM4)', () => {
     }
   })
 
-  it('ningún renglón del listado muestra el costo de su producto (TM3)', async () => {
+  it('ninguna tarjeta del listado muestra el costo de su producto (TM3)', async () => {
     for (const path of ['/catalogo', '/catalogo?pagina=2']) {
-      for (const r of renglones((await get(path)).html)) {
+      const cards = tarjetas((await get(path)).html)
+      expect(cards.length, path).toBeGreaterThan(0)
+      for (const r of cards) {
         const slug = r.match(/href="\/producto\/([a-z0-9-]+)"/)?.[1] ?? ''
         if (slug === EXTRA.xss.slug || slug === EXTRA.real.slug) continue // sin costo en el fixture
         const p = demoProduct(slug)
@@ -159,9 +173,10 @@ describe('direcciones manipuladas (CA12, TM1, TM3, TM4)', () => {
     }
   })
 
-  it('el enlace de cada renglón apunta solo a fichas del sitio', async () => {
+  it('el enlace de cada tarjeta apunta solo a fichas del sitio', async () => {
     const { html } = await get('/catalogo')
-    for (const r of renglones(html)) {
+    expect(tarjetas(html)).toHaveLength(24)
+    for (const r of tarjetas(html)) {
       for (const a of tags(r, 'a')) expect(attr(a, 'href'), a).toMatch(/^\/producto\/[a-z0-9-]+$/)
     }
   })

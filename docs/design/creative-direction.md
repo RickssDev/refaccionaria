@@ -3,29 +3,31 @@
 Decisiones fijadas con el usuario a partir de `brief.md`. Cambiarlas requiere petición explícita;
 las skills la leen antes de diseñar cualquier pantalla.
 
+Desde el 2026-12-24 la dirección es **Atardecer** (usuario: colores del logo y una tienda como la de referencia;
+[acta de la spec 006](../specs/006-rediseno-visual/design.md), ADR 0010). Sustituye a "Remisión" (papel, tinta y sello),
+que sigue vigente solo en `refaccionaria-escritorio`.
+
 ## Estética
-- Mostrador honesto: papel, tinta y un sello; nada de cromo ni velocidad.
-- Datos de la pieza (número de parte, medida, compatibilidad) como protagonistas, alineados en renglones.
-- Una sola señal de color, usada como el sello de "pagado" en una nota.
-- Referencias de sensación: McMaster-Carr (sobriedad, búsqueda primero, tablas que se leen de un
-  vistazo); RevZilla (compatibilidad "le queda a tu moto" visible en la ficha); una nota de
-  remisión de papelería mexicana (renglones, folio, total al pie).
+- Tienda clara y ordenada: fondo blanco, barra negra y las cuatro franjas del logo como firma. Nada de cromo ni velocidad.
+- Datos de la pieza (número de parte, medida, compatibilidad) como protagonistas, en tarjetas que se comparan de un vistazo.
+- El rojo del logo es la acción; el amarillo dice "le queda a tu moto".
+- Referencias de sensación: masrefacciones.mx (buscador arriba, elegir la moto, tarjetas; sin copiar sus textos,
+  imágenes ni marca); RevZilla (compatibilidad visible en la ficha); un cielo de atardecer en franjas con un cerro.
 
 ## Identidad
-- Territorio: A · Remisión — "Cuenta clara, pieza correcta" (`nicho.md` → Elección).
-- Materiales del oficio que lo sostienen: nota de remisión, ticket térmico, sello de goma, etiqueta de anaquel.
+- Materiales que la sostienen: las franjas amarilla, naranja, coral y roja del logo, la silueta de una moto y el cerro.
+- Del logo se toman solo los colores: ni su nombre ni su dibujo (usuario, 2026-12-24). El negocio sigue como "Refaccionaria".
 - Tono de textos e imagen: directo, de mostrador, de usted a tú sin jerga de marketing ("Le queda a tu Italika FT150", no "¡Ofertas increíbles!").
 
 ## Concepto firma
-Cada producto es un **renglón de remisión**: cantidad, número de parte, descripción con la moto
-que le queda, importe. El carrito es la nota completa con folio y total al pie; el ticket térmico
-del mostrador repite la misma composición impresa.
+Las **franjas**: bajo la barra, sobre el pie, al pie de cada foto de tipo, en el ícono y, a gran tamaño, en el cielo de la
+portada y del acceso. Del cerro nace "Elige tu moto".
 
 ## Color y tipografía
-- Fondo papel crema, tinta casi negra y un azul de sello como color de acción y de estado "pagado".
-- Atkinson Hyperlegible Next para todo el texto (legibilidad en pantallas chicas y al sol;
-  distingue 0/O e I/l/1); Atkinson Hyperlegible Mono solo para datos: número de parte, medidas,
-  folios, importes en columnas y el ticket.
+- Blanco, negro cálido y rojo para actuar; amarillo y naranja solo en detalles. Valores en [system.md](system.md).
+- Saira 800 para títulos, precios y nombre: cuadrada y ancha, afín a la letra del logo.
+- Atkinson Hyperlegible Next para el texto (legibilidad en pantallas chicas y al sol; distingue 0/O e I/l/1) y
+  Atkinson Hyperlegible Mono solo para datos: número de parte, medidas y contraseña temporal.
 
 ## Modo de las pantallas
 - persuadir: portada de la tienda, ficha de producto, landing.
@@ -33,19 +35,19 @@ del mostrador repite la misma composición impresa.
 - leer: aviso de privacidad, ayuda.
 
 ## Movimiento
-- Intensidad: respuesta en controles.
-- Carácter: físico y breve; el renglón se añade a la nota al agregar una pieza (≤ 250 ms); reglas de `design-spec/references/movimiento.md`.
+- Solo la respuesta de tarjetas y botones al puntero o al foco, en 150 ms. Nada se mueve al desplazar la página
+  (usuario, 2026-12-24).
 
 ## Superficies y fondos
-- Claro: uso al sol (celular) y en interior (mostrador); el ticket impreso es claro.
-- Papel crema liso; la nota (carrito, ticket, ficha) como hoja blanca con borde de renglones y
-  remate perforado/dentado abajo; separadores como líneas de renglón.
-- Recursos de marca disponibles: ninguno (sin logo ni fotos); piezas dibujadas en línea fina.
-- Cambios entre secciones y separadores: línea de renglón doble (como el total de una nota).
-- Tratamiento de imagen: fotos de producto sin recorte, sobre superficie real, cuando existan.
+- Claro: uso al sol (celular) y en interior (mostrador).
+- Blanco liso; gris muy claro para los dibujos, las secciones alternas y el fondo del panel; negro para la barra,
+  "Elige tu moto" y el pie.
+- Tratamiento de imagen: las piezas van dibujadas sobre gris; los tipos de pieza, con foto de muestra rotulada hasta que
+  haya fotos propias. Ninguna foto representa el local, al personal ni a los clientes.
+- Logotipos reales solo en "Marcas de moto" (usuario, 2026-12-24).
 
 ## Recursos propios
-- El renglón de remisión, el folio, el sello azul "le queda a tu moto" / "pagado", el borde dentado del ticket.
+- Las franjas, el cielo con el cerro y la moto, la etiqueta amarilla "Le queda a", los dibujos de las piezas y la "R" del ícono.
 
 ## Prioridades ante conflicto
 - Accesibilidad y rendimiento ganan sobre cualquier efecto visual.

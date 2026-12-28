@@ -1,12 +1,15 @@
-import { MENSAJE_GENERAL, NEGOCIO, direccionTexto, horarioTexto, whatsappUrl } from '../../shared/config/negocio'
+import { MENSAJE_GENERAL, NEGOCIO, direccionTexto, whatsappUrl } from '../../shared/config/negocio'
 import type { MotoOption, ProductListItem } from '../../shared/schemas/catalog'
+import type { CategoryCount } from '../catalog/repository'
 import { Layout, type Seo } from './layout'
-import { BuscaPortada } from './parts/busca-portada'
-import { Local } from './parts/local'
-import { Renglon } from './parts/renglon'
+import { Cerro, Salto } from './parts/cielo'
+import { CamposMoto, motosData } from './parts/filtro-moto'
+import { Icono, type IconoNombre } from './parts/iconos'
+import { MarcasDeMoto } from './parts/marcas'
+import { HorarioLinea } from './parts/pie'
+import { Tarjeta } from './parts/tarjeta'
 
-// Portada de la tienda (spec 002), construida desde el candidato c7: primero el negocio, después el
-// buscador. `data-reveal` y `data-scene` son las marcas de `portada.js`; sin él la página está completa.
+// Portada de la tienda (specs 002 y 006), construida desde el candidato c3 de la 006.
 
 /** Imagen al compartir de la portada (CA6). */
 export const PORTADA_IMAGE = '/og/portada.png'
@@ -31,70 +34,84 @@ export function negocioJsonLd(origin: string): Record<string, unknown> {
   }
 }
 
-/** Horario en líneas. */
-function Horario() {
+/** Banner (006 CA3): para qué sirve la página, y de él nace la franja "Elige tu moto". */
+function Banner() {
   return (
-    <>
-      {NEGOCIO.horario.map((h, i) => (
-        <>
-          {i > 0 && <br />}
-          {horarioTexto(h)}
-        </>
-      ))}
-    </>
+    <section class="cielo" aria-labelledby="titular">
+      <div class="wrap">
+        <div>
+          <h1 id="titular">Refacciones para tu moto y cuatrimoto</h1>
+          <p>Elige tu moto y ve solo las piezas que le quedan, con su precio.</p>
+        </div>
+        <Salto />
+      </div>
+      <Cerro />
+    </section>
   )
 }
 
-/** Presentación del negocio: la primera pantalla (CA1). */
-function Presentacion() {
+/** "Elige tu moto" (006 CA2): `GET /catalogo` con marca, modelo y año, usable sin JavaScript. */
+function EligeTuMoto({ brands }: { brands: MotoOption[] }) {
   return (
-    <section class="negocio" aria-labelledby="nombre">
-      <div class="wrap negocio-grid">
-        <div class="negocio-nombre">
-          <h1 id="nombre">{NEGOCIO.nombre}</h1>
-          <p class="lema">{NEGOCIO.descripcion}</p>
-        </div>
-        <figure class="negocio-local">
-          <Local />
-        </figure>
-        <div class="negocio-datos">
-          <dl class="datos-negocio">
-            <div>
-              <dt>Horario</dt>
-              <dd>
-                <Horario />
-              </dd>
-            </div>
-            <div>
-              <dt>Dirección</dt>
-              <dd>{direccionTexto()}</dd>
-            </div>
-          </dl>
-          <a class="btn btn-primary" href={whatsappUrl(MENSAJE_GENERAL)}>
-            Escríbenos por WhatsApp
-          </a>
-        </div>
+    <section class="elige oscuro" id="elige" aria-labelledby="elige-titulo">
+      <div class="wrap">
+        <h2 id="elige-titulo">Elige tu moto</h2>
+        <form class="elige-form" action="/catalogo" method="get" aria-labelledby="elige-titulo" data-motos={motosData(brands)}>
+          <CamposMoto brands={brands} selected={{}} />
+          <button class="btn btn-primary" type="submit">
+            Ver piezas
+          </button>
+        </form>
       </div>
     </section>
   )
 }
 
-/** Lo que vende: seis tipos de pieza sobre la repisa. Con la base, solo los que existen. */
-function Anaquel({ categories }: { categories: string[] | null }) {
-  const piezas = NEGOCIO.anaquel.filter((a) => categories === null || categories.includes(a.slug))
-  if (piezas.length === 0) return null
+const ICONOS_PROMESAS: IconoNombre[] = ['envio', 'pago', 'duda']
+
+/** Las promesas del negocio (002 CA5): una franja corrida, no tarjetas. */
+function Promesas() {
   return (
-    <section class="section" aria-labelledby="vendemos">
+    <section class="promesas" aria-label="Cómo compras">
       <div class="wrap">
-        <h2 id="vendemos" class="sr-only">
-          Lo que vendemos
-        </h2>
-        <ul class="anaquel">
-          {piezas.map((a) => (
-            <li data-reveal>
-              <a href={`/catalogo/${a.slug}`}>
-                <img src={`/img/categorias/${a.dibujo}.svg`} width="72" height="72" alt="" data-origen="dibujada" />
-                <span>{a.nombre}</span>
+        <ul>
+          {NEGOCIO.promesas.map((p, i) => (
+            <li>
+              <Icono nombre={ICONOS_PROMESAS[i] ?? 'bien'} />
+              <div>
+                <b>{p.titulo}</b> <span>{p.detalle}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+/** Tipos de pieza con su foto de muestra. Con la base, solo los que existen y cuántas piezas hay de cada uno. */
+function Tipos({ categories }: { categories: CategoryCount[] | null }) {
+  const tipos = NEGOCIO.tipos.flatMap((t) => {
+    const count = categories?.find((c) => c.slug === t.slug)?.count
+    return categories !== null && count === undefined ? [] : [{ ...t, count }]
+  })
+  if (tipos.length === 0) return null
+  return (
+    <section class="seccion" aria-labelledby="tipos-titulo">
+      <div class="wrap">
+        <div class="seccion-cabeza">
+          <h2 id="tipos-titulo">Tipos de pieza</h2>
+          <p class="chico suave">Fotos de muestra</p>
+        </div>
+        <ul class="tipos">
+          {tipos.map((t) => (
+            <li>
+              <a class="tipo" href={`/catalogo/${t.slug}`}>
+                <img src={`/img/tipos/${t.slug}.webp`} width="560" height="420" alt="" loading="lazy" decoding="async" data-origen="muestra" />
+                <span class="franjas" aria-hidden="true" />
+                <span class="tipo-texto">
+                  <b>{t.nombre}</b> {t.count !== undefined && <span class="chico suave">{t.count === 1 ? '1 pieza' : `${t.count} piezas`}</span>}
+                </span>
               </a>
             </li>
           ))}
@@ -104,141 +121,54 @@ function Anaquel({ categories }: { categories: string[] | null }) {
   )
 }
 
-/** Franja de la calle, con foto de muestra (escena M-5). */
-function Calle() {
-  return (
-    <section class="calle" data-scene="calle" aria-labelledby="calle-titulo">
-      <div class="scene-stage">
-        <figure class="calle-foto">
-          <img src="/img/portada/calle-motos.webp" width="1200" height="675" loading="lazy" decoding="async" alt="" data-origen="muestra" />
-          <figcaption>Foto de muestra</figcaption>
-        </figure>
-        <div class="calle-texto sheet">
-          <div class="sheet-head">
-            <h2 id="calle-titulo">Para la moto que te lleva todos los días</h2>
-            <span class="folio mono">Nota 0001</span>
-          </div>
-          <p>Cada pieza dice su nº de parte y las motos en las que entra, para que la compres sin adivinar.</p>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/** "Cuenta clara": las promesas del negocio (CA5, escena M-6). */
-function CuentaClara() {
-  return (
-    <section class="cuenta-escena" data-scene="cuenta" aria-labelledby="cuenta-titulo">
-      <div class="scene-stage">
-        <div class="wrap">
-          <div class="sheet cuenta-nota">
-            <div class="sheet-head">
-              <h2 id="cuenta-titulo">Cuenta clara</h2>
-              <span class="folio mono">Condiciones</span>
-            </div>
-            <dl class="claras">
-              {NEGOCIO.promesas.map((p) => (
-                <div>
-                  <dt>{p.titulo}</dt>
-                  <dd>{p.detalle}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Buscador({ brands, vacia }: { brands: MotoOption[]; vacia: boolean }) {
-  return (
-    <section class="section" id="buscar" aria-labelledby="buscar-titulo">
-      <div class="wrap busca-grid">
-        <div>
-          <h2 id="buscar-titulo">Busca tu refacción</h2>
-          <p>Dinos qué moto tienes y te mostramos solo lo que le queda, con su precio.</p>
-          <p>¿No sabes cómo se llama la pieza? Mándanos una foto y te decimos cuál es.</p>
-          <a class="enlace" href={whatsappUrl(MENSAJE_GENERAL)}>
-            Mandar foto por WhatsApp →
-          </a>
-          <figure class="busca-foto">
-            <img
-              src="/img/portada/rueda-freno.webp"
-              width="640"
-              height="800"
-              loading="lazy"
-              decoding="async"
-              alt="Rueda de moto con disco y caliper de freno"
-              data-origen="muestra"
-            />
-            <figcaption>Foto de muestra · disco y caliper, donde trabajan las balatas</figcaption>
-          </figure>
-        </div>
-        <BuscaPortada brands={brands} vacia={vacia} />
-      </div>
-    </section>
-  )
-}
-
-/** "Lo que más se pide" (CA4). Sin productos, no hay sección. */
+/** "Lo que más se pide" (002 CA4). Sin productos, no hay sección. */
 function MasPedido({ products, demo }: { products: ProductListItem[]; demo: boolean }) {
   if (products.length === 0) return null
   return (
-    <section class="section" aria-labelledby="mas-pedido">
+    <section class="seccion gris" aria-labelledby="mas-pedido">
       <div class="wrap">
-        <div class="sheet lista-sheet" data-reveal>
-          <div class="section-head">
-            <h2 id="mas-pedido">Lo que más se pide</h2>
-            {demo && <p>Precios de ejemplo</p>}
-          </div>
-          <div class="lista-head" aria-hidden="true">
-            <span />
-            <span>Pieza</span>
-            <span>Compatibilidad</span>
-            <span class="der">Importe</span>
-            <span />
-          </div>
-          <ul class="renglones portada-lista">
-            {products.map((item) => (
-              <Renglon item={item} portada />
-            ))}
-          </ul>
+        <div class="seccion-cabeza">
+          <h2 id="mas-pedido">Lo que más se pide</h2>
+          {demo && <p class="chico suave">Precios de ejemplo</p>}
           <a class="enlace" href="/catalogo">
-            Ver todo el catálogo →
+            Ver todo el catálogo
           </a>
         </div>
+        <ul class="piezas">
+          {products.map((item) => (
+            <Tarjeta item={item} titulo="h3" />
+          ))}
+        </ul>
       </div>
     </section>
   )
 }
 
-/** Servicios, solo informativos (CA11), y dónde está el taller (CA5). */
+/** Servicios, solo informativos (002 CA11), dónde está el taller (002 CA5) y la foto por WhatsApp. */
 function Taller() {
-  const { servicios, telefono, datosDePrueba } = NEGOCIO
+  const { servicios, telefono, horario, datosDePrueba } = NEGOCIO
   return (
-    <section class="section">
-      <div class={servicios.length > 0 ? 'wrap final' : 'wrap'}>
+    <section class="seccion gris">
+      <div class="wrap final">
         {servicios.length > 0 && (
           <div id="servicios">
-            <div class="section-head">
-              <h2>Servicios del taller</h2>
-              {datosDePrueba && <p>Servicios de ejemplo</p>}
-            </div>
+            <h2>Servicios del taller</h2>
+            {datosDePrueba && <p class="chico suave">Servicios de ejemplo</p>}
             <ul class="servicios">
               {servicios.map((s) => (
-                <li>{s}</li>
+                <li>
+                  <Icono nombre="bien" />
+                  {s}
+                </li>
               ))}
             </ul>
             <p>No se agendan por internet: ven directo al taller en nuestro horario.</p>
           </div>
         )}
         <div id="taller">
-          <div class="section-head">
-            <h2>Dónde estamos</h2>
-            {datosDePrueba && <p>Datos de prueba</p>}
-          </div>
-          <dl class="datos-negocio">
+          <h2>Dónde estamos</h2>
+          {datosDePrueba && <p class="chico suave">Datos de prueba</p>}
+          <dl class="datos">
             <div>
               <dt>Dirección</dt>
               <dd>{direccionTexto()}</dd>
@@ -246,18 +176,31 @@ function Taller() {
             <div>
               <dt>Horario</dt>
               <dd>
-                <Horario />
+                {horario.map((h, i) => (
+                  <>
+                    {i > 0 && <br />}
+                    <HorarioLinea horario={h} />
+                  </>
+                ))}
               </dd>
             </div>
             <div>
               <dt>Teléfono</dt>
               <dd>
-                <a class="mono" href={`tel:${telefono.internacional}`}>
+                <a class="telefono" href={`tel:${telefono.internacional}`}>
                   {telefono.texto}
                 </a>
               </dd>
             </div>
           </dl>
+        </div>
+        <div class="foto-whatsapp">
+          <h2>¿No sabes cómo se llama la pieza?</h2>
+          <p>Mándanos una foto y te decimos cuál es.</p>
+          <a class="btn btn-block" href={whatsappUrl(MENSAJE_GENERAL)}>
+            <Icono nombre="whatsapp" />
+            Escríbenos por WhatsApp
+          </a>
         </div>
       </div>
     </section>
@@ -268,22 +211,20 @@ export type PortadaProps = {
   seo: Seo
   demo: boolean
   brands: MotoOption[]
-  /** Slugs de las categorías que existen; `null` si la base no respondió (CA10). */
-  categories: string[] | null
+  /** Tipos que existen, con sus piezas; `null` si la base no respondió (002 CA10). */
+  categories: CategoryCount[] | null
   products: ProductListItem[]
-  /** Búsqueda vacía: el error va junto al campo (CA3). */
-  vacia: boolean
 }
 
-export function PortadaPage({ seo, demo, brands, categories, products, vacia }: PortadaProps) {
+export function PortadaPage({ seo, demo, brands, categories, products }: PortadaProps) {
   return (
-    <Layout seo={seo} demo={demo} current="portada" styles={['/styles/portada.css']} headScripts={['/js/portada.js']} scripts={['/js/filtro-moto.js']}>
-      <Presentacion />
-      <Anaquel categories={categories} />
-      <Calle />
-      <CuentaClara />
-      <Buscador brands={brands} vacia={vacia} />
+    <Layout seo={seo} demo={demo} styles={['/styles/portada.css']} scripts={['/js/filtro-moto.js']}>
+      <Banner />
+      <EligeTuMoto brands={brands} />
+      <Promesas />
+      <Tipos categories={categories} />
       <MasPedido products={products} demo={demo} />
+      <MarcasDeMoto brands={brands} />
       <Taller />
     </Layout>
   )

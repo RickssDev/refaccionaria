@@ -26,8 +26,8 @@ export type Negocio = {
   servicios: string[]
   /** Productos que completan "Lo que más se pide" cuando faltan ventas, por slug y en este orden. */
   destacados: string[]
-  /** Seis tipos de pieza de la portada: slug de la categoría, nombre y dibujo de `/img/categorias`. */
-  anaquel: { slug: string; nombre: string; dibujo: string }[]
+  /** Los tipos de pieza del menú, en su orden: slug de la categoría y nombre (006 CA1). */
+  tipos: { slug: string; nombre: string }[]
 }
 
 export const NEGOCIO: Negocio = {
@@ -50,13 +50,15 @@ export const NEGOCIO: Negocio = {
   ],
   servicios: ['Instalación de refacciones', 'Cambio de aceite y filtro', 'Cambio de balatas', 'Cambio de llantas'],
   destacados: ['balatas-delanteras-ft150', 'aceite-20w50-1l', 'kit-arrastre-cgl125', 'llanta-trasera-130-70-17', 'bujia-cr7hsa', 'balero-rueda-6204'],
-  anaquel: [
-    { slug: 'llantas', nombre: 'Llantas', dibujo: 'llantas' },
-    { slug: 'balatas', nombre: 'Balatas', dibujo: 'balatas' },
-    { slug: 'baleros', nombre: 'Baleros', dibujo: 'baleros' },
-    { slug: 'aceites', nombre: 'Aceites', dibujo: 'aceites' },
-    { slug: 'filtros', nombre: 'Filtros', dibujo: 'filtros' },
-    { slug: 'bujias', nombre: 'Bujías', dibujo: 'bujias' },
+  tipos: [
+    { slug: 'llantas', nombre: 'Llantas' },
+    { slug: 'balatas', nombre: 'Balatas' },
+    { slug: 'baleros', nombre: 'Baleros' },
+    { slug: 'aceites', nombre: 'Aceites' },
+    { slug: 'filtros', nombre: 'Filtros' },
+    { slug: 'bujias', nombre: 'Bujías' },
+    { slug: 'transmision', nombre: 'Transmisión' },
+    { slug: 'cables', nombre: 'Cables' },
   ],
 }
 

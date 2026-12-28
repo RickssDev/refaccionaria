@@ -10,7 +10,7 @@ import { notFoundPage } from '../pages/no-encontrado'
 import { AltaPage } from '../pages/panel/alta'
 import { PersonalPage, type PersonalProps } from '../pages/panel/personal'
 import { esConfirmacion } from '../pages/panel/personal-acciones'
-import { TalonPage } from '../pages/panel/talon'
+import { TemporalPage } from '../pages/panel/temporal'
 import { isSessionOpen, requireSession } from './account'
 import { fieldErrors } from './auth'
 
@@ -94,12 +94,12 @@ async function newTemporary(c: Context<AppEnv>) {
   if (target === null) return notFoundPage(c)
   const temporal = tempPassword()
   const outcome = await changeStaff(c.env.DB, actorOf(c), target, { kind: 'temporary', passwordHash: c.get('passwords').hash(temporal) })
-  if (outcome.result === 'done' && outcome.expiresAt !== null) return talon(c, 'Contraseña nueva', target, temporal, outcome.expiresAt)
+  if (outcome.result === 'done' && outcome.expiresAt !== null) return entregar(c, 'Contraseña nueva', target, temporal, outcome.expiresAt)
   return rejected(c, outcome.result === 'done' || outcome.result === 'same' ? 'conflict' : outcome.result, target.id)
 }
 
-const talon = (c: Context<AppEnv>, titulo: 'Cuenta creada' | 'Contraseña nueva', persona: { name: string; email: string }, temporal: string, expiresAt: string) =>
-  c.html(<TalonPage env={c.env} url={c.req.url} account={requireSession(c).account} titulo={titulo} persona={persona} temporal={temporal} expiresAt={expiresAt} />)
+const entregar = (c: Context<AppEnv>, titulo: 'Cuenta creada' | 'Contraseña nueva', persona: { name: string; email: string }, temporal: string, expiresAt: string) =>
+  c.html(<TemporalPage env={c.env} url={c.req.url} account={requireSession(c).account} titulo={titulo} persona={persona} temporal={temporal} expiresAt={expiresAt} />)
 
 async function create(c: Context<AppEnv>) {
   const form = await readForm(c)
@@ -113,7 +113,7 @@ async function create(c: Context<AppEnv>) {
   const created = await createStaff(c.env.DB, actorOf(c), { name: nombre, email: correo, role: rol, passwordHash: c.get('passwords').hash(temporal) })
   if (created.result === 'conflict') return c.redirect('/login', 303)
   if (created.result === 'email_taken') return page(409, { correo: 'Ese correo ya tiene cuenta. No cambió nada: usa otro.' })
-  return talon(c, 'Cuenta creada', { name: nombre, email: correo }, temporal, created.expiresAt)
+  return entregar(c, 'Cuenta creada', { name: nombre, email: correo }, temporal, created.expiresAt)
 }
 
 export const staffHandlers: Record<string, PrivateHandler> = {

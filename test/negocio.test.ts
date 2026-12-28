@@ -80,12 +80,10 @@ describe('configuración del negocio (CA5, CA6, CA11)', () => {
     }
   })
 
-  it('el anaquel tiene seis tipos de pieza que existen, con su nombre y su dibujo', () => {
-    expect(NEGOCIO.anaquel).toHaveLength(6)
-    for (const a of NEGOCIO.anaquel) {
-      const c = catalogoDemo.categories.find((x) => x.slug === a.slug)
-      expect(c, a.slug).toMatchObject({ name: a.nombre, drawing: a.dibujo })
-    }
+  it('los 8 tipos del menú son las categorías que existen, con su nombre y en su orden (006 CA1)', () => {
+    const categorias = [...catalogoDemo.categories].sort((a, b) => a.sort - b.sort).map((c) => ({ slug: c.slug, nombre: c.name }))
+    expect(categorias).toHaveLength(8)
+    expect(NEGOCIO.tipos).toEqual(categorias)
   })
 
   it('el número de WhatsApp va en formato internacional', () => {

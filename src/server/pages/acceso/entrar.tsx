@@ -1,7 +1,6 @@
 import type { Bindings } from '../../env'
 import { Layout } from '../layout'
-import { Local } from '../parts/local'
-import { Aviso, AvisoErrores, AvisoEspera, Campo, ESTILOS, type Errores, SCRIPTS, Toldo, seoPrivada } from './campos'
+import { Aviso, AvisoErrores, AvisoEspera, Campo, ESTILOS, type Errores, OtraOpcion, SCRIPTS, seoPrivada } from './campos'
 
 export type EntrarEstado =
   | { tipo: 'reposo' }
@@ -37,34 +36,22 @@ export function EntrarPage({ env, url, estado, correo, volver }: EntrarProps) {
   const errores = estado.tipo === 'errores' ? estado.errores : {}
   const seo = seoPrivada(env, url, 'Entra a tu cuenta', 'Entra con tu correo y tu contraseña a tu cuenta de la refaccionaria.')
   return (
-    <Layout seo={seo} demo={false} current="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
-      <div class="wrap">
-        <div class="page-head">
+    <Layout seo={seo} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
+      <div class="wrap acceso">
+        <div>
           <h1>Entra a tu cuenta</h1>
-          <p class="lede">Clientes y personal entran por aquí.</p>
+          <p class="suave">Clientes y personal entran por aquí.</p>
+          <AvisoEntrar estado={estado} volver={volver} />
+          <form class="pila" method="post" action="/login">
+            <Campo name="correo" label="Correo" type="email" autocomplete="username" value={correo} errores={errores} />
+            <Campo name="clave" label="Contraseña" type="password" autocomplete="current-password" errores={errores} />
+            {volver !== null && <input type="hidden" name="volver" value={volver} />}
+            <button class="btn btn-primary btn-block" type="submit" data-enviando="Entrando…">
+              Entrar
+            </button>
+          </form>
         </div>
-        <AvisoEntrar estado={estado} volver={volver} />
-        <div class="acceso">
-          <div class="con-toldo">
-            <Toldo />
-            <form class="sheet lisa pila" method="post" action="/login">
-              <Campo name="correo" label="Correo" type="email" autocomplete="username" value={correo} errores={errores} />
-              <Campo name="clave" label="Contraseña" type="password" autocomplete="current-password" errores={errores} />
-              {volver !== null && <input type="hidden" name="volver" value={volver} />}
-              <button class="btn btn-primary btn-block" type="submit" data-enviando="Entrando…">
-                Entrar
-              </button>
-            </form>
-          </div>
-          <section class="otra">
-            <Local />
-            <h2>¿Primera vez aquí?</h2>
-            <p>Crea tu cuenta con tu correo y entra de inmediato.</p>
-            <a class="btn btn-secondary" href="/registro">
-              Crear cuenta
-            </a>
-          </section>
-        </div>
+        <OtraOpcion titulo="¿Primera vez aquí?" texto="Crea tu cuenta con tu correo y entra de inmediato." href="/registro" accion="Crear cuenta" />
       </div>
     </Layout>
   )

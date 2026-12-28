@@ -2,6 +2,7 @@ import type { Context } from 'hono'
 import { MENSAJE_GENERAL, whatsappUrl } from '../../shared/config/negocio'
 import type { AppEnv } from '../env'
 import { Layout, pageSeo, showsDemo } from './layout'
+import { Icono } from './parts/iconos'
 
 /** Catálogo no disponible (CA13, TM5): 503 con WhatsApp y `noindex`, sin detalles del error. */
 export function unavailablePage(c: Context<AppEnv>): Response | Promise<Response> {
@@ -14,16 +15,15 @@ export function unavailablePage(c: Context<AppEnv>): Response | Promise<Response
   c.header('Retry-After', '60')
   return c.html(
     <Layout seo={seo} demo={showsDemo(c.env)}>
-      <div class="wrap aviso">
-        <div class="page-head">
-          <h1>No pudimos cargar el catálogo</h1>
-        </div>
+      <div class="wrap simple">
+        <h1>No pudimos cargar el catálogo</h1>
         <p>Es un problema de nuestro lado. Intenta de nuevo en unos minutos; mientras, te atendemos por WhatsApp.</p>
         <div class="acciones">
           <a class="btn btn-primary" href={whatsappUrl(MENSAJE_GENERAL)}>
+            <Icono nombre="whatsapp" />
             Pregunta por WhatsApp
           </a>
-          <a class="btn btn-secondary" href="/">
+          <a class="btn" href="/">
             Ir al inicio
           </a>
         </div>

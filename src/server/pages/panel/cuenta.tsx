@@ -1,8 +1,10 @@
 import type { Child } from 'hono/jsx'
 import type { Account } from '../../auth/session'
 import type { Bindings } from '../../env'
-import { Aviso, AvisoErrores, AvisoEspera, Campo, ESTILOS, type Errores, SCRIPTS, Salir, seoPrivada } from '../acceso/campos'
-import { Layout } from '../layout'
+import { Aviso, AvisoErrores, AvisoEspera, Campo, type Errores } from '../acceso/campos'
+import { PanelLayout } from '../panel-layout'
+
+export const primerNombre = (a: Pick<Account, 'name'>) => a.name.split(/\s+/)[0] ?? a.name
 
 /** Resultado de cambiar la contraseña, que se muestra en la página del rol. */
 export type EstadoClave = { errores?: Errores; espera?: number; cambiada?: boolean }
@@ -19,12 +21,12 @@ export function AvisoClave({ errores = {}, espera, cambiada }: EstadoClave) {
   return <AvisoErrores errores={errores} />
 }
 
-/** Datos de la cuenta, en la hoja principal (observación 1 del acta). */
-export function DatosCuenta({ titulo, datos, children }: { titulo: string; datos: [string, string][]; children?: Child }) {
+/** Datos de la cuenta, en su bloque; apilados, cada valor va bajo su nombre (columna angosta del panel). */
+export function DatosCuenta({ titulo, datos, apilados = false, children }: { titulo: string; datos: [string, string][]; apilados?: boolean; children?: Child }) {
   return (
-    <section class="sheet lisa">
-      <h2 class="index-title">{titulo}</h2>
-      <dl class="ficha-datos">
+    <section class="caja">
+      <h2>{titulo}</h2>
+      <dl class={apilados ? 'datos datos-apilados' : 'datos'}>
         {datos.map(([dt, dd]) => (
           <div>
             <dt>{dt}</dt>
@@ -37,10 +39,10 @@ export function DatosCuenta({ titulo, datos, children }: { titulo: string; datos
   )
 }
 
-/** Cambiar la contraseña desde la cuenta (CA7): secundario, sin hoja. */
+/** Cambiar la contraseña desde la cuenta (004 CA7), después de los datos. */
 export function CambiarClave({ email, errores }: { email: string; errores?: Errores }) {
   return (
-    <section class="secundaria">
+    <section class="caja">
       <h2>Cambiar contraseña</h2>
       <form class="pila" method="post" action="/contrasena">
         <input type="hidden" name="usuario" value={email} autocomplete="username" />
@@ -53,43 +55,34 @@ export function CambiarClave({ email, errores }: { email: string; errores?: Erro
           ayuda="Al menos 8 caracteres. Se cerrará tu sesión en los demás equipos."
           errores={errores}
         />
-        <div>
-          <button class="btn btn-secondary" type="submit" data-enviando="Guardando…">
-            Cambiar contraseña
-          </button>
-        </div>
+        <button class="btn" type="submit" data-enviando="Guardando…">
+          Cambiar contraseña
+        </button>
       </form>
     </section>
   )
 }
 
-/** "Mi cuenta" del cliente (CA1, CA4, CA7). */
+/** Panel del cliente (004 CA1, CA4, CA7; 006 CA8). */
 export function CuentaPage({ env, url, account, clave }: { env: Bindings; url: string; account: Account; clave: EstadoClave }) {
   return (
-    <Layout seo={seoPrivada(env, url, 'Mi cuenta', 'Tus datos y tu contraseña en la refaccionaria.')} demo={false} current="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
-      <div class="wrap">
-        <div class="page-head cab">
-          <h1>Mi cuenta</h1>
-          <Salir />
-        </div>
-        <AvisoClave {...clave} />
-        <div class="dos">
-          <DatosCuenta
-            titulo="Tus datos"
-            datos={[
-              ['Nombre', account.name],
-              ['Correo', account.email],
-            ]}
-          >
-            <p>
-              <a class="ver" href="/catalogo">
-                Ir al catálogo
-              </a>
-            </p>
-          </DatosCuenta>
-          <CambiarClave email={account.email} errores={clave.errores} />
-        </div>
+    <PanelLayout env={env} url={url} account={account} titulo="Mi cuenta" description="Tus datos y tu contraseña en la refaccionaria." current="/cuenta">
+      <h1>Hola, {primerNombre(account)}</h1>
+      <AvisoClave {...clave} />
+      <div class="panel-columnas">
+        <DatosCuenta
+          titulo="Tus datos"
+          datos={[
+            ['Nombre', account.name],
+            ['Correo', account.email],
+          ]}
+        >
+          <a class="btn btn-primary" href="/catalogo">
+            Ir al catálogo
+          </a>
+        </DatosCuenta>
+        <CambiarClave email={account.email} errores={clave.errores} />
       </div>
-    </Layout>
+    </PanelLayout>
   )
 }

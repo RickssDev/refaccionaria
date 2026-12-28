@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { EXTRA, PROD, SITE, get, h1s, loadCatalogFixture, renglones, text } from './helpers/catalog-fixture'
+import { EXTRA, PROD, SITE, get, h1s, loadCatalogFixture, tarjetas, text } from './helpers/catalog-fixture'
 
 // /review R10: los datos de prueba nunca aparecen en producción (CA10, TM6), comprobado por HTTP y sin
 // marcar antes los productos como reales. Con `ENVIRONMENT` vacío o desconocido tampoco: solo `local`
@@ -7,7 +7,7 @@ import { EXTRA, PROD, SITE, get, h1s, loadCatalogFixture, renglones, text } from
 beforeAll(loadCatalogFixture)
 
 const DEMO_SLUG = 'balatas-delanteras-ft150'
-const slugs = (html: string) => renglones(html).map((r) => r.match(/href="\/producto\/([a-z0-9-]+)"/)?.[1])
+const slugs = (html: string) => tarjetas(html).map((r) => r.match(/href="\/producto\/([a-z0-9-]+)"/)?.[1])
 
 const SIN_DATOS_DE_PRUEBA = [
   ['producción', PROD],

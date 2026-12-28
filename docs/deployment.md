@@ -99,14 +99,19 @@ Cuentas de prueba, una por rol y estado: `pnpm cuentas:prueba` (solo local; se p
 - Spec 002: revertir el Worker basta; vuelve la página "en construcción" y la búsqueda solo por texto.
   El índice de `0003` puede quedarse.
 - Spec 004: revertir el Worker basta; las páginas públicas no dependen de las cuentas. Las tablas de `0004` y sus datos se quedan.
+- Spec 006: revertir el Worker basta; solo cambian páginas y estáticos, sin migraciones ni datos.
 
 ## Antes de publicar (primera salida a producción)
 - [ ] Datos reales del negocio en `src/shared/config/negocio.ts` (dirección, horario, teléfono, WhatsApp,
       servicios y destacados) y `datosDePrueba: false`: también los leen los buscadores.
 - [ ] Las funciones que la portada promete ya existen: envío por código postal, pago en línea y apartado
       (objetivo 3 del [roadmap](roadmap.md)).
-- [ ] Fotos propias en lugar de las dos de muestra, o volver a leer su licencia
-      (`docs/specs/002-portada-tienda/design/img/LICENCIAS.md`).
+- [ ] Fotos propias en lugar de las 8 de tipos de pieza y las 2 siluetas de muestra, o volver a leer su licencia
+      (`docs/specs/006-rediseno-visual/design/img/LICENCIAS.md`).
+- [ ] El cliente confirma el uso de los logotipos de "Marcas de moto"; el de Vento no tiene licencia publicada. Para
+      quitar uno se borra su archivo de `public/img/marcas/` y queda el nombre escrito.
+- [ ] Los tipos del menú (`tipos` en `src/shared/config/negocio.ts`) existen como categorías en la base real: uno que
+      falte daría 404.
 - [ ] Límite de visitas en Cloudflare o caché corta de `/`: un abuso podría gastar la cuota diaria de D1 (002/R21).
 - [ ] El mismo límite de visitas para `/login`, `/registro` y `/contrasena` (spec 004).
 - [ ] Spec 005: entrar con Google y recuperar la contraseña por correo.

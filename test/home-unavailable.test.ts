@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:test'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { NEGOCIO, direccionTexto } from '../src/shared/config/negocio'
-import { WA_GENERIC, attr, get, loadCatalogFixture, options, renglones, tags, text, waLink } from './helpers/catalog-fixture'
+import { WA_GENERIC, attr, get, loadCatalogFixture, options, tags, tarjetas, text, waLink } from './helpers/catalog-fixture'
 
 // La portada con la base caída o muda (spec 002, CA10; TM4, TM5).
 beforeAll(loadCatalogFixture)
@@ -36,16 +36,20 @@ describe.each(CASES)('base que %s (CA10)', (_label, DB, errorName) => {
     expect(Date.now() - start).toBeLessThan(3000)
     expect(res.status).toBe(200)
     const t = text(html)
-    for (const s of [NEGOCIO.descripcion, direccionTexto(), NEGOCIO.telefono.texto, 'Elige tu moto', 'Buscar refacción', 'Servicios del taller', ...NEGOCIO.promesas.map((p) => p.titulo)]) {
+    for (const s of ['Refacciones para tu moto y cuatrimoto', direccionTexto(), NEGOCIO.telefono.texto, 'Elige tu moto', 'Ver piezas', 'Servicios del taller', ...NEGOCIO.promesas.map((p) => p.titulo)]) {
       expect(t).toContain(s)
     }
     expect(tags(html, 'a').map((a) => attr(a, 'href'))).toEqual(
-      expect.arrayContaining([waLink(WA_GENERIC), ...NEGOCIO.anaquel.map((a) => `/catalogo/${a.slug}`)]),
+      expect.arrayContaining([waLink(WA_GENERIC), ...NEGOCIO.tipos.map((t) => `/catalogo/${t.slug}`)]),
     )
     expect(html).toMatch(/<select[^>]*name="marca"/)
     expect(options(html, 'marca')).toEqual([])
-    expect(renglones(html)).toHaveLength(0)
+    expect(tarjetas(html)).toHaveLength(0)
     expect(t).not.toContain('Lo que más se pide')
+    expect(t).not.toContain('Marcas de moto')
+    // Los 8 tipos salen de la configuración, sin inventar cuántas piezas hay.
+    const tipos = html.slice(html.indexOf('class="tipos"'), html.indexOf('</ul>', html.indexOf('class="tipos"')))
+    expect([...tipos.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => text(m[1] ?? ''))).toEqual(NEGOCIO.tipos.map((x) => x.nombre))
     expect(html).not.toMatch(/SQLITE|D1_ERROR|locked|repository|Timeout|no pudimos/i)
   })
 
@@ -62,7 +66,7 @@ describe.each(CASES)('base que %s (CA10)', (_label, DB, errorName) => {
 })
 
 describe('trabajo por visita (TM5, P17)', () => {
-  it('el número de consultas no depende de los parámetros y ninguna cuenta productos por categoría', async () => {
+  it('el número de consultas no depende de los parámetros, y las piezas por tipo se cuentan en una sola', async () => {
     const count = async (path: string) => {
       const seen: string[] = []
       const DB = new Proxy(env.DB, {
@@ -74,7 +78,7 @@ describe('trabajo por visita (TM5, P17)', () => {
       })
       const { res } = await get(path, { DB })
       expect(res.status).toBe(200)
-      expect(seen.filter((s) => /COUNT\(/i.test(s))).toEqual([])
+      expect(seen.filter((s) => /COUNT\(/i.test(s))).toHaveLength(1)
       return seen.length
     }
     const n = await count('/')

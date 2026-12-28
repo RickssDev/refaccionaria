@@ -5,31 +5,37 @@ import type { Role } from '../../shared/schemas/auth'
 import type { Account } from '../auth/session'
 import type { Bindings } from '../env'
 import { ESTILOS, SCRIPTS, Salir, seoPrivada } from './acceso/campos'
-import { Documento, Pie } from './layout'
+import { Documento } from './layout'
+import { Icono, type IconoNombre } from './parts/iconos'
+import { Franjas } from './parts/pie'
 
 export const ROL: Record<Role, string> = { admin: 'Admin', empleado: 'Empleado', cliente: 'Cliente' }
 
-type Enlace = { href: string; texto: string }
+type Enlace = { href: string; texto: string; icono: IconoNombre }
 const MENU: Record<Role, Enlace[]> = {
   admin: [
-    { href: ROLE_HOME.admin, texto: 'Inicio' },
-    { href: '/admin/personal', texto: 'Personal' },
-    { href: '/', texto: 'Ver la tienda' },
+    { href: ROLE_HOME.admin, texto: 'Inicio', icono: 'casa' },
+    { href: '/admin/personal', texto: 'Personal', icono: 'personal' },
+    { href: '/', texto: 'Ver la tienda', icono: 'tienda' },
   ],
   empleado: [
-    { href: ROLE_HOME.empleado, texto: 'Inicio' },
-    { href: '/', texto: 'Ver la tienda' },
+    { href: ROLE_HOME.empleado, texto: 'Inicio', icono: 'casa' },
+    { href: '/', texto: 'Ver la tienda', icono: 'tienda' },
   ],
-  cliente: [],
+  cliente: [
+    { href: ROLE_HOME.cliente, texto: 'Mi cuenta', icono: 'cuenta' },
+    { href: '/', texto: 'Ver la tienda', icono: 'tienda' },
+  ],
 }
 
 function Menu({ account, current }: { account: Account; current?: string }) {
   return (
     <nav class="panel-nav" aria-label="Panel">
       <ul>
-        {MENU[account.role].map(({ href, texto }) => (
+        {MENU[account.role].map(({ href, texto, icono }) => (
           <li>
             <a href={href} aria-current={href === current ? 'page' : undefined}>
+              <Icono nombre={icono} />
               {texto}
             </a>
           </li>
@@ -50,50 +56,37 @@ export type PanelProps = {
   children?: Child
 }
 
-/** Estructura de los paneles de empleado y admin: base de los paneles de las próximas specs. */
+/** Estructura de los paneles (system.md → Panel; 006 CA8), aparte de la tienda: base de los paneles de las próximas specs. */
 export function PanelLayout({ env, url, account, titulo, description, current, children }: PanelProps) {
   return (
     <Documento seo={seoPrivada(env, url, titulo, description)} styles={ESTILOS} scripts={SCRIPTS}>
-      <header class="bar">
+      <header class="barra barra-panel oscuro">
         <div class="wrap">
-          <a class="brand de-panel" href={ROLE_HOME[account.role]}>
-            <span class="brand-mark" aria-hidden="true">
+          <a class="marca" href={ROLE_HOME[account.role]}>
+            <span class="marca-letra" aria-hidden="true">
               R
             </span>
             <span>
               {NEGOCIO.nombre}
-              <small>
-                <span class="solo-ancho">Panel de {account.role}</span>
-                <span class="solo-celular">
-                  {account.name} · {ROL[account.role]}
-                </span>
+              <small class="solo-ancho">Panel de {account.role}</small>
+              <small class="solo-celular">
+                {account.name} · {ROL[account.role]}
               </small>
             </span>
           </a>
-          <div class="controles">
-            <div class="quien">
-              <p>
-                <strong>{account.name}</strong>
-                <small>{ROL[account.role]}</small>
-              </p>
-            </div>
-            <details class="menu">
-              <summary>Menú</summary>
-              <div class="menu-hoja">
-                <Menu account={account} current={current} />
-              </div>
-            </details>
-            <Salir />
-          </div>
+          <p class="quien">
+            <b>{account.name}</b> <small>{ROL[account.role]}</small>
+          </p>
+          <Salir />
         </div>
       </header>
-      <div class="wrap panel">
+      <Franjas />
+      <div class="panel">
         <Menu account={account} current={current} />
-        <main id="contenido" class="panel-main">
+        <main id="contenido" class="panel-contenido">
           {children}
         </main>
       </div>
-      <Pie />
     </Documento>
   )
 }

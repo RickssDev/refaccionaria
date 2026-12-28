@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Visor del candidato aceptado de la spec 006: abre cada pantalla a ancho de computadora o de celular. No forma parte de la tienda. -->
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rediseño · todas las pantallas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:grid;grid-template-columns:230px 1fr;font:16px/1.4 system-ui,sans-serif;background:#d9d6d2;color:#141211}
+nav{background:#141211;color:#fff;overflow:auto;padding:16px 0}h1{font-size:18px;margin:0 16px 12px}h2{font-size:13px;margin:16px 16px 4px;color:#F6AE4D}
+nav button{display:block;width:100%;min-height:36px;padding:6px 16px;border:0;border-left:4px solid transparent;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}nav button:hover{background:#3A3633}nav button[aria-current]{border-color:#D43F3B;background:#3A3633}
+.ancho{display:flex;gap:8px;margin:0 16px}.ancho button{width:auto;flex:1;border:1px solid #8A837D;border-radius:6px;text-align:center;padding:6px}.ancho button[aria-pressed=true]{background:#fff;color:#141211;font-weight:700}
+main{overflow:hidden;display:grid;place-items:center}iframe{border:0;background:#fff;width:100%;height:100%}.cel iframe{width:390px;height:min(844px,96vh);border-radius:18px;box-shadow:0 0 0 10px #141211}
+</style></head><body><nav aria-label="Pantallas"><h1>Rediseño</h1><div class="ancho"><button aria-pressed="true" data-w="">Compu</button><button aria-pressed="false" data-w="cel">Celular</button></div><div id="l"></div></nav><main id="m"><iframe id="f" title="Pantalla"></iframe></main>
+<script>
+const G={'Tienda':{portada:'Portada',catalogo:'Catálogo',resultados:'Búsqueda con tu moto','sin-resultados':'Sin resultados',ficha:'Pieza','ficha-agotada':'Pieza agotada','no-encontrada':'Página no encontrada'},'Cuenta':{entrar:'Entrar','entrar-error':'Entrar con error','registro-error':'Crear cuenta con errores',contrasena:'Poner contraseña',cuenta:'Mi cuenta'},'Administración':{admin:'Inicio de admin',personal:'Personal','personal-confirmar':'Personal: desactivar','personal-alta':'Dar de alta','personal-temporal':'Contraseña temporal',empleado:'Inicio de empleado','sin-permiso':'Sin permiso'}}
+const f=document.getElementById('f'),l=document.getElementById('l'),m=document.getElementById('m')
+const ver=(k,b)=>{f.src='candidatos/c3-'+k+'.html';l.querySelectorAll('[aria-current]').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','true')}
+for(const g in G){const h=document.createElement('h2');h.textContent=g;l.append(h);for(const k in G[g]){const b=document.createElement('button');b.textContent=G[g][k];b.onclick=()=>ver(k,b);l.append(b);if(k==='portada')ver(k,b)}}
+document.querySelectorAll('.ancho button').forEach(b=>b.onclick=()=>{m.className=b.dataset.w;document.querySelectorAll('.ancho button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))})
+</script></body></html>

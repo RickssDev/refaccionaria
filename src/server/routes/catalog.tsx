@@ -101,7 +101,7 @@ async function catalogo(c: Ctx): Promise<Response> {
     // Fuera de rango → 404 propia, también sin piezas específicas (CA12, /review R3).
     const list = listado(page, pagina, (p) => pageHref('/catalogo', { marca, modelo, anio }, p))
     if (list === null) return notFoundPage(c)
-    return c.html(<CatalogoPage {...base} migas={MIGAS_MOTO} seo={seo} h1={h1} moto={moto} sinPiezas={sinPiezas} listado={list} />)
+    return c.html(<CatalogoPage {...base} migas={MIGAS_MOTO} seo={seo} h1={h1} moto={moto} enRango={fits} sinPiezas={sinPiezas} listado={list} />)
   }
 
   // Catálogo completo o paso intermedio del filtro: listado completo, `noindex` con parámetros (A13).
@@ -113,7 +113,7 @@ async function catalogo(c: Ctx): Promise<Response> {
     description: 'Refacciones para moto y cuatrimoto con precio y disponibilidad: busca por tu moto, por tipo de pieza o por número de parte.',
     basePath: '/catalogo',
   })
-  return c.html(<CatalogoPage {...base} migas={[INICIO, { label: 'Catálogo' }]} seo={seo} h1="Catálogo de refacciones" listado={list} />)
+  return c.html(<CatalogoPage {...base} aMedias={marca !== undefined} actual="todo" migas={[INICIO, { label: 'Catálogo' }]} seo={seo} h1="Catálogo de refacciones" listado={list} />)
 }
 
 /** Número de página de una categoría o marca; `null` si no es válido. */
@@ -153,6 +153,7 @@ async function categoria(c: Ctx): Promise<Response> {
       listado={list}
       brands={brands}
       selected={{}}
+      actual={{ tipo: category.slug }}
       categories={categories}
     />,
   )
@@ -230,25 +231,25 @@ async function motoModelId(db: D1Database, marca: string, modelo: string): Promi
 }
 
 /**
- * `GET /buscar` (CA3). Sin texto: al catálogo, o de vuelta a la portada con su aviso si viene de
- * ella (002 CA3). `origen` solo acepta `portada`, así que nunca redirige fuera del sitio (A17).
- * Con moto y sin texto, al catálogo con esa moto; con las dos cosas, lo que coincide y le queda; con
- * la moto a medias, los resultados del texto y un aviso (002 CA2, CA3).
+ * `GET /buscar` (003 CA3, 006 CA2). Con el campo vacío, al catálogo completo, lleve moto o no; una
+ * dirección con moto y sin `q`, al catálogo de esa moto. Con texto y moto, lo que coincide y le queda;
+ * con la moto a medias, los resultados del texto y un aviso (002 CA3). La moto se valida antes que el
+ * texto y los destinos son fijos: nunca lleva fuera del sitio (006 TM2, TM3).
  */
 async function buscar(c: Ctx): Promise<Response> {
   const parsed = parseCatalogQuery(new URL(c.req.url).searchParams)
   if (!parsed.success) return notFoundPage(c)
-  const { q = '', pagina, origen } = parsed.data
+  const { q = '', pagina } = parsed.data
   const { marca, modelo, anio } = parsed.data
   const conMoto = marca !== undefined || modelo !== undefined || anio !== undefined
-  if (q === '' && !conMoto) return c.redirect(origen === 'portada' ? '/?busqueda=vacia#buscar' : '/catalogo', 302)
+  if (q === '' && !conMoto) return c.redirect('/catalogo', 302)
 
   const db = c.env.DB
   const vis = { includeDemo: showsDemo(c.env) }
   const brands = await motoOptions(db)
   const elegida = resolveMoto(brands, { marca, modelo, anio })
   if (elegida === null) return notFoundPage(c)
-  if (q === '') return c.redirect(pageHref('/catalogo', { marca, modelo, anio }, 1), 302)
+  if (q === '') return c.redirect(parsed.data.q === undefined ? pageHref('/catalogo', { marca, modelo, anio }, 1) : '/catalogo', 302)
 
   const { brand, model } = elegida
   const year = elegida.selected.anio

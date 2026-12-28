@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CatalogSlug, parseCatalogQuery, parseHomeQuery } from '../src/shared/schemas/catalog'
+import { CatalogSlug, parseCatalogQuery } from '../src/shared/schemas/catalog'
 
 const parse = (qs: string) => parseCatalogQuery(new URLSearchParams(qs))
 
@@ -63,13 +63,12 @@ describe('CatalogQuery: parámetros de consulta del catálogo (CA11, CA12, TM1, 
     expect(r.data).toEqual({ pagina: 3 })
   })
 
-  // /analyze A17: `origen` solo acepta `portada`; cualquier otro valor se ignora.
-  it('origen solo acepta "portada"', () => {
-    expect(parse('origen=portada').data?.origen).toBe('portada')
-    for (const bad of ['//evil.com', 'https://evil.com', 'Portada', '']) {
-      const r = parse(`origen=${encodeURIComponent(bad)}`)
-      expect(r.success, bad).toBe(true)
-      expect(r.data?.origen, bad).toBeUndefined()
+  // 006 CA2: la búsqueda vacía va siempre al catálogo, así que `origen` ya no dice nada.
+  it('origen y busqueda se ignoran, valgan lo que valgan', () => {
+    for (const v of ['portada', 'vacia', '//evil.com', 'https://evil.com', '']) {
+      const r = parse(`origen=${encodeURIComponent(v)}&busqueda=${encodeURIComponent(v)}`)
+      expect(r.success, v).toBe(true)
+      expect(r.data, v).toEqual({ pagina: 1 })
     }
   })
 })
@@ -85,16 +84,4 @@ describe('CatalogSlug: parámetros de ruta (CA12, TM1)', () => {
       expect(CatalogSlug.safeParse(slug).success).toBe(false)
     },
   )
-})
-
-describe('HomeQuery: parámetros de la portada (002 CA3, CA9, TM6)', () => {
-  const home = (qs: string) => parseHomeQuery(new URLSearchParams(qs))
-
-  it('solo acepta busqueda=vacia', () => {
-    expect(home('busqueda=vacia')).toEqual({ busqueda: 'vacia' })
-  })
-
-  it.each(['', 'busqueda=', 'busqueda=VACIA', 'busqueda=<script>', 'busqueda=otra&busqueda=vacia', 'x=1&q=balatas', 'marca=italika'])('ignora "%s" sin error', (qs) => {
-    expect(home(qs)).toEqual({})
-  })
 })

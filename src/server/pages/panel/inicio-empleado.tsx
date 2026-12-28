@@ -1,10 +1,9 @@
-import type { Account, Session } from '../../auth/session'
+import { ROLE_HOME } from '../../../shared/auth/permissions'
+import type { Session } from '../../auth/session'
 import type { Bindings } from '../../env'
 import { PanelLayout, ROL } from '../panel-layout'
-import { AvisoClave, CambiarClave, DatosCuenta, type EstadoClave } from './cuenta'
+import { AvisoClave, CambiarClave, DatosCuenta, type EstadoClave, primerNombre } from './cuenta'
 import { finDeSesion } from './fecha'
-
-export const primerNombre = (a: Pick<Account, 'name'>) => a.name.split(/\s+/)[0] ?? a.name
 
 export type InicioProps = { env: Bindings; url: string; session: Session; now: Date; clave: EstadoClave }
 
@@ -12,21 +11,20 @@ export type InicioProps = { env: Bindings; url: string; session: Session; now: D
 export function InicioEmpleadoPage({ env, url, session, now, clave }: InicioProps) {
   const { account } = session
   return (
-    <PanelLayout env={env} url={url} account={account} titulo="Inicio" description="Tu cuenta y tu sesión en el panel de empleado." current="/empleado">
-      <div class="page-head">
-        <h1>Hola, {primerNombre(account)}</h1>
-      </div>
+    <PanelLayout env={env} url={url} account={account} titulo="Inicio" description="Tu cuenta y tu sesión en el panel de empleado." current={ROLE_HOME[account.role]}>
+      <h1>Hola, {primerNombre(account)}</h1>
       <AvisoClave {...clave} />
-      <div class="dos">
+      <div class="panel-columnas">
+        <CambiarClave email={account.email} errores={clave.errores} />
         <DatosCuenta
           titulo="Tu cuenta"
+          apilados
           datos={[
             ['Correo', account.email],
             ['Rol', ROL[account.role]],
             ['Tu sesión termina', finDeSesion(session.expiresAt, now)],
           ]}
         />
-        <CambiarClave email={account.email} errores={clave.errores} />
       </div>
     </PanelLayout>
   )
