@@ -19,8 +19,8 @@ export function forbiddenPage(c: Context<AppEnv>, permission: Permission = 'pane
         ? ['No pudimos hacer esto', 'La operación no salió de esta página. Vuelve a abrirla e inténtalo otra vez.', '/login', 'Ir a mi cuenta']
         : ['Primero pon tu propia contraseña', 'Entraste con una contraseña temporal. Cámbiala para seguir.', '/contrasena', 'Poner mi contraseña']
     return c.html(
-      <Layout seo={seoPrivada(c.env, c.req.url, 'Sin permiso', DESCRIPTION)} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
-        <div class="wrap">
+      <Layout seo={seoPrivada(c.env, c.req.url, 'Sin permiso', DESCRIPTION)} demo={false} actual="cuenta" rediseno styles={ESTILOS} scripts={SCRIPTS}>
+        <div class="wrap simple">
           <Contenido titulo={titulo} texto={texto} href={href} enlace={enlace} />
         </div>
       </Layout>,
@@ -38,15 +38,15 @@ export function forbiddenPage(c: Context<AppEnv>, permission: Permission = 'pane
   )
   if (account.role === 'cliente') {
     return c.html(
-      <Layout seo={seoPrivada(c.env, c.req.url, 'Sin permiso', DESCRIPTION)} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
-        <div class="wrap">{contenido}</div>
+      <Layout seo={seoPrivada(c.env, c.req.url, 'Sin permiso', DESCRIPTION)} demo={false} actual="cuenta" rediseno styles={ESTILOS} scripts={SCRIPTS}>
+        <div class="wrap simple">{contenido}</div>
       </Layout>,
       403,
     )
   }
   return c.html(
     <PanelLayout env={c.env} url={c.req.url} account={account} titulo="Sin permiso" description={DESCRIPTION}>
-      {contenido}
+      <div class="simple">{contenido}</div>
     </PanelLayout>,
     403,
   )
@@ -55,15 +55,11 @@ export function forbiddenPage(c: Context<AppEnv>, permission: Permission = 'pane
 function Contenido({ titulo, texto, href, enlace }: { titulo: string; texto: string; href: string; enlace: string }) {
   return (
     <>
-      <div class="page-head">
-        <h1>{titulo}</h1>
-        <p class="lede">{texto}</p>
-      </div>
-      <p>
-        <a class="btn btn-primary" href={href}>
-          {enlace}
-        </a>
-      </p>
+      <h1>{titulo}</h1>
+      <p>{texto}</p>
+      <a class="btn btn-primary" href={href}>
+        {enlace}
+      </a>
     </>
   )
 }

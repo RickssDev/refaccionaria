@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ACCOUNTS, PASSWORD, TEMPORARY } from '../scripts/seed-accounts'
 import { type Tab, openTab } from './browser'
+import { LARGO, desborde, toque } from './diseno-navegador'
 import { ROOT, removeDir } from './helpers'
 
 // Cuentas y paneles en el navegador (spec 004; CA2, CA4, CA5, P20): lo que solo se ve con la página
@@ -127,15 +128,18 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await visit(width, async (tab) => {
         await tab.goto(`${base}/login`)
         await check(tab, 'Entra a tu cuenta')
-        expect(await missing(tab, ['Correo', 'Contraseña', 'Entrar', 'Mi cuenta', ...(width < 900 ? ['Menú'] : ['Todo el catálogo'])])).toEqual([])
-        // Hasta que T051 la exija a la vista, "Crear cuenta" solo tiene que estar.
-        expect(await tab.evaluate(`[...document.querySelectorAll('main a')].map((a) => a.textContent.trim())`)).toContain('Crear cuenta')
+        expect(await missing(tab, ['Correo', 'Contraseña', 'Entrar', 'Mi cuenta', 'Crear cuenta', ...(width < 900 ? ['Menú'] : ['Todo el catálogo'])])).toEqual([])
         expect(await tab.evaluate(`[...document.querySelectorAll('header details a')].map((a) => a.getAttribute('href'))`)).toContain('/catalogo')
         await tab.navigate(fill({ correo: JORGE, clave: 'no es esta' }) + submit('main form'))
         await check(tab, 'Entra a tu cuenta')
         expect(await tab.evaluate(`document.activeElement.matches('[role="alert"], [aria-invalid="true"]')`)).toBe(true)
+        expect(await missing(tab, ['Correo o contraseña incorrectos.', 'Entrar'])).toEqual([])
         await tab.goto(`${base}/registro`)
         await check(tab, 'Crea tu cuenta')
+        await tab.navigate(fill({ nombre: 'Ana', correo: 'ana@ejemplo', clave: 'password' }) + `document.querySelector('main form').noValidate = true;` + submit('main form'))
+        expect(await focused(tab)).toBe('correo')
+        expect(await missing(tab, ['Revisa 2 datos.', 'Crear cuenta'])).toEqual([])
+        await tab.goto(`${base}/registro`)
         await tab.navigate(fill({ nombre: 'Ana', correo: 'ana@ejemplo.test', clave: 'password' }) + submit('main form'))
         await check(tab, 'Crea tu cuenta')
         expect(await focused(tab)).toBe('clave')
@@ -146,6 +150,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await visit(width, async (tab) => {
         await login(tab, JORGE)
         await check(tab, 'Mi cuenta')
+        expect(await missing(tab, ['Salir', 'Ir al catálogo'])).toEqual([])
         await login(tab, LUIS)
         await check(tab, 'Hola, Luis')
         await tab.goto(`${base}/admin`)
@@ -153,6 +158,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
         await login(tab, DANIELA, TEMPORARY)
         expect(await path(tab)).toBe('/contrasena')
         await check(tab, 'Pon tu propia contraseña')
+        expect(await missing(tab, ['Guardar y continuar'])).toEqual([])
       })
     }, 60_000)
 
@@ -186,7 +192,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
         // Contra el ancho pedido: al emular un celular, innerWidth crece con la página.
         const out = document.documentElement.scrollWidth > ${width} ? ['desplazamiento ' + document.documentElement.scrollWidth] : []
         for (const el of seen) {
-          const sheet = el.closest('.sheet')
+          const sheet = el.closest('.sheet, .caja, .otra, .aviso')
           if (sheet && box(el).right > sheet.getBoundingClientRect().right + 0.5) out.push('fuera de la hoja: ' + name(el))
           if (getComputedStyle(el).textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth) out.push('cortado: ' + name(el))
         }
@@ -238,6 +244,38 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
     })
     expect(Object.fromEntries(Object.entries(found).filter(([, list]) => list.length > 0))).toEqual({})
   }, 90_000)
+
+  // 006 CA13: lo que escribe la gente puede no tener espacios donde partirse.
+  it.each([320, 390, 1440])('acceso y cuenta a %i px: 44 px de toque, y un nombre y un correo de 250 letras no sacan nada', async (width) => {
+    await visit(width, async (tab) => {
+      const revisa = async (titulo: string, largos: string[]) => {
+        expect(await tab.evaluate('document.querySelector("h1").textContent')).toBe(titulo)
+        const { total, chicos } = await toque(tab, 'main')
+        expect(total, titulo).toBeGreaterThan(0)
+        expect(chicos, titulo).toEqual([])
+        const cambiados = await tab.evaluate<number[]>(`${JSON.stringify(largos)}.map((s) => { const all = [...document.querySelectorAll(s)]; for (const el of all) { if (el.matches('input')) el.value = ${JSON.stringify(LARGO)}; else el.textContent = ${JSON.stringify(LARGO)} } return all.length })`)
+        for (const n of cambiados) expect(n, titulo).toBeGreaterThan(0)
+        expect(await desborde(tab, width), titulo).toBeLessThanOrEqual(0)
+        const fuera = await tab.evaluate<string[]>(`[...document.querySelectorAll('main .caja, main .otra, main .aviso')].filter((c) => c.scrollWidth > c.clientWidth + 1).map((c) => c.className)`)
+        expect(fuera, titulo).toEqual([])
+      }
+      await tab.goto(`${base}/login`)
+      await revisa('Entra a tu cuenta', ['main input'])
+      // Un correo sin cuenta: fallar con el de Jorge lo dejaría bloqueado para las demás pruebas.
+      await tab.navigate(fill({ correo: `nadie${width}@ejemplo.test`, clave: 'no es esta' }) + submit('main form'))
+      await revisa('Entra a tu cuenta', ['main input', 'main .aviso p'])
+      await tab.goto(`${base}/registro`)
+      await tab.navigate(fill({ nombre: 'Ana', correo: 'ana@ejemplo.test', clave: 'password' }) + submit('main form'))
+      await revisa('Crea tu cuenta', ['main input', 'main .error span'])
+      await login(tab, JORGE)
+      await revisa('Mi cuenta', ['main dd'])
+      await login(tab, DANIELA, TEMPORARY)
+      await revisa('Pon tu propia contraseña', ['main dd'])
+      await login(tab, JORGE)
+      await tab.goto(`${base}/admin`)
+      await revisa('Esta página es solo para admin', ['main p'])
+    })
+  }, 60_000)
 
   it.each([390, 900, 1200, 1440])('la vigencia más larga cabe en su renglón sin tocar "Administrar" a %i px', async (width) => {
     const gaps = await visit(width, async (tab) => {

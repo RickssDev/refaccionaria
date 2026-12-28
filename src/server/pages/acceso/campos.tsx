@@ -1,8 +1,10 @@
 import type { Child } from 'hono/jsx'
 import type { Bindings } from '../../env'
 import { type Seo, pageSeo } from '../layout'
+import { Cerro, Salto } from '../parts/cielo'
+import { Icono, type IconoNombre } from '../parts/iconos'
 
-// Piezas de los formularios de cuentas (spec 004, candidato c5).
+// Piezas de los formularios de cuentas (specs 004 y 006, candidato c3).
 
 export const ESTILOS = ['/styles/acceso.css']
 export const SCRIPTS = ['/js/acceso.js']
@@ -53,7 +55,8 @@ export function Campo({ name, label, type = 'text', autocomplete, value, ayuda, 
       )}
       {error !== undefined && (
         <p class="error" id={`${name}-error`}>
-          {error}
+          <Icono nombre="mal" />
+          <span>{error}</span>
         </p>
       )}
     </div>
@@ -62,12 +65,16 @@ export function Campo({ name, label, type = 'text', autocomplete, value, ayuda, 
 
 export type AvisoProps = { tono?: 'mal' | 'ojo' | 'bien'; titulo: string; children?: Child }
 
-/** Aviso con filete. Los errores y bloqueos interrumpen al lector de pantalla; los demás no. */
+const ICONO: Record<NonNullable<AvisoProps['tono']>, IconoNombre> = { mal: 'mal', ojo: 'reloj', bien: 'bien' }
+const CLASE: Record<NonNullable<AvisoProps['tono']>, string> = { mal: 'aviso aviso-mal', ojo: 'aviso', bien: 'aviso aviso-bien' }
+
+/** Aviso con filete, ícono y texto. Los errores y bloqueos interrumpen al lector de pantalla; los demás no. */
 export function Aviso({ tono, titulo, children }: AvisoProps) {
   return (
-    <div class={tono === undefined ? 'nota-aviso' : `nota-aviso ${tono}`} role={tono === 'mal' || tono === 'ojo' ? 'alert' : 'status'}>
+    <div class={CLASE[tono ?? 'ojo']} role={tono === 'mal' || tono === 'ojo' ? 'alert' : 'status'}>
+      <Icono nombre={ICONO[tono ?? 'ojo']} />
       <p>
-        <strong>{titulo}</strong> {children}
+        <b>{titulo}</b> {children}
       </p>
     </div>
   )
@@ -95,7 +102,7 @@ export function AvisoEspera({ segundos, accion }: { segundos: number; accion: st
 }
 
 /** "Salir" es una operación: siempre un formulario (TM6). */
-export function Salir({ texto = 'Salir', clase = 'btn btn-secondary salir' }: { texto?: string; clase?: string }) {
+export function Salir({ texto = 'Salir', clase = 'btn salir' }: { texto?: string; clase?: string }) {
   return (
     <form method="post" action="/salir">
       <button class={clase} type="submit">
@@ -105,26 +112,21 @@ export function Salir({ texto = 'Salir', clase = 'btn btn-secondary salir' }: { 
   )
 }
 
-const FRANJAS = [
-  'M12 1h35L38.2 31H1.0z',
-  'M47 1h35L75.4 31H38.2z',
-  'M82 1h35L112.6 31H75.4z',
-  'M117 1h35L149.8 31H112.6z',
-  'M152 1h35L187.0 31H149.8z',
-  'M187 1h35L224.2 31H187.0z',
-  'M222 1h35L261.4 31H224.2z',
-  'M257 1h35L298.6 31H261.4z',
-  'M292 1h35L335.8 31H298.6z',
-  'M327 1h35L373.0 31H335.8z',
-]
-
-/** Toldo del local sobre el formulario; decorativo, solo por debajo de 900 px. */
-export function Toldo() {
+/** La otra opción, bajo el cielo de la portada (006): crear cuenta desde "Entrar", y al revés. */
+export function OtraOpcion({ titulo, texto, href, accion }: { titulo: string; texto: string; href: string; accion: string }) {
   return (
-    <svg class="toldo-form" viewBox="0 0 374 32" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" data-origen="dibujada" aria-hidden="true">
-      {FRANJAS.map((d, i) => (
-        <path fill={i % 2 === 0 ? 'var(--color-primary)' : 'var(--color-surface)'} d={d} />
-      ))}
-    </svg>
+    <aside class="otra oscuro">
+      <div class="otra-cielo">
+        <Salto />
+        <Cerro />
+      </div>
+      <div class="otra-texto">
+        <h2>{titulo}</h2>
+        <p>{texto}</p>
+        <a class="btn" href={href}>
+          {accion}
+        </a>
+      </div>
+    </aside>
   )
 }

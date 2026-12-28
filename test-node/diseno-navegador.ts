@@ -153,7 +153,7 @@ export function encabezado({ withTab, origen }: Navegador): void {
 
 /** Páginas del catálogo, con y sin estado de error (se sirven con copia en `base`). */
 const LISTADOS = ['/catalogo', '/buscar?q=balatas']
-const LARGO = 'Refaccióninterminable'.repeat(12).slice(0, 250)
+export const LARGO = 'Refaccióninterminable'.repeat(12).slice(0, 250)
 
 type Peso = { total: number; js: number; cls: number }
 

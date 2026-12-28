@@ -63,7 +63,7 @@ for (const form of document.querySelectorAll('form[method="post"]')) {
 }
 
 /** El foco va a la pregunta, al primer campo con error, al aviso o, al cancelar, de vuelta en "Administrar". */
-const alerta = document.querySelector('.nota-aviso[role="alert"]')
+const alerta = document.querySelector('.aviso[role="alert"]')
 if (alerta) alerta.tabIndex = -1
 const destino =
   document.querySelector('#confirmar') || document.querySelector('[aria-invalid="true"]') || alerta || document.querySelector('.admin[open] > summary')

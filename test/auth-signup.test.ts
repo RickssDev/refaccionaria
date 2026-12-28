@@ -43,7 +43,7 @@ describe('crear cuenta (CA1)', () => {
     const input = html.match(new RegExp(`<input[^>]*name="${field}"[^>]*>`))?.[0] ?? ''
     expect(input).toContain('aria-invalid="true"')
     expect(input).toMatch(new RegExp(`aria-describedby="[^"]*${field}-error`))
-    expect(html).toMatch(new RegExp(`id="${field}-error"[^>]*>[^<]{10,}`))
+    expect(html).toMatch(new RegExp(`id="${field}-error"[^>]*><svg[\\s\\S]*?</svg><span>[^<]{10,}`))
     expect(html.match(/aria-invalid="true"/g)).toHaveLength(1)
     if (field !== 'nombre') expect(html).toContain('value="Jorge Medina"')
     if (field !== 'correo') expect(html).toContain('value="jorge@ejemplo.test"')
@@ -53,7 +53,7 @@ describe('crear cuenta (CA1)', () => {
   })
 
   it('dice por qué se rechaza cada contraseña', async () => {
-    const reason = async (clave: string) => (await (await site.post('/registro', { ...NUEVA, clave })).text()).match(/id="clave-error"[^>]*>([^<]+)/)?.[1]
+    const reason = async (clave: string) => (await (await site.post('/registro', { ...NUEVA, clave })).text()).match(/id="clave-error"[^>]*><svg[\s\S]*?<\/svg><span>([^<]+)/)?.[1]
     const reasons = [await reason('corta'), await reason('x'.repeat(129)), await reason('password')]
     expect(new Set(reasons).size).toBe(3)
     expect(reasons[0]).toContain('8')
