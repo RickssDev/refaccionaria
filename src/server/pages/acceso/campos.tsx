@@ -28,6 +28,16 @@ export type CampoProps = {
   errores?: Errores
 }
 
+/** Error de un campo, con ícono y texto; el campo lo nombra en `aria-describedby`. */
+export function ErrorCampo({ name, children }: { name: string; children?: Child }) {
+  return (
+    <p class="error" id={`${name}-error`}>
+      <Icono nombre="mal" />
+      <span>{children}</span>
+    </p>
+  )
+}
+
 /** Campo con su etiqueta, ayuda y error. En las contraseñas, el script añade el botón "Ver". */
 export function Campo({ name, label, type = 'text', autocomplete, value, ayuda, errores = {} }: CampoProps) {
   const error = errores[name]
@@ -53,12 +63,7 @@ export function Campo({ name, label, type = 'text', autocomplete, value, ayuda, 
           {ayuda}
         </p>
       )}
-      {error !== undefined && (
-        <p class="error" id={`${name}-error`}>
-          <Icono nombre="mal" />
-          <span>{error}</span>
-        </p>
-      )}
+      {error !== undefined && <ErrorCampo name={name}>{error}</ErrorCampo>}
     </div>
   )
 }

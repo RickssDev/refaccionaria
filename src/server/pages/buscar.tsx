@@ -58,7 +58,6 @@ export function BuscarPage({ seo, demo, q, listado, brands, categories, selected
       seo={seo}
       demo={demo}
       busca={{ q, moto: moto && completa(selected) }}
-      rediseno
       styles={['/styles/catalogo.css']}
       scripts={['/js/filtro-moto.js']}
     >

@@ -111,6 +111,10 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 .btn-primary:hover { background: var(--color-primary-strong); border-color: var(--color-primary-strong); color: var(--color-on-primary); }
 .btn-block { width: 100%; min-height: var(--boton-grande); font-size: var(--text-boton-grande); }
 
+.btn-danger { border-color: var(--color-danger); color: var(--color-danger); }
+.btn-danger:hover,
+.btn-danger-full { border-color: var(--color-danger); background: var(--color-danger); color: var(--color-on-primary); }
+
 .seccion-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); margin-bottom: var(--space-5); }
 .acciones { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .enlace { display: inline-flex; align-items: center; min-height: var(--touch-min); font-weight: 700; }
@@ -359,6 +363,7 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 
 /* Tabla de datos, y la invitación a mandar una foto */
 .datos div { display: grid; grid-template-columns: var(--datos-dt) minmax(0, 1fr); gap: var(--space-3); padding-block: var(--hueco-10); border-bottom: var(--border-width) solid var(--color-rule); }
+.datos-apilados div { grid-template-columns: 1fr; gap: 0; }
 .datos dt { color: var(--color-text-muted); }
 .datos dd { font-weight: 700; }
 .foto-whatsapp { display: grid; gap: var(--space-3); align-content: start; justify-items: start; padding: var(--space-5); border-radius: var(--radius); background: var(--sol-2); }
@@ -368,6 +373,7 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 .caja { min-width: 0; padding: var(--space-4); border: var(--border-width) solid var(--color-rule); border-radius: var(--radius); background: var(--color-bg); }
 .caja h2 { font-size: var(--text-h2-caja); }
 .caja .pila { margin-top: var(--space-3); gap: var(--space-3); }
+.caja > .pila:first-child { margin-top: 0; }
 
 /* Avisos */
 .aviso { display: flex; gap: var(--space-3); padding: var(--space-4); border-left: var(--aviso-filete) solid var(--sol-2); border-radius: var(--radius); background: var(--color-warning-bg); }

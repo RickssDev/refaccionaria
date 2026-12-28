@@ -14,7 +14,7 @@ export function unavailablePage(c: Context<AppEnv>): Response | Promise<Response
   })
   c.header('Retry-After', '60')
   return c.html(
-    <Layout seo={seo} demo={showsDemo(c.env)} rediseno>
+    <Layout seo={seo} demo={showsDemo(c.env)}>
       <div class="wrap simple">
         <h1>No pudimos cargar el catálogo</h1>
         <p>Es un problema de nuestro lado. Intenta de nuevo en unos minutos; mientras, te atendemos por WhatsApp.</p>

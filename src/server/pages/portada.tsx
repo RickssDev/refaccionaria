@@ -218,7 +218,7 @@ export type PortadaProps = {
 
 export function PortadaPage({ seo, demo, brands, categories, products }: PortadaProps) {
   return (
-    <Layout seo={seo} demo={demo} rediseno styles={['/styles/portada.css']} scripts={['/js/filtro-moto.js']}>
+    <Layout seo={seo} demo={demo} styles={['/styles/portada.css']} scripts={['/js/filtro-moto.js']}>
       <Banner />
       <EligeTuMoto brands={brands} />
       <Promesas />

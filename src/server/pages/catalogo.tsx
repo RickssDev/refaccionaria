@@ -49,7 +49,6 @@ export function CatalogoPage(props: CatalogoPageProps) {
       demo={demo}
       actual={actual}
       busca={{ moto: moto && completa(selected) }}
-      rediseno
       styles={['/styles/catalogo.css']}
       scripts={['/js/filtro-moto.js']}
     >

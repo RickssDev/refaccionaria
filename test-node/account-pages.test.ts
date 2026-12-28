@@ -107,7 +107,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
     await tab.send('Input.dispatchKeyEvent', { type: 'keyDown', ...event })
     await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', ...event })
   }
-  const focused = (tab: Tab) => tab.evaluate<string>(`document.activeElement.id || document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.trim()`)
+  const focused = (tab: Tab) => tab.evaluate<string>(`document.activeElement.id || document.activeElement.getAttribute('aria-label') || document.activeElement.innerText.trim().replace(/\\s+/g, ' ')`)
   /** Textos que no se ven completos en la primera pantalla. */
   const missing = (tab: Tab, texts: string[]) =>
     tab.evaluate<string[]>(`(() => {
@@ -166,6 +166,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await visit(width, async (tab) => {
         await login(tab, ADMIN)
         await check(tab, 'Hola, Marisol')
+        expect(await missing(tab, ['Administrar personal', 'Salir', 'Personal', 'Ver la tienda'])).toEqual([])
         await tab.goto(`${base}/admin/personal`)
         await check(tab, 'Personal')
         expect(await missing(tab, ['Dar de alta', 'Luis Ortega', 'Daniela Ruiz', 'Activa', 'Pendiente'])).toEqual([])
@@ -173,9 +174,10 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
         await check(tab, 'Personal')
         await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}&confirmar=desactivar`)
         await check(tab, 'Personal')
+        expect(await missing(tab, ['¿Desactivar la cuenta de Luis Ortega?', 'Desactivar cuenta', 'Cancelar'])).toEqual([])
         await tab.goto(`${base}/admin/personal/alta`)
         await check(tab, 'Dar de alta')
-        expect(await missing(tab, ['Nombre', 'Correo'])).toEqual([])
+        expect(await missing(tab, ['Nombre', 'Correo', 'Crear cuenta'])).toEqual([])
       })
     }, 60_000)
   })
@@ -187,13 +189,15 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       tab.evaluate<string[]>(`(async () => {
         await document.fonts.ready
         const box = (node) => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect() }
+        // Hasta dónde llega lo que se ve de cada elemento: el texto solo para lector de pantalla no cuenta.
+        const right = (el) => Math.max(...[...el.childNodes].filter((n) => !n.matches?.('.sr-only')).map((n) => (n.matches ? n.getBoundingClientRect() : box(n)).right))
         const seen = [...document.querySelectorAll('body *')].filter((el) => !el.closest('svg, .sr-only') && el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }))
         const name = (el) => el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40)
         // Contra el ancho pedido: al emular un celular, innerWidth crece con la página.
         const out = document.documentElement.scrollWidth > ${width} ? ['desplazamiento ' + document.documentElement.scrollWidth] : []
         for (const el of seen) {
-          const sheet = el.closest('.sheet, .caja, .otra, .aviso')
-          if (sheet && box(el).right > sheet.getBoundingClientRect().right + 0.5) out.push('fuera de la hoja: ' + name(el))
+          const sheet = el.closest('.caja, .otra, .aviso')
+          if (sheet && right(el) > sheet.getBoundingClientRect().right + 0.5) out.push('fuera de la hoja: ' + name(el))
           if (getComputedStyle(el).textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth) out.push('cortado: ' + name(el))
         }
         const texts = []
@@ -232,7 +236,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await tab.evaluate(`(() => { const wide = document.createElement('div'); wide.id = 'ancho'; wide.style.cssText = 'width:340px;height:1px'; document.querySelector('main').append(wide) })()`)
       expect(await problems(tab)).toEqual([expect.stringMatching(/^desplazamiento /)])
       await tab.evaluate(`document.getElementById('ancho').remove()`)
-      await tab.evaluate(`document.querySelector('.de-panel .solo-celular').textContent = 'María Guadalupe Hernández Martínez · Empleado'`)
+      await tab.evaluate(`document.querySelector('header .marca .solo-celular').textContent = 'María Guadalupe Hernández Martínez · Empleado'`)
       await look('Personal', 'Personal, con un nombre largo')
       await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}&confirmar=desactivar`)
       await look('Personal', 'Personal, al confirmar')
@@ -274,6 +278,37 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await login(tab, JORGE)
       await tab.goto(`${base}/admin`)
       await revisa('Esta página es solo para admin', ['main p'])
+    })
+  }, 60_000)
+
+  it.each([320, 390, 900, 1440])('panel a %i px: 44 px de toque, y un nombre de 250 letras no saca ni tapa nada', async (width) => {
+    await visit(width, async (tab) => {
+      await login(tab, ADMIN)
+      const rutas: [string, string[]][] = [
+        ['/admin', ['.aviso p', '.persona b', '.persona span', '.datos dd']],
+        [`/admin/personal?abrir=${LUIS_ID}`, ['.persona b', '.persona span']],
+        [`/admin/personal?abrir=${LUIS_ID}&confirmar=desactivar`, ['.persona b', '.persona span', '#confirmar']],
+        ['/admin/personal/alta', ['main input:not([type="radio"])']],
+      ]
+      for (const [ruta, largos] of rutas) {
+        await tab.goto(`${base}${ruta}`)
+        const { total, chicos } = await toque(tab, 'header, nav, main')
+        expect(total, ruta).toBeGreaterThan(5)
+        expect(chicos, ruta).toEqual([])
+        const cambiados = await tab.evaluate<number[]>(`${JSON.stringify(['header .solo-celular', 'header .quien b', ...largos])}.map((s) => { const all = [...document.querySelectorAll(s)]; for (const el of all) { if (el.matches('input')) el.value = ${JSON.stringify(LARGO)}; else el.textContent = ${JSON.stringify(LARGO)} } return all.length })`)
+        for (const n of cambiados) expect(n, ruta).toBeGreaterThan(0)
+        expect(await desborde(tab, width), ruta).toBeLessThanOrEqual(0)
+        const fuera = await tab.evaluate<string[]>(`[...document.querySelectorAll('.caja, .aviso, .pregunta, header .wrap')].filter((c) => c.scrollWidth > c.clientWidth + 1).map((c) => c.className)`)
+        expect(fuera, ruta).toEqual([])
+        // Cada control se puede tocar en su centro: ningún texto le quedó encima.
+        const tapados = await tab.evaluate<string[]>(`[...document.querySelectorAll('header button, header a, main a, main button, main summary')].filter((el) => el.checkVisibility()).filter((el) => {
+          el.scrollIntoView({ block: 'center' })
+          const b = el.getBoundingClientRect()
+          const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
+          return !(top && (el.contains(top) || top.contains(el)))
+        }).map((el) => el.innerText.slice(0, 30))`)
+        expect(tapados, ruta).toEqual([])
+      }
     })
   }, 60_000)
 
@@ -351,19 +386,20 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
     await visit(390, async (tab) => {
       await login(tab, ADMIN)
       await tab.goto(`${base}/admin/personal`)
-      const open = (sel: string) => tab.evaluate<boolean>(`document.querySelector(${JSON.stringify(sel)}).open`)
       await press(tab, 'Tab', 9)
       expect(await focused(tab)).toBe('Ir al contenido')
       await press(tab, 'Tab', 9)
       await press(tab, 'Tab', 9)
-      expect(await focused(tab)).toBe('Menú')
-      await press(tab, 'Enter', 13)
-      expect(await open('.menu')).toBe(true)
-      await press(tab, 'Tab', 9)
-      expect(await focused(tab)).toBe('Inicio')
+      expect(await focused(tab)).toBe('Salir')
+      for (const enlace of ['Inicio', 'Personal', 'Ver la tienda']) {
+        await press(tab, 'Tab', 9)
+        expect(await focused(tab)).toBe(enlace)
+      }
 
-      await tab.evaluate(`document.querySelector('[aria-label="Administrar a Luis Ortega"]').focus()`)
+      await tab.evaluate(`[...document.querySelectorAll('summary')].find((s) => s.textContent.includes('Luis Ortega')).focus()`)
+      expect(await focused(tab)).toBe('Administrar a Luis Ortega')
       await press(tab, 'Enter', 13)
+      expect(await focused(tab)).toBe('Cerrar a Luis Ortega')
       for (let i = 0; i < 3; i++) await press(tab, 'Tab', 9)
       expect(await focused(tab)).toBe('Desactivar')
       await tab.navigate('document.activeElement.click()')
@@ -373,7 +409,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await press(tab, 'Tab', 9)
       expect(await focused(tab)).toBe('Cancelar')
       await tab.navigate('document.activeElement.click()')
-      expect(await focused(tab)).toBe('Administrar a Luis Ortega')
+      expect(await focused(tab)).toBe('Cerrar a Luis Ortega')
     })
   }, 60_000)
 
@@ -399,12 +435,12 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
     })
   }, 60_000)
 
-  it('el talón copia la contraseña temporal y esa contraseña entra (CA5)', async () => {
+  it('se copia la contraseña temporal y esa contraseña entra (CA5)', async () => {
     await visit(390, async (tab) => {
       await tab.send('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] })
       await login(tab, ADMIN)
       await tab.goto(`${base}/admin/personal?abrir=${LUIS_ID}&confirmar=temporal`)
-      await tab.navigate(submit('.confirmar form'))
+      await tab.navigate(submit('.pregunta form'))
       expect(await tab.axe()).toEqual([])
       await tab.evaluate(`navigator.clipboard.writeText('')`)
       await tab.evaluate(`document.querySelector('.copiar button').click()`)

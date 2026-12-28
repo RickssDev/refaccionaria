@@ -34,7 +34,7 @@ export function productJsonLd(p: ProductDetail, url: string, image: string, bran
 export function FichaPage({ seo, demo, product: p }: { seo: Seo; demo: boolean; product: ProductDetail }) {
   const img = imageOf(p)
   return (
-    <Layout seo={seo} demo={demo} actual={{ tipo: p.category.slug, dentro: true }} rediseno styles={['/styles/catalogo.css']}>
+    <Layout seo={seo} demo={demo} actual={{ tipo: p.category.slug, dentro: true }} styles={['/styles/catalogo.css']}>
       <div class="wrap">
         <Migas
           items={[

@@ -19,12 +19,12 @@ export function AvisoClave({ errores = {}, espera, cambiada }: EstadoClave) {
   return <AvisoErrores errores={errores} />
 }
 
-/** Datos de la cuenta, en su bloque. */
-export function DatosCuenta({ titulo, datos, children }: { titulo: string; datos: [string, string][]; children?: Child }) {
+/** Datos de la cuenta, en su bloque; apilados, cada valor va bajo su nombre (columna angosta del panel). */
+export function DatosCuenta({ titulo, datos, apilados = false, children }: { titulo: string; datos: [string, string][]; apilados?: boolean; children?: Child }) {
   return (
     <section class="caja">
       <h2>{titulo}</h2>
-      <dl class="datos">
+      <dl class={apilados ? 'datos datos-apilados' : 'datos'}>
         {datos.map(([dt, dd]) => (
           <div>
             <dt>{dt}</dt>
@@ -64,7 +64,7 @@ export function CambiarClave({ email, errores }: { email: string; errores?: Erro
 /** "Mi cuenta" del cliente (CA1, CA4, CA7). */
 export function CuentaPage({ env, url, account, clave }: { env: Bindings; url: string; account: Account; clave: EstadoClave }) {
   return (
-    <Layout seo={seoPrivada(env, url, 'Mi cuenta', 'Tus datos y tu contraseña en la refaccionaria.')} demo={false} actual="cuenta" rediseno styles={ESTILOS} scripts={SCRIPTS}>
+    <Layout seo={seoPrivada(env, url, 'Mi cuenta', 'Tus datos y tu contraseña en la refaccionaria.')} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
       <div class="wrap cuenta">
         <div class="titulo-pagina">
           <h1>Mi cuenta</h1>

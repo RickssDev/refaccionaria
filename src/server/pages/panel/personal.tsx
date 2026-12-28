@@ -22,10 +22,10 @@ export function PersonalPage({ env, url, account, staff, abrir, confirmar, aviso
   const solo = staff.length === 1
   return (
     <PanelLayout env={env} url={url} account={account} titulo="Personal" description="Quién entra a la administración y con qué rol." current="/admin/personal">
-      <div class="page-head cab">
+      <div class="titulo-pagina">
         <div>
           <h1>Personal</h1>
-          <p class="lede">{solo ? 'Todavía solo tú puedes entrar a la administración.' : 'Quién entra a la administración y con qué rol.'}</p>
+          <p class="suave">{solo ? 'Todavía solo tú puedes entrar a la administración.' : 'Quién entra a la administración y con qué rol.'}</p>
         </div>
         <a class="btn btn-primary" href="/admin/personal/alta">
           Dar de alta
@@ -36,22 +36,25 @@ export function PersonalPage({ env, url, account, staff, abrir, confirmar, aviso
           {aviso.texto}
         </Aviso>
       )}
-      <Relacion
-        staff={staff}
-        detalle
-        accion={(m) => {
-          if (m.id === account.id) {
-            return (
-              <p class="yo">
-                <strong>Eres tú</strong>
-              </p>
-            )
-          }
-          if (m.id === abrir && confirmar !== undefined && m.active) return <Confirmar m={m} accion={confirmar} />
-          return <Acciones m={m} abierta={m.id === abrir} />
-        }}
-      />
-      {solo && <p class="lede">Da de alta a quien te ayuda en el mostrador. Le entregas una contraseña temporal y la cambia al entrar.</p>}
+      <section class="caja">
+        <h2 class="sr-only">Relación de personal</h2>
+        <Relacion
+          staff={staff}
+          detalle
+          accion={(m) => {
+            if (m.id === account.id) {
+              return (
+                <p class="hacer">
+                  <b>Eres tú</b>
+                </p>
+              )
+            }
+            if (m.id === abrir && confirmar !== undefined && m.active) return <Confirmar m={m} accion={confirmar} />
+            return <Acciones m={m} abierta={m.id === abrir} />
+          }}
+        />
+      </section>
+      {solo && <p class="suave">Da de alta a quien te ayuda en el mostrador. Le entregas una contraseña temporal y la cambia al entrar.</p>}
     </PanelLayout>
   )
 }

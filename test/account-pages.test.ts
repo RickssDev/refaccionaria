@@ -36,7 +36,8 @@ function block(html: string, from: string | RegExp, to: string): string {
 }
 const links = (html: string) => tags(html, 'a').map((a) => attr(a, 'href'))
 const input = (html: string, name: string) => tags(html, 'input').find((i) => attr(i, 'name') === name) ?? ''
-const row = (html: string, name: string) => html.split(/<li\b/).find((li) => li.includes(`<h2>${name}</h2>`)) ?? ''
+// El renglón de la lista, no el nombre de la barra ni el de un aviso.
+const row = (html: string, name: string) => html.slice(html.indexOf('<ul class="personal')).split(/<li\b/).find((li) => li.includes(`<b>${name}</b>`)) ?? ''
 const salir = (html: string) => block(html, /<form[^>]*action="\/salir"/, '</form>')
 
 describe('qué ve cada rol', () => {
@@ -214,7 +215,8 @@ describe('"Personal" (CA5, CA6)', () => {
     const { html } = await pageAs(admin, '/admin/personal')
     expect(text(row(html, 'Marisol Vega'))).toContain('Eres tú')
     expect(row(html, 'Marisol Vega')).not.toContain('<details')
-    expect(row(html, 'Luis Ortega')).toContain('aria-label="Administrar a Luis Ortega"')
+    // Cerrado dice "Administrar" y abierto "Cerrar": el nombre va dentro, para quien no ve el renglón.
+    expect(text(block(row(html, 'Luis Ortega'), '<summary', '</summary>'))).toMatch(/^Administrar Cerrar a Luis Ortega$/)
   })
 
   it.each([
@@ -241,7 +243,7 @@ describe('"Personal" (CA5, CA6)', () => {
     }
   })
 
-  it('el talón dice para quién es, hasta cuándo sirve y que no se repite', async () => {
+  it('la contraseña temporal dice para quién es, hasta cuándo sirve y que no se repite', async () => {
     const cookie = await site.login(admin)
     const html = await (await site.post('/admin/personal/alta', { nombre: 'Daniela Ruiz', correo: 'daniela@ejemplo.test', rol: 'empleado' }, { cookie })).text()
     expect(h1s(html)).toEqual(['Cuenta creada'])
@@ -306,16 +308,13 @@ describe('acceso y cuenta con el diseño de la tienda (006)', () => {
 
   it('los datos van primero y "Cambiar contraseña" en su propio bloque (004, observación 1)', async () => {
     const jorge = await createUser()
-    for (const [user, path] of [[jorge, '/cuenta'], [luis, '/empleado']] as const) {
-      const { html } = await pageAs(user, path)
-      const [datos = '', clave = '', ...mas] = cajas(html)
-      expect(mas, path).toEqual([])
-      expect(datos, path).toContain(user.email)
-      expect(datos, path).not.toContain('Cambiar contraseña')
-      expect(text(clave), path).toContain('Cambiar contraseña')
-      expect(input(clave, 'actual'), path).not.toBe('')
-    }
-    expect(links(cajas((await pageAs(jorge, '/cuenta')).html)[0] ?? '')).toEqual(['/catalogo'])
+    const [datos = '', clave = '', ...mas] = cajas((await pageAs(jorge, '/cuenta')).html)
+    expect(mas).toEqual([])
+    expect(datos).toContain(jorge.email)
+    expect(datos).not.toContain('Cambiar contraseña')
+    expect(links(datos)).toEqual(['/catalogo'])
+    expect(text(clave)).toContain('Cambiar contraseña')
+    expect(input(clave, 'actual')).not.toBe('')
   })
 
   it('"Pon tu propia contraseña" dice para quién es y deja salir sin cambiarla (004, observación 3)', async () => {
@@ -339,6 +338,101 @@ describe('acceso y cuenta con el diseño de la tienda (006)', () => {
     ] as const) {
       expect(html, nombre).not.toContain('<b onclick')
       expect(nombre === 'crear cuenta' ? html : text(html), nombre).toContain(nombre === 'crear cuenta' ? '&lt;b onclick' : RARO)
+    }
+  })
+})
+
+// Spec 006 (CA8, CA11 a CA13): el panel con los colores y componentes de la tienda.
+describe('panel con el diseño nuevo (006)', () => {
+  const RARO = '<b onclick="alert(1)">Ana</b> "de" Prueba'
+  const barra = (html: string) => block(html, '<header', '</header>')
+  const menu = (html: string) => block(html, '<nav class="panel-nav"', '</nav>')
+  const boton = (html: string, texto: string) => [...html.matchAll(/<(a|button)\b[^>]*>[\s\S]*?<\/\1>/g)].map((m) => m[0]).find((b) => text(b) === texto) ?? ''
+  const clase = (html: string, texto: string) => attr(boton(html, texto).match(/^<[^>]*>/)?.[0] ?? '', 'class')?.split(' ') ?? []
+
+  /** Cada pantalla del panel, con la sección que le toca en el menú. */
+  async function pantallas(): Promise<[string, string, string | null][]> {
+    const cookie = await site.login(admin)
+    const deLuis = await site.login(luis)
+    return [
+      ['inicio de admin', (await page('/admin', cookie)).html, '/admin'],
+      ['inicio de empleado', (await page('/empleado', deLuis)).html, '/empleado'],
+      ['personal', (await page('/admin/personal', cookie)).html, '/admin/personal'],
+      ['personal, abierta', (await page(`/admin/personal?abrir=${luis.id}`, cookie)).html, '/admin/personal'],
+      ['personal, pregunta', (await page(`/admin/personal?abrir=${luis.id}&confirmar=desactivar`, cookie)).html, '/admin/personal'],
+      ['alta', (await page('/admin/personal/alta', cookie)).html, '/admin/personal'],
+      ['alta con errores', await (await site.post('/admin/personal/alta', { nombre: 'Daniela', correo: luis.email, rol: 'empleado' }, { cookie })).text(), '/admin/personal'],
+      ['sin permiso', (await page('/admin', deLuis)).html, null],
+      // Al final: cierra la sesión de Luis.
+      ['contraseña temporal', await (await site.post(`/admin/personal/${luis.id}/temporal`, {}, { cookie })).text(), '/admin/personal'],
+    ]
+  }
+
+  it('sin la hoja temporal, con quién está dentro, "Salir", un solo menú y la sección actual', async () => {
+    for (const [nombre, html, seccion] of await pantallas()) {
+      expect(tags(html, 'link').filter((l) => attr(l, 'rel') === 'stylesheet').map((l) => attr(l, 'href')), nombre).toEqual(['/styles/tokens.css', '/styles/base.css', '/styles/acceso.css'])
+      const quien = html.includes('Panel de admin') ? 'Marisol Vega Admin' : 'Luis Ortega Empleado'
+      expect(text(barra(html)), nombre).toContain(quien)
+      expect(salir(barra(html)), nombre).toMatch(/method="post"/)
+      expect(html.match(/class="panel-nav"/g), nombre).toHaveLength(1)
+      expect(tags(menu(html), 'a').filter((a) => attr(a, 'aria-current') === 'page').map((a) => attr(a, 'href')), nombre).toEqual(seccion === null ? [] : [seccion])
+      expect(menu(html).match(/<svg class="icono"/g)?.length, nombre).toBe(tags(menu(html), 'a').length)
+      expect(h1s(html), nombre).toHaveLength(1)
+      expect(html, nombre).not.toMatch(/class="[^"]*\b(sheet|talon|raya|sello|brand|bar|nota-aviso|page-head|ficha-datos)\b/)
+      expect(html, nombre).not.toMatch(/data-origen="muestra"/)
+      expect(prohibidos(text(html)), nombre).toEqual([])
+      expect(text(html), nombre).not.toMatch(/tal[oó]n/i)
+    }
+  })
+
+  it('una acción principal por pantalla: administrar, dar de alta, crear o entregar', async () => {
+    const cookie = await site.login(admin)
+    expect(clase((await page('/admin', cookie)).html, 'Administrar personal')).toContain('btn-primary')
+    expect(clase((await page('/admin/personal', cookie)).html, 'Dar de alta')).toContain('btn-primary')
+    expect(clase((await page('/admin/personal/alta', cookie)).html, 'Crear cuenta')).toContain('btn-primary')
+    const temporal = await (await site.post(`/admin/personal/${luis.id}/temporal`, {}, { cookie })).text()
+    expect(clase(temporal, 'Ya la entregué')).toContain('btn-primary')
+  })
+
+  it('lo que quita acceso se distingue por su clase, su ícono y su texto', async () => {
+    const cookie = await site.login(admin)
+    const { html } = await page(`/admin/personal?abrir=${luis.id}`, cookie)
+    expect(clase(html, 'Desactivar')).toContain('btn-danger')
+    expect(boton(html, 'Desactivar')).toMatch(/<svg class="icono"/)
+    for (const t of ['Generar contraseña', 'Hacer admin']) expect(clase(html, t), t).toEqual(['btn'])
+    const pregunta = async (accion: string) => (await page(`/admin/personal?abrir=${luis.id}&confirmar=${accion}`, cookie)).html
+    expect(clase(await pregunta('desactivar'), 'Desactivar cuenta')).toEqual(['btn', 'btn-danger-full'])
+    expect(clase(await pregunta('rol'), 'Hacer admin')).toEqual(['btn', 'btn-primary'])
+  })
+
+  it('cada estado se dice con ícono y texto', async () => {
+    await createUser({ role: 'empleado', name: 'Daniela Ruiz', mustChange: true, tempExpiresAt: '2026-12-26T00:00:00.000Z' })
+    await createUser({ role: 'empleado', name: 'Óscar Peña', active: false })
+    const { html } = await pageAs(admin, '/admin/personal')
+    for (const [nombre, estado] of [['Luis Ortega', 'Activa'], ['Daniela Ruiz', 'Pendiente'], ['Óscar Peña', 'Desactivada']] as const) {
+      expect(row(html, nombre), nombre).toMatch(new RegExp(`<span class="estado estado-[a-z]+"><svg class="icono"[\\s\\S]*?</svg>${estado}</span>`))
+    }
+  })
+
+  it('quien no ha cambiado su temporal se avisa sin robar el foco', async () => {
+    await createUser({ role: 'empleado', name: 'Daniela Ruiz', mustChange: true, tempExpiresAt: '2026-12-26T00:00:00.000Z' })
+    const aviso = block((await pageAs(admin, '/admin')).html, '<div class="aviso"', '</div>')
+    expect(aviso).toContain('role="status"')
+    expect(text(aviso)).toMatch(/^Daniela Ruiz aún no entra\. Su contraseña temporal vence el /)
+  })
+
+  it('un nombre con marcado sale como texto en la barra, la lista, la pregunta, el aviso y la contraseña temporal', async () => {
+    const rara = await createUser({ role: 'empleado', name: RARO, mustChange: true, tempExpiresAt: '2026-12-26T00:00:00.000Z' })
+    const jefe = await createUser({ role: 'admin', name: RARO })
+    const cookie = await site.login(jefe)
+    const vistas: [string, string, number][] = [
+      ['barra y aviso', (await page('/admin', cookie)).html, 4],
+      ['lista y pregunta', (await page(`/admin/personal?abrir=${rara.id}&confirmar=desactivar`, cookie)).html, 4],
+      ['temporal', await (await site.post(`/admin/personal/${rara.id}/temporal`, {}, { cookie })).text(), 3],
+    ]
+    for (const [nombre, html, veces] of vistas) {
+      expect(html, nombre).not.toContain('<b onclick')
+      expect(text(html).split(RARO).length - 1, nombre).toBeGreaterThanOrEqual(veces)
     }
   })
 })

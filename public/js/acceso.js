@@ -20,12 +20,12 @@ for (const input of document.querySelectorAll('.clave > input[type="password"]')
   input.after(button)
 }
 
-/** "Copiar contraseña" en el talón (CA5). */
+/** "Copiar contraseña", bajo la contraseña temporal (004 CA5). */
 for (const clave of document.querySelectorAll('[data-copiar]')) {
   if (!navigator.clipboard) continue
   const button = document.createElement('button')
   button.type = 'button'
-  button.className = 'btn btn-primary'
+  button.className = 'btn'
   button.textContent = 'Copiar contraseña'
   const status = document.createElement('span')
   status.className = 'copiado'
@@ -41,7 +41,7 @@ for (const clave of document.querySelectorAll('[data-copiar]')) {
   const row = document.createElement('p')
   row.className = 'copiar'
   row.append(button, status)
-  clave.closest('.talon').append(row)
+  clave.after(row)
 }
 
 /** Un solo envío: el botón dice qué está pasando y los siguientes se ignoran. */

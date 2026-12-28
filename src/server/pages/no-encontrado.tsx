@@ -13,7 +13,7 @@ export function notFoundPage(c: Context<AppEnv>): Response | Promise<Response> {
     noindex: true,
   })
   return c.html(
-    <Layout seo={seo} demo={showsDemo(c.env)} rediseno>
+    <Layout seo={seo} demo={showsDemo(c.env)}>
       <div class="wrap simple">
         <h1>No encontramos esta página</h1>
         <p>Puede que la pieza ya no esté en el catálogo o que la dirección tenga un error.</p>

@@ -1,6 +1,6 @@
 import type { Child } from 'hono/jsx'
 import { raw } from 'hono/html'
-import { NEGOCIO, direccionTexto } from '../../shared/config/negocio'
+import { NEGOCIO } from '../../shared/config/negocio'
 import type { Bindings } from '../env'
 import { canonicalFor, isIndexable, siteUrl } from '../middleware/robots'
 import { Encabezado, type EncabezadoProps } from './parts/encabezado'
@@ -75,8 +75,6 @@ export const showsDemo = (env: Pick<Bindings, 'ENVIRONMENT'>) => DEMO_ENVIRONMEN
 
 export type DocumentoProps = {
   seo: Seo
-  /** La página ya tiene el diseño nuevo y no carga la hoja temporal (006, hasta T067). */
-  rediseno?: boolean
   /** Hojas de estilos propias de la página, después de las comunes. */
   styles?: string[]
   /** Scripts que deben correr antes de pintar (marcan que hay JavaScript). */
@@ -96,7 +94,7 @@ export function jsonLdText(data: Record<string, unknown>): string {
 }
 
 /** Documento HTML con sus metadatos, estilos y scripts; la barra y el contenido van dentro. */
-export function Documento({ seo, rediseno = false, styles = [], headScripts = [], scripts = [], children }: DocumentoProps) {
+export function Documento({ seo, styles = [], headScripts = [], scripts = [], children }: DocumentoProps) {
   return (
     <>
       {raw('<!doctype html>')}
@@ -130,8 +128,6 @@ export function Documento({ seo, rediseno = false, styles = [], headScripts = []
           <link rel="preload" href="/fonts/saira-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
           <link rel="stylesheet" href="/styles/tokens.css" />
           <link rel="stylesheet" href="/styles/base.css" />
-          {/* Temporal (006): lo que aún usan las páginas sin rediseñar. */}
-          {!rediseno && <link rel="stylesheet" href="/styles/retiro.css" />}
           {styles.map((href) => (
             <link rel="stylesheet" href={href} />
           ))}
@@ -148,20 +144,6 @@ export function Documento({ seo, rediseno = false, styles = [], headScripts = []
         </body>
       </html>
     </>
-  )
-}
-
-/** Pie de los paneles, hasta que se rediseñen (T062). */
-export function Pie() {
-  return (
-    <footer class="pie">
-      <div class="wrap">
-        <p>
-          <strong>{NEGOCIO.nombre}</strong> · {NEGOCIO.lema} · {direccionTexto()}
-          {NEGOCIO.datosDePrueba && ' (dato de prueba)'}
-        </p>
-      </div>
-    </footer>
   )
 }
 

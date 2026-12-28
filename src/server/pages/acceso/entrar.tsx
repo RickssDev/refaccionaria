@@ -36,7 +36,7 @@ export function EntrarPage({ env, url, estado, correo, volver }: EntrarProps) {
   const errores = estado.tipo === 'errores' ? estado.errores : {}
   const seo = seoPrivada(env, url, 'Entra a tu cuenta', 'Entra con tu correo y tu contraseña a tu cuenta de la refaccionaria.')
   return (
-    <Layout seo={seo} demo={false} actual="cuenta" rediseno styles={ESTILOS} scripts={SCRIPTS}>
+    <Layout seo={seo} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
       <div class="wrap acceso">
         <div>
           <h1>Entra a tu cuenta</h1>

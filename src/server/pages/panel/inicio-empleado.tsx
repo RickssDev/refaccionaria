@@ -13,20 +13,19 @@ export function InicioEmpleadoPage({ env, url, session, now, clave }: InicioProp
   const { account } = session
   return (
     <PanelLayout env={env} url={url} account={account} titulo="Inicio" description="Tu cuenta y tu sesión en el panel de empleado." current="/empleado">
-      <div class="page-head">
-        <h1>Hola, {primerNombre(account)}</h1>
-      </div>
+      <h1>Hola, {primerNombre(account)}</h1>
       <AvisoClave {...clave} />
-      <div class="dos">
+      <div class="panel-columnas">
+        <CambiarClave email={account.email} errores={clave.errores} />
         <DatosCuenta
           titulo="Tu cuenta"
+          apilados
           datos={[
             ['Correo', account.email],
             ['Rol', ROL[account.role]],
             ['Tu sesión termina', finDeSesion(session.expiresAt, now)],
           ]}
         />
-        <CambiarClave email={account.email} errores={clave.errores} />
       </div>
     </PanelLayout>
   )
