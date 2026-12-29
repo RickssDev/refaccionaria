@@ -44,7 +44,7 @@ it('una de las más usadas no la reemplaza', async () => {
   const user = await withTemp()
   const res = await site.post('/contrasena', { nueva: 'password' }, { cookie: await enter(user.email) })
   expect(res.status).toBe(422)
-  expect(await res.text()).toContain('de las más usadas')
+  expect(await res.text()).toContain('Es una de las contraseñas más usadas.')
   expect(await saved(user.id)).toEqual(untouched)
 })
 

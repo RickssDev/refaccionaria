@@ -153,6 +153,7 @@ button.enlace { padding: 0; border: 0; background: none; color: inherit; font-fa
   .otra .salto { top: var(--hueco-14); }
   .otra-texto { padding: var(--space-3) var(--space-6) var(--space-6); }
 
+  .a-registro { display: none; }
   .barra-panel .wrap { padding-block: var(--space-2); }
   .barra-panel .solo-ancho,
   .quien { display: block; }

@@ -38,3 +38,13 @@ export type Variables = {
 }
 
 export type AppEnv = { Bindings: Bindings; Variables: Variables }
+
+declare global {
+  /** Lo que Vite pone en `import.meta.env`: en la build, `DEV` es `false` y lo que depende de él se elimina. */
+  interface ImportMetaEnv {
+    DEV: boolean
+  }
+  interface ImportMeta {
+    readonly env: ImportMetaEnv
+  }
+}

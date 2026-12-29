@@ -69,6 +69,10 @@ export async function changePassword(db: D1Database, input: PasswordChange, now:
     db
       .prepare('DELETE FROM sessions WHERE user_id = ?1 AND token_hash <> ?2 AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND password_hash = ?3)')
       .bind(input.id, input.temporary ? '' : input.tokenHash, input.newHash),
+    // Un enlace pedido antes ya no debe abrir la cuenta (005 CA6); el de confirmar el correo sigue sirviendo.
+    db
+      .prepare("DELETE FROM account_links WHERE user_id = ?1 AND kind IN ('recuperar', 'google') AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND password_hash = ?2)")
+      .bind(input.id, input.newHash),
   ])
   return changed?.meta.changes === 1
 }
@@ -158,6 +162,7 @@ export async function changeStaff(db: D1Database, actor: Actor, target: AccountR
   const [audited] = await db.batch([
     auditStaffStatement(db, { ...event, result: 'hecho' }, { actorId: actor.id, tokenHash: actor.tokenHash, role: target.role, active: target.active }),
     db.prepare('DELETE FROM sessions WHERE user_id = ? AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)').bind(target.id, auditId),
+    db.prepare("DELETE FROM account_links WHERE user_id = ? AND kind IN ('recuperar', 'google') AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)").bind(target.id, auditId),
     changeStatement(db, target.id, change, { at, expiresAt, auditId }),
   ])
   return audited?.meta.changes === 1 ? { result: 'done', expiresAt } : { result: 'conflict' }

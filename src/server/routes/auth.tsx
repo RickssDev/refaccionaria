@@ -2,6 +2,7 @@ import type { Context, Hono } from 'hono'
 import type { z } from 'zod'
 import { ROLE_HOME, can } from '../../shared/auth/permissions'
 import { type CredentialRow, LoginForm, PASSWORD_MAX, PASSWORD_MIN, SignupForm } from '../../shared/schemas/auth'
+import { takeNotice } from '../auth/notice'
 import { isCommonPassword } from '../auth/password-policy'
 import { normalizeTempPassword } from '../auth/password'
 import { type Account, clearSessionCookie, closeSession, createSession, maxAgeFor, readSession, sessionToken, setSessionCookie } from '../auth/session'
@@ -61,7 +62,7 @@ function fieldMessage(field: string, issue: z.core.$ZodIssue): string {
   return 'Escribe tu contraseña.'
 }
 
-export const COMMON_PASSWORD_ERROR = 'Esa contraseña es de las más usadas. Prueba con otra.'
+export const COMMON_PASSWORD_ERROR = 'Es una de las contraseñas más usadas. Escribe otra más difícil de adivinar.'
 
 /** Registra el rechazo por demasiados intentos y dice cuánto esperar. */
 export function blocked(c: Context<AppEnv>, rejection: Rejection): number {
@@ -84,7 +85,7 @@ async function showLogin(c: Context<AppEnv>) {
   const { account, stale } = await currentAccount(c)
   if (account !== null) return c.redirect(destination(account, volver), 302)
   if (stale) clearSessionCookie(c)
-  return loginPage(c, 200, { tipo: stale ? 'terminada' : 'reposo' }, safeReturn(volver))
+  return loginPage(c, 200, { tipo: takeNotice(c, ['recuperada']) ?? (stale ? 'terminada' : 'reposo') }, safeReturn(volver))
 }
 
 type Failure = 'unknown_account' | 'wrong_password' | 'inactive' | 'temp_expired' | 'changed'

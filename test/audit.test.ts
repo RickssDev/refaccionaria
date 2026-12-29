@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:test'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { TEMP, type TestUser, authApp, createUser, fixedClock, rows } from './helpers/auth'
+import { addLink } from './helpers/correo'
 
 // Spec 004, CA13 (TM10, P13): todo cambio de cuentas de personal deja su rastro, o no se hace.
 
@@ -110,5 +111,57 @@ describe('operaciones de personal (CA13)', () => {
     }
     expect(await state()).toEqual(before)
     expect(await eventsOf(luis.id)).toEqual([])
+  })
+})
+
+// Spec 005, CA15 (TM16): recuperar la contraseña del personal deja su rastro, o no se hace.
+describe('recuperación de contraseña (005 CA15)', () => {
+  const recover = async (user: TestUser) => {
+    const site = await authApp()
+    const cookie = `__Host-recuperar=${await addLink('recuperar', user.id, { expiresAt: '2027-06-01T00:00:00.000Z' })}`
+    return { site, cookie, res: await site.post('/recuperar/nueva', { nueva: 'otra frase distinta' }, { cookie }) }
+  }
+
+  it.each(['empleado', 'admin'] as const)('la de un %s queda con quién, sobre qué cuenta, el resultado y la fecha', async (role) => {
+    const user = await createUser({ role })
+    const { site, res } = await recover(user)
+    expect(res.status).toBe(303)
+    const events = await eventsOf(user.id)
+    expect(events).toMatchObject([
+      { action: 'staff.password_recovered', actor_id: user.id, resource_type: 'user', before: null, after: null, result: 'hecho', request_id: res.headers.get('X-Request-Id'), created_at: site.clock.now().toISOString() },
+    ])
+    expect(JSON.stringify(events)).not.toContain(user.email)
+  })
+
+  it('la de un cliente no se audita', async () => {
+    const user = await createUser()
+    expect((await recover(user)).res.status).toBe(303)
+    expect(await eventsOf(user.id)).toEqual([])
+  })
+
+  it('un enlace que no sirve no deja evento', async () => {
+    const user = await createUser({ role: 'admin' })
+    const { site, cookie } = await recover(user)
+    expect((await site.post('/recuperar/nueva', { nueva: 'una tercera frase' }, { cookie })).status).toBe(410)
+    expect(await eventsOf(user.id)).toHaveLength(1)
+  })
+
+  it('si la auditoría no se puede escribir, no cambian la contraseña, las sesiones ni el enlace', async () => {
+    const user = await createUser({ role: 'empleado' })
+    await (await authApp()).login(user)
+    const links = async () => (await rows<{ user_id: string }>('account_links')).filter((l) => l.user_id === user.id)
+    const state = async () => [await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(user.id).first(), (await rows<{ user_id: string }>('sessions')).filter((s) => s.user_id === user.id)]
+    const before = await state()
+    expect(before[1]).toHaveLength(1)
+    await env.DB.prepare("CREATE TRIGGER audit_falla BEFORE INSERT ON audit_events BEGIN SELECT RAISE(ABORT, 'auditoría caída'); END").run()
+    try {
+      const { res, site } = await recover(user)
+      expect(res.status).toBe(503)
+      expect(site.mail.sent).toHaveLength(0)
+    } finally {
+      await env.DB.prepare('DROP TRIGGER audit_falla').run()
+    }
+    expect(await state()).toEqual(before)
+    expect(await links()).toHaveLength(1)
   })
 })

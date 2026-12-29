@@ -5,13 +5,18 @@ import { uuidv7 } from '../../shared/domain/id'
 
 const MINUTE = 60_000
 
-export type Scope = 'login_email' | 'login_ip' | 'signup_ip' | 'password_user'
+export type Scope = 'login_email' | 'login_ip' | 'signup_ip' | 'password_user' | 'google_ip' | 'recover_ip' | 'recover_email' | 'confirm_user'
 /** `blockMs` nulo: sin bloqueo aparte; se espera a que salga el intento más antiguo de la ventana. */
 const LIMITS: Record<Scope, { max: number; windowMs: number; blockMs: number | null }> = {
   login_email: { max: 5, windowMs: 15 * MINUTE, blockMs: 15 * MINUTE },
   login_ip: { max: 20, windowMs: 15 * MINUTE, blockMs: 15 * MINUTE },
   signup_ip: { max: 5, windowMs: 60 * MINUTE, blockMs: null },
   password_user: { max: 5, windowMs: 15 * MINUTE, blockMs: 15 * MINUTE },
+  // Spec 005 (TM11, TM12): sin bloqueo, para que nadie deje a otro sin entrar.
+  google_ip: { max: 20, windowMs: 15 * MINUTE, blockMs: null },
+  recover_ip: { max: 10, windowMs: 60 * MINUTE, blockMs: null },
+  recover_email: { max: 3, windowMs: 60 * MINUTE, blockMs: null },
+  confirm_user: { max: 3, windowMs: 60 * MINUTE, blockMs: null },
 }
 const LONGEST_WINDOW = Math.max(...Object.values(LIMITS).map((l) => l.windowMs))
 
@@ -135,12 +140,26 @@ export async function releaseAttempt(db: D1Database, attempt: Attempt, now: Date
   ])
 }
 
-/** Borra anotaciones, bloqueos y sesiones ya vencidos. Se llama al entrar (TM12). */
+/**
+ * Levanta los intentos y el bloqueo de entrada de un correo, no los de la conexión (005 CA5). Para ir en la transacción
+ * de la recuperación: solo si la cuenta quedó con la contraseña nueva.
+ */
+export async function liftLoginStatements(db: D1Database, { email, userId, newHash }: { email: string; userId: string; newHash: string }): Promise<D1PreparedStatement[]> {
+  const [key] = await keysFor(db, [{ scope: 'login_email', value: email }])
+  if (key === undefined) return []
+  return [
+    db.prepare('DELETE FROM auth_attempts WHERE scope = ? AND key_hash = ? AND EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash = ?)').bind(key.scope, key.hash, userId, newHash),
+    db.prepare('DELETE FROM auth_blocks WHERE scope = ? AND key_hash = ? AND EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash = ?)').bind(key.scope, key.hash, userId, newHash),
+  ]
+}
+
+/** Borra anotaciones, bloqueos, sesiones y enlaces ya vencidos. Se llama al entrar (TM12). */
 export async function cleanExpired(db: D1Database, now: Date): Promise<void> {
   const at = now.toISOString()
   await db.batch([
     db.prepare('DELETE FROM auth_attempts WHERE created_at <= ?').bind(iso(now.getTime() - LONGEST_WINDOW)),
     db.prepare('DELETE FROM auth_blocks WHERE blocked_until <= ?').bind(at),
     db.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(at),
+    db.prepare('DELETE FROM account_links WHERE expires_at <= ?').bind(at),
   ])
 }

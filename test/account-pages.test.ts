@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:test'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { attr, h1s, tags, text } from './helpers/catalog-fixture'
+import { addLink } from './helpers/correo'
 import { prohibidos } from './helpers/textos-prohibidos'
 import { TEMP, type Clock, type TestUser, authApp, createUser, fixedClock, sessionCookie } from './helpers/auth'
 
@@ -13,6 +14,7 @@ let luis: TestUser
 beforeEach(async () => {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM sessions'),
+    env.DB.prepare('DELETE FROM account_links'),
     env.DB.prepare('DELETE FROM auth_attempts'),
     env.DB.prepare('DELETE FROM auth_blocks'),
     env.DB.prepare('DELETE FROM users'),
@@ -486,5 +488,58 @@ describe('panel con el diseño nuevo (006)', () => {
       expect(html, nombre).not.toContain('<b onclick')
       expect(text(html).split(RARO).length - 1, nombre).toBeGreaterThanOrEqual(veces)
     }
+  })
+})
+
+// Spec 005, CA4, CA5 y CA6: las páginas de la recuperación (candidato c2).
+describe('recuperar la contraseña (005)', () => {
+  const step = (html: string) => {
+    const pasos = block(html, '<ol class="pasos"', '</ol>')
+    const items = pasos.split(/<li\b/).slice(1)
+    expect(items).toHaveLength(3)
+    return items.flatMap((li, i) => (/^[^>]*aria-current="step"/.test(li) ? [i + 1] : []))
+  }
+  const recuperar = async () => ({ cookie: `__Host-recuperar=${await addLink('recuperar', luis.id, { expiresAt: '2027-06-01T00:00:00.000Z' })}` })
+
+  it('cada página tiene un título, dice en qué paso va y lleva las hojas de la tienda', async () => {
+    const pages: [string, number, string][] = [
+      ['Recupera tu contraseña', 1, (await page('/recuperar')).html],
+      ['Revisa tu correo', 2, await (await site.post('/recuperar', { correo: luis.email })).text()],
+      ['Pon tu contraseña nueva', 3, await (await site.get('/recuperar/nueva', await recuperar())).text()],
+      ['Este enlace ya no sirve', 1, (await page('/recuperar/nueva')).html],
+    ]
+    for (const [titulo, paso, html] of pages) {
+      expect(h1s(html)).toEqual([titulo])
+      expect(step(html), titulo).toEqual([paso])
+      expect(tags(html, 'link').filter((l) => attr(l, 'rel') === 'stylesheet').map((l) => attr(l, 'href')), titulo).toEqual(['/styles/tokens.css', '/styles/base.css', '/styles/acceso.css'])
+      expect(html, titulo).toMatch(/<aside class="otra otra-baja/)
+      expect(prohibidos(text(html)), titulo).toEqual([])
+    }
+  })
+
+  it('los campos llevan el autocompletado que esperan los gestores de contraseñas', async () => {
+    expect(attr(input((await page('/recuperar')).html, 'correo'), 'autocomplete')).toBe('username')
+    const html = await (await site.get('/recuperar/nueva', await recuperar())).text()
+    expect(attr(input(html, 'nueva'), 'autocomplete')).toBe('new-password')
+    expect(attr(input(html, 'usuario'), 'autocomplete')).toBe('username')
+    expect(attr(input(html, 'usuario'), 'value')).toBe(luis.email)
+  })
+
+  it('un error se anuncia junto a su campo, y la espera como aviso', async () => {
+    const { html } = await page('/recuperar')
+    expect(html).not.toContain('role="alert"')
+    const mal = await (await site.post('/recuperar/nueva', { nueva: 'password' }, await recuperar())).text()
+    expect(attr(input(mal, 'nueva'), 'aria-invalid')).toBe('true')
+    expect(attr(input(mal, 'nueva'), 'aria-describedby')).toContain('nueva-error')
+    for (let i = 0; i < 10; i++) await site.post('/recuperar', { correo: `p${i}@ejemplo.test` })
+    const espera = await site.post('/recuperar', { correo: 'otro@ejemplo.test' })
+    expect(espera.status).toBe(429)
+    expect(await espera.text()).toMatch(/<div class="aviso" role="alert"/)
+  })
+
+  it('"Entrar" lleva a recuperar', async () => {
+    const { html } = await page('/login')
+    expect(links(block(html, '<main', '</main>'))).toContain('/recuperar')
+    expect(text(html)).toContain('¿Olvidaste tu contraseña?')
   })
 })

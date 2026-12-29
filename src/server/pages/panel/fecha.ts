@@ -25,3 +25,11 @@ export function vigencia(iso: string, union: ', ' | ' a las ' = ', '): string {
   const p = partes(new Date(iso))
   return `${diaMes(p)}${union}${hora(p)}`
 }
+
+const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+
+/** "28 de diciembre de 2026 a las 18:42", para los correos (spec 005). */
+export function fechaLarga(fecha: Date): string {
+  const p = partes(fecha)
+  return `${p.day} de ${MESES_LARGOS[p.month - 1] ?? ''} de ${p.year} a las ${p.hour}:${p.min}`
+}

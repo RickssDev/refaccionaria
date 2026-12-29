@@ -1,7 +1,7 @@
 import type { Context } from 'hono'
-import { getCookie, setCookie } from 'hono/cookie'
 import { ROLE_HOME } from '../../shared/auth/permissions'
 import { OwnPasswordForm, PasswordForm } from '../../shared/schemas/auth'
+import { setNotice, takeNotice } from '../auth/notice'
 import { normalizeTempPassword } from '../auth/password'
 import { isCommonPassword } from '../auth/password-policy'
 import { type Session, createSession, readSession, sessionToken, setSessionCookie } from '../auth/session'
@@ -32,15 +32,7 @@ export async function isSessionOpen(c: Context<AppEnv>): Promise<boolean> {
   return token !== null && (await readSession(c.env.DB, token, c.get('now')())) !== null
 }
 
-/** Aviso de un solo uso: la dirección se puede escribir a mano, así que no lo decide ella. */
-const NOTICE_COOKIE = '__Host-aviso'
-const setNotice = (c: Context<AppEnv>, value: string, maxAge: number) => setCookie(c, NOTICE_COOKIE, value, { path: '/', httpOnly: true, secure: true, sameSite: 'Lax', maxAge })
-
-function claveCambiada(c: Context<AppEnv>): EstadoClave {
-  if (getCookie(c, NOTICE_COOKIE) !== 'contrasena') return {}
-  setNotice(c, '', 0)
-  return { cambiada: true }
-}
+const claveCambiada = (c: Context<AppEnv>): EstadoClave => (takeNotice(c, ['contrasena']) === null ? {} : { cambiada: true })
 
 const showAccount = (c: Context<AppEnv>, clave: EstadoClave, status: 200 | 422 | 429 = 200) =>
   c.html(<CuentaPage env={c.env} url={c.req.url} account={requireSession(c).account} clave={clave} />, status)
@@ -108,7 +100,7 @@ async function replacePassword(c: Context<AppEnv>, form: Record<string, string>)
   }
   c.get('log').info('auth.password_changed', { account_id: account.id })
   await afterSaving(c, () => releaseAttempt(c.env.DB, attempt, now))
-  setNotice(c, 'contrasena', 60)
+  setNotice(c, 'contrasena')
   return c.redirect(ROLE_HOME[account.role], 303)
 }
 

@@ -106,6 +106,13 @@ export function AvisoEspera({ segundos, accion }: { segundos: number; accion: st
   )
 }
 
+/** Salida junto a cada campo que pide la contraseña (005 CA4). */
+export const Olvido = () => (
+  <a class="enlace olvido" href="/recuperar">
+    ¿Olvidaste tu contraseña?
+  </a>
+)
+
 /** "Salir" es una operación: siempre un formulario (TM6). */
 export function Salir({ texto = 'Salir', clase = 'btn salir' }: { texto?: string; clase?: string }) {
   return (

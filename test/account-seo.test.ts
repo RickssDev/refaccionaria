@@ -2,6 +2,7 @@ import { env } from 'cloudflare:test'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { PROD, SITE, attr, canonical, loadCatalogFixture, meta, tags, text, title } from './helpers/catalog-fixture'
 import { authApp, createUser, sessionCookie } from './helpers/auth'
+import { addLink } from './helpers/correo'
 
 // Spec 004, CA9 (P22): las páginas de cuentas no aparecen en buscadores y el menú público lleva a ellas.
 
@@ -12,6 +13,8 @@ beforeAll(async () => {
   site = await authApp({ bindings: PROD })
   for (const role of ['admin', 'empleado', 'cliente'] as const) cookies[role] = await site.login(await createUser({ role }))
   const pending = await createUser({ role: 'empleado', mustChange: true, tempExpiresAt: '2027-01-01T00:00:00.000Z' })
+  // Spec 005: la página de la contraseña nueva se abre con su enlace.
+  cookies.recuperar = `__Host-recuperar=${await addLink('recuperar', (await createUser()).id, { expiresAt: '2027-06-01T00:00:00.000Z' })}`
   cookies.pending = sessionCookie(await site.post('/login', { correo: pending.email, clave: pending.password }))
 })
 const PAGES = [
@@ -23,6 +26,8 @@ const PAGES = [
   ['/admin', 'admin', 'Inicio · Refaccionaria'],
   ['/admin/personal', 'admin', 'Personal · Refaccionaria'],
   ['/admin/personal/alta', 'admin', 'Dar de alta · Refaccionaria'],
+  ['/recuperar', '', 'Recupera tu contraseña · Refaccionaria'],
+  ['/recuperar/nueva', 'recuperar', 'Pon tu contraseña nueva · Refaccionaria'],
 ] as const
 
 describe('páginas de cuentas en producción (CA9)', () => {
@@ -36,6 +41,20 @@ describe('páginas de cuentas en producción (CA9)', () => {
     expect(canonical(html)).toBeNull()
     expect(title(html)).toBe(expected)
     expect(meta(html, 'description')?.length).toBeGreaterThan(20)
+  })
+
+  it.each(['/recuperar/enlace?t=x'])('%s solo redirige, con noindex y sin guardarse (005)', async (path) => {
+    const res = await site.get(path)
+    expect(res.status).toBe(302)
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex')
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+
+  it('el enlace que no sirve también lleva noindex (005)', async () => {
+    const res = await site.get('/recuperar/nueva')
+    expect(res.status).toBe(410)
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex')
+    expect(title(await res.text())).toBe('Este enlace ya no sirve · Refaccionaria')
   })
 
   it('no están en el mapa del sitio, y robots.txt no las bloquea para que se lea su noindex', async () => {

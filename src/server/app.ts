@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { serveAssets } from './assets'
 import { type PasswordHasher, passwordHasher } from './auth/password'
 import type { AppEnv } from './env'
+import { mailerFor } from './mail/mailer'
 import { notFound, onError } from './errors'
 import { registerPrivate } from './middleware/access'
 import { requestId } from './middleware/request-id'
@@ -13,7 +14,9 @@ import { ACCESS_PAGES, authRoutes } from './routes/auth'
 import { catalogRoutes } from './routes/catalog'
 import { health } from './routes/health'
 import { home } from './routes/home'
+import { localMailRoutes } from './routes/local-mail'
 import { PRIVATE_ROUTES } from './routes/private-routes'
+import { recoverRoutes } from './routes/recover'
 import { seoFileRoutes } from './routes/seo-files'
 import type { GoogleClient, Mailer } from './ports'
 import { staffHandlers } from './routes/staff'
@@ -42,7 +45,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   app.use('/*', async (c, next) => {
     c.set('now', now)
     c.set('passwords', passwords)
-    c.set('mailer', options.mailer ?? null)
+    c.set('mailer', options.mailer === undefined ? mailerFor(c.env) : options.mailer)
     c.set('google', options.google ?? null)
     c.set('defer', options.defer ?? ((work) => c.executionCtx.waitUntil(work)))
     await next()
@@ -57,6 +60,9 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   catalogRoutes(app)
   seoFileRoutes(app)
   authRoutes(app)
+  recoverRoutes(app)
+  // Solo en desarrollo: la build no lleva la bandeja de correos simulados (005 CA11, TM13).
+  if (import.meta.env.DEV) localMailRoutes(app)
 
   // Rutas privadas: cada una con su permiso en routes/private-routes.ts (P9, 004 CA8).
   registerPrivate(app, PRIVATE_ROUTES, { ...accountHandlers, ...staffHandlers }, { pages: ACCESS_PAGES })

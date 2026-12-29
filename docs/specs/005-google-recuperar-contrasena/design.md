@@ -153,6 +153,7 @@ Ninguno.
 | 2026-12-28 | supuesto | Mensaje cuando alguien del personal usa Google | "Esa cuenta es del personal": solo lo ve quien ya demostró en Google que el correo es suyo | /design-spec |
 | 2026-12-28 | refinado | Observaciones del evaluador después de la nota | Razón de la contraseña antes del campo, sin aviso repetido en "Contraseña nueva", cielo más bajo, foco completo y teléfono en su renglón. Se midió otra vez todo; no se volvió a puntuar | /design-spec |
 | 2026-12-29 | refinado | Estados y textos que faltaban, tras /analyze | Mismas piezas con otro texto; sin página nueva. El criterio K10 del aviso ya no depende de una fecha fija | /analyze A2, A11, A21, A23 |
+| 2026-12-29 | refinado | A 390 px, "Crear cuenta" salía de la primera pantalla de "Entrar" (004 K2, 006 K8) | Enlace "¿Primera vez aquí? Crear cuenta" bajo el título, solo en pantallas angostas; el bloque del cielo sigue igual | usuario |
 
 ## Notas para /plan
 
