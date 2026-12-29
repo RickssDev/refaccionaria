@@ -15,6 +15,7 @@ import { health } from './routes/health'
 import { home } from './routes/home'
 import { PRIVATE_ROUTES } from './routes/private-routes'
 import { seoFileRoutes } from './routes/seo-files'
+import type { GoogleClient, Mailer } from './ports'
 import { staffHandlers } from './routes/staff'
 
 export type CreateAppOptions = {
@@ -24,6 +25,11 @@ export type CreateAppOptions = {
   now?: () => Date
   /** Solo pruebas: hash rápido. */
   passwords?: PasswordHasher
+  /** Solo pruebas: salida de correo y Google sustitutos; `null`, sin configurar. */
+  mailer?: Mailer | null
+  google?: GoogleClient | null
+  /** Solo pruebas: trabajo diferido que se puede esperar. */
+  defer?: (work: Promise<unknown>) => void
 }
 
 /** Crea la app con su cadena de middleware y rutas. */
@@ -36,6 +42,9 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   app.use('/*', async (c, next) => {
     c.set('now', now)
     c.set('passwords', passwords)
+    c.set('mailer', options.mailer ?? null)
+    c.set('google', options.google ?? null)
+    c.set('defer', options.defer ?? ((work) => c.executionCtx.waitUntil(work)))
     await next()
   })
   app.use('/*', robots)

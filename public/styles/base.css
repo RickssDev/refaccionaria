@@ -147,6 +147,8 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 
 /* Contraseña con "Ver": el botón lo añade el script; sin él, el campo queda completo */
 .clave { display: flex; }
+/* El contorno de foco pasa por encima de "Ver" */
+.clave input:focus-visible { position: relative; z-index: 1; }
 .clave input:not(:last-child) { border-right: 0; border-radius: var(--radius) 0 0 var(--radius); }
 .clave button {
   flex: none;
@@ -375,6 +377,7 @@ a { color: inherit; text-underline-offset: var(--subrayado); }
 .datos div { display: grid; grid-template-columns: var(--datos-dt) minmax(0, 1fr); gap: var(--space-3); padding-block: var(--hueco-10); border-bottom: var(--border-width) solid var(--color-rule); }
 .datos-apilados div { grid-template-columns: 1fr; gap: 0; }
 .datos dt { color: var(--color-text-muted); }
+.datos dd .estado { margin-top: var(--space-1); }
 .datos dd { font-weight: 700; }
 .foto-whatsapp { display: grid; gap: var(--space-3); align-content: start; justify-items: start; padding: var(--space-5); border-radius: var(--radius); background: var(--sol-2); }
 

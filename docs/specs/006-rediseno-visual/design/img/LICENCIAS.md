@@ -36,3 +36,11 @@ se refiere al derecho de autor del archivo, no a la marca. De cada archivo se de
 | `suzuki.svg` | `/img/marcas/suzuki.svg` | [Commons: Suzuki logo 2025](https://commons.wikimedia.org/wiki/File:Suzuki_logo_2025.svg) | Akonnchiroll | dominio público | ninguno en el dibujo |
 | `vento.svg` | `/img/marcas/vento.svg` | [vento.com](https://www.vento.com/) | la marca | sin licencia publicada | de blanco a `#141211` |
 | `yamaha.svg` | `/img/marcas/yamaha.svg` | [Commons: Yamaha Motor Co logo](https://commons.wikimedia.org/wiki/File:Yamaha_Motor_Co_logo.svg) | EEIM | dominio público | ninguno en el dibujo |
+
+## Logotipo de Google (spec 005)
+
+Marca registrada de Google. Se usa solo en el botón "Continuar con Google", como piden sus reglas (ADR 0013).
+
+| Archivo | En el sitio | Fuente | Licencia | Cambios |
+|---|---|---|---|---|
+| `google-g.png` | `/img/google-g.png` | [Google: reglas de marca del botón](https://developers.google.com/identity/branding-guidelines) | reglas de marca de Google | recortado del botón oficial, sin cambios |

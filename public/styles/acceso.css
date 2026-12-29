@@ -17,12 +17,43 @@
 .otra .cerro { height: var(--acceso-cerro); }
 .otra-texto { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-2) var(--space-5) var(--space-5); }
 
+/* Recuperar y unir: el cielo mide lo mismo que en celular, para que domine la tarea (spec 005, candidato c2) */
+.otra-baja .otra-cielo { height: var(--acceso-cielo-bajo); }
+.otra-baja .salto { width: var(--acceso-moto-baja); }
+.otra-baja .cerro { height: var(--acceso-cerro-bajo); }
+
+/* Los pasos de la recuperación, en ese panel */
+.pasos { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; counter-reset: paso; }
+.pasos li { display: grid; grid-template-columns: var(--paso-numero) minmax(0, 1fr); gap: var(--space-3); align-items: start; counter-increment: paso; color: var(--color-on-bar-muted); }
+.pasos li::before { content: counter(paso); display: grid; place-items: center; width: var(--paso-numero); height: var(--paso-numero); border: var(--border-width) solid var(--color-on-bar-muted); border-radius: var(--radius); font-family: var(--font-display); font-weight: 800; line-height: var(--leading-none); }
+.pasos b { display: block; }
+.pasos [aria-current] { color: var(--color-on-bar); }
+.pasos [aria-current]::before { border-color: var(--sol-1); background: var(--sol-1); color: var(--color-text); }
+
+/* Entrar con Google: bajo el formulario, tras el separador "o" */
+.olvido { justify-self: start; margin-block: calc(-1 * var(--space-2)); }
+.acceso .otra-forma { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.o { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-muted); font-size: var(--text-small); }
+.o::before,
+.o::after { content: ''; flex: 1; border-top: var(--border-width) solid var(--color-rule); }
+.btn-google { display: flex; align-items: center; justify-content: center; gap: var(--space-3); width: 100%; min-height: var(--control); padding: var(--hueco-10) var(--space-4); border: var(--border-width) solid var(--google-borde); border-radius: var(--radius); background: var(--color-bg); color: var(--google-texto); font-family: var(--font-google); font-size: var(--text-body); font-weight: 500; line-height: var(--leading-control); text-decoration: none; }
+.btn-google:hover { box-shadow: var(--sombra-opcion); }
+.btn-google img { width: var(--icono); height: var(--icono); }
+.acceso .datos { margin-top: var(--space-4); border-top: var(--border-width) solid var(--color-rule); }
+.acceso .acciones,
+.angosta .acciones { align-items: center; margin-top: var(--space-4); }
+.acceso .nota { margin-top: var(--space-4); }
+
 /* Poner contraseña */
 .angosta,
 .simple > .angosta { width: 100%; max-width: var(--formulario-panel); }
 button.enlace { padding: 0; border: 0; background: none; color: inherit; font-family: inherit; font-size: inherit; text-decoration: underline; text-underline-offset: var(--subrayado); cursor: pointer; }
 
 /* Datos de la cuenta con su acción */
+.caja > p { margin-top: var(--space-2); }
+.caja > .datos:first-child > div:first-child { padding-top: 0; }
+.caja > .datos + p,
+.caja > form > .btn { margin-top: var(--space-4); }
 .caja .datos + .btn { margin-top: var(--hueco-20); }
 
 /* Barra del panel: quién está dentro, bajo la marca en celular */
@@ -109,6 +140,8 @@ button.enlace { padding: 0; border: 0; background: none; color: inherit; font-fa
 }
 
 @media (max-width: 899px) {
+  /* Cada dato va bajo su nombre: un correo no se parte */
+  .datos-cuenta div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   /* El título y su botón en la misma línea; la explicación, debajo */
   .panel-contenido > .titulo-pagina > div { display: contents; }
   .panel-contenido > .titulo-pagina p { flex-basis: 100%; order: 1; margin: 0; }

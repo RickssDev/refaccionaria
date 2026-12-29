@@ -15,6 +15,7 @@ function files(dir: string): string[] {
 type WranglerConfig = {
   send_metrics?: boolean
   upload_source_maps?: boolean
+  observability?: { redact_query_string?: boolean }
   assets?: { run_worker_first?: boolean; not_found_handling?: string }
 }
 
@@ -54,6 +55,17 @@ describe('auditoría de la plantilla sobre el build (CA10, TM11)', () => {
     const config = readJsonc<WranglerConfig>('wrangler.jsonc')
     expect(config.assets?.run_worker_first).toBe(true)
     expect(config.assets?.not_found_handling).toBe('none')
+  })
+
+  // Spec 005 (CA11, CA16; TM9, TM13).
+  it('Cloudflare no guarda los parámetros de las direcciones: ahí viajan los enlaces de los correos', () => {
+    expect(readJsonc<WranglerConfig>('wrangler.jsonc').observability?.redact_query_string).toBe(true)
+  })
+
+  it('la bandeja de correos simulados no llega a la build, ni su permiso de estilos en línea', () => {
+    const code = built.filter((f) => /\.(js|mjs|html|json)$/.test(f))
+    expect(code.length).toBeGreaterThan(1)
+    for (const f of code) expect(readFileSync(f, 'utf8'), f).not.toMatch(/correos-locales|Correos simulados|unsafe-inline/)
   })
 
   it('Wrangler no envía telemetría ni sube mapas de código', () => {

@@ -3,6 +3,10 @@ import type { Role } from '../schemas/auth'
 /** Qué puede hacer cada rol (spec 004, CA8; RS2.a). Única definición: la usan el servidor y, cuando exista, la SPA. */
 export const PERMISSIONS = {
   'cuenta:ver': ['cliente'],
+  // Spec 005: el personal no confirma su correo y siempre tiene contraseña.
+  'correo:confirmar': ['cliente'],
+  'correo:reenviar': ['cliente'],
+  'contrasena:crear': ['cliente'],
   'contrasena:cambiar': ['cliente', 'empleado', 'admin'],
   'panel_empleado:ver': ['empleado', 'admin'],
   'panel_admin:ver': ['admin'],

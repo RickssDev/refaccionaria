@@ -41,6 +41,14 @@
   src: url('/fonts/atkinson-hyperlegible-mono-latin-600-normal.woff2') format('woff2'), url('/fonts/atkinson-hyperlegible-mono-latin-600-normal.woff') format('woff');
 }
 
+@font-face {
+  font-family: 'Google Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/google-sans-latin-500-normal.woff2') format('woff2');
+}
+
 :root {
   /* Color */
   --color-bg: #FFFFFF;
@@ -69,11 +77,14 @@
   --sol-2: #F6AE4D;
   --sol-3: #E96A47;
   --sol-4: #D43F3B;
+  --google-borde: #747775;
+  --google-texto: #1F1F1F;
 
   /* Tipografía */
   --font-display: 'Saira', system-ui, sans-serif;
   --font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --font-google: 'Google Sans', system-ui, sans-serif;
   --text-hero: clamp(34px, 4.6vw, 66px);
   --text-h1: clamp(30px, 2vw + 20px, 44px);
   --text-h2: clamp(24px, 1vw + 20px, 32px);
@@ -191,6 +202,10 @@
   --acceso-cielo: 150px;
   --acceso-moto: 102px;
   --acceso-cerro: 44px;
+  --acceso-cielo-bajo: 150px;
+  --acceso-moto-baja: 102px;
+  --acceso-cerro-bajo: 44px;
+  --paso-numero: 32px;
   --panel-cabeza: 118px;
   --panel-nav: 232px;
   --panel-lateral: 360px;
