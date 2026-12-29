@@ -1,7 +1,7 @@
 ---
 id: 005
 slug: google-recuperar-contrasena
-status: approved
+status: implemented
 created: 2026-12-28
 extends: [004]
 ---

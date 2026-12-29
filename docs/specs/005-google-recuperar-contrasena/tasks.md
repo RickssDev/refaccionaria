@@ -162,7 +162,8 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T073 Actualizar seguridad (RS4.b y RS4.c → mitigadas; RS4.a → también en la recuperación), el inventario de SEO y el roadmap — `docs/security.md`, `docs/seo.md`, `docs/roadmap.md` — hecho cuando: la superficie de ataque lista las rutas nuevas y "Un segundo admin" queda cerrado — cubre: CA12 — depende: T065
 - [x] T090 Actualizar la arquitectura con lo que lista "Impacto en arquitectura" del plan — `docs/architecture.md` — hecho cuando: módulos, diagrama, datos e integraciones describen el código — depende: T071
 - [x] T091 Actualizar variables, migración, "Rollback" y "Antes de publicar" (dominio, Resend con el seguimiento apagado, credencial y prueba real de Google, aviso de privacidad), los eventos nuevos y el changelog — `docs/deployment.md`, `docs/observability.md`, `CHANGELOG.md` — hecho cuando: cada variable y evento del plan aparece — depende: T072
-- [ ] T092 Marcar la spec como `implemented` — `docs/specs/005-google-recuperar-contrasena/spec.md`, `docs/specs/README.md` — hecho cuando: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm security` (o su job de CI) pasan, y los criterios están marcados — depende: T009, T071, T073, T090, T091
+- [x] T092 Marcar la spec como `implemented` — `docs/specs/005-google-recuperar-contrasena/spec.md`, `docs/specs/README.md` — hecho cuando: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm security` (o su job de CI) pasan, y los criterios están marcados — depende: T009, T071, T073, T090, T091
+  - nota: `pnpm security` pasó en el job `security` del PR #19 (2026-12-29); en local no se corrió porque Docker está apagado
 
 ## Despliegue (lo ejecuta `/release`)
 Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T097 como no aplicables.
