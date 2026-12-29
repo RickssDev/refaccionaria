@@ -154,6 +154,7 @@ Ninguno.
 | 2026-12-28 | refinado | Observaciones del evaluador después de la nota | Razón de la contraseña antes del campo, sin aviso repetido en "Contraseña nueva", cielo más bajo, foco completo y teléfono en su renglón. Se midió otra vez todo; no se volvió a puntuar | /design-spec |
 | 2026-12-29 | refinado | Estados y textos que faltaban, tras /analyze | Mismas piezas con otro texto; sin página nueva. El criterio K10 del aviso ya no depende de una fecha fija | /analyze A2, A11, A21, A23 |
 | 2026-12-29 | refinado | A 390 px, "Crear cuenta" salía de la primera pantalla de "Entrar" (004 K2, 006 K8) | Enlace "¿Primera vez aquí? Crear cuenta" bajo el título, solo en pantallas angostas; el bloque del cielo sigue igual | usuario |
+| 2026-12-29 | refinado | Avisos y textos que faltaban, tras la revisión | Aviso rojo si un correo no sale; "Correo confirmado." y "Pedimos otro enlace."; el recordatorio dice "Busca el enlace que llega a tu correo o pide otro"; el aviso por correo explica que primero hay que salir; paso actual con el color de resalte en alto contraste. Mismas piezas | /review R4, R5, R14, R15, R19 |
 
 ## Notas para /plan
 

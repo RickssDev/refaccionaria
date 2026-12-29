@@ -477,6 +477,15 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
     })
   }, 60_000)
 
+  it('con colores forzados se distingue el paso actual de la recuperación (005 CA4)', async () => {
+    await visit(390, async (tab) => {
+      await tab.goto(`${base}/recuperar`)
+      await coloresForzados(tab)
+      const [actual, otro] = await tab.evaluate<string[]>(`['.pasos [aria-current]', '.pasos li:not([aria-current])'].map((s) => getComputedStyle(document.querySelector(s), '::before').borderTopColor)`)
+      expect(actual).not.toBe(otro)
+    })
+  }, 60_000)
+
   it('a 320 px el panel conserva la "R" de la marca (system.md → Barra)', async () => {
     await visit(320, async (tab) => {
       await login(tab, ADMIN)

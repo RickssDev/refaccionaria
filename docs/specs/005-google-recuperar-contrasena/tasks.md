@@ -165,6 +165,39 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T092 Marcar la spec como `implemented` — `docs/specs/005-google-recuperar-contrasena/spec.md`, `docs/specs/README.md` — hecho cuando: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm security` (o su job de CI) pasan, y los criterios están marcados — depende: T009, T071, T073, T090, T091
   - nota: `pnpm security` pasó en el job `security` del PR #19 (2026-12-29); en local no se corrió porque Docker está apagado
 
+## Correcciones de la revisión
+- [x] T074 Probar que los cambios correctos de contraseña tienen límite, que no anulan el enlace de recuperar del dueño y que la recuperación comprueba todo otra vez al escribir — `test/auth-throttle.test.ts`, `test/recover-abuse.test.ts` — hecho cuando: falla por el límite y por el enlace anulado; lo que ya pase, comprobado rompiéndolo — cubre: CA6, CA10, CA13
+  - nota: añadida por /review: R1, R2, R12
+  - nota: comprobado quitando el límite, compartiéndolo con "Enviar otra vez", anulando otra vez el enlace y quitando cada condición de la recuperación (cuenta activa, vencimiento, tipo y dueño)
+- [x] T075 Limitar a 3 por hora los cambios correctos de contraseña y dejar de anular con ellos el enlace de recuperar — `src/server/routes/account.tsx`, `src/server/auth/users.ts`, `src/server/auth/throttle.ts` — hecho cuando: T074 pasa — cubre: CA10, CA13 — depende: T074
+  - nota: añadida por /review: R1, R2
+  - nota: decisión del usuario (2026-12-29): cambiar la contraseña ya no anula el enlace de recuperar; cambia lo que decía "Cambios por módulo" del plan sobre `users.ts`. Los cambios de personal sí lo siguen anulando
+  - nota: usa el límite `confirm_user` con otra clave; un valor nuevo de `scope` obligaría a rehacer `auth_attempts` otra vez
+- [x] T076 Probar que un nombre que no es una palabra normal no llega a ningún correo y que el aviso dice cómo llegar a "¿Olvidaste tu contraseña?" — `test/mail.test.ts` — hecho cuando: falla por el nombre y por el texto — cubre: CA10
+  - nota: añadida por /review: R3, R19
+  - nota: la prueba del nombre con marcado exigía verlo como texto; ahora exige que no aparezca, que es más estricto. Comprobado aceptando cualquier nombre
+- [x] T077 Saludar por su nombre solo si es una palabra normal y corregir el texto del aviso — `src/server/mail/templates.tsx` — hecho cuando: T076 pasa — cubre: CA10 — depende: T076
+  - nota: añadida por /review: R3, R19
+- [x] T078 Probar el aviso cuando un correo no sale, el de correo confirmado y que la recuperación no se pierda si falla cerrar la sesión — `test/confirm-email.test.ts`, `test/account-pages.test.ts`, `test/auth-unavailable.test.ts` — hecho cuando: falla por cada uno — cubre: CA5, CA8, CA11
+  - nota: añadida por /review: R4, R11, R15
+- [x] T079 Mostrar esos avisos en "Mi cuenta", no afirmar el envío en el recordatorio y terminar la recuperación aunque falle ese cierre — `src/server/routes/account.tsx`, `src/server/pages/panel/cuenta.tsx`, `src/server/routes/recover.tsx`, `src/server/auth/notice.ts` — hecho cuando: T078 pasa · verificación manual: `evaluate.mjs` en `cuenta` y `cuenta-reenviado` — cubre: CA5, CA8, CA11 — depende: T078
+  - nota: añadida por /review: R4, R11, R15
+  - nota: cuarto archivo: `notice.ts` solo declara los dos avisos nuevos
+  - nota: verificación manual: `evaluate.mjs` pasa en `cuenta`, `cuenta-reenviado` y `cuenta-google`
+- [x] T080 Decir que se pidió otro enlace, anunciar los pasos como lista y quitar al unir la frase que no aplica, con su prueba primero — `src/server/pages/acceso/`, `src/server/pages/parts/pasos.tsx`, `test/recover.test.ts` — hecho cuando: sus pruebas fallan antes y pasan después · verificación manual: `evaluate.mjs` en `recuperar`, `revisa-correo` y `unir-google` — cubre: CA2, CA4
+  - nota: añadida por /review: R14, R16, R18
+  - nota: la frase al unir se prueba en `test/google-link.test.ts`
+  - nota: `public/styles/acceso.css` separa ese aviso del párrafo que le sigue, visto en la captura a 390 px
+  - nota: verificación manual: `evaluate.mjs` pasa en `recuperar`, `revisa-correo` y `unir-google`; capturas de los avisos nuevos a 390 px
+- [x] T081 Distinguir el paso actual con colores forzados, con su prueba primero — `public/styles/acceso.css`, `test-node/account-pages.test.ts` — hecho cuando: la prueba falla antes y pasa después — cubre: CA4
+  - nota: añadida por /review: R5
+- [x] T082 Probar cada condición de la unión sin contraseña y que `/confirmar` no se guarda ni se indexa — `test/google-link.test.ts`, `test/account-seo.test.ts`, `src/server/auth/google-accounts.ts` — hecho cuando: pasa, y falla al quitar cada condición — cubre: CA2, CA8
+  - nota: añadida por /review: R6, R13
+  - nota: comprobado quitando cuenta activa, rol, ya unida y correo confirmado
+- [x] T083 Registrar la cuenta en el límite al unir y el alta o la unión en cuanto se guardan, con su prueba primero, y dejar un solo base64url — `src/server/routes/google.tsx`, `src/server/auth/session.ts`, `src/server/auth/google.ts` — hecho cuando: sus pruebas fallan antes y pasan después — cubre: CA16
+  - nota: añadida por /review: R7, R8, R9
+  - nota: pruebas en `test/recover-logs.test.ts` y `test/auth-unavailable.test.ts`
+
 ## Despliegue (lo ejecuta `/release`)
 Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T097 como no aplicables.
 - [ ] T095 Desplegar a staging y verificar criterios de aceptación
@@ -178,27 +211,27 @@ Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T0
 | Criterio | Tarea(s) de test | Tarea(s) de implementación |
 |---|---|---|
 | CA1 | T003, T006, T060, T062 | T004, T007, T064, T065, T066, T067, T068 |
-| CA2 | T063 | T065, T066, T067 |
+| CA2 | T063, T082 | T065, T066, T067 |
 | CA3 | T060, T062 | T036, T064, T065, T066, T067, T068 |
-| CA4 | T006, T023, T027, T071 | T007, T030, T031, T032, T033, T038 |
-| CA5 | T023, T027, T071 | T030, T032, T033, T034, T036, T038 |
-| CA6 | T024 | T030, T032, T033, T035 |
+| CA4 | T006, T023, T027, T071, T080, T081 | T007, T030, T031, T032, T033, T038, T080, T081 |
+| CA5 | T023, T027, T071, T078 | T030, T032, T033, T034, T036, T038, T079 |
+| CA6 | T024, T074 | T030, T032, T033, T035 |
 | CA7 | T040, T069 | T043, T044, T046, T048, T070 |
-| CA8 | T040, T042, T071 | T010, T043, T045, T046, T049 |
+| CA8 | T040, T042, T071, T078, T082 | T010, T043, T045, T046, T049, T079 |
 | CA9 | T023, T041, T069 | T043, T044, T046, T070 |
-| CA10 | T012, T021, T023, T042, T063 | T029, T032, T046, T048, T065 |
-| CA11 | T008, T021, T022 | T011, T028, T029, T037, T039, T047 |
+| CA10 | T012, T021, T023, T042, T063, T074, T076 | T029, T032, T046, T048, T065, T075, T077 |
+| CA11 | T008, T021, T022, T078 | T011, T028, T029, T037, T039, T047, T079 |
 | CA12 | T024 | T032, T034, T037 |
-| CA13 | T040, T063 | T030, T046, T048, T067 |
+| CA13 | T040, T063, T074 | T030, T046, T048, T067, T075 |
 | CA14 | T060, T061 | T010, T034, T064, T065 |
 | CA15 | T025 | T030, T032 |
-| CA16 | T008, T026, T041, T062 | T009, T028, T032, T046, T065 |
+| CA16 | T008, T026, T041, T062, T083 | T009, T028, T032, T046, T065, T083 |
 
 | Amenaza (TM#) | Tarea(s) de control | Tarea(s) de test |
 |---|---|---|
 | TM1 | T064, T065 | T061 |
 | TM2 | T064 | T060 |
-| TM3 | T030, T046, T067 | T040, T063 |
+| TM3 | T030, T046, T067, T075 | T040, T063, T074 |
 | TM4 | T030, T067 | T062, T063 |
 | TM5 | T067 | T061, T062 |
 | TM6 | T030 | T024 |
@@ -206,14 +239,14 @@ Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T0
 | TM8 | T032, T037 | T024 |
 | TM9 | T009, T030, T032 | T008, T026 |
 | TM10 | T028, T064 | T021, T060 |
-| TM11 | T034 | T024, T040 |
+| TM11 | T034, T075 | T024, T040, T074 |
 | TM12 | T034 | T024 |
 | TM13 | T039, T047 | T008, T022 |
 | TM14 | T064, T065 | T061 |
-| TM15 | T029 | T021 |
+| TM15 | T029, T077 | T021, T076 |
 | TM16 | T030, T032 | T023, T025 |
 | TM17 | T034 | T024 |
-| TM18 | T043, T067 | T040, T063 |
+| TM18 | T043, T067 | T040, T063, T082 |
 
 | Cambio del plan (módulo) | Tarea(s) |
 |---|---|

@@ -6,7 +6,7 @@ import type { AppEnv } from '../env'
 export type GoogleNotice = 'google-falla' | 'google-cancelada' | 'google-personal' | 'google-espera'
 
 /** Lo que pasó antes de llegar a la página. */
-export type Notice = 'contrasena' | 'recuperada' | GoogleNotice | 'confirmacion-enviada' | 'enlace-enviado'
+export type Notice = 'contrasena' | 'recuperada' | GoogleNotice | 'confirmado' | 'confirmacion-enviada' | 'enlace-enviado' | 'envio-fallido'
 
 /** Aviso de un solo uso: la dirección se puede escribir a mano, así que no lo decide ella. */
 const NOTICE_COOKIE = '__Host-aviso'

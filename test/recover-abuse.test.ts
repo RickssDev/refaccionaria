@@ -178,6 +178,35 @@ describe('enlace que no sirve (CA6, TM6)', () => {
     expect(site.mail.to(user.email)).toHaveLength(1)
   })
 
+  it('al escribir se comprueba otra vez: enlace vigente, de recuperar y suyo, y cuenta activa; si no, ni cambio ni auditoría', async () => {
+    const { recoverPassword } = await import('../src/server/auth/recovery')
+    const { readLink } = await import('../src/server/auth/links')
+    const { hashToken } = await import('../src/server/auth/session')
+    const user = await createUser({ role: 'empleado' })
+    const now = clock.now()
+    const link = await readLink(env.DB, 'recuperar', await addLink('recuperar', user.id, { expiresAt: LATER }), now)
+    if (link === null) throw new Error('falta el enlace')
+    const confirmar = await hashToken(await addLink('confirmar', user.id, { expiresAt: LATER }))
+    const run = (extra: Partial<typeof link>, at = now) => recoverPassword(env.DB, { ...link, ...extra }, 'v1$otra', { now: at, requestId: null })
+    const before = [await users(), await rows('audit_events'), await rows('account_links')]
+    expect(await run({}, new Date(LATER))).toEqual({ done: false })
+    expect(await run({ tokenHash: 'otro' })).toEqual({ done: false })
+    expect(await run({ tokenHash: confirmar })).toEqual({ done: false })
+    expect([await users(), await rows('audit_events'), await rows('account_links')]).toEqual(before)
+    await env.DB.prepare('UPDATE users SET active = 0 WHERE id = ?').bind(user.id).run()
+    expect(await run({})).toEqual({ done: false })
+    expect(await rows('audit_events')).toEqual(before[1])
+    await env.DB.prepare('UPDATE users SET active = 1 WHERE id = ?').bind(user.id).run()
+    expect(await run({})).toMatchObject({ done: true })
+    expect(await rows('audit_events')).toHaveLength((before[1]?.length ?? 0) + 1)
+    // El enlace de una persona no cambia la cuenta de otra.
+    const [ana, eva] = [await createUser(), await createUser()]
+    const suyo = await readLink(env.DB, 'recuperar', await addLink('recuperar', ana.id, { expiresAt: LATER }), now)
+    const sinTocar = await users()
+    expect(await recoverPassword(env.DB, { ...(suyo ?? link), user_id: eva.id }, 'v1$otra', { now, requestId: null })).toEqual({ done: false })
+    expect(await users()).toEqual(sinTocar)
+  })
+
   it('una cuenta desactivada después de pedirlo no recupera el acceso', async () => {
     const user = await createUser({ role: 'empleado' })
     await ask(user.email)
@@ -218,7 +247,7 @@ describe('desde otro sitio y cuerpos enormes', () => {
   })
 })
 
-describe('cambiar la cuenta por otro camino anula el enlace de recuperar (CA6)', () => {
+describe('cambiar la cuenta por otro camino (CA6, CA13)', () => {
   const kinds = async (id: string) => (await rows<{ user_id: string; kind: string }>('account_links')).filter((l) => l.user_id === id).map((l) => l.kind)
   const both = async (id: string) => {
     await addLink('recuperar', id, { expiresAt: LATER })
@@ -226,7 +255,7 @@ describe('cambiar la cuenta por otro camino anula el enlace de recuperar (CA6)',
     await addLink('google', id, { expiresAt: LATER, googleSub: `sub-${id}` })
   }
 
-  it('cambiar la contraseña con la sesión abierta; el de confirmar sigue', async () => {
+  it('cambiar la contraseña con la sesión abierta anula la unión con Google; los de recuperar y confirmar siguen', async () => {
     const [user, other] = [await createUser(), await createUser()]
     const cookie = await site.login(user)
     await both(user.id)
@@ -234,8 +263,20 @@ describe('cambiar la cuenta por otro camino anula el enlace de recuperar (CA6)',
     expect((await site.post('/contrasena', { actual: 'no es', nueva: NUEVA }, { cookie })).status).toBe(422)
     expect(await kinds(user.id)).toHaveLength(3)
     expect((await site.post('/contrasena', { actual: user.password, nueva: NUEVA }, { cookie })).status).toBe(303)
-    expect(await kinds(user.id)).toEqual(['confirmar'])
+    expect(await kinds(user.id)).toEqual(['confirmar', 'recuperar'])
     expect(await kinds(other.id)).toHaveLength(3)
+  })
+
+  it('quien ocupa un correo ajeno no le anula el enlace al dueño cambiando la contraseña (CA13, TM3)', async () => {
+    const user = await createUser()
+    const cookie = await site.login(user)
+    await ask(user.email)
+    const owner = await openLink(site, linkIn(site.mail.to(user.email).at(-1)), 'recuperar')
+    expect((await site.post('/contrasena', { actual: user.password, nueva: 'frase del atacante' }, { cookie })).status).toBe(303)
+    expect((await save(owner)).status).toBe(303)
+    expect((await site.get('/cuenta', { cookie })).status).toBe(302)
+    expect((await site.post('/login', { correo: user.email, clave: 'frase del atacante' })).status).toBe(401)
+    expect((await site.post('/login', { correo: user.email, clave: NUEVA })).status).toBe(303)
   })
 
   it.each([

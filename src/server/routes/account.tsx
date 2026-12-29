@@ -17,7 +17,7 @@ import { ConfirmarCorreoPage } from '../pages/acceso/confirmar-correo'
 import { ContrasenaPage } from '../pages/acceso/contrasena'
 import { ConfirmacionNoSirvePage } from '../pages/acceso/enlace-no-sirve'
 import { tooLargePage } from '../pages/acceso/no-disponible'
-import { CuentaPage, type Enviado, type EstadoClave } from '../pages/panel/cuenta'
+import { CuentaPage, type AvisoCorreo, type EstadoClave } from '../pages/panel/cuenta'
 import { InicioAdminPage } from '../pages/panel/inicio-admin'
 import { InicioEmpleadoPage } from '../pages/panel/inicio-empleado'
 import { COMMON_PASSWORD_ERROR, blocked, fieldErrors, otherAccountPage, sendConfirmation } from './auth'
@@ -40,10 +40,10 @@ export async function isSessionOpen(c: Context<AppEnv>): Promise<boolean> {
 
 const claveCambiada = (c: Context<AppEnv>): EstadoClave => (takeNotice(c, ['contrasena']) === null ? {} : { cambiada: true })
 
-async function showAccount(c: Context<AppEnv>, clave: EstadoClave, status: 200 | 422 | 429 = 200, enviado: Enviado = null) {
+async function showAccount(c: Context<AppEnv>, clave: EstadoClave, status: 200 | 422 | 429 = 200, correo: AvisoCorreo = null) {
   const { account } = requireSession(c)
   const acceso = await accessOf(c.env.DB, account.id)
-  return c.html(<CuentaPage env={c.env} url={c.req.url} account={account} clave={clave} acceso={acceso} enviado={enviado} />, status)
+  return c.html(<CuentaPage env={c.env} url={c.req.url} account={account} clave={clave} acceso={acceso} correo={correo} />, status)
 }
 
 const showStaffHome = (c: Context<AppEnv>, clave: EstadoClave, status: 200 | 422 | 429 = 200) =>
@@ -106,8 +106,15 @@ async function replacePassword(c: Context<AppEnv>, form: Record<string, string>)
   const current = (await credentialById(c.env.DB, account.id))?.password_hash ?? null
   const passwords = c.get('passwords')
   if (current === null || !passwords.verify(parsed.data.actual, current).ok) return show(c, { errores: { actual: 'No es tu contraseña actual. No cambió nada.' } }, 422)
+  // Cada cambio manda un aviso: sin tope, llenaría un buzón o gastaría los correos del día (005 TM11).
+  const change = await takeAttempt(c.env.DB, [{ scope: 'confirm_user', value: `clave:${account.id}` }], now)
+  if (!change.admitted) {
+    await afterSaving(c, () => releaseAttempt(c.env.DB, attempt, now))
+    return show(c, { espera: blocked(c, change) }, 429)
+  }
   const input = { id: account.id, tokenHash, verifiedHash: current, newHash: passwords.hash(parsed.data.nueva), temporary: false }
   if (!(await changePassword(c.env.DB, input, now))) {
+    await afterSaving(c, () => releaseAttempt(c.env.DB, change, now))
     if (!(await isSessionOpen(c))) return c.redirect('/login', 303)
     return show(c, { errores: { actual: 'Tu contraseña cambió mientras tanto. No se guardó esta.' } }, 422)
   }
@@ -148,17 +155,18 @@ async function confirm(c: Context<AppEnv>) {
   }
   c.get('log').info('auth.email_confirmed', { result: 'ok', account_id: account.id })
   clearLinkCookie(c, 'confirmar')
+  setNotice(c, 'confirmado')
   return c.redirect(ROLE_HOME.cliente, 303)
 }
 
-/** "Enviar otra vez" (005 CA7). Solo dice que se envió si salió; si no, el recordatorio sigue ahí. */
+/** "Enviar otra vez" (005 CA7). Solo dice que se envió si salió; si no, dice que falló (CA11). */
 async function resendConfirmation(c: Context<AppEnv>) {
   const { account } = requireSession(c)
   if ((await accessOf(c.env.DB, account.id)).confirmado) return c.redirect(ROLE_HOME.cliente, 303)
   const now = c.get('now')()
   const attempt = await takeAttempt(c.env.DB, [{ scope: 'confirm_user', value: account.id }], now)
   if (!attempt.admitted) return showAccount(c, { espera: blocked(c, attempt) }, 429)
-  if (await sendConfirmation(c, account, now)) setNotice(c, 'confirmacion-enviada')
+  setNotice(c, (await sendConfirmation(c, account, now)) ? 'confirmacion-enviada' : 'envio-fallido')
   return c.redirect(ROLE_HOME.cliente, 303)
 }
 
@@ -171,13 +179,13 @@ async function createPassword(c: Context<AppEnv>) {
   if (!attempt.admitted) return showAccount(c, { espera: blocked(c, attempt) }, 429)
   const sent = await sendRecoveryLink(c, account, now)
   c.get('log').info('auth.recover_requested', { result: sent ? 'sent' : 'failed', account_id: account.id })
-  if (sent) setNotice(c, 'enlace-enviado')
+  setNotice(c, sent ? 'enlace-enviado' : 'envio-fallido')
   return c.redirect(ROLE_HOME.cliente, 303)
 }
 
 export const accountHandlers: Record<string, PrivateHandler> = {
   'GET /cuenta': (c) => {
-    const notice = takeNotice(c, ['contrasena', 'confirmacion-enviada', 'enlace-enviado'])
+    const notice = takeNotice(c, ['contrasena', 'confirmado', 'confirmacion-enviada', 'enlace-enviado', 'envio-fallido'])
     return notice === 'contrasena' ? showAccount(c, { cambiada: true }) : showAccount(c, {}, 200, notice)
   },
   'GET /confirmar-correo': showConfirm,

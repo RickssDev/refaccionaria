@@ -66,7 +66,7 @@ describe('los tres correos (CA10)', () => {
       expect(body).toContain(dice)
       expect(body).toContain('28 de diciembre de 2026 a las 18:42')
       expect(body).toContain('¿No fuiste tú?')
-      expect(body).toContain('¿Olvidaste tu contraseña?')
+      expect(body).toContain('Si tienes tu cuenta abierta, sal primero. En "Entrar", elige "¿Olvidaste tu contraseña?"')
       expect(body).not.toContain('También desconectamos Google')
     }
     expect(mail.html + mail.text).not.toMatch(/<a\b|https?:|[?&]t=/)
@@ -78,13 +78,29 @@ describe('los tres correos (CA10)', () => {
     for (const body of [text(con.html), con.text.replace(/\s+/g, ' ')]) expect(body).toContain('También desconectamos Google de tu cuenta. Para volver a usarlo, elige "Continuar con Google" al entrar.')
   })
 
-  it('un nombre con marcado sale como texto, y el asunto no lleva datos (TM15)', async () => {
+  it.each(['https://malo.example/premio', 'malo.example', 'www.malo.example Pérez', 'ana@malo.example', 'Gana$1000', 'x'.repeat(60)])('el nombre "%s" no llega al correo de nadie (TM15)', async (name) => {
+    const { correoAviso, correoConfirmar, correoRecuperar } = await templates()
+    const url = `https://refaccionaria.example/x?t=${TOKEN}`
+    for (const mail of [correoRecuperar({ to: 'a@b.test', name, url }), correoConfirmar({ to: 'a@b.test', name, url }), correoAviso({ to: 'a@b.test', name, cambio: 'clave', at: AT })]) {
+      for (const body of [text(mail.html), mail.text]) {
+        expect(body).toContain('Hola. ')
+        expect(body).not.toContain(name.split(' ')[0])
+      }
+    }
+  })
+
+  it.each([['José Luis', 'José'], ["D'Angelo Ruiz", "D'Angelo"], ['Ana-Sofía', 'Ana-Sofía'], ['Ma. Elena', 'Ma.'], ['Nu\u0301ria', 'Nu\u0301ria']])('el nombre "%s" sí saluda', async (name, corto) => {
+    const { correoAviso } = await templates()
+    expect(correoAviso({ to: 'a@b.test', name, cambio: 'clave', at: AT }).text).toContain(`Hola, ${corto}. `)
+  })
+
+  it('un nombre con marcado no llega al correo, y el asunto no lleva datos (TM15)', async () => {
     const { correoAviso, correoConfirmar, correoRecuperar } = await templates()
     const name = '<img/src=x/onerror=alert(1)>'
     const url = `https://refaccionaria.example/x?t=${TOKEN}`
     for (const mail of [correoRecuperar({ to: 'a@b.test', name, url }), correoConfirmar({ to: 'a@b.test', name, url }), correoAviso({ to: 'a@b.test', name, cambio: 'clave', at: AT })]) {
       expect(mail.html).not.toContain('<img')
-      expect(decode(mail.html)).toContain(`Hola, ${name}`)
+      expect(decode(mail.html) + mail.text).not.toContain('onerror')
       expect(mail.subject).not.toMatch(/img|a@b/)
     }
   })

@@ -162,6 +162,34 @@ describe('contraseña actual (plan, "Límites")', () => {
   })
 })
 
+describe('cambios correctos de contraseña (005 CA10, TM11)', () => {
+  it('3 por hora, cada uno con su aviso; el cuarto espera sin cambiar nada, sin avisar y sin bloquear la entrada', async () => {
+    const cookie = await site.login(user)
+    const claves = [user.password, 'segunda frase', 'tercera frase', 'cuarta frase', 'quinta frase'] as const
+    const change = (i: number) => site.post('/contrasena', { actual: claves[i] ?? '', nueva: claves[i + 1] ?? '' }, { cookie, ip: newIp() })
+    for (let i = 0; i < 3; i++) expect((await change(i)).status).toBe(303)
+    const res = await change(3)
+    expect([res.status, res.headers.get('Retry-After')]).toEqual([429, '3600'])
+    expect(site.mail.to(user.email)).toHaveLength(3)
+    expect((await site.post('/login', { correo: user.email, clave: claves[4] }, { ip: newIp() })).status).toBe(401)
+    expect((await site.post('/login', { correo: user.email, clave: claves[3] }, { ip: newIp() })).status).toBe(303)
+    clock.advance({ minutes: 61 })
+    expect((await change(3)).status).toBe(303)
+  })
+
+  it('muchos a la vez envían como mucho 3 avisos', async () => {
+    const cookie = await site.login(user)
+    await Promise.all(Array.from({ length: 5 }, () => site.post('/contrasena', { actual: user.password, nueva: user.password }, { cookie })))
+    expect(site.mail.to(user.email).length).toBeLessThanOrEqual(3)
+  })
+
+  it('no gasta los envíos de "Enviar otra vez"', async () => {
+    const cookie = await site.login(user)
+    for (const [actual, nueva] of [[user.password, 'segunda frase'], ['segunda frase', 'tercera frase'], ['tercera frase', 'cuarta frase']] as const) await site.post('/contrasena', { actual, nueva }, { cookie })
+    expect((await site.post('/cuenta/confirmacion', {}, { cookie })).status).toBe(303)
+  })
+})
+
 describe('lo que se guarda', () => {
   it('ni el correo ni la conexión quedan legibles, ni como hash sin sal', async () => {
     const ip = '198.51.100.77'

@@ -14,7 +14,14 @@ const FONDO = '#F5F3F1'
 const BLANCO = '#FFFFFF'
 const FRANJAS = ['#F5DA83', '#F6AE4D', '#E96A47', '#D43F3B']
 
-const nombreCorto = (name: string) => name.trim().split(/\s+/)[0] ?? ''
+/**
+ * Saludo con el primer nombre, solo si es una palabra normal. Cualquiera puede registrar un correo ajeno: su "nombre" no
+ * debe llevarle a esa persona una dirección ni otro mensaje (TM15).
+ */
+function saluda(name: string): string {
+  const first = name.trim().split(/\s+/)[0] ?? ''
+  return /^[\p{L}\p{M}'’-]{1,30}\.?$/u.test(first) ? `Hola, ${first}.` : 'Hola.'
+}
 
 function Parrafo({ children, suave }: { children?: Child; suave?: boolean }) {
   return <p style={`margin:0 0 16px;font:400 ${suave ? '15px/1.5' : '17px/1.5'} ${LETRA};color:${suave ? SUAVE : TEXTO}`}>{children}</p>
@@ -93,7 +100,7 @@ type ConEnlace = { to: string; name: string; url: string }
 
 export function correoRecuperar({ to, name, url }: ConEnlace): Mail {
   const titulo = 'Pon tu contraseña nueva'
-  const saludo = `Hola, ${nombreCorto(name)}. Recibimos una solicitud para cambiar la contraseña de tu cuenta.`
+  const saludo = `${saluda(name)} Recibimos una solicitud para cambiar la contraseña de tu cuenta.`
   const ajena = '¿No lo pediste? No hagas nada: tu contraseña sigue igual.'
   return {
     kind: 'recuperar',
@@ -116,7 +123,7 @@ export function correoRecuperar({ to, name, url }: ConEnlace): Mail {
 
 export function correoConfirmar({ to, name, url }: ConEnlace): Mail {
   const titulo = 'Confirma tu correo'
-  const saludo = `Hola, ${nombreCorto(name)}. Confirma que este correo es tuyo para poder recuperar tu cuenta si olvidas la contraseña.`
+  const saludo = `${saluda(name)} Confirma que este correo es tuyo para poder recuperar tu cuenta si olvidas la contraseña.`
   const ajena = '¿No creaste esta cuenta? No la confirmes. Puedes borrar este mensaje.'
   return {
     kind: 'confirmar',
@@ -158,10 +165,10 @@ const AVISO: Record<Cambio, { titulo: string; paso: (cuando: string) => string; 
 /** Aviso al dueño. Sin enlaces: un correo falso que lo imite no puede apoyarse en ellos. */
 export function correoAviso({ to, name, cambio, at, googleDesconectado = false }: Aviso): Mail {
   const { titulo, paso, siFuiste } = AVISO[cambio]
-  const saludo = `Hola, ${nombreCorto(name)}. ${paso(fechaLarga(at))}`
+  const saludo = `${saluda(name)} ${paso(fechaLarga(at))}`
   const google = 'También desconectamos Google de tu cuenta. Para volver a usarlo, elige "Continuar con Google" al entrar.'
   const pregunta = '¿No fuiste tú?'
-  const ayuda = `Abre la tienda, ve a "Mi cuenta" y elige "¿Olvidaste tu contraseña?" para poner otra. Si necesitas ayuda, llámanos al ${NEGOCIO.telefono.texto}.`
+  const ayuda = `Abre la tienda. Si tienes tu cuenta abierta, sal primero. En "Entrar", elige "¿Olvidaste tu contraseña?" para poner otra. Si necesitas ayuda, llámanos al ${NEGOCIO.telefono.texto}.`
   return {
     kind: 'aviso',
     to,

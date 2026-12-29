@@ -38,7 +38,9 @@ updated: 2026-12-29
 - En uso (spec 005): recuperación por correo ([ADR 0012](adr/0012-correo-transaccional.md)) y Google solo para clientes
   ([ADR 0011](adr/0011-google-oidc-sin-libreria.md)), con código de autorización, PKCE, `state` y `nonce`. Google se une solo a un correo ya
   confirmado y de Gmail o Workspace; en otro caso pide la contraseña. Recuperar cierra todas las sesiones y desconecta Google.
-  Todo cambio de contraseña o unión avisa al dueño por correo.
+  Todo cambio de contraseña o unión avisa al dueño por correo; una cuenta cambia su contraseña como mucho 3 veces por hora, y
+  hacerlo no anula un enlace de recuperar ya pedido, que solo recibe el dueño. Los correos saludan por su nombre solo si es una
+  palabra normal.
 - Modelo de autorización: roles `admin`, `empleado`, `cliente`; permisos por acción y,
   para clientes, por recurso propio (solo sus pedidos).
 - Dónde se aplica: middleware Hono por ruta (P9).

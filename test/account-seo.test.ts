@@ -43,7 +43,7 @@ describe('páginas de cuentas en producción (CA9)', () => {
     expect(meta(html, 'description')?.length).toBeGreaterThan(20)
   })
 
-  it.each(['/recuperar/enlace?t=x'])('%s solo redirige, con noindex y sin guardarse (005)', async (path) => {
+  it.each(['/recuperar/enlace?t=x', '/confirmar?t=x'])('%s solo redirige, con noindex y sin guardarse (005)', async (path) => {
     const res = await site.get(path)
     expect(res.status).toBe(302)
     expect(res.headers.get('X-Robots-Tag')).toBe('noindex')

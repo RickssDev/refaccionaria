@@ -4,7 +4,7 @@ import { GoogleAttempt, GoogleClaims, GoogleTokens } from '../../shared/schemas/
 import type { AppEnv, Bindings } from '../env'
 import { linkOrigin } from '../mail/site-url'
 import type { GoogleClient, GoogleFailure } from '../ports'
-import { newToken } from './session'
+import { base64url, newToken } from './session'
 
 // Entrar con Google (spec 005, ADR 0011; TM1, TM2, TM10): código de autorización con PKCE, `state` y `nonce`.
 
@@ -40,8 +40,6 @@ function parseJson(text: string): unknown {
     return undefined
   }
 }
-
-const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
 
 /** Datos del `id_token`, sin comprobar. Su firma no se revisa: llega de Google por HTTPS en el intercambio (ADR 0011). */
 function payload(idToken: string): unknown {

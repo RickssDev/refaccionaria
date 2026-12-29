@@ -96,7 +96,11 @@ describe('pide la contraseña (CA2, TM3, TM4)', () => {
     expect(text(await res.text())).toContain('Contraseña incorrecta.')
     expect(await row(user.id)).toMatchObject({ google_sub: null, email_verified_at: null })
     expect(site.mail.sent).toHaveLength(0)
-    expect((await unir(cookie, '')).status).toBe(422)
+    const empty = await unir(cookie, '')
+    expect(empty.status).toBe(422)
+    const aviso = text(await empty.text())
+    expect(aviso).toContain('Revisa 1 dato.')
+    expect(aviso).not.toContain('Lo demás se quedó')
     expect((await unir(cookie, user.password)).status).toBe(303)
   })
 
@@ -168,6 +172,34 @@ describe('la unión ya no sirve (TM18)', () => {
     const res = await Promise.all([unir(cookie, user.password), unir(cookie, user.password), unir(cookie, user.password)])
     expect(res.map((r) => r.status).sort()).toEqual([303, 410, 410])
     expect(site.mail.to(user.email)).toHaveLength(1)
+  })
+
+  it('la unión sin contraseña también comprueba cada condición al escribir', async () => {
+    const { linkVouched } = await import('../src/server/auth/google-accounts')
+    const [user, other] = [await createUser({ confirmed: true }), await createUser()]
+    const link = () => linkVouched(env.DB, { userId: user.id, googleSub: 'sub-directo' }, clock.now())
+    const set = (sql: string, id = user.id) => env.DB.prepare(sql).bind(id).run()
+    await addLink('google', user.id, { googleSub: 'sub-directo', expiresAt: LATER })
+    const refused = async () => {
+      const before = await row(user.id)
+      expect(await link()).toBe(false)
+      expect(await row(user.id)).toEqual(before)
+      expect(await rows('account_links')).toHaveLength(1)
+    }
+    await set('UPDATE users SET active = 0 WHERE id = ?')
+    await refused()
+    await set("UPDATE users SET active = 1, role = 'empleado' WHERE id = ?")
+    await refused()
+    await set("UPDATE users SET role = 'cliente', email_verified_at = NULL WHERE id = ?")
+    await refused()
+    await set("UPDATE users SET email_verified_at = '2026-12-01T00:00:00.000Z', google_sub = 'sub-previo' WHERE id = ?")
+    await refused()
+    await set('UPDATE users SET google_sub = NULL WHERE id = ?')
+    await set("UPDATE users SET google_sub = 'sub-directo' WHERE id = ?", other.id)
+    await refused()
+    await set('UPDATE users SET google_sub = NULL WHERE id = ?', other.id)
+    expect(await link()).toBe(true)
+    expect(await rows('account_links')).toHaveLength(0)
   })
 
   it('al escribir se comprueba otra vez cada condición', async () => {

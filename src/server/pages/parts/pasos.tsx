@@ -10,7 +10,7 @@ const PASOS = [
 export function Pasos({ actual }: { actual: 1 | 2 | 3 }) {
   return (
     <CieloBajo titulo="Así recuperas tu cuenta">
-      <ol class="pasos">
+      <ol class="pasos" role="list">
         {PASOS.map(({ titulo, detalle }, i) => (
           <li aria-current={i + 1 === actual ? 'step' : undefined}>
             <span>

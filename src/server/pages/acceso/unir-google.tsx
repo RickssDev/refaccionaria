@@ -9,7 +9,7 @@ export type UnirProps = { env: Bindings; url: string; correo: string; confirmado
 function AvisoUnir({ estado }: Pick<UnirProps, 'estado'>) {
   if (estado.tipo === 'reposo') return null
   if (estado.tipo === 'espera') return <AvisoEspera segundos={estado.segundos} accion="intentar" />
-  if (estado.tipo === 'errores') return <AvisoErrores errores={estado.errores} />
+  if (estado.tipo === 'errores') return <AvisoErrores errores={estado.errores} solo />
   return (
     <Aviso tono="mal" titulo="Contraseña incorrecta.">
       Revísala y vuelve a intentar.

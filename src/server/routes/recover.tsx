@@ -10,7 +10,7 @@ import { credentialByEmail } from '../auth/users'
 import type { AppEnv } from '../env'
 import { sendLinkMail, sendMail } from '../mail/send'
 import { correoAviso } from '../mail/templates'
-import { readForm, sameOrigin } from '../middleware/access'
+import { afterSaving, readForm, sameOrigin } from '../middleware/access'
 import { EnlaceNoSirvePage } from '../pages/acceso/enlace-no-sirve'
 import { tooLargePage } from '../pages/acceso/no-disponible'
 import { NuevaPage } from '../pages/acceso/nueva'
@@ -57,7 +57,7 @@ async function ask(c: Context<AppEnv>) {
   const attempt = await takeAttempt(c.env.DB, [{ scope: 'recover_ip', value: connectionKey(c.req.header('CF-Connecting-IP')) }], now)
   if (!attempt.admitted) return page(429, { espera: blocked(c, attempt) })
   c.get('defer')(recoverLater(c, parsed.data.correo, now))
-  return c.html(<RevisaCorreoPage env={c.env} url={c.req.url} correo={parsed.data.correo} />)
+  return c.html(<RevisaCorreoPage env={c.env} url={c.req.url} correo={parsed.data.correo} otra={form.otra === '1'} />)
 }
 
 function expiredLink(c: Context<AppEnv>) {
@@ -94,7 +94,7 @@ async function saveNew(c: Context<AppEnv>) {
   // Se entra de nuevo con la contraseña nueva, también en este navegador.
   const session = sessionToken(c)
   if (session !== null) {
-    await closeSession(c.env.DB, session)
+    await afterSaving(c, () => closeSession(c.env.DB, session))
     clearSessionCookie(c)
   }
   clearLinkCookie(c, 'recuperar')

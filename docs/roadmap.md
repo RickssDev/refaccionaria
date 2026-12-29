@@ -102,6 +102,11 @@ registros acordada y dominio definido.
 - **004/R19** → resuelto en la spec 006: el círculo se calcula con `--opcion-marca`; `public/styles/acceso.css` pasa stylelint, que prohíbe valores sueltos.
 - **004/R20** → una sola definición de las 72 horas, los roles y la conversión a hexadecimal.
 
+### Deuda aceptada en la review de 005
+- **005/R10** → "Crear cuenta" no conserva la página que pedía entrar; hoy termina en "Mi cuenta".
+- **005/R17** → comprobar con gestores de contraseñas que asocian el correo, que va en un campo oculto.
+- **005/R20** → en Outlook de escritorio los correos ocupan todo el ancho y el botón pierde su relleno.
+
 ### Deuda aceptada en la review de 006 (v0.5.0)
 - **006/R27** → en celular el foco va de la marca al buscador y vuelve arriba (así está en `design.md`).
 - **006/R28** → VoiceOver en Safari no anuncia como lista las listas sin viñetas.

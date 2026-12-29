@@ -16,6 +16,7 @@ const LIMITS: Record<Scope, { max: number; windowMs: number; blockMs: number | n
   google_ip: { max: 20, windowMs: 15 * MINUTE, blockMs: null },
   recover_ip: { max: 10, windowMs: 60 * MINUTE, blockMs: null },
   recover_email: { max: 3, windowMs: 60 * MINUTE, blockMs: null },
+  // Correos que una cuenta se manda a sí misma: la confirmación y, con su propia clave, el aviso de cada cambio.
   confirm_user: { max: 3, windowMs: 60 * MINUTE, blockMs: null },
 }
 const LONGEST_WINDOW = Math.max(...Object.values(LIMITS).map((l) => l.windowMs))

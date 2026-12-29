@@ -62,7 +62,7 @@ cubierta. Logs y correlación están **en uso** desde la spec 001; el resto sigu
 | `mail.failed` | error | `kind`, `account_id`, `error_name` y estado HTTP, sin la respuesta del proveedor |
 
 - Los seis últimos son de la spec 005, sin datos de Google ni enlaces. `auth.blocked` admite también sus cuatro límites:
-  `google_ip`, `recover_ip`, `recover_email` y `confirm_user`. Los registros de Cloudflare guardan la dirección sin parámetros
+  `google_ip`, `recover_ip`, `recover_email` y `confirm_user` (también cambiar la contraseña más de 3 veces por hora). Los registros de Cloudflare guardan la dirección sin parámetros
   (`observability.redact_query_string`). Prueba: `test/recover-logs.test.ts`.
 
 ## Correlación

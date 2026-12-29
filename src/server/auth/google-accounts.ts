@@ -62,7 +62,7 @@ export async function decideGoogle(db: D1Database, who: GoogleIdentity, admitSig
 }
 
 /** Une sin contraseña: solo un correo ya confirmado aquí. */
-async function linkVouched(db: D1Database, { userId, googleSub }: { userId: string; googleSub: string }, now: Date): Promise<boolean> {
+export async function linkVouched(db: D1Database, { userId, googleSub }: { userId: string; googleSub: string }, now: Date): Promise<boolean> {
   const [linked] = await db.batch([
     db
       .prepare(

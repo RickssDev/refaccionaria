@@ -42,7 +42,8 @@
 .acceso .datos { margin-top: var(--space-4); border-top: var(--border-width) solid var(--color-rule); }
 .acceso .acciones,
 .angosta .acciones { align-items: center; margin-top: var(--space-4); }
-.acceso .nota { margin-top: var(--space-4); }
+.acceso .nota,
+.acceso .aviso + p { margin-top: var(--space-4); }
 
 /* Poner contraseña */
 .angosta,
@@ -180,6 +181,7 @@ button.enlace { padding: 0; border: 0; background: none; color: inherit; font-fa
 
 /* Con colores forzados, un borde transparente se pinta: el de lo actual lleva otro color. Va al final, tras los cortes */
 @media (forced-colors: active) {
+  .pasos [aria-current]::before { border-color: Highlight; outline: var(--line-strong) solid Highlight; }
   .panel-nav a { border-color: Canvas; }
   .panel-nav a[aria-current] { border-color: Highlight; }
 }

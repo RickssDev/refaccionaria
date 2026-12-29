@@ -85,13 +85,13 @@ export function Aviso({ tono, titulo, children }: AvisoProps) {
   )
 }
 
-/** Resumen de los errores de un formulario. */
-export function AvisoErrores({ errores }: { errores: Errores }) {
+/** Resumen de los errores de un formulario. `solo`: es su único campo, así que no hay nada más que conservar. */
+export function AvisoErrores({ errores, solo = false }: { errores: Errores; solo?: boolean }) {
   const n = Object.keys(errores).length
   if (n === 0) return null
   return (
     <Aviso tono="mal" titulo={n === 1 ? 'Revisa 1 dato.' : `Revisa ${n} datos.`}>
-      Lo demás se quedó como lo escribiste.
+      {solo ? undefined : 'Lo demás se quedó como lo escribiste.'}
     </Aviso>
   )
 }

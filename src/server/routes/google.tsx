@@ -88,12 +88,15 @@ async function finish(c: Context<AppEnv>, google: GoogleClient) {
     c.get('log').info('auth.google', { result: 'password_required', account_id: decision.id })
     return c.redirect(withReturn('/login/google/unir', volver), 302)
   }
+  const done = () => c.get('log').info('auth.google', { result: decision.result, account_id: decision.id })
+  // Un alta o una unión ya quedó guardada, se abra o no la sesión.
+  if (decision.result !== 'ok') done()
   if (decision.result === 'linked') notifyLinked(c, decision, now)
   if (!(await openSession(c, decision.id, who.sub, now))) {
     failedLog(c, 'changed', decision.id)
     return toLogin(c, 'google-falla', volver)
   }
-  c.get('log').info('auth.google', { result: decision.result, account_id: decision.id })
+  if (decision.result === 'ok') done()
   await afterSaving(c, () => cleanExpired(c.env.DB, now))
   return c.redirect(destination({ role: 'cliente', must_change_password: false }, volver ?? undefined), 302)
 }
@@ -142,7 +145,10 @@ async function union(c: Context<AppEnv>) {
 
   // Los mismos límites que entrar: esta página también comprueba una contraseña (CA14).
   const attempt = await takeAttempt(c.env.DB, [{ scope: 'login_email', value: link.email }, { scope: 'login_ip', value: connectionKey(c.req.header('CF-Connecting-IP')) }], now)
-  if (!attempt.admitted) return unionPage(c, link, 429, { tipo: 'espera', segundos: blocked(c, attempt) }, volver)
+  if (!attempt.admitted) {
+    failedLog(c, 'limit', link.user_id)
+    return unionPage(c, link, 429, { tipo: 'espera', segundos: blocked(c, attempt) }, volver)
+  }
 
   const verifiedHash = (await credentialById(c.env.DB, link.user_id))?.password_hash ?? null
   if (!c.get('passwords').verify(parsed.data.clave, verifiedHash).ok || verifiedHash === null) {
@@ -150,13 +156,15 @@ async function union(c: Context<AppEnv>) {
     return unionPage(c, link, 401, { tipo: 'incorrecta' }, volver)
   }
   const linked = await linkGoogle(c.env.DB, { userId: link.user_id, googleSub: link.google_sub, linkHash: link.tokenHash, verifiedHash }, now)
-  if (linked) notifyLinked(c, { id: link.user_id, email: link.email, name: link.name }, now)
+  if (linked) {
+    c.get('log').info('auth.google', { result: 'linked', account_id: link.user_id })
+    notifyLinked(c, { id: link.user_id, email: link.email, name: link.name }, now)
+  }
   if (!linked || !(await openSession(c, link.user_id, link.google_sub, now))) {
     failedLog(c, 'changed', link.user_id)
     return expiredUnion(c, volver)
   }
   clearLinkCookie(c, 'google')
-  c.get('log').info('auth.google', { result: 'linked', account_id: link.user_id })
   await afterSaving(c, () => finishLogin(c, attempt, now))
   return c.redirect(destination({ role: 'cliente', must_change_password: false }, volver ?? undefined), 303)
 }

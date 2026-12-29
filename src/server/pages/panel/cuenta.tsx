@@ -72,7 +72,7 @@ function Recordatorio() {
       <Icono nombre="reloj" />
       <div>
         <p>
-          <b>Confirma tu correo.</b> Te enviamos un enlace. Así podrás recuperar tu cuenta si olvidas la contraseña.
+          <b>Confirma tu correo.</b> Busca el enlace que llega a tu correo o pide otro. Así podrás recuperar tu cuenta si olvidas la contraseña.
         </p>
         <form method="post" action="/cuenta/confirmacion">
           <button class="btn" type="submit" data-enviando="Enviando…">
@@ -104,27 +104,29 @@ function CrearClave() {
 
 const entraCon = ({ con_clave, con_google }: AccessRow) => (con_google ? (con_clave ? 'Google, o correo y contraseña' : 'Google') : 'Correo y contraseña')
 
-/** Correo recién enviado, que se dice una sola vez. */
-export type Enviado = 'confirmacion-enviada' | 'enlace-enviado' | null
-const ENVIADO: Record<NonNullable<Enviado>, { titulo: string; texto: string }> = {
+/** Lo que acaba de pasar con su correo, que se dice una sola vez. */
+export type AvisoCorreo = 'confirmado' | 'confirmacion-enviada' | 'enlace-enviado' | 'envio-fallido' | null
+const AVISO_CORREO: Record<NonNullable<AvisoCorreo>, { titulo: string; texto?: string }> = {
+  confirmado: { titulo: 'Correo confirmado.' },
   'confirmacion-enviada': { titulo: 'Te enviamos otro enlace.', texto: 'Vence en 24 horas. Si no llega, busca en correo no deseado.' },
   'enlace-enviado': { titulo: 'Te enviamos un enlace.', texto: 'Vence en 30 minutos. Si no llega, busca en correo no deseado.' },
+  'envio-fallido': { titulo: 'No pudimos enviar el correo.', texto: 'Intenta otra vez en unos minutos.' },
 }
 
-export type CuentaProps = { env: Bindings; url: string; account: Account; clave: EstadoClave; acceso: AccessRow; enviado?: Enviado }
+export type CuentaProps = { env: Bindings; url: string; account: Account; clave: EstadoClave; acceso: AccessRow; correo?: AvisoCorreo }
 
 /** Panel del cliente (004 CA1, CA4, CA7; 005 CA7, CA9; 006 CA8). */
-export function CuentaPage({ env, url, account, clave, acceso, enviado = null }: CuentaProps) {
+export function CuentaPage({ env, url, account, clave, acceso, correo = null }: CuentaProps) {
   return (
     <PanelLayout env={env} url={url} account={account} titulo="Mi cuenta" description="Tus datos y tu contraseña en la refaccionaria." current="/cuenta">
       <h1>Hola, {primerNombre(account)}</h1>
       <AvisoClave {...clave} />
-      {enviado !== null && (
-        <Aviso tono="bien" titulo={ENVIADO[enviado].titulo}>
-          {ENVIADO[enviado].texto}
+      {correo !== null && (
+        <Aviso tono={correo === 'envio-fallido' ? 'mal' : 'bien'} titulo={AVISO_CORREO[correo].titulo}>
+          {AVISO_CORREO[correo].texto}
         </Aviso>
       )}
-      {!acceso.confirmado && enviado === null && <Recordatorio />}
+      {!acceso.confirmado && (correo === null || correo === 'envio-fallido') && <Recordatorio />}
       <div class="panel-columnas">
         <section class="caja">
           <h2>Tus datos</h2>

@@ -111,9 +111,10 @@ export async function changePassword(db: D1Database, input: PasswordChange, now:
     db
       .prepare('DELETE FROM sessions WHERE user_id = ?1 AND token_hash <> ?2 AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND password_hash = ?3)')
       .bind(input.id, input.temporary ? '' : input.tokenHash, input.newHash),
-    // Un enlace pedido antes ya no debe abrir la cuenta (005 CA6); el de confirmar el correo sigue sirviendo.
+    // La unión pendiente se comprobó con la contraseña anterior. Los enlaces de los correos siguen: solo los recibe el dueño,
+    // y anularlos dejaría que quien ocupa su cuenta le impidiera recuperarla (005 CA13, TM3).
     db
-      .prepare("DELETE FROM account_links WHERE user_id = ?1 AND kind IN ('recuperar', 'google') AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND password_hash = ?2)")
+      .prepare("DELETE FROM account_links WHERE user_id = ?1 AND kind = 'google' AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND password_hash = ?2)")
       .bind(input.id, input.newHash),
   ])
   return changed?.meta.changes === 1

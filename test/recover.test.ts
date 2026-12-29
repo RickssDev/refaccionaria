@@ -38,6 +38,24 @@ describe('pedir el enlace (CA4)', () => {
     expect(attr(tags(html, 'input').find((i) => attr(i, 'name') === 'correo') ?? '', 'value')).toBe(user.email)
   })
 
+  it('"Enviar otro enlace" dice que se pidió otro, igual para cualquier correo', async () => {
+    const user = await createUser()
+    const first = await (await ask(user.email)).text()
+    expect(text(first)).not.toContain('Pedimos otro enlace.')
+    const fields = Object.fromEntries(tags(first, 'input').filter((i) => attr(i, 'type') === 'hidden').map((i) => [attr(i, 'name') ?? '', attr(i, 'value') ?? '']))
+    expect(fields.correo).toBe(user.email)
+    for (const correo of [user.email, 'nadie@ejemplo.test']) {
+      const html = await (await site.post('/recuperar', { ...fields, correo })).text()
+      expect(html).toMatch(/<div class="aviso aviso-bien" role="status">/)
+      expect(text(html)).toContain('Pedimos otro enlace. Si ese correo tiene una cuenta, llegará en unos minutos.')
+    }
+    expect(site.mail.to(user.email)).toHaveLength(2)
+  })
+
+  it('los pasos se anuncian como lista', async () => {
+    expect(await (await site.get('/recuperar')).text()).toContain('<ol class="pasos" role="list">')
+  })
+
   it('el correo se busca como se guarda: sin espacios ni mayúsculas', async () => {
     const user = await createUser({ email: 'ana.rios@ejemplo.test' })
     await ask('  Ana.Rios@Ejemplo.TEST ')

@@ -1,6 +1,8 @@
 import { env } from 'cloudflare:test'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { authApp, createUser, fastHash, sessionCookie } from './helpers/auth'
+import { authApp, clearAccess, cookieOf, createUser, fastHash, sessionCookie } from './helpers/auth'
+import { addLink } from './helpers/correo'
+import { enter, fakeGoogle, person } from './helpers/google'
 
 // Spec 004, CA8: con la base caída nadie entra ni pasa, y la página lo dice sin detalles.
 
@@ -81,6 +83,32 @@ describe('la base falla después de guardar', () => {
     expect((await site.post('/contrasena', { nueva: 'mi frase propia' }, { cookie: as })).status).toBe(503)
     expect(await env.DB.prepare('SELECT must_change_password FROM users WHERE id = ?').bind(user.id).first()).toEqual({ must_change_password: 0 })
     expect(lines.join('\n')).toContain('auth.password_changed')
+  })
+
+  it('recuperar no se pierde si no se puede cerrar la otra sesión de este navegador (005 CA5)', async () => {
+    await clearAccess()
+    const [user, other] = [await createUser(), await createUser()]
+    const session = await (await authApp()).login(other)
+    const link = `__Host-recuperar=${await addLink('recuperar', user.id, { expiresAt: '2027-06-01T00:00:00.000Z' })}`
+    const site = await authApp({ bindings: { DB: without(/^DELETE FROM sessions WHERE token_hash/) } })
+    const res = await site.post('/recuperar/nueva', { nueva: 'otra frase distinta' }, { cookie: `${session}; ${link}` })
+    expect([res.status, res.headers.get('Location')]).toEqual([303, '/login'])
+    expect(res.headers.getSetCookie().filter((c) => /^__Host-(sesion|recuperar)=;/.test(c))).toHaveLength(2)
+    expect(warned()).toHaveLength(1)
+  })
+
+  it('un alta o una unión con Google ya guardada queda en los registros aunque no se abra la sesión (005 CA16)', async () => {
+    await clearAccess()
+    const google = fakeGoogle()
+    const site = await authApp({ google: google.client, bindings: { DB: without(/^INSERT INTO sessions/) } })
+    const [vouched, joined] = [await createUser({ email: 'a.medias@gmail.com', confirmed: true }), await createUser({ email: 'a.medias@otro.example' })]
+    expect((await enter(site, google, person({ email: 'alta.a.medias@gmail.com' }))).status).toBe(503)
+    expect((await enter(site, google, person({ email: vouched.email }))).status).toBe(503)
+    const union = cookieOf(await enter(site, google, person({ email: joined.email })), '__Host-union') ?? ''
+    expect((await site.post('/login/google/unir', { clave: joined.password }, { cookie: union })).status).toBe(503)
+    const seen = lines.map((l) => JSON.parse(l) as { message: string; context?: { result?: string; account_id?: string } }).filter((e) => e.message === 'auth.google')
+    expect(seen.map((e) => e.context?.result)).toEqual(['created', 'linked', 'password_required', 'linked'])
+    expect(seen.slice(1).map((e) => e.context?.account_id)).toEqual([vouched.id, joined.id, joined.id])
   })
 
   it('si la cuenta se creó pero no se pudo abrir la sesión, no dice que nada cambió', async () => {

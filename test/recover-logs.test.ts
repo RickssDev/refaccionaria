@@ -153,3 +153,14 @@ it('Google dice cada resultado y la cuenta si se conoce, sin datos de Google (CA
   const all = lines.join('\n')
   for (const secret of ['sub-secreto', 'Nombre Privado', '@gmail.com', '@otro.example', 'codigo-secreto', 'estado-secreto', 'clave-incorrecta', union.split('=')[1] ?? 'x']) expect(all).not.toContain(secret)
 })
+
+it('al unir, el límite de intentos también dice de qué cuenta (CA14, CA16)', async () => {
+  const google = fakeGoogle()
+  site = await authApp({ google: google.client })
+  const user = await createUser({ email: 'limite.union@otro.example' })
+  const union = cookieOf(await enter(site, google, person({ email: user.email })), '__Host-union') ?? ''
+  for (let i = 0; i < 5; i++) await site.post('/login/google/unir', { clave: 'no es esta' }, { cookie: union })
+  const res = await site.post('/login/google/unir', { clave: user.password }, { cookie: union })
+  expect(res.status).toBe(429)
+  expect(entries('auth.google').at(-1)).toMatchObject({ request_id: res.headers.get('X-Request-Id'), context: { result: 'failed', reason: 'limit', account_id: user.id } })
+})

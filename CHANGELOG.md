@@ -17,8 +17,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 - "Mi cuenta" dice si el correo está confirmado y con qué se entra (spec 005).
 
 ### Security
-- Aviso por correo al dueño cuando cambia su contraseña o su cuenta se une con Google, límites en la recuperación y
-  registro de auditoría cuando la recupera alguien del personal (spec 005).
+- Aviso por correo al dueño cuando cambia su contraseña o su cuenta se une con Google, límites en la recuperación y en los
+  cambios de contraseña (3 por hora), y registro de auditoría cuando la recupera alguien del personal (spec 005).
 
 ## [0.5.0] - 2026-12-28
 ### Added

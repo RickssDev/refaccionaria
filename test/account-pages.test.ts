@@ -602,6 +602,15 @@ describe('"Mi cuenta": correo y formas de entrar (005)', () => {
     expect(site.mail.to(user.email)).toHaveLength(3)
   })
 
+  it('si el enlace no sale, lo dice (CA11)', async () => {
+    const { cookie } = await cuenta({ confirmed: true, googleSub: 'sub-falla', passwordHash: null })
+    site.mail.fail()
+    const notice = (await crear(cookie)).headers.getSetCookie().find((c) => c.startsWith('__Host-aviso='))?.split(';')[0] ?? ''
+    const { html } = await page('/cuenta', `${cookie}; ${notice}`)
+    expect(html).toMatch(/<div class="aviso aviso-mal" role="alert">/)
+    expect(text(html)).toContain('No pudimos enviar el correo. Intenta otra vez en unos minutos.')
+  })
+
   it('comparte el límite con "Recuperar" (CA12)', async () => {
     const { user, cookie } = await cuenta({ confirmed: true, googleSub: 'sub-e', passwordHash: null })
     for (let i = 0; i < 3; i++) await site.post('/recuperar', { correo: user.email })

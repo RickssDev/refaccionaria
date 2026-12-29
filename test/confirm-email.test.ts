@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:test'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { attr, canonical, h1s, tags, text } from './helpers/catalog-fixture'
-import { type TestRole, authApp, clearAccess, createUser, fixedClock, rows, sessionCookie } from './helpers/auth'
+import { type TestRole, authApp, clearAccess, cookieOf, createUser, fixedClock, rows, sessionCookie } from './helpers/auth'
 import { addLink, linkIn, openLink } from './helpers/correo'
 
 // Spec 005, CA7, CA8 y CA13 (TM3, TM11): confirmar el correo de la cuenta, y que nadie lo confirme por otro.
@@ -26,7 +26,7 @@ async function signup(correo = `registro${++seq}@ejemplo.test`) {
 const linkCookie = async (correo: string) => openLink(site, linkIn(site.mail.to(correo).at(-1)), 'confirmar')
 const confirm = (cookie: string) => site.post('/confirmar-correo', {}, { cookie })
 const account = async (cookie: string) => (await site.get('/cuenta', { cookie })).text()
-const REMINDER = 'Confirma tu correo. Te enviamos un enlace.'
+const REMINDER = 'Confirma tu correo. Busca el enlace que llega a tu correo o pide otro.'
 
 describe('registro (CA7)', () => {
   it('entra de inmediato y recibe el correo para confirmar', async () => {
@@ -75,7 +75,10 @@ describe('confirmar (CA8)', () => {
     expect([res.status, res.headers.get('Location')]).toEqual([303, '/cuenta'])
     expect(res.headers.getSetCookie().some((c) => /^__Host-confirmar=;.*Max-Age=0/i.test(c))).toBe(true)
     expect(await confirmedAt(id)).toBe(clock.now().toISOString())
-    expect(text(await account(cookie))).not.toContain(REMINDER)
+    const done = text(await account(`${cookie}; ${cookieOf(res, '__Host-aviso') ?? ''}`))
+    expect(done).toContain('Correo confirmado.')
+    expect(done).not.toContain(REMINDER)
+    expect(text(await account(cookie))).not.toContain('Correo confirmado.')
     expect((await confirm(both)).status).toBe(410)
   })
 
@@ -229,12 +232,16 @@ describe('enviar otra vez (CA7, CA12)', () => {
     expect((await again(cookie)).status).toBe(303)
   })
 
-  it('si el correo no sale, no dice que se envió', async () => {
+  it('si el correo no sale, dice que falló y deja pedir otro', async () => {
     const { cookie } = await signup()
     site.mail.fail()
     const res = await again(cookie)
     expect(res.status).toBe(303)
-    expect(res.headers.getSetCookie().some((c) => /^__Host-aviso=[^;]/.test(c))).toBe(false)
+    const html = await account(`${cookie}; ${cookieOf(res, '__Host-aviso') ?? ''}`)
+    expect(html).toMatch(/<div class="aviso aviso-mal" role="alert">/)
+    expect(text(html)).toContain('No pudimos enviar el correo. Intenta otra vez en unos minutos.')
+    expect(text(html)).not.toContain('Te enviamos')
+    expect(text(html)).toContain('Enviar otra vez')
   })
 
   it('una cuenta ya confirmada no recibe nada', async () => {

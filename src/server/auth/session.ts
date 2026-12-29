@@ -26,11 +26,10 @@ export async function hashToken(token: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+export const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
+
 /** 32 bytes al azar en base64url: sesiones, enlaces e intentos con Google. */
-export function newToken(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(32))
-  return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
-}
+export const newToken = (): string => base64url(crypto.getRandomValues(new Uint8Array(32)))
 
 /**
  * Abre una sesión solo si la cuenta sigue activa, con el mismo rol y con la contraseña o la cuenta de Google que se verificó;
