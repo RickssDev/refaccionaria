@@ -9,6 +9,8 @@ export type EntrarEstado =
   | { tipo: 'incorrectos' }
   /** Viene de poner su contraseña con el enlace del correo (005 CA5). */
   | { tipo: 'recuperada' }
+  /** Abrió el enlace de confirmar con la sesión de otra cuenta (005 CA8). */
+  | { tipo: 'otra-cuenta' }
   | { tipo: 'espera'; segundos: number }
   | { tipo: 'errores'; errores: Errores }
 
@@ -26,6 +28,7 @@ function AvisoEntrar({ estado, volver }: Pick<EntrarProps, 'estado' | 'volver'>)
   if (estado.tipo === 'espera') return <AvisoEspera segundos={estado.segundos} accion="entrar" />
   if (estado.tipo === 'errores') return <AvisoErrores errores={estado.errores} />
   if (estado.tipo === 'reposo') return null
+  if (estado.tipo === 'otra-cuenta') return <Aviso tono="ojo" titulo="Entra con la cuenta de ese correo">para confirmarlo.</Aviso>
   if (estado.tipo === 'recuperada') {
     return (
       <Aviso tono="bien" titulo="Contraseña guardada.">

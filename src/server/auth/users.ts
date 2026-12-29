@@ -1,5 +1,5 @@
 import { uuidv7 } from '../../shared/domain/id'
-import { AccountRow, CredentialRow, type StaffRole } from '../../shared/schemas/auth'
+import { AccessRow, AccountRow, CredentialRow, type StaffRole } from '../../shared/schemas/auth'
 import { type AuditAction, type AuditEvent, auditNewStaffStatement, auditStaffStatement, auditStatement } from '../audit/events'
 
 // Consultas de cuentas y operaciones de personal con su auditoría (spec 004, CA1, CA5, CA6, CA7 y CA13).
@@ -21,6 +21,15 @@ export async function credentialById(db: D1Database, id: string): Promise<Creden
     .bind(id)
     .first()
   return row === null ? null : CredentialRow.parse(row)
+}
+
+/** Cómo entra una cuenta (005 CA7 y CA9). */
+export async function accessOf(db: D1Database, id: string): Promise<AccessRow> {
+  const row = await db
+    .prepare('SELECT email_verified_at IS NOT NULL AS confirmado, password_hash IS NOT NULL AS con_clave, google_sub IS NOT NULL AS con_google FROM users WHERE id = ?')
+    .bind(id)
+    .first()
+  return AccessRow.parse(row)
 }
 
 /** Crea un cliente. `null` si el correo ya tiene cuenta, también si se registró a la vez (CA1). El rol es fijo (TM3). */

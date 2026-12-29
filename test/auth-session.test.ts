@@ -185,3 +185,31 @@ describe('cambiar la contraseña propia (CA7)', () => {
     expect(await hashOf()).toBe(hash)
   })
 })
+
+// Spec 005, CA10: el dueño recibe un correo cada vez que cambia su contraseña.
+describe('aviso de cambio de contraseña (005)', () => {
+  const NUEVA = 'otra frase distinta'
+
+  it('al cambiarla desde su cuenta; si no cambió, no llega', async () => {
+    const cookie = await site.login(cliente)
+    await site.post('/contrasena', { actual: 'no es esta', nueva: NUEVA }, { cookie })
+    expect(site.mail.sent).toHaveLength(0)
+    expect((await site.post('/contrasena', { actual: cliente.password, nueva: NUEVA }, { cookie })).status).toBe(303)
+    expect(site.mail.sent.map((m) => [m.kind, m.to, m.subject])).toEqual([['aviso', cliente.email, 'Cambió tu contraseña']])
+    expect(JSON.stringify(site.mail.sent)).not.toContain(NUEVA)
+  })
+
+  it('al poner la propia tras la temporal', async () => {
+    const user = await createUser({ role: 'empleado', mustChange: true, tempExpiresAt: '2027-01-01T00:00:00.000Z' })
+    const cookie = sessionCookie(await site.post('/login', { correo: user.email, clave: user.password }))
+    expect((await site.post('/contrasena', { nueva: NUEVA }, { cookie })).headers.get('Location')).toBe('/empleado')
+    expect(site.mail.to(user.email).map((m) => m.kind)).toEqual(['aviso'])
+  })
+
+  it('si el correo no sale, la contraseña ya cambió', async () => {
+    site.mail.fail()
+    const cookie = await site.login(cliente)
+    expect((await site.post('/contrasena', { actual: cliente.password, nueva: NUEVA }, { cookie })).status).toBe(303)
+    expect((await site.post('/login', { correo: cliente.email, clave: NUEVA })).status).toBe(303)
+  })
+})

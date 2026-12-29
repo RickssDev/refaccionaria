@@ -22,14 +22,18 @@ import { ACCESS_PAGES, COMMON_PASSWORD_ERROR, blocked, fieldErrors } from './aut
 
 type Outcome = { result: 'sent' | 'failed'; account_id: string } | { result: 'skipped'; reason: 'limit' | 'unknown_account' | 'inactive'; account_id?: string }
 
+/** Crea el enlace de una cuenta activa y lo envía. */
+export async function sendRecoveryLink(c: Context<AppEnv>, user: { id: string; name: string; email: string }, now: Date): Promise<boolean> {
+  return sendLinkMail(c, user, 'recuperar', await createLink(c.env.DB, { kind: 'recuperar', userId: user.id }, now))
+}
+
 async function sendRecovery(c: Context<AppEnv>, email: string, now: Date): Promise<Outcome> {
   const attempt = await takeAttempt(c.env.DB, [{ scope: 'recover_email', value: email }], now)
   if (!attempt.admitted) return { result: 'skipped', reason: 'limit' }
   const user = await credentialByEmail(c.env.DB, email)
   if (user === null) return { result: 'skipped', reason: 'unknown_account' }
   if (!user.active) return { result: 'skipped', reason: 'inactive', account_id: user.id }
-  const token = await createLink(c.env.DB, { kind: 'recuperar', userId: user.id }, now)
-  return { result: (await sendLinkMail(c, user, 'recuperar', token)) ? 'sent' : 'failed', account_id: user.id }
+  return { result: (await sendRecoveryLink(c, user, now)) ? 'sent' : 'failed', account_id: user.id }
 }
 
 /** Después de responder: ni la respuesta ni lo que tarda dicen si el correo tiene cuenta (TM8). */
@@ -102,6 +106,7 @@ export function recoverRoutes(app: Hono<AppEnv>): void {
   app.get('/recuperar', sameOrigin('/recuperar', ACCESS_PAGES, (c) => c.html(<RecuperarPage env={c.env} url={c.req.url} />)))
   app.post('/recuperar', sameOrigin('/recuperar', ACCESS_PAGES, ask))
   app.get('/recuperar/enlace', sameOrigin('/recuperar/enlace', ACCESS_PAGES, (c) => openLink(c, 'recuperar', '/recuperar/nueva')))
+  app.get('/confirmar', sameOrigin('/confirmar', ACCESS_PAGES, (c) => openLink(c, 'confirmar', '/confirmar-correo')))
   app.get('/recuperar/nueva', sameOrigin('/recuperar/nueva', ACCESS_PAGES, showNew))
   app.post('/recuperar/nueva', sameOrigin('/recuperar/nueva', ACCESS_PAGES, saveNew))
 }

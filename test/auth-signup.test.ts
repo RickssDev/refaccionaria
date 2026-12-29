@@ -11,6 +11,7 @@ beforeEach(async () => {
     env.DB.prepare('DELETE FROM sessions'),
     env.DB.prepare('DELETE FROM auth_attempts'),
     env.DB.prepare('DELETE FROM auth_blocks'),
+    env.DB.prepare('DELETE FROM account_links'),
     env.DB.prepare('DELETE FROM users'),
   ])
   site = await authApp()

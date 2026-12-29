@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { authApp, clearAccess, createUser } from './helpers/auth'
+import { authApp, clearAccess, createUser, sessionCookie } from './helpers/auth'
 import { linkIn, openLink, tokenIn } from './helpers/correo'
 
 // Spec 005, CA16 (TM9): qué queda en los registros técnicos y qué nunca.
@@ -92,4 +92,23 @@ it('ninguna línea lleva correo, nombre, contraseña, enlace, conexión ni pará
   // Tampoco pasa a la página siguiente: ni en su dirección ni en su contenido.
   expect(opened.headers.get('Location')).toBe('/recuperar/nueva')
   expect(await page.text()).not.toContain(token)
+})
+
+it('confirmar el correo dice su resultado y la cuenta, sin datos personales (CA16)', async () => {
+  const signup = await site.post('/registro', { nombre: 'Nombre Privado', correo: 'confirma@ejemplo.test', clave: 'una frase propia' })
+  const session = sessionCookie(signup) ?? ''
+  const link = await openLink(site, linkIn(site.mail.sent[0]), 'confirmar')
+  const token = tokenIn(site.mail.sent[0])
+  const other = await createUser()
+  const wrong = await site.post('/confirmar-correo', {}, { cookie: `${await site.login(other)}; ${link}` })
+  const ok = await site.post('/confirmar-correo', {}, { cookie: `${session}; ${link}` })
+  const ko = await site.post('/confirmar-correo', {}, { cookie: `${session}; ${link}` })
+  const id = entries('auth.signup')[0]?.context?.account_id
+  expect(entries('auth.email_confirmed')).toMatchObject([
+    { request_id: wrong.headers.get('X-Request-Id'), context: { result: 'failed', reason: 'other_account', account_id: other.id } },
+    { request_id: ok.headers.get('X-Request-Id'), context: { result: 'ok', account_id: id } },
+    { request_id: ko.headers.get('X-Request-Id'), context: { result: 'failed', reason: 'invalid_link', account_id: id } },
+  ])
+  const all = lines.join('\n')
+  for (const secret of ['confirma@', 'Nombre Privado', token, '?t=']) expect(all).not.toContain(secret)
 })

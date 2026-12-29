@@ -3,7 +3,7 @@ import { getCookie, setCookie } from 'hono/cookie'
 import type { AppEnv } from '../env'
 
 /** Lo que pasó antes de llegar a la página. */
-export type Notice = 'contrasena' | 'recuperada' | 'google-falla' | 'google-personal' | 'correo-confirmado' | 'confirmacion-enviada' | 'enlace-enviado'
+export type Notice = 'contrasena' | 'recuperada' | 'google-falla' | 'google-personal' | 'confirmacion-enviada' | 'enlace-enviado'
 
 /** Aviso de un solo uso: la dirección se puede escribir a mano, así que no lo decide ella. */
 const NOTICE_COOKIE = '__Host-aviso'

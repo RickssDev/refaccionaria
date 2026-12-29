@@ -22,6 +22,8 @@ export const PUBLIC_ROUTES = [
   { method: 'GET', path: '/recuperar/enlace' },
   { method: 'GET', path: '/recuperar/nueva' },
   { method: 'POST', path: '/recuperar/nueva' },
+  // Solo pasa el token a su cookie; confirmar exige la sesión de la cuenta.
+  { method: 'GET', path: '/confirmar' },
 ] as const satisfies readonly { method: string; path: string }[]
 
 /** Solo en desarrollo y con `ENVIRONMENT` local: en la build no se registran (spec 005, TM13). */

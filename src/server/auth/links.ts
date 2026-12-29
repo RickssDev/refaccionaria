@@ -57,3 +57,26 @@ export function openLink(c: Context<AppEnv>, kind: 'recuperar' | 'confirmar', pa
   else clearLinkCookie(c, kind)
   return c.redirect(page, 302)
 }
+
+/**
+ * Confirma el correo y gasta su enlace, en una transacción (005 CA8; TM3). Solo con la sesión de esa misma cuenta
+ * abierta: quien recibe el enlace de una cuenta que no creó no se la confirma a otro.
+ */
+export async function confirmEmail(db: D1Database, input: { userId: string; sessionHash: string; linkHash: string }, now: Date): Promise<boolean> {
+  const at = now.toISOString()
+  const [spent] = await db.batch([
+    db
+      .prepare(
+        `UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?1), updated_at = ?1
+         WHERE id = ?2 AND active = 1
+           AND EXISTS (SELECT 1 FROM account_links WHERE token_hash = ?3 AND kind = 'confirmar' AND user_id = ?2 AND expires_at > ?1)
+           AND EXISTS (SELECT 1 FROM sessions WHERE token_hash = ?4 AND user_id = ?2 AND expires_at > ?1)`,
+      )
+      .bind(at, input.userId, input.linkHash, input.sessionHash),
+    // Con el correo ya confirmado, ningún enlace de confirmar de la cuenta hace falta.
+    db
+      .prepare("DELETE FROM account_links WHERE user_id = ?1 AND kind = 'confirmar' AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND email_verified_at IS NOT NULL)")
+      .bind(input.userId),
+  ])
+  return spent?.meta.changes === 1
+}

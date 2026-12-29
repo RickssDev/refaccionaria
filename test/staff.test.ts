@@ -15,6 +15,7 @@ beforeEach(async () => {
     env.DB.prepare('DELETE FROM sessions'),
     env.DB.prepare('DELETE FROM auth_attempts'),
     env.DB.prepare('DELETE FROM auth_blocks'),
+    env.DB.prepare('DELETE FROM account_links'),
     env.DB.prepare('DELETE FROM users'),
   ])
   clock = fixedClock()
@@ -196,4 +197,26 @@ it('dos admin que se desactivan a la vez dejan uno activo', async () => {
   const theirs = await site.login(other)
   await Promise.all([op(other.id, 'estado', { activa: '0' }), op(admin.id, 'estado', { activa: '0' }, theirs)])
   expect((await rows<UserRow>('users')).filter((u) => u.role === 'admin' && u.active === 1)).toHaveLength(1)
+})
+
+// Spec 005, CA10: el dueño se entera de que un admin le cambió la contraseña.
+describe('aviso de la temporal (005)', () => {
+  it('le llega al dueño, sin la contraseña ni enlaces, y no a quien la genera', async () => {
+    const html = await (await op(luis.id, 'temporal')).text()
+    const temp = html.match(TEMP)?.[0] ?? 'sin temporal'
+    expect(site.mail.sent.map((m) => [m.kind, m.to, m.subject])).toEqual([['aviso', luis.email, 'Cambió tu contraseña']])
+    expect(site.mail.sent[0]?.text).toContain('La cambió un admin')
+    expect(JSON.stringify(site.mail.sent)).not.toContain(temp)
+    expect(JSON.stringify(site.mail.sent)).not.toMatch(/\?t=/)
+  })
+
+  it('si no cambió nada, no llega nada; y si el correo falla, la temporal queda', async () => {
+    await op(admin.id, 'temporal')
+    await op(luis.id, 'rol', { rol: 'admin' })
+    expect(site.mail.sent).toHaveLength(0)
+    site.mail.fail()
+    const res = await op(luis.id, 'temporal')
+    expect(res.status).toBe(200)
+    expect((await userRow(luis.id))?.must_change_password).toBe(1)
+  })
 })
