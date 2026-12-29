@@ -23,17 +23,17 @@ import { PRIVATE_ROUTES } from './private-routes'
 
 /** Regreso permitido: exactamente una página del registro privado (TM8). */
 const returnRoute = (volver: string | undefined) => PRIVATE_ROUTES.find((r) => r.method === 'GET' && r.path === volver && r.path !== '/contrasena')
-const safeReturn = (volver: string | undefined): string | null => returnRoute(volver)?.path ?? null
+export const safeReturn = (volver: string | undefined): string | null => returnRoute(volver)?.path ?? null
 
 /** A dónde llega la cuenta: a poner su contraseña, al regreso si su rol puede verlo, o a la página de su rol. */
-function destination(account: Pick<Account, 'role' | 'must_change_password'>, volver?: string): string {
+export function destination(account: Pick<Account, 'role' | 'must_change_password'>, volver?: string): string {
   if (account.must_change_password) return '/contrasena'
   const route = returnRoute(volver)
   return route !== undefined && can(account.role, route.permission) ? route.path : ROLE_HOME[account.role]
 }
 
-function loginPage(c: Context<AppEnv>, status: 200 | 401 | 403 | 422 | 429, estado: EntrarEstado, volver: string | null, correo?: string) {
-  return c.html(<EntrarPage env={c.env} url={c.req.url} estado={estado} volver={volver} correo={correo} />, status)
+export function loginPage(c: Context<AppEnv>, status: 200 | 401 | 403 | 410 | 422 | 429, estado: EntrarEstado, volver: string | null, correo?: string) {
+  return c.html(<EntrarPage env={c.env} url={c.req.url} estado={estado} volver={volver} correo={correo} google={c.get('google') !== null} />, status)
 }
 
 /** El enlace de confirmar es de otra cuenta: se pide entrar en ella, sin decir cuál (005 CA8, TM3). */
@@ -77,7 +77,7 @@ export function blocked(c: Context<AppEnv>, rejection: Rejection): number {
 }
 
 /** Sesión vigente de la petición, si trae. */
-async function currentAccount(c: Context<AppEnv>): Promise<{ account: Account | null; stale: boolean }> {
+export async function currentAccount(c: Context<AppEnv>): Promise<{ account: Account | null; stale: boolean }> {
   const token = sessionToken(c)
   if (token === null) return { account: null, stale: false }
   const session = await readSession(c.env.DB, token, c.get('now')())
@@ -90,7 +90,7 @@ async function showLogin(c: Context<AppEnv>) {
   const { account, stale } = await currentAccount(c)
   if (account !== null) return c.redirect(destination(account, volver), 302)
   if (stale) clearSessionCookie(c)
-  return loginPage(c, 200, { tipo: takeNotice(c, ['recuperada']) ?? (stale ? 'terminada' : 'reposo') }, safeReturn(volver))
+  return loginPage(c, 200, { tipo: takeNotice(c, ['recuperada', 'google-falla', 'google-cancelada', 'google-personal', 'google-espera']) ?? (stale ? 'terminada' : 'reposo') }, safeReturn(volver))
 }
 
 type Failure = 'unknown_account' | 'wrong_password' | 'inactive' | 'temp_expired' | 'changed'
@@ -137,7 +137,7 @@ async function login(c: Context<AppEnv>) {
   return c.redirect(destination(user, form.volver), 303)
 }
 
-async function finishLogin(c: Context<AppEnv>, attempt: Attempt, now: Date) {
+export async function finishLogin(c: Context<AppEnv>, attempt: Attempt, now: Date) {
   await releaseAttempt(c.env.DB, attempt, now)
   await cleanExpired(c.env.DB, now)
 }
@@ -145,7 +145,7 @@ async function finishLogin(c: Context<AppEnv>, attempt: Attempt, now: Date) {
 async function showSignup(c: Context<AppEnv>) {
   const { account } = await currentAccount(c)
   if (account !== null) return c.redirect(destination(account), 302)
-  return c.html(<RegistroPage env={c.env} url={c.req.url} />)
+  return c.html(<RegistroPage env={c.env} url={c.req.url} google={c.get('google') !== null} />)
 }
 
 /** Correo para confirmar la dirección de la cuenta. Nunca lanza: la cuenta ya existe y se puede pedir otro (005 CA11). */
@@ -164,7 +164,7 @@ async function signup(c: Context<AppEnv>) {
   const form = await readForm(c)
   if (form === null) return tooLargePage(c)
   const page = (status: 409 | 422 | 429, extra: { errores?: Errores; espera?: number }) =>
-    c.html(<RegistroPage env={c.env} url={c.req.url} nombre={form.nombre} correo={form.correo} {...extra} />, status)
+    c.html(<RegistroPage env={c.env} url={c.req.url} nombre={form.nombre} correo={form.correo} google={c.get('google') !== null} {...extra} />, status)
 
   const parsed = SignupForm.safeParse({ nombre: form.nombre ?? '', correo: form.correo ?? '', clave: form.clave ?? '' })
   const errores = parsed.success ? {} : fieldErrors(parsed.error)

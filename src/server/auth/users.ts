@@ -1,5 +1,5 @@
 import { uuidv7 } from '../../shared/domain/id'
-import { AccessRow, AccountRow, CredentialRow, type StaffRole } from '../../shared/schemas/auth'
+import { AccessRow, AccountRow, CredentialRow, GoogleAccountRow, type StaffRole } from '../../shared/schemas/auth'
 import { type AuditAction, type AuditEvent, auditNewStaffStatement, auditStaffStatement, auditStatement } from '../audit/events'
 
 // Consultas de cuentas y operaciones de personal con su auditoría (spec 004, CA1, CA5, CA6, CA7 y CA13).
@@ -41,6 +41,39 @@ export async function createClient(db: D1Database, input: { name: string; email:
        VALUES (?, ?, ?, 'cliente', ?, ?, ?) ON CONFLICT (email) DO NOTHING`,
     )
     .bind(id, input.email, input.name, input.passwordHash, at, at)
+    .run()
+  return res.meta.changes === 1 ? id : null
+}
+
+/** Cuenta que ya entra con esa cuenta de Google. */
+export async function googleAccountBySub(db: D1Database, googleSub: string): Promise<GoogleAccountRow | null> {
+  const row = await db
+    .prepare('SELECT id, email, name, role, active, email_verified_at IS NOT NULL AS confirmado, google_sub IS NOT NULL AS con_google FROM users WHERE google_sub = ?')
+    .bind(googleSub)
+    .first()
+  return row === null ? null : GoogleAccountRow.parse(row)
+}
+
+export async function googleAccountByEmail(db: D1Database, email: string): Promise<GoogleAccountRow | null> {
+  const row = await db
+    .prepare('SELECT id, email, name, role, active, email_verified_at IS NOT NULL AS confirmado, google_sub IS NOT NULL AS con_google FROM users WHERE email = ?')
+    .bind(email)
+    .first()
+  return row === null ? null : GoogleAccountRow.parse(row)
+}
+
+/**
+ * Crea un cliente que entra con Google: sin contraseña y con el correo ya confirmado (005 CA1). `null` si ese correo o
+ * esa cuenta de Google ya tienen cuenta, también si se creó a la vez. El rol es fijo (TM5).
+ */
+export async function createGoogleClient(db: D1Database, input: { name: string; email: string; googleSub: string }, now: Date): Promise<string | null> {
+  const [id, at] = [uuidv7(now), now.toISOString()]
+  const res = await db
+    .prepare(
+      `INSERT INTO users (id, email, name, role, email_verified_at, google_sub, created_at, updated_at)
+       VALUES (?, ?, ?, 'cliente', ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+    )
+    .bind(id, input.email, input.name, at, input.googleSub, at, at)
     .run()
   return res.meta.changes === 1 ? id : null
 }

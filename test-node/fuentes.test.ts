@@ -39,7 +39,7 @@ describe('letras del sitio (006 CA9)', () => {
       .flatMap((f) => [...read(`public/styles/${f}`).matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: (m[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '').trim(), body: m[2] ?? '' })))
     expect(rules.filter((r) => /--font-google|Google Sans/.test(r.body)).map((r) => r.sel)).toEqual(['.btn-google'])
     const pages = readdirSync(join(ROOT, 'src/server'), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx') && read(`src/server/${f}`).includes('btn-google'))
-    expect(pages.map((f) => f.replaceAll('\\', '/')).filter((f) => f !== 'pages/parts/boton-google.tsx')).toEqual([])
+    expect(pages.map((f) => f.replaceAll('\\', '/'))).toEqual(['pages/parts/boton-google.tsx'])
   })
 
   it('OFL.txt lleva el aviso de cada familia', () => {

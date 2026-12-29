@@ -2,8 +2,11 @@ import type { Context } from 'hono'
 import { getCookie, setCookie } from 'hono/cookie'
 import type { AppEnv } from '../env'
 
+/** Por qué no se entró con Google (005 CA3, CA14). */
+export type GoogleNotice = 'google-falla' | 'google-cancelada' | 'google-personal' | 'google-espera'
+
 /** Lo que pasó antes de llegar a la página. */
-export type Notice = 'contrasena' | 'recuperada' | 'google-falla' | 'google-personal' | 'confirmacion-enviada' | 'enlace-enviado'
+export type Notice = 'contrasena' | 'recuperada' | GoogleNotice | 'confirmacion-enviada' | 'enlace-enviado'
 
 /** Aviso de un solo uso: la dirección se puede escribir a mano, así que no lo decide ella. */
 const NOTICE_COOKIE = '__Host-aviso'

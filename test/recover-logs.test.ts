@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { authApp, clearAccess, createUser, sessionCookie } from './helpers/auth'
+import { authApp, clearAccess, cookieOf, createUser, sessionCookie } from './helpers/auth'
 import { linkIn, openLink, tokenIn } from './helpers/correo'
+import { enter, fakeGoogle, person } from './helpers/google'
 
 // Spec 005, CA16 (TM9): qué queda en los registros técnicos y qué nunca.
 
@@ -111,4 +112,44 @@ it('confirmar el correo dice su resultado y la cuenta, sin datos personales (CA1
   ])
   const all = lines.join('\n')
   for (const secret of ['confirma@', 'Nombre Privado', token, '?t=']) expect(all).not.toContain(secret)
+})
+
+it('Google dice cada resultado y la cuenta si se conoce, sin datos de Google (CA16)', async () => {
+  const google = fakeGoogle()
+  site = await authApp({ google: google.client })
+  const [plain, joined, staff] = [await createUser({ email: 'pide@otro.example' }), await createUser({ email: 'une.logs@gmail.com', confirmed: true }), await createUser({ role: 'empleado', email: 'personal.logs@gmail.com' })]
+  const ids: (string | null)[] = []
+  const go = async (who: Parameters<typeof enter>[2]) => {
+    const res = await enter(site, google, who)
+    ids.push(res.headers.get('X-Request-Id'))
+    return res
+  }
+  const fresh = person({ email: 'alta.logs@gmail.com', sub: 'sub-secreto-1', name: 'Nombre Privado' })
+  await go(fresh)
+  await go(fresh)
+  await go(person({ email: joined.email, sub: 'sub-secreto-2' }))
+  const union = cookieOf(await go(person({ email: plain.email, sub: 'sub-secreto-3' })), '__Host-union') ?? ''
+  await go(person({ email: staff.email, sub: 'sub-secreto-4' }))
+  await go({ failure: 'timeout' })
+  ids.push((await site.get('/login/google/regreso?code=codigo-secreto&state=estado-secreto')).headers.get('X-Request-Id'))
+  ids.push((await site.post('/login/google/unir', { clave: 'clave-incorrecta' }, { cookie: union })).headers.get('X-Request-Id'))
+  ids.push((await site.post('/login/google/unir', { clave: plain.password }, { cookie: union })).headers.get('X-Request-Id'))
+  ids.push((await site.post('/login/google/unir', { clave: plain.password }, { cookie: union })).headers.get('X-Request-Id'))
+  const created = entries('auth.google')[0]?.context?.account_id
+  expect(created).toMatch(/^[0-9a-f-]{36}$/)
+  expect(entries('auth.google').map((e) => e.context)).toEqual([
+    { result: 'created', account_id: created },
+    { result: 'ok', account_id: created },
+    { result: 'linked', account_id: joined.id },
+    { result: 'password_required', account_id: plain.id },
+    { result: 'failed', reason: 'staff', account_id: staff.id },
+    { result: 'failed', reason: 'timeout' },
+    { result: 'failed', reason: 'state' },
+    { result: 'failed', reason: 'wrong_password', account_id: plain.id },
+    { result: 'linked', account_id: plain.id },
+    { result: 'failed', reason: 'invalid_link' },
+  ])
+  expect(entries('auth.google').map((e) => e.request_id)).toEqual(ids)
+  const all = lines.join('\n')
+  for (const secret of ['sub-secreto', 'Nombre Privado', '@gmail.com', '@otro.example', 'codigo-secreto', 'estado-secreto', 'clave-incorrecta', union.split('=')[1] ?? 'x']) expect(all).not.toContain(secret)
 })

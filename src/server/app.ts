@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { serveAssets } from './assets'
+import { googleFor } from './auth/google'
 import { type PasswordHasher, passwordHasher } from './auth/password'
 import type { AppEnv } from './env'
 import { mailerFor } from './mail/mailer'
@@ -16,6 +17,7 @@ import { health } from './routes/health'
 import { home } from './routes/home'
 import { localMailRoutes } from './routes/local-mail'
 import { PRIVATE_ROUTES } from './routes/private-routes'
+import { googleRoutes } from './routes/google'
 import { recoverRoutes } from './routes/recover'
 import { seoFileRoutes } from './routes/seo-files'
 import type { GoogleClient, Mailer } from './ports'
@@ -46,7 +48,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
     c.set('now', now)
     c.set('passwords', passwords)
     c.set('mailer', options.mailer === undefined ? mailerFor(c.env) : options.mailer)
-    c.set('google', options.google ?? null)
+    c.set('google', options.google === undefined ? googleFor(c.env) : options.google)
     c.set('defer', options.defer ?? ((work) => c.executionCtx.waitUntil(work)))
     await next()
   })
@@ -61,6 +63,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   seoFileRoutes(app)
   authRoutes(app)
   recoverRoutes(app)
+  googleRoutes(app)
   // Solo en desarrollo: la build no lleva la bandeja de correos simulados (005 CA11, TM13).
   if (import.meta.env.DEV) localMailRoutes(app)
 

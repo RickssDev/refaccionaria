@@ -56,7 +56,7 @@ export const LinkForm = z.object({ clave: TypedPassword })
 export const LinkToken = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
 
 /** Cookie del intento con Google: solo termina en el navegador que empezó. */
-export const GoogleAttempt = z.object({ state: LinkToken, nonce: LinkToken, verifier: LinkToken, volver: z.string().max(200).nullable() })
+export const GoogleAttempt = z.object({ state: LinkToken, nonce: LinkToken, verifier: LinkToken, volver: z.string().max(200).nullable(), expires: z.number() })
 export type GoogleAttempt = z.output<typeof GoogleAttempt>
 
 /** Lo que Google añade a la dirección de regreso cuando la persona acepta. */
@@ -101,6 +101,10 @@ export type CredentialRow = z.output<typeof CredentialRow>
 /** Cómo entra una cuenta: correo confirmado, contraseña y Google (spec 005). */
 export const AccessRow = z.object({ confirmado: Flag, con_clave: Flag, con_google: Flag })
 export type AccessRow = z.output<typeof AccessRow>
+
+/** Cuenta que puede corresponder a quien llega de Google. */
+export const GoogleAccountRow = AccountRow.pick({ id: true, email: true, name: true, role: true, active: true }).extend({ confirmado: Flag, con_google: Flag })
+export type GoogleAccountRow = z.output<typeof GoogleAccountRow>
 
 export const LinkKind = z.enum(['recuperar', 'confirmar', 'google'])
 export type LinkKind = z.infer<typeof LinkKind>

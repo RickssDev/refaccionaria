@@ -112,7 +112,8 @@ export async function authApp(options: { clock?: Clock; bindings?: Partial<Bindi
     now: clock.now,
     passwords,
     mailer: options.mailer === undefined ? mail.mailer : options.mailer,
-    google: options.google ?? null,
+    // `google: undefined` escrito a propósito usa las variables del entorno, como la app real.
+    google: 'google' in options ? options.google : null,
     defer: (work) => void pending.push(work),
   })
   const bindings = testEnv(options.bindings)

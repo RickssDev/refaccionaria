@@ -1,5 +1,7 @@
+import type { GoogleNotice } from '../../auth/notice'
 import type { Bindings } from '../../env'
 import { Layout } from '../layout'
+import { BotonGoogle } from '../parts/boton-google'
 import { Aviso, AvisoErrores, AvisoEspera, Campo, ESTILOS, type Errores, Olvido, OtraOpcion, SCRIPTS, seoPrivada } from './campos'
 
 export type EntrarEstado =
@@ -11,6 +13,7 @@ export type EntrarEstado =
   | { tipo: 'recuperada' }
   /** Abrió el enlace de confirmar con la sesión de otra cuenta (005 CA8). */
   | { tipo: 'otra-cuenta' }
+  | { tipo: GoogleNotice }
   | { tipo: 'espera'; segundos: number }
   | { tipo: 'errores'; errores: Errores }
 
@@ -21,6 +24,16 @@ export type EntrarProps = {
   correo?: string
   /** Página a la que volver, ya comprobada (TM8). */
   volver: string | null
+  /** Google está configurado. */
+  google: boolean
+}
+
+const OTRA_VEZ = 'Intenta otra vez o usa tu correo y tu contraseña.'
+const GOOGLE: Record<GoogleNotice, { titulo: string; texto: string; tono: 'mal' | 'ojo' }> = {
+  'google-falla': { tono: 'mal', titulo: 'No pudimos entrar con Google.', texto: OTRA_VEZ },
+  'google-cancelada': { tono: 'mal', titulo: 'No entraste con Google.', texto: OTRA_VEZ },
+  'google-personal': { tono: 'mal', titulo: 'Esa cuenta es del personal.', texto: 'Entra con tu correo y tu contraseña, sin Google.' },
+  'google-espera': { tono: 'ojo', titulo: 'Demasiados intentos.', texto: 'Espera un rato para usar Google, o entra con tu correo y tu contraseña.' },
 }
 
 function AvisoEntrar({ estado, volver }: Pick<EntrarProps, 'estado' | 'volver'>) {
@@ -36,6 +49,14 @@ function AvisoEntrar({ estado, volver }: Pick<EntrarProps, 'estado' | 'volver'>)
       </Aviso>
     )
   }
+  if (estado.tipo !== 'incorrectos') {
+    const { tono, titulo, texto } = GOOGLE[estado.tipo]
+    return (
+      <Aviso tono={tono} titulo={titulo}>
+        {texto}
+      </Aviso>
+    )
+  }
   return (
     <Aviso tono="mal" titulo="Correo o contraseña incorrectos.">
       Revísalos y vuelve a intentar.
@@ -44,7 +65,7 @@ function AvisoEntrar({ estado, volver }: Pick<EntrarProps, 'estado' | 'volver'>)
 }
 
 /** Entrar (CA3, CA4, CA10, CA11): la misma página para clientes y personal. */
-export function EntrarPage({ env, url, estado, correo, volver }: EntrarProps) {
+export function EntrarPage({ env, url, estado, correo, volver, google }: EntrarProps) {
   const errores = estado.tipo === 'errores' ? estado.errores : {}
   const seo = seoPrivada(env, url, 'Entra a tu cuenta', 'Entra con tu correo y tu contraseña a tu cuenta de la refaccionaria.')
   return (
@@ -70,8 +91,14 @@ export function EntrarPage({ env, url, estado, correo, volver }: EntrarProps) {
               Entrar
             </button>
           </form>
+          {google && <BotonGoogle volver={volver} nota="Con Google entran solo los clientes." />}
         </div>
-        <OtraOpcion titulo="¿Primera vez aquí?" texto="Crea tu cuenta con tu correo y entra de inmediato." href="/registro" accion="Crear cuenta" />
+        <OtraOpcion
+          titulo="¿Primera vez aquí?"
+          texto={google ? 'Crea tu cuenta con tu correo o con Google y entra de inmediato.' : 'Crea tu cuenta con tu correo y entra de inmediato.'}
+          href="/registro"
+          accion="Crear cuenta"
+        />
       </div>
     </Layout>
   )

@@ -15,8 +15,8 @@ const TOKEN = /^[A-Za-z0-9_-]{43}$/
 
 export type Account = AccountRow
 export type Session = { account: Account; tokenHash: string; expiresAt: string; renewed: boolean }
-/** Cuenta tal como estaba al comprobar su contraseña. */
-export type Verified = { id: string; role: Role; passwordHash: string }
+/** Cuenta tal como estaba al comprobar su contraseña o su cuenta de Google. */
+export type Verified = { id: string; role: Role } & ({ passwordHash: string } | { googleSub: string })
 
 export const maxAgeFor = (role: Role): number => LIFETIME[role] / 1000
 const expiry = (role: Role, now: Date) => new Date(now.getTime() + LIFETIME[role]).toISOString()
@@ -33,18 +33,20 @@ export function newToken(): string {
 }
 
 /**
- * Abre una sesión solo si la cuenta sigue activa, con el mismo rol y con la contraseña que se verificó;
+ * Abre una sesión solo si la cuenta sigue activa, con el mismo rol y con la contraseña o la cuenta de Google que se verificó;
  * si algo cambió mientras tanto, `null`. Cierra la sesión que traía el navegador (TM7).
  */
 export async function createSession(db: D1Database, verified: Verified, now: Date, previousToken?: string | null): Promise<{ token: string; maxAge: number } | null> {
   const token = newToken()
   const at = now.toISOString()
+  // Lo que no se comprobó va nulo, y nulo no es igual a nada.
+  const [passwordHash, googleSub] = 'passwordHash' in verified ? [verified.passwordHash, null] : [null, verified.googleSub]
   const created = await db
     .prepare(
       `INSERT INTO sessions (token_hash, user_id, created_at, last_seen_at, expires_at)
-       SELECT ?, id, ?, ?, ? FROM users WHERE id = ? AND active = 1 AND role = ? AND password_hash = ?`,
+       SELECT ?, id, ?, ?, ? FROM users WHERE id = ? AND active = 1 AND role = ? AND (password_hash = ? OR google_sub = ?)`,
     )
-    .bind(await hashToken(token), at, at, expiry(verified.role, now), verified.id, verified.role, verified.passwordHash)
+    .bind(await hashToken(token), at, at, expiry(verified.role, now), verified.id, verified.role, passwordHash, googleSub)
     .run()
   if (created.meta.changes !== 1) return null
   if (previousToken) await closeSession(db, previousToken)
