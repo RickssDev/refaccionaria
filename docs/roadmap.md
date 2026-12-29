@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Roadmap
@@ -20,13 +20,13 @@ liberados, staging probado con pago sandbox, aviso de privacidad publicado, rete
 registros acordada y dominio definido.
 
 ## Pendientes y deuda
-- Proveedor de correo con plan gratuito (ADR).
+- Proveedor de correo con plan gratuito: resuelto, Resend ([ADR 0012](adr/0012-correo-transaccional.md)); falta el dominio para enviar de verdad.
 - Retención de registros contables y de auditoría (con el cliente).
 - Dominio y URL canónica.
 - Diseño visual: resuelto en la [spec 006](specs/006-rediseno-visual/spec.md) (v0.5.0).
 - **004/T047** → sin comprobar: que Chrome rellene la contraseña guardada (sí se comprobó que ofrece guardarla); aceptado por el usuario el 2026-12-23.
-- Spec 005: entrar con Google y recuperar la contraseña por correo (parte pendiente del login del objetivo 2).
-- Un segundo admin: si el único pierde su contraseña, hoy nadie más puede darle otra (spec 004).
+- **005** → crear la credencial de Google y probar con una cuenta real; pasos en [deployment.md](deployment.md). No frena el desarrollo, sí la publicación.
+- Un segundo admin: resuelto en la [spec 005](specs/005-google-recuperar-contrasena/spec.md); un admin que pierde su contraseña la recupera por correo.
 - **RD2.c** → medir el hash de contraseñas en Cloudflare antes de publicar ([deployment.md](deployment.md)).
 - Alguien puede bloquear 15 minutos la entrada de otra persona fallando a propósito con su correo; aceptado por el usuario el 2026-12-23 (spec 004).
 - Facturación electrónica (CFDI): no se pidió; confirmar con el cliente.

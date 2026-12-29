@@ -1,9 +1,11 @@
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdtempSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { withLocalDb } from '../scripts/local-db'
 import { ACCOUNTS, PASSWORD, TEMPORARY } from '../scripts/seed-accounts'
 import { type Tab, openTab } from './browser'
 import { LARGO, coloresForzados, desborde, tapados, toque } from './diseno-navegador'
@@ -27,6 +29,9 @@ const DEBUG_PORT = 9342
 const [ADMIN, LUIS, DANIELA, , , JORGE] = ACCOUNTS.map((a) => a.email) as [string, string, string, string, string, string]
 const LUIS_ID = ACCOUNTS[1]?.id ?? ''
 const ROSA_ID = ACCOUNTS[4]?.id ?? ''
+/** Spec 005: cliente con el correo confirmado, y una unión con Google pendiente para Jorge. */
+const SOFIA = ACCOUNTS[6]?.email ?? ''
+const UNION = 'u'.repeat(43)
 
 const node = (...args: string[]) => {
   const run = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', timeout: 60_000 })
@@ -53,11 +58,19 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
     node('node_modules/wrangler/bin/wrangler.js', 'd1', 'migrations', 'apply', 'DB', '--local')
     node('scripts/seed-accounts.ts')
     seeded = true
+    await withLocalDb(undefined, async (db) => {
+      const now = Date.now()
+      await db
+        .prepare("INSERT OR REPLACE INTO account_links (token_hash, kind, user_id, google_sub, created_at, expires_at) VALUES (?, 'google', ?, 'cuenta-de-prueba-union', ?, ?)")
+        .bind(createHash('sha256').update(UNION).digest('hex'), ACCOUNTS[5]?.id ?? '', new Date(now).toISOString(), new Date(now + 3_600_000).toISOString())
+        .run()
+    })
     const port = await freePort()
     dev = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'dev', '--port', String(port), '--strictPort'], {
       cwd: ROOT,
       detached: process.platform !== 'win32',
-      env: { ...process.env, CI: 'true', BROWSER: 'none' },
+      // Credenciales inventadas para ver el botón de Google; con `.dev.vars`, valen las de ese archivo.
+      env: { ...process.env, CI: 'true', BROWSER: 'none', CLOUDFLARE_INCLUDE_PROCESS_ENV: 'true', GOOGLE_CLIENT_ID: 'ficticio.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'ficticio' },
       stdio: 'ignore',
     })
     base = `http://localhost:${port}`
@@ -490,6 +503,93 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       expect(await tab.evaluate(`document.querySelectorAll('.clave button').length`)).toBe(0)
       await tab.navigate(fill({ correo: JORGE, clave: PASSWORD }) + `document.querySelector('main form [type="submit"]').click()`)
       expect(await path(tab)).toBe('/cuenta')
+    })
+  }, 60_000)
+
+  /** Enlace del último correo simulado, en el puerto de esta prueba. */
+  async function lastLink(): Promise<string> {
+    const id = (await (await fetch(`${base}/correos-locales`)).text()).match(/\/correos-locales\/(\d+)/)?.[1]
+    const url = (await (await fetch(`${base}/correos-locales/${id}`)).text()).match(/https?:\/\/[^"<\s]+\?t=[\w-]{43}/)?.[0]
+    if (url === undefined) throw new Error('el último correo no trae enlace')
+    const { pathname, search } = new URL(url)
+    return base + pathname + search
+  }
+
+  // Spec 005: páginas de recuperar, confirmar y unir (CA4, CA5, CA8; P20).
+  it.each([390, 1440])('recuperar, confirmar y unir a %i px: accesibles, con 44 px de toque, sin desborde y en orden con el teclado', async (width) => {
+    await visit(width, async (tab) => {
+      const revisa = async (titulo: string) => {
+        expect(await tab.evaluate('document.querySelector("h1").textContent')).toBe(titulo)
+        expect(await tab.axe(), titulo).toEqual([])
+        const { total, chicos } = await toque(tab, 'main')
+        expect(total, titulo).toBeGreaterThan(0)
+        expect(chicos, titulo).toEqual([])
+        expect(await tapados(tab, 'main'), titulo).toEqual([])
+        expect(await desborde(tab, width), titulo).toBeLessThanOrEqual(0)
+      }
+      /** Con Tab desde el primer campo, el foco pasa por esto y en este orden. */
+      const orden = async (campo: string, siguientes: string[]) => {
+        await tab.evaluate(`document.getElementById(${JSON.stringify(campo)}).focus()`)
+        const vistos: string[] = []
+        while (vistos.length < siguientes.length) {
+          await press(tab, 'Tab', 9)
+          vistos.push(await focused(tab))
+        }
+        expect(vistos).toEqual(siguientes)
+      }
+      await tab.goto(`${base}/login`)
+      await revisa('Entra a tu cuenta')
+      await orden('correo', ['clave', 'Ver contraseña', '¿Olvidaste tu contraseña?', 'Entrar', 'Continuar con Google', 'Crear cuenta'])
+      await tab.navigate(`document.querySelector('.olvido').click()`)
+      await revisa('Recupera tu contraseña')
+      await orden('correo', ['Enviar enlace', 'Volver a entrar'])
+      await tab.navigate(fill({ correo: JORGE }) + submit('main form'))
+      await revisa('Revisa tu correo')
+      await tab.goto(await lastLink())
+      expect(await tab.evaluate('location.pathname + location.search')).toBe('/recuperar/nueva')
+      await revisa('Pon tu contraseña nueva')
+      await orden('nueva', ['Ver contraseña nueva', 'Guardar contraseña'])
+      await tab.navigate(fill({ nueva: 'password' }) + submit('main form'))
+      expect(await focused(tab)).toBe('nueva')
+      await revisa('Pon tu contraseña nueva')
+      await tab.goto(`${base}/recuperar/enlace?t=x`)
+      await revisa('Este enlace ya no sirve')
+
+      await login(tab, JORGE)
+      await tab.navigate(submit('form[action="/cuenta/confirmacion"]'))
+      expect(await focused(tab)).toMatch(/^Te enviamos otro enlace\./)
+      await revisa('Hola, Jorge')
+      await tab.goto(await lastLink())
+      expect(await path(tab)).toBe('/confirmar-correo')
+      await revisa('Confirma tu correo')
+      await tab.goto(`${base}/confirmar?t=x`)
+      await revisa('Este enlace ya no sirve')
+
+      await tab.send('Network.clearBrowserCookies')
+      await tab.send('Network.setCookie', { name: '__Host-union', value: UNION, url: base, path: '/', secure: true, httpOnly: true, sameSite: 'Lax' })
+      await tab.goto(`${base}/login/google/unir`)
+      await revisa('Une tu cuenta con Google')
+      await orden('clave', ['Ver contraseña de tu cuenta', '¿Olvidaste tu contraseña?', 'Unir y entrar'])
+    })
+  }, 90_000)
+
+  it('sin JavaScript se recupera la contraseña completa y se entra con la nueva (005 CA4, CA5)', async () => {
+    const nueva = 'una frase recuperada'
+    await visit(390, async (tab) => {
+      await tab.send('Emulation.setScriptExecutionDisabled', { value: true })
+      const enviar = `document.querySelector('main form [type="submit"]').click()`
+      await tab.goto(`${base}/recuperar`)
+      await tab.navigate(fill({ correo: SOFIA }) + enviar)
+      expect(await tab.evaluate('document.querySelector("h1").textContent')).toBe('Revisa tu correo')
+      const link = await lastLink()
+      await tab.goto(link)
+      await tab.navigate(fill({ nueva }) + enviar)
+      expect(await path(tab)).toBe('/login')
+      expect(await tab.evaluate(`document.querySelector('main .aviso').textContent.trim()`)).toMatch(/^Contraseña guardada\./)
+      await tab.navigate(fill({ correo: SOFIA, clave: nueva }) + enviar)
+      expect(await path(tab)).toBe('/cuenta')
+      await tab.goto(link)
+      expect(await tab.evaluate('document.querySelector("h1").textContent')).toBe('Este enlace ya no sirve')
     })
   }, 60_000)
 

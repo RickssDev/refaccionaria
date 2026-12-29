@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # SEO técnico de Refaccionaria Web
@@ -61,6 +61,9 @@ No incluye palabras clave, estrategia de contenido ni enlaces externos.
 | `/login` | no (acceso, `noindex`; sin `Disallow`) | ✅ "Entra a tu cuenta · Refaccionaria" | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts` |
 | `/registro` | no (acceso, `noindex`; sin `Disallow`) | ✅ "Crea tu cuenta · Refaccionaria" | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts` |
 | `/cuenta`, `/contrasena`, `/empleado`, `/admin`, `/admin/personal`, `/admin/personal/alta` | no (privadas, `noindex` y `no-store`) | ✅ el de cada pantalla | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts`, `test/account-pages.test.ts` |
+| `/recuperar`, `/recuperar/nueva`, `/login/google/unir` | no (acceso, `noindex` y `no-store`) | ✅ el de cada pantalla | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/account-seo.test.ts`, `test/google-link.test.ts` |
+| `/confirmar-correo` | no (privada, `noindex` y `no-store`) | ✅ "Confirma tu correo · Refaccionaria" | ✅ propia | ➖ | ✅ uno | ✅ imagen general | ➖ | `test/confirm-email.test.ts` |
+| `/recuperar/enlace`, `/confirmar`, `/login/google`, `/login/google/regreso` | no (solo redirigen, `noindex` y `no-store`) | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | `test/account-seo.test.ts`, `test/google-login.test.ts` |
 
 ## Brechas
 Verificadas sobre la respuesta de `pnpm dev` y las pruebas de la spec 001 (review 001/R25, 2026-12-09).
@@ -112,6 +115,7 @@ Correcciones:
 ## Historial
 | Fecha | Cambio | Origen |
 |---|---|---|
+| 2026-12-29 | Rutas de recuperar, confirmar y Google en el inventario; ninguna se indexa | spec 005, T073 |
 | 2026-12-28 | `h1` de la portada, íconos, color de tema e imagen al compartir del diseño nuevo; las rutas y lo que se indexa no cambian | spec 006, T072 |
 | 2026-12-23 | Rutas de acceso, cuenta y paneles en el inventario; `robots.txt` no las bloquea para que se lea su `noindex` | spec 004, T061 |
 | 2026-12-22 | Inventario de `/` con la portada; SE1.a, SE1.b y SE2.a implementadas | spec 002, T050 |

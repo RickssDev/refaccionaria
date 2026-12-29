@@ -22,56 +22,56 @@ del objetivo 2 del roadmap y atiende RS4 completo.
 - Como persona con cuenta, quiero que me avisen cuando cambie la forma de entrar, para reaccionar si no fui yo.
 
 ## Criterios de aceptación
-- [ ] CA1 · Dado un visitante en "Entrar" o "Crear cuenta", cuando elige "Continuar con Google" y Google confirma su
+- [x] CA1 · Dado un visitante en "Entrar" o "Crear cuenta", cuando elige "Continuar con Google" y Google confirma su
   correo, entonces, si ese correo no tiene cuenta, se crea una de cliente con su nombre y el correo ya confirmado;
   si ya entraba con Google, entra a la suya. Llega a "Mi cuenta" o a la página que pedía entrar, como en 004 CA3.
   Se le reconoce por su cuenta de Google aunque después cambie el correo de ella.
-- [ ] CA2 · Dado un cliente con cuenta de correo y contraseña, cuando entra por primera vez con Google con ese mismo
+- [x] CA2 · Dado un cliente con cuenta de correo y contraseña, cuando entra por primera vez con Google con ese mismo
   correo, entonces: si el correo está confirmado y es de Gmail o de Google Workspace, las dos formas de entrar quedan
   unidas y entra; en otro caso, se le pide una vez la contraseña de esa cuenta, y al acertar quedan unidas, el correo
   queda confirmado y entra. Ahí mismo puede ir a recuperarla. Nunca se crean dos cuentas con el mismo correo.
-- [ ] CA3 · Dado alguien que usa Google, cuando cancela, Google falla o tarda, su correo de Google no está confirmado, la
+- [x] CA3 · Dado alguien que usa Google, cuando cancela, Google falla o tarda, su correo de Google no está confirmado, la
   cuenta está desactivada o es de un empleado o admin, entonces no entra, vuelve a "Entrar" con un mensaje que dice
   qué hacer y puede usar su correo y contraseña. Si Google no está configurado, el botón no aparece y lo demás
   funciona igual.
-- [ ] CA4 · Dada una persona en "Entrar", cuando pulsa "¿Olvidaste tu contraseña?" y escribe su correo, entonces ve "Si
+- [x] CA4 · Dada una persona en "Entrar", cuando pulsa "¿Olvidaste tu contraseña?" y escribe su correo, entonces ve "Si
   ese correo tiene una cuenta, te enviamos un enlace". Si hay una cuenta activa de cualquier rol, recibe un correo
   con un enlace que vence a los 30 minutos y sirve una sola vez; pedir otro anula el anterior.
-- [ ] CA5 · Dado un enlace de recuperación vigente, cuando la persona lo abre y guarda una contraseña que cumple 004 CA2,
+- [x] CA5 · Dado un enlace de recuperación vigente, cuando la persona lo abre y guarda una contraseña que cumple 004 CA2,
   entonces la nueva sirve desde ese momento, la anterior o la temporal deja de servir, todas sus sesiones terminan,
   Google deja de estar unido hasta que vuelva a entrar con él como en CA2, su correo queda confirmado, se levanta el bloqueo por intentos de ese correo (cambia 004 CA10) y llega a "Entrar"
   con un aviso. Solo abrir el enlace, o que un programa de correo lo revise, no lo gasta.
-- [ ] CA6 · Dado un enlace vencido, usado, anulado o alterado, cuando se abre o se envía, entonces nada cambia y la
+- [x] CA6 · Dado un enlace vencido, usado, anulado o alterado, cuando se abre o se envía, entonces nada cambia y la
   persona ve el mismo mensaje en todos los casos, con un botón para pedir otro.
-- [ ] CA7 · Dado un cliente que se registra con correo y contraseña, cuando se crea su cuenta, entonces entra de inmediato
+- [x] CA7 · Dado un cliente que se registra con correo y contraseña, cuando se crea su cuenta, entonces entra de inmediato
   y recibe un correo para confirmarlo, con un enlace que vence a las 24 horas. Mientras no confirme, "Mi cuenta" le
   muestra un recordatorio con "Enviar otra vez", sin quitarle ninguna función.
-- [ ] CA8 · Dado un enlace de confirmación vigente, cuando la persona lo abre, entonces confirma con un botón y el
+- [x] CA8 · Dado un enlace de confirmación vigente, cuando la persona lo abre, entonces confirma con un botón y el
   recordatorio desaparece. Si no tiene abierta la sesión de esa cuenta, primero se le pide entrar en ella.
-- [ ] CA9 · Dado un cliente que creó su cuenta con Google y no tiene contraseña, cuando abre "Cambiar contraseña", entonces
+- [x] CA9 · Dado un cliente que creó su cuenta con Google y no tiene contraseña, cuando abre "Cambiar contraseña", entonces
   no se le pide la actual: se le ofrece recibir en su correo un enlace como el de CA5 para crear una. Después puede
   seguir entrando con Google, unido otra vez como en CA2.
-- [ ] CA10 · Dada una cuenta, cuando se recupera o cambia su contraseña, o se une con Google, entonces su dueño recibe un
+- [x] CA10 · Dada una cuenta, cuando se recupera o cambia su contraseña, o se une con Google, entonces su dueño recibe un
   correo que dice qué cambió, cuándo y qué hacer si no fue él, sin contraseñas ni enlaces que den acceso.
-- [ ] CA11 · Dado un correo que no se puede enviar, cuando ocurre, entonces el registro o el cambio ya hecho se conserva,
+- [x] CA11 · Dado un correo que no se puede enviar, cuando ocurre, entonces el registro o el cambio ya hecho se conserva,
   la falla queda en los registros técnicos y la persona puede pedir otro envío. En recuperación el mensaje de CA4 no
   cambia. En el entorno local ningún correo sale: se pueden abrir y leer en el mismo equipo, y esa vista no existe
   en ningún otro entorno.
-- [ ] CA12 · (abuso) Dado alguien que pide recuperaciones, cuando el correo no existe, está desactivado o ya recibió 3
+- [x] CA12 · (abuso) Dado alguien que pide recuperaciones, cuando el correo no existe, está desactivado o ya recibió 3
   enlaces en una hora, entonces ve el mismo mensaje, con una duración que no permite distinguir los casos, y no se
   envía nada. Más de 10 solicitudes por hora desde una conexión se rechazan con un aviso de espera. "Enviar otra vez"
   tiene el límite de 3 por hora. Pedir recuperaciones no bloquea la entrada de nadie ni cierra sesiones.
-- [ ] CA13 · (abuso) Dado un atacante, cuando registra antes que su dueño un correo ajeno, o lo tuvo antes que él y entraba
+- [x] CA13 · (abuso) Dado un atacante, cuando registra antes que su dueño un correo ajeno, o lo tuvo antes que él y entraba
   con Google, entonces no conserva acceso
   después de que el dueño recupere la contraseña, y el dueño no puede confirmarle la cuenta por error: sin entrar en
   ella el enlace no confirma nada (CA8), y Google no se une sin la contraseña (CA2).
-- [ ] CA14 · (abuso) Dado alguien que falsifica, repite o inicia en otro navegador una respuesta de Google, cambia el
+- [x] CA14 · (abuso) Dado alguien que falsifica, repite o inicia en otro navegador una respuesta de Google, cambia el
   correo o el rol que se envía, o usa el regreso para salir a un sitio ajeno, cuando lo intenta, entonces no entra,
   no une cuentas y nada cambia. Crear cuentas con Google cuenta para el límite de registros de 004 CA10, y fallar la
   contraseña al unir cuenta para sus límites de intentos.
-- [ ] CA15 · Dada la recuperación de la contraseña de un empleado o admin, cuando se completa, entonces queda en el registro
+- [x] CA15 · Dada la recuperación de la contraseña de un empleado o admin, cuando se completa, entonces queda en el registro
   de auditoría quién, sobre qué cuenta, el resultado y la fecha; si no se puede escribir, la contraseña no cambia.
-- [ ] CA16 · Dada una entrada, un alta o una unión con Google, una solicitud o uso de recuperación, una confirmación de
+- [x] CA16 · Dada una entrada, un alta o una unión con Google, una solicitud o uso de recuperación, una confirmación de
   correo o un envío, cuando ocurre, con éxito o no, entonces queda en los registros técnicos con el identificador de
   la petición, el resultado y, si se conoce, el identificador interno de la cuenta; nunca el correo, el nombre, el
   enlace ni los datos que entrega Google.

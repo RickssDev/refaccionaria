@@ -4,6 +4,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 [SemVer](https://semver.org/lang/es/). Lo mantiene `/release`.
 
 ## [Unreleased]
+### Added
+- Recuperar la contraseña con un enlace por correo que vence en 30 minutos y sirve una sola vez, para clientes y personal
+  (spec 005).
+- "Continuar con Google" para clientes, en "Entrar" y "Crear cuenta"; si ya había cuenta con ese correo, se une a ella
+  (spec 005). Aparece solo si Google está configurado.
+- Confirmar el correo al registrarse, con recordatorio en "Mi cuenta", y "Crear contraseña" para quien solo entra con
+  Google (spec 005).
+- Correos simulados en `/correos-locales`, solo en el equipo local (spec 005).
+
+### Changed
+- "Mi cuenta" dice si el correo está confirmado y con qué se entra (spec 005).
+
+### Security
+- Aviso por correo al dueño cuando cambia su contraseña o su cuenta se une con Google, límites en la recuperación y
+  registro de auditoría cuando la recupera alguien del personal (spec 005).
 
 ## [0.5.0] - 2026-12-28
 ### Added
