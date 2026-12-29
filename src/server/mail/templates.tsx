@@ -20,7 +20,7 @@ const FRANJAS = ['#F5DA83', '#F6AE4D', '#E96A47', '#D43F3B']
  */
 function saluda(name: string): string {
   const first = name.trim().split(/\s+/)[0] ?? ''
-  return /^[\p{L}\p{M}'’-]{1,30}\.?$/u.test(first) ? `Hola, ${first}.` : 'Hola.'
+  return /^[\p{L}\p{M}'’-]{1,30}\.?$/u.test(first) ? `Hola, ${first.replace(/\.$/, '')}.` : 'Hola.'
 }
 
 function Parrafo({ children, suave }: { children?: Child; suave?: boolean }) {

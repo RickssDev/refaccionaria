@@ -197,6 +197,9 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
 - [x] T083 Registrar la cuenta en el límite al unir y el alta o la unión en cuanto se guardan, con su prueba primero, y dejar un solo base64url — `src/server/routes/google.tsx`, `src/server/auth/session.ts`, `src/server/auth/google.ts` — hecho cuando: sus pruebas fallan antes y pasan después — cubre: CA16
   - nota: añadida por /review: R7, R8, R9
   - nota: pruebas en `test/recover-logs.test.ts` y `test/auth-unavailable.test.ts`
+- [x] T084 Quitar el doble punto al saludar a "Ma." y exigir cuántos cambios de contraseña simultáneos se guardan — `src/server/mail/templates.tsx`, `test/mail.test.ts`, `test/auth-throttle.test.ts` — hecho cuando: la prueba del saludo falla antes y pasa después, y la de los simultáneos falla sin el límite — cubre: CA10
+  - nota: añadida por /review: R21, R22
+  - nota: comprobado quitando el límite
 
 ## Despliegue (lo ejecuta `/release`)
 Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T097 como no aplicables.
@@ -219,7 +222,7 @@ Sin despliegue configurado (`deploy.strategy: none`): `/release` marca T095–T0
 | CA7 | T040, T069 | T043, T044, T046, T048, T070 |
 | CA8 | T040, T042, T071, T078, T082 | T010, T043, T045, T046, T049, T079 |
 | CA9 | T023, T041, T069 | T043, T044, T046, T070 |
-| CA10 | T012, T021, T023, T042, T063, T074, T076 | T029, T032, T046, T048, T065, T075, T077 |
+| CA10 | T012, T021, T023, T042, T063, T074, T076, T084 | T029, T032, T046, T048, T065, T075, T077, T084 |
 | CA11 | T008, T021, T022, T078 | T011, T028, T029, T037, T039, T047, T079 |
 | CA12 | T024 | T032, T034, T037 |
 | CA13 | T040, T063, T074 | T030, T046, T048, T067, T075 |

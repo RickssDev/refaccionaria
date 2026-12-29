@@ -177,10 +177,12 @@ describe('cambios correctos de contraseña (005 CA10, TM11)', () => {
     expect((await change(3)).status).toBe(303)
   })
 
-  it('muchos a la vez envían como mucho 3 avisos', async () => {
+  it('de 5 a la vez se guardan 3, con un aviso cada uno', async () => {
     const cookie = await site.login(user)
-    await Promise.all(Array.from({ length: 5 }, () => site.post('/contrasena', { actual: user.password, nueva: user.password }, { cookie })))
-    expect(site.mail.to(user.email).length).toBeLessThanOrEqual(3)
+    // Con la misma contraseña el hash de prueba no cambia: solo el límite puede detener a las demás.
+    const all = await Promise.all(Array.from({ length: 5 }, () => site.post('/contrasena', { actual: user.password, nueva: user.password }, { cookie })))
+    expect(all.map((r) => r.status).sort()).toEqual([303, 303, 303, 429, 429])
+    expect(site.mail.to(user.email)).toHaveLength(3)
   })
 
   it('no gasta los envíos de "Enviar otra vez"', async () => {

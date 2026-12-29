@@ -89,7 +89,7 @@ describe('los tres correos (CA10)', () => {
     }
   })
 
-  it.each([['José Luis', 'José'], ["D'Angelo Ruiz", "D'Angelo"], ['Ana-Sofía', 'Ana-Sofía'], ['Ma. Elena', 'Ma.'], ['Nu\u0301ria', 'Nu\u0301ria']])('el nombre "%s" sí saluda', async (name, corto) => {
+  it.each([['José Luis', 'José'], ["D'Angelo Ruiz", "D'Angelo"], ['Ana-Sofía', 'Ana-Sofía'], ['Ma. Elena', 'Ma'], ['Nu\u0301ria', 'Nu\u0301ria']])('el nombre "%s" sí saluda', async (name, corto) => {
     const { correoAviso } = await templates()
     expect(correoAviso({ to: 'a@b.test', name, cambio: 'clave', at: AT }).text).toContain(`Hola, ${corto}. `)
   })
