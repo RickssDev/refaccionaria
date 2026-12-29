@@ -9,4 +9,5 @@ Estado actualizado con `python .ai/bin/aidd.py status`.
 | 002 | [Portada de la tienda](002-portada-tienda/spec.md) | released | 2 |
 | 003 | [Catálogo de productos](003-catalogo-productos/spec.md) | released | 2 |
 | 004 | [Acceso y roles](004-acceso-roles/spec.md) | released | 2 |
+| 005 | [Entrar con Google y recuperar la contraseña](005-google-recuperar-contrasena/spec.md) | approved | 2 |
 | 006 | [Rediseño visual](006-rediseno-visual/spec.md) | released | 2 |
