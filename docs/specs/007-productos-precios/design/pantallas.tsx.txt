@@ -1,0 +1,221 @@
+import type { Child } from 'hono/jsx'
+import { PanelLayout } from '@/server/pages/panel-layout'
+import { Aviso, AvisoErrores, ErrorCampo } from '@/server/pages/acceso/campos'
+import { NombrePieza } from '@/server/pages/parts/tarjeta'
+import { Icono } from '@/server/pages/parts/iconos'
+import { formatMxn } from '@/shared/domain/money'
+import { catalogoDemo } from '../../../../../../../../OneDrive/Desktop/Refaccionaria/refaccionaria-web/scripts/seed/catalogo-demo'
+
+const env = { ENVIRONMENT: 'local', SITE_URL: '', LOG_LEVEL: 'debug' } as any
+const url = 'http://localhost:5173/x'
+const ADMIN = { id: 'a', name: 'Luis Ortega', email: 'luis.ortega@ejemplo.test', role: 'admin', must_change_password: false } as any
+const EMP = { ...ADMIN, id: 'e', name: 'Ana Ríos', role: 'empleado' } as any
+const P = [...catalogoDemo.products].sort((a, b) => a.name.localeCompare(b.name, 'es'))
+type Prod = (typeof P)[number]
+const cat = (p: Prod) => catalogoDemo.categories.find((c) => c.slug === p.category)!
+const stock = (p: Prod) => p.movements.reduce((s, m) => s + m.quantity, 0)
+const motos = new Map(catalogoDemo.brands.flatMap((b) => b.models.map((m) => [`${b.slug}/${m.slug}`, { ...m, nombre: `${b.name} ${m.name}` }])))
+const piezas = (n: number) => (n === 1 ? '1 pieza' : `${n} piezas`)
+const balata = P.find((p) => p.compat.length > 1 && stock(p) > 0)!
+
+function Panel({ titulo, emp, children }: { titulo: string; emp?: boolean; children?: Child }) {
+  return <PanelLayout env={env} url={url} account={emp ? EMP : ADMIN} titulo={titulo} description={titulo} current="/productos">{children}</PanelLayout>
+}
+const Dibujo = ({ p }: { p: Prod }) => <span class="pieza-dibujo"><img src={p.image ?? `/img/categorias/${cat(p).drawing}.svg`} alt="" width="200" height="200" data-origen="dibujada" /></span>
+const Existencia = ({ p }: { p: Prod }) => stock(p) > 0 ? <span class="pieza-hay">{piezas(stock(p))}</span> : <span class="estado estado-mal"><Icono nombre="cruz" />Agotado</span>
+const Pesos = ({ name, label, value, error, aviso, opcional, ayuda }: { name: string; label: string; value?: string; error?: string; aviso?: Child; opcional?: boolean; ayuda?: string }) => (
+  <div class="field">
+    <label for={name}>{label}</label>
+    <div class="pesos"><span aria-hidden="true">$</span><input id={name} name={name} inputmode="decimal" autocomplete="off" value={value} required={!opcional} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${name}-error` : undefined} /></div>
+    {ayuda && <p class="ayuda">{ayuda}</p>}
+    {error && <ErrorCampo name={name}>{error}</ErrorCampo>}
+    {aviso}
+  </div>
+)
+const Texto = ({ name, label, value, error, aviso, opcional, lista }: { name: string; label: string; value?: string; error?: string; aviso?: Child; opcional?: boolean; lista?: string }) => (
+  <div class="field">
+    <label for={name}>{label}</label>
+    <input id={name} name={name} autocomplete="off" value={value} required={!opcional} list={lista} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${name}-error` : undefined} />
+    {error && <ErrorCampo name={name}>{error}</ErrorCampo>}
+    {aviso}
+  </div>
+)
+const Ojo = ({ children }: { children?: Child }) => <p class="ojo"><Icono nombre="mal" /><span>{children}</span></p>
+
+function Buscar({ emp, q, ocultas, tipo }: { emp?: boolean; q?: string; ocultas?: boolean; tipo?: string }) {
+  return (
+    <form class="buscar-pieza" action="/productos" role="search">
+      <div class="field buscar-texto"><label class="sr-only" for="q">Buscar por nombre o nº de parte</label><input id="q" name="q" type="search" value={q} placeholder="Nombre o nº de parte" autocomplete="off" /></div>
+      <div class="field"><label class="sr-only" for="tipo">Tipo de pieza</label><select id="tipo" name="tipo"><option value="">Todos los tipos</option>{catalogoDemo.categories.map((c) => <option selected={c.slug === tipo}>{c.name}</option>)}</select></div>
+      <button class="btn" type="submit"><Icono nombre="lupa" />Buscar</button>
+    </form>
+  )
+}
+function Fila({ p, emp, children }: { p: Prod; emp?: boolean; children?: Child }) {
+  return (
+    <li class={children ? 'pieza pieza-abierta' : 'pieza'} id={p.slug}>
+      <Dibujo p={p} />
+      <div class="pieza-nombre"><a href={`/productos/${p.slug}`}><b><NombrePieza>{p.name}</NombrePieza></b> <span class="mono suave">{p.partNumber}</span></a></div>
+      <p class="pieza-costo"><Existencia p={p} /><span class="suave">Costo {p.costCents === null ? 'sin anotar' : formatMxn(p.costCents)}</span></p>
+      <p class="precio pieza-precio">{formatMxn(p.priceCents)}</p>
+      {!emp && !children && <a class="enlace pieza-accion" href={`/productos?precio=${p.slug}#${p.slug}`}>Cambiar precio<span class="sr-only"> de {p.name}</span></a>}
+      {children}
+    </li>
+  )
+}
+type ListaOpts = { emp?: boolean; aviso?: Child; abierta?: { valor: string; aviso?: Child; boton: string }; q?: string; items?: Prod[] }
+function Lista({ emp, aviso, abierta, q, items = P.slice(0, 14) }: ListaOpts) {
+  return (
+    <Panel titulo="Productos" emp={emp}>
+      <div class="titulo-pagina">
+        <h1>Productos</h1>
+        {!emp && <a class="btn btn-primary" href="/productos/nueva">Agregar pieza</a>}
+      </div>
+      {aviso}
+      <Buscar emp={emp} q={q} />
+      <section class="caja libreta-caja" aria-label="Lista de piezas">
+        <p class="libreta-cuenta"><b>{piezas(items.length)}</b> <span class="suave">{q ? `con «${q}»` : 'en la tienda'}</span>{!emp && <a class="enlace" href="/productos?ver=ocultas">Ver ocultas</a>}</p>
+        <ul class="libreta">
+          {items.map((p, i) => (
+            <Fila p={p} emp={emp}>
+              {abierta && i === 1 ? (
+                <form class="precio-form" method="post" action="/x">
+                  <Pesos name="precio" label="Precio nuevo" value={abierta.valor} />
+                  {abierta.aviso}
+                  <div class="acciones"><button class="btn btn-primary" type="submit">{abierta.boton}</button><a class="btn" href="/productos">Cancelar</a></div>
+                </form>
+              ) : undefined}
+            </Fila>
+          ))}
+        </ul>
+      </section>
+    </Panel>
+  )
+}
+
+const compat = (p: Prod) => p.compat.map((c) => { const m = motos.get(c.model)!; const todos = c.yearFrom <= m.yearFrom && c.yearTo >= m.yearTo; return { nombre: m.nombre, anios: todos ? `Todos sus años, ${m.yearFrom} a ${m.yearTo}` : `${c.yearFrom} a ${c.yearTo}` } })
+
+function Ficha({ emp, ocultar, oculta }: { emp?: boolean; ocultar?: boolean; oculta?: boolean }) {
+  const p = balata
+  return (
+    <Panel titulo={p.name} emp={emp}>
+      <a class="enlace volver" href="/productos">Volver a Productos</a>
+      {oculta && <Aviso tono="bien" titulo="Pieza oculta.">Ya no se ve en la tienda. Sus datos y su existencia siguen aquí.</Aviso>}
+      <section class="caja pieza-resumen">
+        <Dibujo p={p} />
+        <div class="pieza-titulo">
+          <h1><NombrePieza>{p.name}</NombrePieza></h1>
+          <p><span class="mono">{p.partNumber}</span> · {p.partBrand}</p>
+          <p>{oculta ? <span class="estado estado-pendiente"><Icono nombre="cruz" />Oculta</span> : <span class="estado estado-bien"><Icono nombre="bien" />En la tienda</span>}</p>
+        </div>
+        <dl class="cifras">
+          <div class="cifra-precio"><dt>Precio</dt><dd class="precio">{formatMxn(p.priceCents)}</dd></div>
+          <div><dt>Costo</dt><dd>{formatMxn(p.costCents!)}</dd></div>
+          <div><dt>Hay</dt><dd>{piezas(stock(p))}</dd></div>
+        </dl>
+        {!ocultar && (
+          <div class="acciones pieza-acciones">
+            {!emp && <a class="btn btn-primary" href="/editar">Editar pieza</a>}
+            {!oculta && <a class="btn" href="/producto/x">Ver en la tienda</a>}
+            {!emp && (oculta ? <button class="btn" type="submit">Volver a mostrar</button> : <a class="btn btn-danger" href="?ocultar=1"><Icono nombre="cruz" />Ocultar</a>)}
+          </div>
+        )}
+        {ocultar && (
+          <div class="pregunta" role="group" aria-labelledby="confirmar">
+            <h2 id="confirmar">¿Ocultar esta pieza?</h2>
+            <p>Deja de verse en la tienda desde ahora. No se borra: conservas sus datos y sus {piezas(stock(p))}, y puedes volver a mostrarla cuando quieras.</p>
+            <form class="acciones" method="post"><button class="btn btn-danger-full" type="submit"><Icono nombre="cruz" />Ocultar pieza</button><a class="btn" href="/productos/x">Cancelar</a></form>
+          </div>
+        )}
+      </section>
+      <div class="pieza-columnas">
+        <section class="caja"><h2>Le queda a</h2><ul class="a-motos">{compat(p).map((m) => <li><b>{m.nombre}</b> <span class="suave">{m.anios}</span></li>)}</ul></section>
+        <section class="caja"><h2>Más datos</h2><dl class="datos"><div><dt>Tipo</dt><dd>{cat(p).name}</dd></div><div><dt>Marca</dt><dd>{p.partBrand}</dd></div></dl><p>{p.description}</p></section>
+      </div>
+    </Panel>
+  )
+}
+
+type FormOpts = { editar?: boolean; errores?: Record<string, string>; repetido?: boolean; cambio?: boolean; motoNueva?: boolean }
+function Formulario({ editar, errores = {}, repetido, cambio, motoNueva }: FormOpts) {
+  const p = balata
+  const lleno = editar || repetido || Object.keys(errores).length > 0
+  const v = (s: string) => (lleno ? s : undefined)
+  const elegidas = lleno ? compat(p) : []
+  return (
+    <Panel titulo={editar ? 'Editar pieza' : 'Agregar pieza'}>
+      <div class="titulo-pagina"><h1>{editar ? 'Editar pieza' : 'Agregar pieza'}</h1><a class="enlace" href="/productos">Volver<span class="sr-only"> a Productos</span></a></div>
+      <AvisoErrores errores={errores} />
+      {cambio && <Aviso tono="ojo" titulo="Alguien cambió esta pieza mientras la editabas.">El precio ahora es {formatMxn(p.priceCents + 1500)}; tú escribiste {formatMxn(p.priceCents)}. Revisa y guarda otra vez si quieres dejar lo tuyo.</Aviso>}
+      <form class="pieza-form" method="post" novalidate>
+        <section class="caja" aria-labelledby="t1">
+          <h2 id="t1">Lo necesario</h2>
+          <div class="campos campos-tres">
+            <div class="todo"><Texto name="nombre" label="Nombre" value={errores.nombre ? '' : v(p.name)} error={errores.nombre} /></div>
+            <div class="parte-campo"><Texto name="parte" label="Nº de parte" value={v(p.partNumber)} /></div>
+            <div class="field"><label for="tipo">Tipo</label><select id="tipo" name="tipo" required>{!lleno && <option value="">Elige un tipo</option>}{catalogoDemo.categories.map((c) => <option selected={lleno && c.slug === p.category}>{c.name}</option>)}</select></div>
+            <Pesos name="precio" label="Precio de venta" value={errores.precio ? '0' : v((p.priceCents / 100).toFixed(2))} error={errores.precio} />
+            {repetido && <div class="todo"><Ojo>El nº de parte {p.partNumber} también lo tiene <a href="/x">{P[6]!.name}</a>. Si está bien así, guarda otra vez.</Ojo></div>}
+          </div>
+        </section>
+        <section class="caja motos-caja" aria-labelledby="t2">
+          <h2 id="t2">¿A qué motos le queda?</h2>
+          <fieldset class="roles"><legend class="sr-only">A qué motos</legend><label><input type="radio" name="universal" value="0" checked /><span><b>Solo a algunas</b> <span class="suave">Las eliges aquí abajo.</span></span></label><label><input type="radio" name="universal" value="1" /><span><b>Universal</b> <span class="suave">A cualquier moto.</span></span></label></fieldset>
+          {elegidas.length > 0 ? <ul class="a-motos motos-editar">{elegidas.map((m) => <li><span><b>{m.nombre}</b> <span class="suave">{m.anios}</span></span><button class="enlace" type="submit" name="quitar" value="x">Quitar <span class="sr-only">{m.nombre}</span></button></li>)}</ul> : <p class="suave motos-vacio">Todavía no eliges ninguna. Sin motos, la pieza no sale cuando alguien busca por la suya.</p>}
+          <fieldset class="moto-agregar">
+            <legend>{elegidas.length > 0 ? 'Agregar otra moto' : 'Agregar una moto'}</legend>
+            <div class="field todo"><label for="moto">Moto</label><select id="moto" name="moto"><option value="">Elige la moto</option>{catalogoDemo.brands.map((b) => <optgroup label={b.name}>{b.models.map((m) => <option>{b.name} {m.name}</option>)}</optgroup>)}</select></div>
+            <div class="field"><label for="desde">Del año</label><input id="desde" name="desde" inputmode="numeric" placeholder="Todos" /></div>
+            <div class="field"><label for="hasta">Al año</label><input id="hasta" name="hasta" inputmode="numeric" placeholder="Todos" /></div>
+            <button class="btn" type="submit" name="agregar" value="moto">Agregar moto</button>
+          </fieldset>
+          <details class="moto-nueva" open={motoNueva}>
+            <summary class="enlace">¿No está la moto en la lista?</summary>
+            <div class="moto-agregar">
+              <Texto name="marcaNueva" label="Marca" opcional /><Texto name="modeloNuevo" label="Modelo" opcional />
+              <div class="field"><label for="d2">Del año</label><input id="d2" name="d2" inputmode="numeric" /></div>
+              <div class="field"><label for="h2">Al año</label><input id="h2" name="h2" inputmode="numeric" /></div>
+              <button class="btn" type="submit" name="agregar" value="nueva">Agregar moto nueva</button>
+            </div>
+          </details>
+        </section>
+        <section class="caja opcional" aria-labelledby="t3">
+          <h2 id="t3">Si lo tienes a la mano</h2>
+          <div class="campos">
+            <Texto name="marca" label="Marca de la pieza" value={v(p.partBrand ?? '')} opcional />
+            <Pesos name="costo" label="Costo" value={v((p.costCents! / 100).toFixed(2))} opcional ayuda="No se ve en la tienda." />
+            <div class="field todo"><label for="desc">Descripción</label><textarea id="desc" name="desc" rows={3}>{v(p.description)}</textarea></div>
+          </div>
+        </section>
+        <div class="acciones pieza-guardar"><button class="btn btn-primary" type="submit">Guardar pieza</button><a class="btn" href="/productos">Cancelar</a></div>
+      </form>
+    </Panel>
+  )
+}
+
+const b1 = P[1]!
+export const paginas: Record<string, () => any> = {
+  productos: () => <Lista />,
+  'productos-precio': () => <Lista abierta={{ valor: (b1.priceCents / 100).toFixed(2), boton: 'Guardar precio' }} />,
+  'productos-bajo-costo': () => <Lista abierta={{ valor: ((b1.costCents! - 1000) / 100).toFixed(2), boton: 'Guardar de todos modos', aviso: <Ojo>Queda por debajo del costo, {formatMxn(b1.costCents!)}.</Ojo> }} />,
+  'productos-guardado': () => <Lista aviso={<Aviso tono="bien" titulo="Precio guardado.">{P[0]!.name}: antes {formatMxn(P[0]!.priceCents - 2000)}, ahora {formatMxn(P[0]!.priceCents)}.</Aviso>} />,
+  'productos-empleado': () => <Lista emp />,
+  'productos-sin-resultados': () => (
+    <Panel titulo="Productos"><div class="titulo-pagina"><h1>Productos</h1><a class="btn btn-primary" href="/n">Agregar pieza</a></div><Buscar q="carburador" />
+      <section class="caja libreta-vacia"><h2>No hay piezas con «carburador»</h2><p>Revisa cómo está escrito o busca por nº de parte. También puede estar entre las ocultas.</p><a class="btn" href="/productos">Quitar la búsqueda</a></section></Panel>
+  ),
+  'productos-vacio': () => (
+    <Panel titulo="Productos"><h1>Productos</h1><section class="caja libreta-vacia"><h2>Agrega tu primera pieza</h2><p>Con nombre, nº de parte, tipo y precio ya sale en la tienda. Lo demás lo completas después.</p><a class="btn btn-primary" href="/n">Agregar pieza</a></section></Panel>
+  ),
+  pieza: () => <Ficha />,
+  'pieza-empleado': () => <Ficha emp />,
+  'pieza-ocultar': () => <Ficha ocultar />,
+  'pieza-oculta': () => <Ficha oculta />,
+  'pieza-nueva': () => <Formulario />,
+  'pieza-errores': () => <Formulario errores={{ nombre: 'Escribe el nombre de la pieza.', precio: 'El precio debe ser mayor a cero.' }} />,
+  'pieza-repetida': () => <Formulario repetido />,
+  'pieza-editar': () => <Formulario editar />,
+  'pieza-cambio': () => <Formulario editar cambio />,
+  'pieza-moto-nueva': () => <Formulario editar motoNueva />,
+}
+export const textos = { fila: P[0]!.name, precio: formatMxn(P[0]!.priceCents), tres: P.slice(0, 3).map((p) => formatMxn(p.priceCents)), nombres3: P.slice(0, 3).map((p) => p.name), nombres8: P.slice(0, 8).map((p) => p.name), parte: P[0]!.partNumber, costo: `Costo ${formatMxn(P[0]!.costCents!)}`, b1: { precio: formatMxn(b1.priceCents), costo: formatMxn(b1.costCents!) }, pieza: { nombre: balata.name, precio: formatMxn(balata.priceCents), costo: formatMxn(balata.costCents!), hay: piezas(stock(balata)), moto: compat(balata)[0]!.nombre, anios: compat(balata)[0]!.anios } }

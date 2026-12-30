@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="es-MX"><meta charset="utf-8"><title>Productos en el panel · diseño</title>
+<style>body{margin:0;font:16px system-ui;background:#5A5450;color:#fff}nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#141211}button{font:inherit;padding:8px 12px;border:1px solid #8A837D;border-radius:6px;background:#141211;color:#fff;cursor:pointer}button[aria-pressed=true]{background:#fff;color:#141211}.t{width:100%;margin:0;font-weight:700}main{padding:16px;text-align:center}iframe{border:0;background:#fff;height:calc(100vh - 190px);min-height:600px;max-width:100%}</style>
+<nav id="n"><p class="t">Elige una pantalla (los botones de adentro no guardan nada)</p></nav><main><iframe id="f" title="Pantalla"></iframe></main>
+<script>
+const P={'Lista':'productos','Cambiar precio':'productos-precio','Precio bajo el costo':'productos-bajo-costo','Precio guardado':'productos-guardado','Lista del empleado':'productos-empleado','Sin resultados':'productos-sin-resultados','Sin piezas':'productos-vacio','Una pieza':'pieza','Pieza, empleado':'pieza-empleado','Ocultar':'pieza-ocultar','Pieza oculta':'pieza-oculta','Agregar pieza':'pieza-nueva','Con errores':'pieza-errores','Nº de parte repetido':'pieza-repetida','Editar pieza':'pieza-editar','Alguien la cambió':'pieza-cambio','Moto nueva':'pieza-moto-nueva'}
+const n=document.getElementById('n'),f=document.getElementById('f')
+const grupo=(o,al)=>{const bs=Object.entries(o).map(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));al(v)};n.append(b);return b});bs[0].click();const s=document.createElement('p');s.className='t';n.append(s)}
+grupo(P,v=>f.src='candidatos/c4-'+v+'.html');grupo({'Computadora':'1440px','Celular':'390px'},v=>f.style.width=v)
+</script></html>

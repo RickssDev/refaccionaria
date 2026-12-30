@@ -1,0 +1,110 @@
+:root { --pieza-dibujo: 48px; --pieza-dibujo-grande: 96px; --pieza-filtro: 176px; --pieza-col: 152px; --pieza-accion: 112px; --formulario-precio: 280px; }
+@media (min-width: 900px) { :root { --pieza-dibujo-grande: 120px; } }
+/* Productos en el panel (spec 007) */
+.icono-ancho { flex: none; }
+.barra-panel + .franjas + .panel { min-width: 0; }
+
+/* Lista: una libreta de precios. El precio, a la derecha y en la letra de los títulos */
+.buscar-pieza { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
+.buscar-pieza .buscar-texto { grid-column: 1 / -1; }
+.libreta-caja { padding-block: var(--space-1) 0; }
+.libreta-cuenta .enlace { margin-left: auto; }
+.libreta-caja > .libreta-cuenta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--hueco-6); min-height: var(--touch-min); margin: 0; padding-bottom: var(--space-1); border-bottom: var(--line-strong) solid var(--color-text); }
+.pieza { display: grid; grid-template-columns: var(--pieza-dibujo) minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: center; padding-block: var(--hueco-10); border-bottom: var(--border-width) solid var(--color-rule); }
+.pieza:last-child { border-bottom: 0; }
+.pieza-dibujo { display: grid; place-items: center; width: var(--pieza-dibujo); height: var(--pieza-dibujo); padding: var(--space-1); border-radius: var(--radius); background: var(--color-surface-2); }
+.pieza-dibujo img { width: 100%; height: 100%; }
+.pieza-nombre { min-width: 0; overflow-wrap: anywhere; line-height: var(--leading-linea); }
+.pieza-nombre a { display: block; min-height: var(--touch-min); text-decoration: none; }
+.pieza-nombre b,
+.pieza-nombre .mono { display: block; }
+.pieza-nombre a:hover b { text-decoration: underline; }
+.pieza-nombre .mono { font-size: var(--text-small); }
+.pieza-precio { font-size: var(--text-precio-tarjeta); line-height: var(--leading-h2); text-align: right; }
+.pieza-costo { display: flex; flex-wrap: wrap; grid-area: 2 / 1 / 3 / -1; align-items: center; gap: var(--space-1) var(--space-2); min-height: var(--touch-min); margin-right: var(--pieza-accion); font-size: var(--text-small); }
+.pieza-hay { font-weight: 700; }
+.pieza-precio { grid-area: 1 / 3; }
+.pieza-accion { grid-area: 2 / 1 / 3 / -1; justify-self: end; font-size: var(--text-small); text-decoration: underline; text-underline-offset: var(--subrayado); }
+.pieza-abierta .pieza-costo { min-height: 0; margin-right: 0; }
+.precio-form { display: grid; grid-column: 1 / -1; gap: var(--space-3); margin-block: var(--space-1) var(--space-2); padding: var(--space-3); border-radius: var(--radius); background: var(--color-surface-2); }
+
+/* Importe: el signo va fuera del campo, así no hay que escribirlo */
+.pesos { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.pesos > span { grid-area: 1 / 1; z-index: 1; padding-left: var(--space-3); color: var(--color-text-muted); font-weight: 700; pointer-events: none; }
+.pesos > input { grid-area: 1 / 1 / 2 / 3; padding-left: var(--space-6); }
+.ojo { display: flex; gap: var(--hueco-6); padding: var(--space-2) var(--space-3); border-left: var(--aviso-filete) solid var(--sol-2); border-radius: var(--radius); background: var(--color-warning-bg); font-size: var(--text-small); line-height: var(--leading-small); }
+.ojo .icono { flex: none; width: var(--icono-chico); height: var(--icono-chico); }
+.field textarea { width: 100%; min-width: 0; padding: var(--space-2) var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius); background: var(--color-bg); color: var(--color-text); font-family: inherit; font-size: var(--text-body); line-height: var(--leading-linea); resize: vertical; }
+
+/* Pieza */
+.volver { justify-self: start; margin-block: calc(-1 * var(--hueco-10)); }
+.pieza-resumen { display: grid; grid-template-columns: var(--pieza-dibujo-grande) minmax(0, 1fr); gap: var(--space-4); align-items: center; }
+.pieza-resumen .pieza-dibujo { width: 100%; height: auto; aspect-ratio: 1; padding: var(--space-2); }
+.pieza-titulo { display: grid; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+.pieza-titulo h1 { font-size: var(--text-h2-caja); }
+.cifras { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); padding-top: var(--space-3); border-top: var(--line-strong) solid var(--color-text); }
+.cifras div { display: grid; gap: var(--space-1); }
+.cifras dt { color: var(--color-text-muted); font-size: var(--text-small); }
+.cifras dd { font-size: var(--text-h3); font-weight: 700; line-height: var(--leading-linea); }
+.cifra-precio { grid-column: 1 / -1; }
+.cifras .precio { font-size: var(--text-precio-ficha); font-weight: 800; }
+.pieza-acciones,
+.pieza-resumen .pregunta { grid-column: 1 / -1; margin-top: 0; }
+.pieza-columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.a-motos { margin-top: var(--space-2); }
+.a-motos li { padding-block: var(--hueco-10); border-bottom: var(--border-width) solid var(--color-rule); }
+.a-motos li:last-child { border-bottom: 0; }
+.a-motos b,
+.a-motos .suave { display: block; }
+
+/* Formulario */
+.pieza-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.campos,
+.moto-agregar { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-3); padding: 0; border: 0; }
+.libreta-vacia .btn { margin-top: var(--space-4); }
+.campos .todo,
+.parte-campo,
+.moto-agregar .todo,
+.moto-agregar .btn,
+.moto-agregar legend { grid-column: 1 / -1; }
+.moto-agregar { padding-top: var(--space-3); }
+.moto-agregar legend { padding: 0; font-weight: 700; }
+.moto-agregar .btn { justify-self: start; }
+.motos-editar li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-1); }
+.motos-editar button { border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: var(--subrayado); cursor: pointer; }
+.motos-vacio { margin-top: var(--space-2); }
+.motos-caja .roles { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--space-3); padding: 0; border: 0; }
+.moto-nueva { margin-top: var(--space-3); border-top: var(--border-width) solid var(--color-rule); }
+.moto-nueva summary { list-style: none; text-decoration: underline; text-underline-offset: var(--subrayado); cursor: pointer; }
+.moto-nueva summary::-webkit-details-marker { display: none; }
+
+/* Menú del panel en celular: cuatro o más secciones caben con el ícono arriba */
+@media (max-width: 899px) {
+  .panel-nav ul { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+  .panel-nav a { flex-direction: column; justify-content: center; gap: var(--hueco-2); height: 100%; padding: var(--space-2) var(--space-1) var(--space-1); font-size: var(--text-mini); line-height: var(--leading-control); text-align: center; white-space: normal; }
+}
+
+@media (min-width: 900px) {
+  .buscar-pieza { grid-template-columns: minmax(0, 1fr) var(--pieza-filtro) auto; }
+  .buscar-pieza .buscar-texto { grid-column: auto; }
+  .pieza-titulo h1 { font-size: var(--text-h2); }
+}
+
+@media (min-width: 1200px) {
+  .pieza { grid-template-columns: var(--pieza-dibujo) minmax(0, 1fr) var(--pieza-col) var(--pieza-col) var(--pieza-accion); column-gap: var(--space-4); padding-block: var(--hueco-6); }
+  .pieza-costo { display: grid; grid-area: 1 / 3; gap: 0; align-content: center; justify-items: start; margin-right: 0; }
+  .pieza-precio { grid-area: 1 / 4; }
+  .pieza-accion { grid-area: 1 / 5; }
+  .precio-form { grid-column: 2 / -1; grid-template-columns: var(--formulario-precio) auto; align-items: end; justify-content: start; }
+  .precio-form .ojo { grid-area: 2 / 1 / 3 / -1; justify-self: start; }
+  .campos-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .campos-tres .parte-campo { grid-column: auto; }
+  .pieza-resumen { grid-template-columns: var(--pieza-dibujo-grande) minmax(0, 1fr) auto; gap: var(--space-5); padding: var(--space-5); }
+  .cifras { grid-column: auto; grid-template-columns: repeat(3, auto); gap: var(--space-5); align-items: end; padding: 0; border: 0; }
+  .cifra-precio { grid-column: auto; order: 1; text-align: right; }
+  .pieza-columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .pieza-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
+  .motos-caja { grid-area: 1 / 2 / 3 / 3; }
+  .pieza-form { grid-template-rows: auto 1fr; }
+  .pieza-guardar { grid-column: 1 / -1; }
+}

@@ -1,0 +1,117 @@
+{
+ "spec": "007-productos-precios",
+ "mode": "operar",
+ "page": "pieza-errores",
+ "widths": [
+  390,
+  900,
+  1440
+ ],
+ "threshold": 80,
+ "floor": 3,
+ "budget": 5,
+ "tokens": {
+  "colors": [
+   "#FFFFFF",
+   "#F5F3F1",
+   "#141211",
+   "#5A5450",
+   "#C9C4BE",
+   "#3A3633",
+   "#C9302C",
+   "#A82420",
+   "#8A837D",
+   "#E2DEDA",
+   "#F5DA83",
+   "#F6AE4D",
+   "#E96A47",
+   "#D43F3B",
+   "#9B1C1C",
+   "#FBE9E7",
+   "#1F6B3A",
+   "#E6F2EA",
+   "#7A4B00",
+   "#FDF1CF",
+   "#8F8983",
+   "#EFECE8",
+   "#5B4A41"
+  ]
+ },
+ "gates": {
+  "contrast": 4.5,
+  "touch": 44,
+  "external_hosts": []
+ },
+ "kpis": [
+  {
+   "id": "K5",
+   "name": "Errores",
+   "type": "above_fold_all",
+   "texts": [
+    "Revisa 2 datos.",
+    "Escribe el nombre de la pieza."
+   ],
+   "widths": [
+    390,
+    1440
+   ],
+   "ca": "CA7"
+  },
+  {
+   "id": "K5",
+   "name": "Error del precio",
+   "type": "visible",
+   "texts": [
+    "El precio debe ser mayor a cero."
+   ],
+   "ca": "CA7"
+  },
+  {
+   "id": "K9",
+   "name": "JavaScript",
+   "type": "max_js_bytes",
+   "value": 102400,
+   "ca": "P22"
+  },
+  {
+   "id": "K10",
+   "name": "Peso",
+   "type": "max_bytes",
+   "value": 460800,
+   "ca": "brief"
+  },
+  {
+   "id": "K11",
+   "name": "Estabilidad visual",
+   "type": "max_cls",
+   "value": 0.1,
+   "ca": "criterios §4"
+  },
+  {
+   "id": "K12",
+   "name": "Titulares",
+   "type": "max_heading_lines",
+   "value": 2,
+   "ca": "criterios §4"
+  },
+  {
+   "id": "K13",
+   "name": "Fuentes",
+   "type": "fonts_loaded",
+   "families": [
+    "Saira",
+    "Atkinson Hyperlegible Next"
+   ],
+   "ca": "P21"
+  }
+ ],
+ "rubric": {
+  "weights": {
+   "jerarquia": 25,
+   "primera_pantalla": 25,
+   "sistema": 20,
+   "lectura": 15,
+   "plantilla": 15
+  }
+ }
+}
