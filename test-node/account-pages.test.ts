@@ -404,7 +404,7 @@ describe.skipIf(!chromePath && !inCi)('cuentas en el navegador (004)', () => {
       await press(tab, 'Tab', 9)
       await press(tab, 'Tab', 9)
       expect(await focused(tab)).toBe('Salir')
-      for (const enlace of ['Inicio', 'Personal', 'Ver la tienda']) {
+      for (const enlace of ['Inicio', 'Productos', 'Personal', 'Ver la tienda']) {
         await press(tab, 'Tab', 9)
         expect(await focused(tab)).toBe(enlace)
       }

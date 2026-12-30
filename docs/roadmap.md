@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Roadmap
@@ -26,6 +26,9 @@ registros acordada y dominio definido.
 - Diseño visual: resuelto en la [spec 006](specs/006-rediseno-visual/spec.md) (v0.5.0).
 - **004/T047** → sin comprobar: que Chrome rellene la contraseña guardada (sí se comprobó que ofrece guardarla); aceptado por el usuario el 2026-12-23.
 - **005** → crear la credencial de Google y probar con una cuenta real; pasos en [deployment.md](deployment.md). No frena el desarrollo, sí la publicación.
+- **007** → la segunda parte del inventario: registrar existencias por movimientos (spec 008). Las fotos de las piezas van aparte.
+- **007** → la página de una marca de moto agregada desde el panel existe aunque todavía no tenga piezas; decidir si se muestra.
+- **007** → una pieza de prueba editada conserva su imagen para compartir con el precio anterior; no pasa en producción, donde no hay piezas de prueba.
 - Un segundo admin: resuelto en la [spec 005](specs/005-google-recuperar-contrasena/spec.md); un admin que pierde su contraseña la recupera por correo.
 - **RD2.c** → medir el hash de contraseñas en Cloudflare antes de publicar ([deployment.md](deployment.md)).
 - Alguien puede bloquear 15 minutos la entrada de otra persona fallando a propósito con su correo; aceptado por el usuario el 2026-12-23 (spec 004).

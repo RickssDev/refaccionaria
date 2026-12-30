@@ -12,13 +12,20 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 - Confirmar el correo al registrarse, con recordatorio en "Mi cuenta", y "Crear contraseña" para quien solo entra con
   Google (spec 005).
 - Correos simulados en `/correos-locales`, solo en el equipo local (spec 005).
+- "Productos" en el panel: lista con precio, costo y existencia, y búsqueda por nombre, nº de parte y tipo; el empleado
+  consulta y el admin administra (spec 007).
+- Agregar y editar piezas con las motos a las que les quedan, y agregar una moto que no está en la lista (spec 007).
+- Cambiar un precio desde la lista, con aviso si queda por debajo del costo (spec 007).
+- Ocultar una pieza de la tienda y volver a mostrarla, sin perder sus datos (spec 007).
 
 ### Changed
 - "Mi cuenta" dice si el correo está confirmado y con qué se entra (spec 005).
+- El menú de los paneles en celular lleva el ícono arriba del texto (spec 007).
 
 ### Security
 - Aviso por correo al dueño cuando cambia su contraseña o su cuenta se une con Google, límites en la recuperación y en los
   cambios de contraseña (3 por hora), y registro de auditoría cuando la recupera alguien del personal (spec 005).
+- Cada cambio de pieza, precio o costo queda en la auditoría, con quién y el valor de antes y después (spec 007).
 
 ## [0.5.0] - 2026-12-28
 ### Added

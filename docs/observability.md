@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Observabilidad y auditoría de Refaccionaria Web
@@ -15,7 +15,7 @@ cubierta. Logs y correlación están **en uso** desde la spec 001; el resto sigu
 | Logs de aplicación | logger JSON (`src/server/observability/logger.ts`) → `console` → Workers Logs | en uso | `test/logger.test.ts`, `test/request-id.test.ts` (001) |
 | Agregación de logs | Workers Logs (plan gratuito; `observability.logs.enabled` en `wrangler.jsonc`) | configurada | sin entorno remoto todavía (RD1) |
 | Correlación por petición | middleware `src/server/middleware/request-id.ts` (`X-Request-Id`) | en uso | `test/request-id.test.ts` (001) |
-| Registro de auditoría | tabla `audit_events` solo anexada, con disparadores que rechazan cambios | en uso (cuentas y roles) | `test/audit.test.ts` (004) |
+| Registro de auditoría | tabla `audit_events` solo anexada, con disparadores que rechazan cambios | en uso (cuentas, roles y productos) | `test/audit.test.ts` (004), `test/products-audit.test.ts` (007) |
 | Métricas | panel de Cloudflare (peticiones, errores, CPU) | propuesta | — |
 | Trazas distribuidas | — | no aplica (un solo Worker) | — |
 | Alertas | TODO(init) | — | — |
@@ -79,9 +79,10 @@ Eventos elegidos (decisión del usuario, 2026-12-03).
 
 | Evento | Obligatorio | Campos |
 |---|---|---|
-| Cambio de precio o costo | sí | actor, producto, antes → después, fecha |
+| Cambio de precio o costo (`product.price_changed`; en uso, 007) | sí | actor, producto, antes → después en centavos, resultado, fecha |
 | Movimiento de inventario (entrada, ajuste, devolución) | sí | actor, producto, cantidad, motivo, existencia antes → después, fecha |
-| Alta, edición o baja de producto | sí | actor, producto, campos cambiados, fecha |
+| Alta, edición, ocultar o volver a mostrar un producto (`product.created`, `product.updated`, `product.hidden`, `product.shown`; en uso, 007) | sí | actor, producto, campos cambiados antes → después, resultado, fecha |
+| Alta de una moto desde el panel (`moto.created`; en uso, 007) | sí | actor, marca, modelo y años, resultado, fecha |
 | Venta / pedido pagado | sí | actor (o cliente), folio, total, método de pago, nº de operación, fecha |
 | Cancelación o devolución | sí | actor, folio, motivo, importe, fecha |
 | Pago de nómina semanal | sí | actor, empleado, periodo, importe, fecha |

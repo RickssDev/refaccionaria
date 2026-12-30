@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Despliegue de Refaccionaria Web
@@ -69,6 +69,8 @@ pnpm exec wrangler deploy --env production   # producción, solo con aprobación
 - `0004_cuentas.sql` (spec 004) solo crea tablas, índices y disparadores (expand). Orden: migración → Worker → primer admin.
 - `0005_google_y_enlaces.sql` (spec 005) añade `users.google_sub` y la tabla `account_links`, y rehace `auth_attempts` conservando
   sus filas. La versión anterior del Worker funciona con ella. Orden: migración → variables → Worker.
+- `0006_productos_panel.sql` (spec 007) añade `products.version`, con valor por defecto, y un índice (expand). La versión anterior del
+  Worker no los lee. Orden: migración → Worker.
 
 ## Primer admin (spec 004)
 Solo en la base de este equipo; nunca desde la página web.
@@ -132,6 +134,8 @@ salen por Resend con `MAIL_API_KEY` y `MAIL_FROM`; sin ellas, o sin `SITE_URL`, 
 - Spec 005: revertir el Worker basta y la migración `0005` se queda. Quien solo entra con Google no podría entrar mientras tanto;
   su cuenta se conserva. Para apagar solo Google, se quitan sus dos variables.
 - Spec 006: revertir el Worker basta; solo cambian páginas y estáticos, sin migraciones ni datos.
+- Spec 007: revertir el Worker basta y la migración `0006` se queda. Lo capturado se conserva y la tienda lo sigue mostrando. Un precio
+  equivocado se corrige desde el panel o con el valor anterior de la auditoría (`product.price_changed`).
 
 ## Antes de publicar (primera salida a producción)
 - [ ] Datos reales del negocio en `src/shared/config/negocio.ts` (dirección, horario, teléfono, WhatsApp,

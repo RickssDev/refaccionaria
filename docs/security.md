@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Seguridad de Refaccionaria Web
@@ -25,6 +25,7 @@ updated: 2026-12-29
 | Ventas, gastos, ganancias, nómina | confidencial | D1 | solo admin (empleado: sus ventas del día) |
 | ID de pago de Mercado Pago | interna | D1 | — |
 | Datos de tarjeta | **no se almacenan** | Mercado Pago | fuera del sistema (P15) |
+| Costo y existencia exacta de cada pieza (en uso, spec 007) | confidencial | D1 | solo admin y empleado; la tienda solo dice si hay o no; fuera de logs |
 | Catálogo, precios públicos, promociones | pública | D1 | solo lectura para visitantes |
 
 ## Autenticación y autorización
@@ -43,7 +44,9 @@ updated: 2026-12-29
   palabra normal.
 - Modelo de autorización: roles `admin`, `empleado`, `cliente`; permisos por acción y,
   para clientes, por recurso propio (solo sus pedidos).
-- Dónde se aplica: middleware Hono por ruta (P9).
+- Dónde se aplica: middleware Hono por ruta (P9). Matriz en `src/shared/auth/permissions.ts`.
+- "Productos" (spec 007): el empleado consulta piezas activas, con costo y existencia; solo el admin agrega, edita, cambia
+  precios, oculta y ve las ocultas. El permiso se comprueba al entrar y otra vez dentro de la transacción que guarda.
 
 ## Superficie de ataque
 | Punto de entrada | Tipo | Autenticado | Notas |
@@ -52,6 +55,9 @@ updated: 2026-12-29
 | `/login`, `/registro` (formularios, spec 004) | HTTP público | no | límite por correo y por conexión, origen propio, 16 KB por envío, respuesta igual exista o no la cuenta al entrar |
 | `/salir`, `/contrasena`, `/cuenta`, `/empleado` (spec 004) | HTTP | según el rol | origen propio; límite al probar la contraseña actual |
 | `/admin`, `/admin/personal/*` (spec 004) | HTTP | admin | cambio y auditoría en la misma transacción; nadie opera sobre su propia cuenta |
+| `/productos`, `/productos/:slug` (spec 007) | HTTP | admin / empleado | las ocultas y abrir un precio, solo admin: 403 y `access.denied` |
+| `/productos/nueva`, `/productos/:slug/editar` (spec 007) | HTTP | admin | origen propio; 32 KB por envío, 60 motos y límites por campo; cambio y auditoría en la misma transacción |
+| `/productos/:slug/precio`, `/productos/:slug/estado` (spec 007) | HTTP | admin | origen propio; 16 KB por envío; una versión vieja no pisa el cambio de otra persona |
 | `/recuperar`, `/recuperar/enlace`, `/recuperar/nueva` (spec 005) | HTTP público | no; con el enlace del correo | misma respuesta y duración exista o no la cuenta; 10 por conexión y 3 por correo cada hora |
 | `/confirmar`, `/confirmar-correo`, `/cuenta/confirmacion`, `/cuenta/crear-contrasena` (spec 005) | HTTP | cliente (`/confirmar` solo pasa el enlace a una cookie) | confirma solo la cuenta de la sesión abierta; 3 envíos por hora |
 | `/login/google`, `/login/google/regreso`, `/login/google/unir` (spec 005) | HTTP público | no | solo termina en el navegador que empezó; 20 regresos en 15 minutos; unir usa los límites de entrar |
@@ -111,8 +117,8 @@ Correcciones:
 El empleado tiene permisos limitados y el cliente solo debe ver sus pedidos.
 
 Correcciones:
-- RS2.a Matriz de permisos por rol en `src/shared` usada por la API y la SPA — estado: mitigada en las páginas del servidor (v0.4.0); pendiente en la API y la SPA hasta la primera spec que las use
-- RS2.b Tests 401/403 por ruta (P9) — estado: mitigada (v0.4.0; `test/access-matrix.test.ts`, `test/routes-registry.test.ts`)
+- RS2.a Matriz de permisos por rol en `src/shared` usada por la API y la SPA — estado: mitigada en las páginas del servidor (v0.4.0) y en "Productos" (spec 007); pendiente en la API y la SPA hasta la primera spec que las use
+- RS2.b Tests 401/403 por ruta (P9) — estado: mitigada (v0.4.0; `test/access-matrix.test.ts`, `test/routes-registry.test.ts`), también en "Productos" (spec 007; `test/products-abuse.test.ts`)
 - RS2.c Comprobación de propiedad en recursos del cliente (pedidos, direcciones) — estado: pendiente
 
 ### RS3 · Alta — Inyección de prompt y fuga de datos por el chatbot (LLM01, LLM02, LLM06 del Top 10 para LLM)
