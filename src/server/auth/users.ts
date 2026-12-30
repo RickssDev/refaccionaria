@@ -1,5 +1,5 @@
 import { uuidv7 } from '../../shared/domain/id'
-import { AccountRow, CredentialRow, type StaffRole } from '../../shared/schemas/auth'
+import { AccessRow, AccountRow, CredentialRow, GoogleAccountRow, type StaffRole } from '../../shared/schemas/auth'
 import { type AuditAction, type AuditEvent, auditNewStaffStatement, auditStaffStatement, auditStatement } from '../audit/events'
 
 // Consultas de cuentas y operaciones de personal con su auditoría (spec 004, CA1, CA5, CA6, CA7 y CA13).
@@ -23,6 +23,15 @@ export async function credentialById(db: D1Database, id: string): Promise<Creden
   return row === null ? null : CredentialRow.parse(row)
 }
 
+/** Cómo entra una cuenta (005 CA7 y CA9). */
+export async function accessOf(db: D1Database, id: string): Promise<AccessRow> {
+  const row = await db
+    .prepare('SELECT email_verified_at IS NOT NULL AS confirmado, password_hash IS NOT NULL AS con_clave, google_sub IS NOT NULL AS con_google FROM users WHERE id = ?')
+    .bind(id)
+    .first()
+  return AccessRow.parse(row)
+}
+
 /** Crea un cliente. `null` si el correo ya tiene cuenta, también si se registró a la vez (CA1). El rol es fijo (TM3). */
 export async function createClient(db: D1Database, input: { name: string; email: string; passwordHash: string }, now: Date): Promise<string | null> {
   const [id, at] = [uuidv7(now), now.toISOString()]
@@ -32,6 +41,39 @@ export async function createClient(db: D1Database, input: { name: string; email:
        VALUES (?, ?, ?, 'cliente', ?, ?, ?) ON CONFLICT (email) DO NOTHING`,
     )
     .bind(id, input.email, input.name, input.passwordHash, at, at)
+    .run()
+  return res.meta.changes === 1 ? id : null
+}
+
+/** Cuenta que ya entra con esa cuenta de Google. */
+export async function googleAccountBySub(db: D1Database, googleSub: string): Promise<GoogleAccountRow | null> {
+  const row = await db
+    .prepare('SELECT id, email, name, role, active, email_verified_at IS NOT NULL AS confirmado, google_sub IS NOT NULL AS con_google FROM users WHERE google_sub = ?')
+    .bind(googleSub)
+    .first()
+  return row === null ? null : GoogleAccountRow.parse(row)
+}
+
+export async function googleAccountByEmail(db: D1Database, email: string): Promise<GoogleAccountRow | null> {
+  const row = await db
+    .prepare('SELECT id, email, name, role, active, email_verified_at IS NOT NULL AS confirmado, google_sub IS NOT NULL AS con_google FROM users WHERE email = ?')
+    .bind(email)
+    .first()
+  return row === null ? null : GoogleAccountRow.parse(row)
+}
+
+/**
+ * Crea un cliente que entra con Google: sin contraseña y con el correo ya confirmado (005 CA1). `null` si ese correo o
+ * esa cuenta de Google ya tienen cuenta, también si se creó a la vez. El rol es fijo (TM5).
+ */
+export async function createGoogleClient(db: D1Database, input: { name: string; email: string; googleSub: string }, now: Date): Promise<string | null> {
+  const [id, at] = [uuidv7(now), now.toISOString()]
+  const res = await db
+    .prepare(
+      `INSERT INTO users (id, email, name, role, email_verified_at, google_sub, created_at, updated_at)
+       VALUES (?, ?, ?, 'cliente', ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+    )
+    .bind(id, input.email, input.name, at, input.googleSub, at, at)
     .run()
   return res.meta.changes === 1 ? id : null
 }
@@ -69,6 +111,11 @@ export async function changePassword(db: D1Database, input: PasswordChange, now:
     db
       .prepare('DELETE FROM sessions WHERE user_id = ?1 AND token_hash <> ?2 AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND password_hash = ?3)')
       .bind(input.id, input.temporary ? '' : input.tokenHash, input.newHash),
+    // La unión pendiente se comprobó con la contraseña anterior. Los enlaces de los correos siguen: solo los recibe el dueño,
+    // y anularlos dejaría que quien ocupa su cuenta le impidiera recuperarla (005 CA13, TM3).
+    db
+      .prepare("DELETE FROM account_links WHERE user_id = ?1 AND kind = 'google' AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND password_hash = ?2)")
+      .bind(input.id, input.newHash),
   ])
   return changed?.meta.changes === 1
 }
@@ -158,6 +205,7 @@ export async function changeStaff(db: D1Database, actor: Actor, target: AccountR
   const [audited] = await db.batch([
     auditStaffStatement(db, { ...event, result: 'hecho' }, { actorId: actor.id, tokenHash: actor.tokenHash, role: target.role, active: target.active }),
     db.prepare('DELETE FROM sessions WHERE user_id = ? AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)').bind(target.id, auditId),
+    db.prepare("DELETE FROM account_links WHERE user_id = ? AND kind IN ('recuperar', 'google') AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)").bind(target.id, auditId),
     changeStatement(db, target.id, change, { at, expiresAt, auditId }),
   ])
   return audited?.meta.changes === 1 ? { result: 'done', expiresAt } : { result: 'conflict' }

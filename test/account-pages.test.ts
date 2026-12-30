@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:test'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { attr, h1s, tags, text } from './helpers/catalog-fixture'
+import { addLink } from './helpers/correo'
 import { prohibidos } from './helpers/textos-prohibidos'
 import { TEMP, type Clock, type TestUser, authApp, createUser, fixedClock, sessionCookie } from './helpers/auth'
 
@@ -13,6 +14,7 @@ let luis: TestUser
 beforeEach(async () => {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM sessions'),
+    env.DB.prepare('DELETE FROM account_links'),
     env.DB.prepare('DELETE FROM auth_attempts'),
     env.DB.prepare('DELETE FROM auth_blocks'),
     env.DB.prepare('DELETE FROM users'),
@@ -486,5 +488,141 @@ describe('panel con el diseño nuevo (006)', () => {
       expect(html, nombre).not.toContain('<b onclick')
       expect(text(html).split(RARO).length - 1, nombre).toBeGreaterThanOrEqual(veces)
     }
+  })
+})
+
+// Spec 005, CA4, CA5 y CA6: las páginas de la recuperación (candidato c2).
+describe('recuperar la contraseña (005)', () => {
+  const step = (html: string) => {
+    const pasos = block(html, '<ol class="pasos"', '</ol>')
+    const items = pasos.split(/<li\b/).slice(1)
+    expect(items).toHaveLength(3)
+    return items.flatMap((li, i) => (/^[^>]*aria-current="step"/.test(li) ? [i + 1] : []))
+  }
+  const recuperar = async () => ({ cookie: `__Host-recuperar=${await addLink('recuperar', luis.id, { expiresAt: '2027-06-01T00:00:00.000Z' })}` })
+
+  it('cada página tiene un título, dice en qué paso va y lleva las hojas de la tienda', async () => {
+    const pages: [string, number, string][] = [
+      ['Recupera tu contraseña', 1, (await page('/recuperar')).html],
+      ['Revisa tu correo', 2, await (await site.post('/recuperar', { correo: luis.email })).text()],
+      ['Pon tu contraseña nueva', 3, await (await site.get('/recuperar/nueva', await recuperar())).text()],
+      ['Este enlace ya no sirve', 1, (await page('/recuperar/nueva')).html],
+    ]
+    for (const [titulo, paso, html] of pages) {
+      expect(h1s(html)).toEqual([titulo])
+      expect(step(html), titulo).toEqual([paso])
+      expect(tags(html, 'link').filter((l) => attr(l, 'rel') === 'stylesheet').map((l) => attr(l, 'href')), titulo).toEqual(['/styles/tokens.css', '/styles/base.css', '/styles/acceso.css'])
+      expect(html, titulo).toMatch(/<aside class="otra otra-baja/)
+      expect(prohibidos(text(html)), titulo).toEqual([])
+    }
+  })
+
+  it('los campos llevan el autocompletado que esperan los gestores de contraseñas', async () => {
+    expect(attr(input((await page('/recuperar')).html, 'correo'), 'autocomplete')).toBe('username')
+    const html = await (await site.get('/recuperar/nueva', await recuperar())).text()
+    expect(attr(input(html, 'nueva'), 'autocomplete')).toBe('new-password')
+    expect(attr(input(html, 'usuario'), 'autocomplete')).toBe('username')
+    expect(attr(input(html, 'usuario'), 'value')).toBe(luis.email)
+  })
+
+  it('un error se anuncia junto a su campo, y la espera como aviso', async () => {
+    const { html } = await page('/recuperar')
+    expect(html).not.toContain('role="alert"')
+    const mal = await (await site.post('/recuperar/nueva', { nueva: 'password' }, await recuperar())).text()
+    expect(attr(input(mal, 'nueva'), 'aria-invalid')).toBe('true')
+    expect(attr(input(mal, 'nueva'), 'aria-describedby')).toContain('nueva-error')
+    for (let i = 0; i < 10; i++) await site.post('/recuperar', { correo: `p${i}@ejemplo.test` })
+    const espera = await site.post('/recuperar', { correo: 'otro@ejemplo.test' })
+    expect(espera.status).toBe(429)
+    expect(await espera.text()).toMatch(/<div class="aviso" role="alert"/)
+  })
+
+  it('"Entrar" lleva a recuperar', async () => {
+    const { html } = await page('/login')
+    expect(links(block(html, '<main', '</main>'))).toContain('/recuperar')
+    expect(text(html)).toContain('¿Olvidaste tu contraseña?')
+  })
+})
+
+// Spec 005, CA7 y CA9: cómo entra cada cliente y la contraseña de quien entra con Google.
+describe('"Mi cuenta": correo y formas de entrar (005)', () => {
+  const datos = (html: string) => text(block(html, '<dl class="datos datos-cuenta"', '</dl>'))
+  /** La sesión se pone a mano: una cuenta sin contraseña no entra con "Entrar". */
+  async function cuenta(input: Parameters<typeof createUser>[0]) {
+    const user = await createUser(input)
+    const token = String(user.id).replaceAll('-', '').padEnd(43, 'k').slice(0, 43)
+    const { hashToken } = await import('../src/server/auth/session')
+    await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, created_at, last_seen_at, expires_at) VALUES (?, ?, ?, ?, '2027-06-01T00:00:00.000Z')")
+      .bind(await hashToken(token), user.id, clock.now().toISOString(), clock.now().toISOString())
+      .run()
+    const cookie = `__Host-sesion=${token}`
+    return { user, cookie, html: (await page('/cuenta', cookie)).html }
+  }
+  const crear = (cookie: string) => site.post('/cuenta/crear-contrasena', {}, { cookie })
+
+  it('dice si el correo está confirmado y con qué entra', async () => {
+    const cases = [
+      [{}, 'Sin confirmar', 'Entras con Correo y contraseña'],
+      [{ confirmed: true }, 'Confirmado', 'Entras con Correo y contraseña'],
+      [{ confirmed: true, googleSub: 'sub-a' }, 'Confirmado', 'Entras con Google, o correo y contraseña'],
+      [{ confirmed: true, googleSub: 'sub-b', passwordHash: null }, 'Confirmado', 'Entras con Google'],
+    ] as const
+    for (const [input, estado, entra] of cases) {
+      const { user, html } = await cuenta(input)
+      expect(datos(html)).toBe(`Nombre ${user.name} Correo ${user.email} ${estado} ${entra}`)
+      expect(html.includes('/cuenta/confirmacion'), estado).toBe(estado === 'Sin confirmar')
+      expect(html).toMatch(/<span class="estado estado-(bien|pendiente)"><svg/)
+    }
+  })
+
+  it('sin contraseña, ofrece crearla en lugar de cambiarla y no pide la actual (CA9)', async () => {
+    const { html } = await cuenta({ confirmed: true, googleSub: 'sub-c', passwordHash: null })
+    expect(html).not.toContain('Cambiar contraseña')
+    expect(input(html, 'actual')).toBe('')
+    const caja = text(block(html, '<h2>Crear contraseña</h2>', '</section>'))
+    expect(caja).toContain('Entras con Google, así que tu cuenta no tiene contraseña.')
+    expect(caja).toContain('quizá te pidamos esa contraseña para volver a unirlo.')
+    const { html: normal } = await cuenta({})
+    expect(normal).toContain('Cambiar contraseña')
+    expect(normal).not.toContain('Crear contraseña')
+  })
+
+  it('"Enviar enlace" manda el de poner contraseña y lo dice; al cuarto en una hora avisa la espera', async () => {
+    const { user, cookie } = await cuenta({ confirmed: true, googleSub: 'sub-d', passwordHash: null })
+    const res = await crear(cookie)
+    expect([res.status, res.headers.get('Location')]).toEqual([303, '/cuenta'])
+    expect(site.mail.to(user.email).map((m) => m.kind)).toEqual(['recuperar'])
+    const notice = res.headers.getSetCookie().find((c) => c.startsWith('__Host-aviso='))?.split(';')[0] ?? ''
+    expect(text((await page('/cuenta', `${cookie}; ${notice}`)).html)).toContain('Te enviamos un enlace. Vence en 30 minutos.')
+    await crear(cookie)
+    await crear(cookie)
+    const cuarto = await crear(cookie)
+    expect(cuarto.status).toBe(429)
+    expect(text(await cuarto.text())).toContain('Demasiados intentos. Espera 60 minutos')
+    expect(site.mail.to(user.email)).toHaveLength(3)
+  })
+
+  it('si el enlace no sale, lo dice (CA11)', async () => {
+    const { cookie } = await cuenta({ confirmed: true, googleSub: 'sub-falla', passwordHash: null })
+    site.mail.fail()
+    const notice = (await crear(cookie)).headers.getSetCookie().find((c) => c.startsWith('__Host-aviso='))?.split(';')[0] ?? ''
+    const { html } = await page('/cuenta', `${cookie}; ${notice}`)
+    expect(html).toMatch(/<div class="aviso aviso-mal" role="alert">/)
+    expect(text(html)).toContain('No pudimos enviar el correo. Intenta otra vez en unos minutos.')
+  })
+
+  it('comparte el límite con "Recuperar" (CA12)', async () => {
+    const { user, cookie } = await cuenta({ confirmed: true, googleSub: 'sub-e', passwordHash: null })
+    for (let i = 0; i < 3; i++) await site.post('/recuperar', { correo: user.email })
+    expect((await crear(cookie)).status).toBe(429)
+    expect(site.mail.to(user.email)).toHaveLength(3)
+  })
+
+  it('un cliente que ya tiene contraseña no recibe nada', async () => {
+    const { cookie } = await cuenta({})
+    const res = await crear(cookie)
+    expect([res.status, res.headers.get('Location')]).toEqual([303, '/cuenta'])
+    expect(res.headers.getSetCookie().some((c) => /^__Host-aviso=[^;]/.test(c))).toBe(false)
+    expect(site.mail.sent).toHaveLength(0)
   })
 })

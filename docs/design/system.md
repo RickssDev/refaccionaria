@@ -1,12 +1,12 @@
 ---
-status: approved         # 1.0.0 aprobada el 2026-12-04; 2.0.0, con el diseño de la spec 006, el 2026-12-24
+status: approved         # 1.0.0 aprobada el 2026-12-04; 2.0.0, spec 006, el 2026-12-24; 2.1.0, spec 005, el 2026-12-29
 source: chosen
-version: 2.0.0
+version: 2.1.0
 html: docs/design/system.html
 canvas: null
 widths: [390, 1440]
 created: 2026-12-03
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Sistema de diseño de Refaccionaria
@@ -52,14 +52,16 @@ Dirección creativa: [creative-direction.md](creative-direction.md).
 | `--sol-1` | `#F5DA83` | Franja 1: amarillo. Etiqueta "Le queda a", promesas y contraseña temporal | texto negro encima, 13.6:1 |
 | `--sol-2` | `#F6AE4D` | Franja 2: naranja. Foco sobre negro, sombra de tarjeta y filete de aviso | texto negro encima, 9.9:1 |
 | `--sol-3` | `#E96A47` | Franja 3: coral | texto negro encima, 5.9:1 |
+| `--google-borde` | `#747775` | Borde del botón de Google, y nada más | 4.5:1 con --color-bg |
+| `--google-texto` | `#1F1F1F` | Texto del botón de Google, y nada más | 16.5:1 con --color-bg |
 | `--sol-4` | `#D43F3B` | Franja 4: el rojo del logo | sin texto; solo la "R" grande del ícono, 4.1:1 |
 
 Todo color de texto declara su contraste calculado (WCAG: ≥ 4.5:1 texto normal, ≥ 3:1 texto grande y bordes de
 control). Sobre las franjas solo va texto negro, y ninguno sobre la roja. El rojo del logo es `--sol-4`; el de los botones,
 `--color-primary`, es el mismo tono un paso más oscuro. Modo oscuro: no aplica (usuario, 2026-12-03).
 
-**Único lugar con colores ajenos al sistema:** los logotipos de "Marcas de moto". Los archivos de
-`public/img/marcas/` conservan los de cada marca.
+**Únicos lugares con colores ajenos al sistema:** los logotipos de "Marcas de moto" y el de Google en su botón. Los archivos
+de `public/img/marcas/` y `public/img/google-g.png` conservan los de cada marca.
 
 ## Tipografía
 
@@ -68,9 +70,10 @@ control). Sobre las franjas solo va texto negro, y ninguno sobre la roja. El roj
 | `--font-display` | 'Saira', system-ui, sans-serif | 800 | Títulos, precios y nombre de marca; nunca párrafos |
 | `--font-sans` | 'Atkinson Hyperlegible Next', system-ui, sans-serif | 400, 700 | Todo el texto |
 | `--font-mono` | 'Atkinson Hyperlegible Mono', ui-monospace, monospace | 400, 600 | Solo datos: nº de parte, medidas y contraseña temporal |
+| `--font-google` | 'Google Sans', system-ui, sans-serif | 500 | Solo el botón de Google: es la única que sus reglas de marca permiten |
 
-Las tres familias se sirven desde el sitio (`public/fonts/`, OFL-1.1, subconjunto latino); nunca desde un servicio
-externo (P17). Saira 800 es de `@fontsource/saira` (ADR 0010). Cifras siempre tabulares
+Las cuatro familias se sirven desde el sitio (`public/fonts/`, OFL-1.1, subconjunto latino); nunca desde un servicio
+externo (P17). Saira 800 es de `@fontsource/saira` (ADR 0010) y Google Sans 500, de `@fontsource/google-sans` (ADR 0013). Cifras siempre tabulares
 (`font-variant-numeric: tabular-nums`). En el ticket térmico se usa la letra de la impresora.
 
 ### Tamaños
@@ -224,6 +227,10 @@ mide al menos 900 × 800 px.
 | `--acceso-cielo` | 150px | 270px (≥ 900 px) | corte 900 px | Cielo junto al formulario |
 | `--acceso-moto` | 102px | 196px (≥ 900 px) | corte 900 px | Moto en ese cielo |
 | `--acceso-cerro` | 44px | 80px (≥ 900 px) | corte 900 px | Cerro en ese cielo |
+| `--acceso-cielo-bajo` | 150px | — | fijo | Cielo de recuperar y unir: domina la tarea |
+| `--acceso-moto-baja` | 102px | — | fijo | Moto en ese cielo |
+| `--acceso-cerro-bajo` | 44px | — | fijo | Cerro en ese cielo |
+| `--paso-numero` | 32px | — | fijo | Cuadro del número de cada paso |
 | `--panel-cabeza` | 118px | 68px (≥ 900 px) | corte 900 px | Alto que ocupan la barra y el menú sobre el contenido |
 | `--panel-nav` | 232px | — | fijo | Menú lateral desde 900 px |
 | `--panel-lateral` | 360px | — | fijo | Columna de la cuenta propia en el inicio, desde 1200 px |
@@ -254,8 +261,8 @@ ocupa el segundo renglón. "Menú" se abre sin JavaScript y empuja la página: n
 
 ### Franjas y cielo
 **Franjas:** `--franjas` a `--franja-alto`, bajo la barra, sobre el pie y al pie de cada foto de tipo. **Cielo:**
-`--cielo` con las siluetas del cerro y de la moto; lo usan la portada y el acceso. Los dos son decorativos y no se
-leen en voz alta.
+`--cielo` con las siluetas del cerro y de la moto; lo usan la portada y el acceso. En recuperar y unir es más bajo. Los dos
+son decorativos y no se leen en voz alta.
 
 ### Botón
 Principal rojo (uno por zona), normal con contorno negro y peligro con contorno `--color-danger` e ícono. Al
@@ -267,7 +274,16 @@ Etiqueta visible arriba en negrita, ayuda debajo en `--text-small` y error junto
 `--line-strong` en `--color-danger` y un texto que dice qué hacer (`aria-invalid`, `aria-describedby`). Alto
 `--control`.
 
-**Contraseña:** el campo lleva pegado el botón "Ver" u "Ocultar", que añade el script: sin JavaScript no aparece.
+**Contraseña:** el campo lleva pegado el botón "Ver" u "Ocultar", que añade el script: sin JavaScript no aparece. El
+contorno de foco del campo pasa por encima del botón.
+
+### Botón de Google
+Blanco, borde de `--border-width`, el logotipo a `--icono` y "Continuar con Google" en `--font-google`, a `--control` de alto.
+Va debajo del formulario, tras un separador "o". No usa rojo: la acción principal sigue siendo una. Es un enlace.
+
+### Pasos
+Lista numerada bajo el cielo. El paso actual lleva su número en `--sol-1` y `aria-current="step"`; los demás, en
+`--color-on-bar-muted`.
 
 ### Elige tu moto
 Marca, modelo y año sobre negro. En la portada es la franja que nace del cerro; en el catálogo, un panel a un lado, que
@@ -299,6 +315,13 @@ Fondo suave, ícono y texto: Disponible, Activa, Pendiente, Agotado, Desactivada
 Filete a la izquierda (`--aviso-filete`), ícono y texto; amarillo para avisar y rojo para un error (`role="alert"`,
 dice qué hacer). Confirmaciones con `role="status"`.
 
+**Recordatorio:** aviso amarillo con su acción en contorno. Es contenido, no una alerta: no interrumpe.
+
+### Correo
+Una columna de 560 px como máximo (`--formulario-panel`): barra negra con el nombre, las cuatro franjas a 3 px cada una,
+título, botón rojo y datos del negocio al pie. Sin imágenes, con Verdana de reemplazo y siempre con versión de solo texto. Los
+programas de correo no leen variables: los valores van en línea y una prueba exige que sean los de estos tokens.
+
 ### Migas
 Ruta en catálogo, ficha y búsqueda, en `--text-small`, separadas por "›". Cada enlace mide al menos `--touch-min`. La
 última es texto con `aria-current="page"`.
@@ -306,6 +329,8 @@ Ruta en catálogo, ficha y búsqueda, en `--text-small`, separadas por "›". Ca
 ### Panel
 Es el de admin, empleado y cliente, y no lleva nada del encabezado ni del pie de la tienda. Barra negra con quién está dentro y "Salir"; menú a la izquierda desde 900 px y arriba por debajo; cajas blancas
 sobre `--color-surface-2`. En celular, quién está dentro va bajo la marca.
+
+**Datos de la cuenta:** nombre y valor en dos columnas desde 900 px; por debajo, uno bajo otro, para que un correo no se parta.
 
 **Personal:** un renglón por persona, con el rol y el estado en columnas desde 900 px y el total al pie. Las acciones
 y la pregunta de confirmación se abren dentro del renglón, no en un diálogo: dejan claro a quién afectan. El foco pasa
@@ -325,7 +350,7 @@ Una foto de pieza ocupa el recuadro del dibujo. Mientras una foto sea de muestra
 - **Interfaz:** línea de 2 en retícula de 24, extremos redondos; SVG en línea, sin librerías.
 - **Dibujos de pieza:** rellenos planos en retícula de 200, con los tonos `--color-pieza-*`, grises del sistema y el
   negro; `data-origen="dibujada"`. Solo trazos: sin texto, estilos, scripts ni referencias a otros archivos.
-- **Logotipos de terceros:** solo los de "Marcas de moto", con fuente y licencia en
+- **Logotipos de terceros:** solo los de "Marcas de moto" y el de Google en su botón, con fuente y licencia en
   [LICENCIAS.md](../specs/006-rediseno-visual/design/img/LICENCIAS.md).
 
 ## Movimiento
@@ -379,7 +404,8 @@ Las 19 pantallas del diseño aprobado están en
 | Portada | `c3-portada.html` | Encabezado, cielo, Elige tu moto, promesas, tarjetas de tipo y de pieza, marcas |
 | Catálogo y resultados | `c3-catalogo.html`, `c3-resultados.html` | Filtro, tarjetas de pieza |
 | Ficha | `c3-ficha.html` | Le queda a, precio, WhatsApp |
-| Acceso | `c3-entrar.html` | Campo, aviso, cielo |
+| Acceso | `c3-entrar.html`; con Google, recuperar y unir, los `c2` de la [spec 005](../specs/005-google-recuperar-contrasena/design.md) | Campo, aviso, cielo, botón de Google, pasos |
+| Correos | `c2-mail-*.html` de la spec 005 | Correo |
 | Panel | `c3-personal.html` | Panel, personal, etiquetas de estado |
 
 ## Reglas de uso
@@ -402,4 +428,5 @@ Las 19 pantallas del diseño aprobado están en
 | 2026-12-03 | implícita | Contraste y toque | 4.5:1 y 44 px | docs/constitution.md (P20) |
 | 2026-12-16 | corrección | Medidas declaradas fuera del sistema (P21) | Todo valor es un token de `tokens.css`; ninguna otra hoja declara propiedades personalizadas (lint) | /review 003 R2 |
 | 2026-12-24 | contradicción | El sistema 1.0.0 (papel, sello azul, renglones) frente a los colores del logo y una tienda con tarjetas | Sistema 2.0.0 "Atardecer". Las decisiones de diseño de las specs 002, 003 y 004 quedan en sus actas | usuario · spec 006 · ADR 0010 |
+| 2026-12-29 | diseño | Botón de Google, pasos, correo, cielo bajo, datos apilados y foco sobre "Ver" | Sistema 2.1.0, desde el candidato c2 | spec 005 · T001 |
 | 2026-12-28 | diseño | Las medidas de c3 no tenían nombre | Cada una es un token, sin cambiar ningún valor; las que no lo son están en "Medidas sin token" | spec 006 · T001 |

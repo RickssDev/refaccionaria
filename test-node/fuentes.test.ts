@@ -12,6 +12,9 @@ const SAIRA = {
   'saira-latin-800-normal.woff': 'd6cfbacfe514f9853a39cbcba9044c00ea38fd40e85809abd0425ac3b8fab5bf',
 }
 
+/** Botón de Google (spec 005, ADR 0013): única letra que admiten sus reglas de marca. */
+const GOOGLE_SANS = 'google-sans-latin-500-normal.woff2'
+
 const faces = () => [...read('public/styles/tokens.css').matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1] ?? '')
 
 describe('letras del sitio (006 CA9)', () => {
@@ -22,9 +25,26 @@ describe('letras del sitio (006 CA9)', () => {
     expect(read('docs/adr/0010-direccion-atardecer-y-saira.md')).toContain(sha)
   })
 
+  it('Google Sans es el archivo verificado en el ADR 0013 (005 CA1)', () => {
+    const file = join(ROOT, 'public/fonts', GOOGLE_SANS)
+    expect(existsSync(file), `falta public/fonts/${GOOGLE_SANS}`).toBe(true)
+    const sha = createHash('sha256').update(readFileSync(file)).digest('hex')
+    expect(sha).toBe('d3b4783117b6edbed5844c88de043af44045bb6c9975e1c53d0da82f27fe9640')
+    expect(read('docs/adr/0013-google-sans-y-logotipo.md')).toContain(sha)
+  })
+
+  it('Google Sans solo se usa en el botón de Google (005 CA1)', () => {
+    const rules = readdirSync(join(ROOT, 'public/styles'))
+      .filter((f) => f.endsWith('.css') && f !== 'tokens.css')
+      .flatMap((f) => [...read(`public/styles/${f}`).matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: (m[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '').trim(), body: m[2] ?? '' })))
+    expect(rules.filter((r) => /--font-google|Google Sans/.test(r.body)).map((r) => r.sel)).toEqual(['.btn-google'])
+    const pages = readdirSync(join(ROOT, 'src/server'), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx') && read(`src/server/${f}`).includes('btn-google'))
+    expect(pages.map((f) => f.replaceAll('\\', '/'))).toEqual(['pages/parts/boton-google.tsx'])
+  })
+
   it('OFL.txt lleva el aviso de cada familia', () => {
     const ofl = read('public/fonts/OFL.txt')
-    for (const owner of ['The Atkinson Hyperlegible Next Project Authors', 'The Atkinson Hyperlegible Mono Project Authors', 'The Saira Project Authors']) expect(ofl).toContain(owner)
+    for (const owner of ['The Atkinson Hyperlegible Next Project Authors', 'The Atkinson Hyperlegible Mono Project Authors', 'The Saira Project Authors', 'The Google Sans Project Authors']) expect(ofl).toContain(owner)
     expect(ofl).toContain('SIL OPEN FONT LICENSE Version 1.1')
   })
 

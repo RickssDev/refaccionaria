@@ -109,7 +109,7 @@ describe('fotos, siluetas y logotipos (006 CA9, CA10)', () => {
     expect([...listed].sort()).toEqual(served().sort())
     for (const r of rows) {
       expect(r, r).toMatch(/\]\(https:\/\//)
-      expect(r, r).toMatch(/Pexels License|Unsplash License|dominio público|CC BY-SA 4\.0|sin licencia publicada/)
+      expect(r, r).toMatch(/Pexels License|Unsplash License|dominio público|CC BY-SA 4\.0|sin licencia publicada|reglas de marca de Google/)
     }
   })
 
@@ -141,6 +141,12 @@ describe('fotos, siluetas y logotipos (006 CA9, CA10)', () => {
     const others = readdirSync(join(ROOT, 'public'), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.svg') && !/img[\\/]marcas[\\/]/.test(f))
     expect(others.length).toBeGreaterThan(0)
     for (const f of others) for (const c of colors(read(`public/${f}`))) expect(TOKENS, `${f}: ${c}`).toContain(c)
+  })
+
+  it('el logotipo de Google es el oficial, sin cambios (005 CA1)', () => {
+    const official = readFileSync(join(ROOT, 'docs/specs/005-google-recuperar-contrasena/design/img/google-g.png'))
+    expect(existsSync(join(ROOT, 'public/img/google-g.png')), 'falta public/img/google-g.png').toBe(true)
+    expect(readFileSync(join(ROOT, 'public/img/google-g.png')).equals(official)).toBe(true)
   })
 
   it('el logotipo de Italika lleva dentro su autor, su origen y su licencia', () => {

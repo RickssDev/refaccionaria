@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Roadmap
@@ -10,7 +10,7 @@ updated: 2026-12-28
 | # | Objetivo | Criterio de éxito | Spec | Estado |
 |---|---|---|---|---|
 | 1 | Proyecto base | `pnpm install`, `dev`, `test`, `lint`, `typecheck` y `build` funcionan; Worker con D1 local; dependencias verificadas en un ADR; gitleaks, semgrep y SCA instalados; CI de GitHub en verde; auditoría de la plantilla hecha | [001](specs/001-proyecto-base/spec.md) | cumplido (v0.1.0) |
-| 2 | Landing, catálogo y panel | Landing y catálogo con buscador por moto y nº de parte, indexables; login con correo o Google y recuperación por correo; paneles admin, empleado y cliente con inventario, precios, gastos, ganancias y nómina semanal. Riesgos: RS2.a, RS2.b, RS2.c; RS4.a, RS4.b, RS4.c; OB1.a, OB1.b; SE1.a, SE1.b, SE2.a, SE3.a, SE3.b | [002](specs/002-portada-tienda/spec.md), [003](specs/003-catalogo-productos/spec.md), [004](specs/004-acceso-roles/spec.md), [006](specs/006-rediseno-visual/spec.md) | pendiente |
+| 2 | Landing, catálogo y panel | Landing y catálogo con buscador por moto y nº de parte, indexables; login con correo o Google y recuperación por correo; paneles admin, empleado y cliente con inventario, precios, gastos, ganancias y nómina semanal. Riesgos: RS2.a, RS2.b, RS2.c; RS4.a, RS4.b, RS4.c; OB1.a, OB1.b; SE1.a, SE1.b, SE2.a, SE3.a, SE3.b | [002](specs/002-portada-tienda/spec.md), [003](specs/003-catalogo-productos/spec.md), [004](specs/004-acceso-roles/spec.md), [005](specs/005-google-recuperar-contrasena/spec.md), [006](specs/006-rediseno-visual/spec.md) | pendiente |
 | 3 | Carrito, promociones, envíos y pagos | Carrito ("nota"), cupones y promociones; envío por CP (centro gratis); pago con Checkout Pro en sandbox y "efectivo en tienda" con ticket; pedido pagado solo por webhook verificado. Riesgos: RS1.a, RS1.b, RS1.c; RD1.a, RD1.b | — | pendiente |
 | 4 | Chatbot de la tienda | Asistente que busca productos, consulta precio, existencias, promociones y carrito, y solicita asesor humano, sin inventar datos. Riesgos: RS3.a, RS3.b, RS3.c; RD2.a, RD2.b (RD2.c: fuera, antes de publicar; ver Pendientes) | — | pendiente |
 
@@ -20,13 +20,13 @@ liberados, staging probado con pago sandbox, aviso de privacidad publicado, rete
 registros acordada y dominio definido.
 
 ## Pendientes y deuda
-- Proveedor de correo con plan gratuito (ADR).
+- Proveedor de correo con plan gratuito: resuelto, Resend ([ADR 0012](adr/0012-correo-transaccional.md)); falta el dominio para enviar de verdad.
 - Retención de registros contables y de auditoría (con el cliente).
 - Dominio y URL canónica.
 - Diseño visual: resuelto en la [spec 006](specs/006-rediseno-visual/spec.md) (v0.5.0).
 - **004/T047** → sin comprobar: que Chrome rellene la contraseña guardada (sí se comprobó que ofrece guardarla); aceptado por el usuario el 2026-12-23.
-- Spec 005: entrar con Google y recuperar la contraseña por correo (parte pendiente del login del objetivo 2).
-- Un segundo admin: si el único pierde su contraseña, hoy nadie más puede darle otra (spec 004).
+- **005** → crear la credencial de Google y probar con una cuenta real; pasos en [deployment.md](deployment.md). No frena el desarrollo, sí la publicación.
+- Un segundo admin: resuelto en la [spec 005](specs/005-google-recuperar-contrasena/spec.md); un admin que pierde su contraseña la recupera por correo.
 - **RD2.c** → medir el hash de contraseñas en Cloudflare antes de publicar ([deployment.md](deployment.md)).
 - Alguien puede bloquear 15 minutos la entrada de otra persona fallando a propósito con su correo; aceptado por el usuario el 2026-12-23 (spec 004).
 - Facturación electrónica (CFDI): no se pidió; confirmar con el cliente.
@@ -101,6 +101,11 @@ registros acordada y dominio definido.
 - **004/R18** → incluir en axe los avisos moderados y comprobar qué página ve un empleado en `/admin`.
 - **004/R19** → resuelto en la spec 006: el círculo se calcula con `--opcion-marca`; `public/styles/acceso.css` pasa stylelint, que prohíbe valores sueltos.
 - **004/R20** → una sola definición de las 72 horas, los roles y la conversión a hexadecimal.
+
+### Deuda aceptada en la review de 005
+- **005/R10** → "Crear cuenta" no conserva la página que pedía entrar; hoy termina en "Mi cuenta".
+- **005/R17** → comprobar con gestores de contraseñas que asocian el correo, que va en un campo oculto.
+- **005/R20** → en Outlook de escritorio los correos ocupan todo el ancho y el botón pierde su relleno.
 
 ### Deuda aceptada en la review de 006 (v0.5.0)
 - **006/R27** → en celular el foco va de la marca al buscador y vuelve arriba (así está en `design.md`).

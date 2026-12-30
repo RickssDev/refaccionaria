@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Arquitectura de Refaccionaria Web
@@ -27,9 +27,9 @@ flowchart LR
   API --> D1[(D1)]
   API --> BOT[Chatbot: AI SDK + herramientas]
   API -- Checkout Pro + webhook --> MP[Mercado Pago]
-  API -- OIDC --> G[Google]
+  CTA -- OIDC --> G[Google]
   BOT -- API --> CL[Claude: Anthropic]
-  API -. recuperación de contraseña .-> MAIL[Correo con plan gratuito: TODO]
+  CTA -- enlaces y avisos --> MAIL[Correo: Resend; bandeja simulada en local]
 ```
 
 ## Módulos
@@ -37,15 +37,17 @@ flowchart LR
 |---|---|---|---|---|
 | Entrada del Worker | `src/server/index.ts`, `src/server/app.ts` | `createApp()`: orden de middlewares, rutas, 404/`onError` y estáticos | Middlewares, rutas | en uso (001) |
 | Middlewares | `src/server/middleware` | `request-id`, `request-log`, `security-headers`, `robots` (noindex y canónica) y `access` (sesión, rol, origen y contraseña pendiente; toda ruta es privada salvo las declaradas públicas) | Observabilidad, Autenticación | en uso (001, 004) |
-| Autenticación | `src/server/auth` | `password.ts` (scrypt y contraseña temporal), `session.ts` (sesiones y cookie), `throttle.ts` (límites y bloqueos), `users.ts` (cuentas y operaciones de personal) ([ADR 0009](adr/0009-autenticacion-propia.md)) | D1, Auditoría, Esquemas | en uso (004) |
+| Autenticación | `src/server/auth` | `password.ts` (scrypt y contraseña temporal), `session.ts` (sesiones y cookie), `throttle.ts` (límites y bloqueos), `users.ts` (cuentas y operaciones de personal) ([ADR 0009](adr/0009-autenticacion-propia.md)); `links.ts` (enlaces de los correos y uniones pendientes), `recovery.ts` (contraseña nueva en una transacción), `google.ts` (código con PKCE y comprobación del `id_token`), `google-accounts.ts` (entrar, crear, unir o rechazar) y `notice.ts` (avisos de un solo uso) ([ADR 0011](adr/0011-google-oidc-sin-libreria.md)) | D1, Auditoría, Correo, Esquemas | en uso (004, 005) |
+| Correo | `src/server/mail` | `mailer.ts` elige la salida (bandeja en local, Resend con sus variables, ninguna sin ellas), `send.ts` envía y registra sin fallar la operación, `templates.tsx` (recuperar, confirmar y avisos), `site-url.ts` (origen de los enlaces) ([ADR 0012](adr/0012-correo-transaccional.md)) | Observabilidad, Configuración | en uso (005) |
+| Servicios externos | `src/server/ports.ts` | Interfaces `Mailer` y `GoogleClient`, que las pruebas sustituyen | Esquemas | en uso (005) |
 | Auditoría | `src/server/audit` | `events.ts`: sentencias que anotan el evento dentro de la misma transacción que el cambio | D1 | en uso (004) |
 | Permisos | `src/shared/auth` | Matriz de permisos por rol e inicio de cada rol | — | en uso (004) |
 | Errores | `src/server/errors.ts` | `{ error: { code, message } }` con `request_id`, sin trazas; fuera de `/api`, la 404 es la página HTML propia (003) | Esquemas, Páginas | en uso (001, 003) |
 | Estáticos | `src/server/assets.ts` | Sirve `ASSETS` tras los middlewares (`run_worker_first`); un archivo que falta responde la 404 común | Errores | en uso (001, 003) |
-| Rutas | `src/server/routes` | `/api/health`, catálogo (`catalog.tsx`: `/catalogo`, categoría, marca, `/producto/:slug`, `/buscar`, que vacía lleva a `/catalogo`; 503 y log `catalog.unavailable` si D1 falla), la portada (`home.tsx`: `/`, siempre 200; si D1 falla o tarda más de 2 s sale sin productos y con el mismo log), `auth.tsx` (`/login`, `/registro`, `/salir`), `account.tsx` (cuenta, contraseña e inicios), `staff.tsx` (`/admin/personal`), `seo-files.ts` (`robots.txt`, `sitemap.xml`) y registro de rutas públicas | Esquemas, Catálogo, Páginas | en uso (001 a 004); carrito, pedidos, pagos y envíos en specs futuras |
+| Rutas | `src/server/routes` | `/api/health`, catálogo (`catalog.tsx`: `/catalogo`, categoría, marca, `/producto/:slug`, `/buscar`, que vacía lleva a `/catalogo`; 503 y log `catalog.unavailable` si D1 falla), la portada (`home.tsx`: `/`, siempre 200; si D1 falla o tarda más de 2 s sale sin productos y con el mismo log), `auth.tsx` (`/login`, `/registro`, `/salir`), `account.tsx` (cuenta, contraseña, confirmar el correo e inicios), `recover.tsx` (`/recuperar`), `google.tsx` (`/login/google`), `staff.tsx` (`/admin/personal`), `local-mail.tsx` (correos simulados, solo en desarrollo), `seo-files.ts` (`robots.txt`, `sitemap.xml`) y registro de rutas públicas | Esquemas, Catálogo, Páginas | en uso (001 a 005); carrito, pedidos, pagos y envíos en specs futuras |
 | Catálogo | `src/server/catalog` | `repository.ts`: consultas preparadas de solo lectura (listado, filtro por moto, búsqueda normalizada por texto, por moto o ambos, ficha, más pedidos por ventas netas de 30 días, piezas por categoría para la portada y el catálogo, opciones del filtro, sitemap); solo activos, disponibilidad por suma de movimientos, sin costo; excluye datos de prueba en producción | D1, Esquemas, Dominio | en uso (002, 003, 006) |
 | Páginas públicas | `src/server/pages` | HTML del servidor con JSX de Hono ([ADR 0005](adr/0005-paginas-publicas-jsx-hono.md)): `layout.tsx` (metadatos, Open Graph, JSON-LD escapado), portada (`portada.tsx`), catálogo, ficha, búsqueda, 404 y 503, y piezas en `parts/`: encabezado con buscador y tipos, pie, tarjeta de pieza, "Tu moto", etiquetas, íconos, tipos, marcas y cielo | Sistema de diseño, Configuración | en uso (001, 002, 003, 006) |
-| Páginas de acceso y paneles | `src/server/pages/acceso`, `src/server/pages/panel`, `panel-layout.tsx` | HTML del servidor para entrar, registro, contraseña, cuenta, inicios y "Personal" ([ADR 0008](adr/0008-paginas-de-cuenta-en-el-servidor.md)); el menú del panel sale del rol en el servidor; funcionan sin JavaScript | Sistema de diseño, Autenticación | en uso (004, 006) |
+| Páginas de acceso y paneles | `src/server/pages/acceso`, `src/server/pages/panel`, `panel-layout.tsx` | HTML del servidor para entrar, registro, contraseña, recuperar, confirmar, unir con Google, cuenta, inicios y "Personal" ([ADR 0008](adr/0008-paginas-de-cuenta-en-el-servidor.md)); el menú del panel sale del rol en el servidor; funcionan sin JavaScript | Sistema de diseño, Autenticación | en uso (004, 005, 006) |
 | Observabilidad (servidor) | `src/server/observability` | Logger JSON con niveles y `request_id` | Redacción | en uso (001) |
 | Observabilidad (compartida) | `src/shared/observability` | Redacción de datos personales en logs | — | en uso (001) |
 | Esquemas | `src/shared/schemas` | Contrato zod entre cliente, servidor y D1 (P19) | — | en uso (001) |
@@ -54,7 +56,7 @@ flowchart LR
 | Chatbot | `src/server/chat` | Agente con herramientas de solo lectura + solicitar asesor | AI SDK, Anthropic | futuro |
 | SPA | `src/client` | Esqueleto React; carrito y paneles que lo necesiten, después | Esquemas, sistema de diseño | esqueleto (001) |
 | Estilos y recursos | `public/styles`, `public/fonts`, `public/img`, `public/js` | `tokens.css` y `base.css` en todas las páginas, y `catalogo.css`, `portada.css` o `acceso.css` (acceso, cuenta y paneles) según la página; fuentes propias (Saira y Atkinson Hyperlegible, [ADR 0010](adr/0010-direccion-atardecer-y-saira.md)), dibujos de categorías y productos, 8 fotos de tipos y 2 siluetas de muestra, logotipos de marcas de moto, íconos del sitio, y `filtro-moto.js` y `acceso.js` (mejora progresiva, ~1 y ~3 KB) | — | en uso (001 a 006) |
-| Migraciones | `migrations/` | SQL de D1 escrito a mano (`0001_app_meta.sql`, `0002_catalogo.sql`, `0003_ventas_por_fecha.sql`, `0004_cuentas.sql`) | — | en uso (001 a 004) |
+| Migraciones | `migrations/` | SQL de D1 escrito a mano (`0001_app_meta.sql`, `0002_catalogo.sql`, `0003_ventas_por_fecha.sql`, `0004_cuentas.sql`, `0005_google_y_enlaces.sql`) | — | en uso (001 a 005) |
 | Herramientas | `scripts/` | `check-deps.mjs` (dependencias contra los ADR 0004, 0006 y 0007), `security.mjs` (escaneos en Docker), `seed-catalog.ts` (datos de prueba en la D1 local o de staging, nunca producción), `og-images.ts` (imágenes al compartir con satori y resvg, [ADR 0006](adr/0006-dependencias-catalogo.md); siluetas en `scripts/assets/`), `icons.ts` (íconos desde `favicon.svg`), y `create-admin.ts` y `seed-accounts.ts` (primer admin y cuentas de prueba, solo en la D1 local) | Docker, wrangler | en uso (001 a 006) |
 
 Configuración: `wrangler.jsonc` (ruta protegida) con `assets.binding: ASSETS`,
@@ -84,15 +86,17 @@ pedidos desde los paneles.
   Promoción/Cupón, Zona de envío (CP → costo), Usuario, Sesión, Evento de auditoría.
 - Cuentas (spec 004): `users`, `sessions` (solo el SHA-256 del token), `auth_attempts` y `auth_blocks`
   (con claves cifradas en un solo sentido, sin correo ni IP) y `audit_events`, que solo se anexa.
+- Google y enlaces (spec 005): `users.google_sub` y `account_links` (recuperar, confirmar y unir; solo el SHA-256 del token, uno
+  por cuenta y tipo).
 - Identificadores: UUID v7.
 
 ## Integraciones externas
 | Servicio | Uso | Costo |
 |---|---|---|
 | Mercado Pago Checkout Pro | Pagos con tarjeta; sandbox en local | comisión por venta |
-| Google OIDC | Iniciar sesión con Google | gratis |
+| Google OIDC | Entrar con Google, solo clientes (en uso, 005; opcional) | gratis |
 | Anthropic (Claude Haiku 5.5 por defecto) | Chatbot | por uso (ya pagado) |
-| Correo transaccional | Recuperar contraseña, confirmaciones | TODO(init): proveedor con plan gratuito (ADR) |
+| Resend | Recuperar contraseña, confirmar el correo y avisos (005); en local no se usa | gratis hasta 100 correos al día |
 | Túnel de Cloudflare (`cloudflared`) | Exponer el Worker local para webhooks | gratis, solo dev |
 
 ## Frontend
@@ -104,7 +108,7 @@ pedidos desde los paneles.
 
 ## Backend
 - Contratos de API: esquemas zod en `src/shared/schemas` (P19); rutas Hono tipadas.
-- Autenticación y autorización (en uso con correo y contraseña desde la 004; Google, en la 005): sesión propia en cookie (`HttpOnly`, `Secure`, `SameSite=Lax`
+- Autenticación y autorización (en uso: correo y contraseña desde la 004; Google y recuperación desde la 005): sesión propia en cookie (`HttpOnly`, `Secure`, `SameSite=Lax`
   para permitir el regreso de Google y Mercado Pago) + Google OIDC; roles admin/empleado/cliente
   en middleware (P9). Detalle en [security.md](security.md).
 - Observabilidad: resumen; el detalle vive en [observability.md](observability.md).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PUBLIC_ROUTES } from '../src/server/routes/public-routes'
+import { LOCAL_ROUTES, PUBLIC_ROUTES } from '../src/server/routes/public-routes'
 import app from '../src/server/index'
 import { createApp } from '../src/server/app'
 import { BASE, testEnv } from './helpers/test-env'
@@ -8,7 +8,7 @@ type Route = { method: string; path: string }
 /** Rutas que no son públicas declaradas ni privadas con permiso (P9, 004 CA8). */
 async function undeclared(routes: readonly Route[]): Promise<string[]> {
   const { PRIVATE_ROUTES } = await import('../src/server/routes/private-routes')
-  const known = new Set([...PUBLIC_ROUTES, ...PRIVATE_ROUTES.filter((r) => r.permission.length > 0)].map((r) => `${r.method} ${r.path}`))
+  const known = new Set([...PUBLIC_ROUTES, ...LOCAL_ROUTES, ...PRIVATE_ROUTES.filter((r) => r.permission.length > 0)].map((r) => `${r.method} ${r.path}`))
   return routes.filter((r) => r.method !== 'ALL').map((r) => `${r.method} ${r.path}`).filter((r) => !known.has(r))
 }
 
@@ -27,7 +27,7 @@ describe('registro de rutas (P9)', () => {
   it('toda ruta declarada está registrada, y ninguna es pública y privada a la vez', async () => {
     const { PRIVATE_ROUTES } = await import('../src/server/routes/private-routes')
     const registered = new Set(routes.map((r) => `${r.method} ${r.path}`))
-    const declared = [...PUBLIC_ROUTES, ...PRIVATE_ROUTES].map((r) => `${r.method} ${r.path}`)
+    const declared = [...PUBLIC_ROUTES, ...LOCAL_ROUTES, ...PRIVATE_ROUTES].map((r) => `${r.method} ${r.path}`)
     for (const d of declared) expect(registered, d).toContain(d)
     expect(new Set(declared).size).toBe(declared.length)
   })

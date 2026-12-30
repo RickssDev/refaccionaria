@@ -1,5 +1,7 @@
 import { env } from 'cloudflare:test'
 import type { Bindings } from '../../src/server/env'
+import type { GoogleClient, Mailer } from '../../src/server/ports'
+import { fakeMailer } from './correo'
 import { BASE, testEnv } from './test-env'
 
 // Ayudas de las pruebas de cuentas (spec 004). Los módulos que aún no existen se cargan dentro de cada función.
@@ -47,7 +49,7 @@ export type TestUser = { id: string; email: string; name: string; role: TestRole
 let userSeq = 0
 /** Crea una cuenta directamente en D1, con el hash rápido. */
 export async function createUser(
-  input: Partial<TestUser> & { active?: boolean; passwordHash?: string | null; mustChange?: boolean; tempExpiresAt?: string | null; createdAt?: string } = {},
+  input: Partial<TestUser> & { active?: boolean; passwordHash?: string | null; mustChange?: boolean; tempExpiresAt?: string | null; createdAt?: string; confirmed?: boolean; googleSub?: string } = {},
 ): Promise<TestUser> {
   userSeq += 1
   const role = input.role ?? 'cliente'
@@ -60,8 +62,8 @@ export async function createUser(
   }
   const at = input.createdAt ?? '2026-12-01T00:00:00.000Z'
   await env.DB.prepare(
-    `INSERT INTO users (id, email, name, role, active, password_hash, must_change_password, temp_expires_at, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO users (id, email, name, role, active, password_hash, must_change_password, temp_expires_at, email_verified_at, google_sub, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(
       user.id,
@@ -72,6 +74,8 @@ export async function createUser(
       input.passwordHash === undefined ? fastHash(user.password) : input.passwordHash,
       input.mustChange ? 1 : 0,
       input.tempExpiresAt ?? null,
+      input.confirmed ? at : null,
+      input.googleSub ?? null,
       at,
       at,
     )
@@ -86,30 +90,49 @@ const ORIGIN_HEADERS: Record<Origin, Record<string, string>> = {
   none: {},
 }
 
-export type SendOptions = { cookie?: string | null; ip?: string | null; origin?: Origin; headers?: Record<string, string> }
+/** `wait: false`: no espera el trabajo que sigue después de responder (correos). */
+export type SendOptions = { wait?: boolean; cookie?: string | null; ip?: string | null; origin?: Origin; headers?: Record<string, string> }
 
 function headersFor({ cookie, ip = '203.0.113.7', headers }: SendOptions): Record<string, string> {
   return { ...(ip === null ? {} : { 'CF-Connecting-IP': ip }), ...(cookie ? { Cookie: cookie } : {}), ...headers }
 }
 
-/** App de prueba con reloj fijo y hash rápido, y atajos para pedir páginas y enviar formularios. */
-export async function authApp(options: { clock?: Clock; bindings?: Partial<Bindings> } = {}) {
+/** App de prueba con reloj fijo, hash rápido y correo sustituto, y atajos para pedir páginas y enviar formularios. */
+export async function authApp(options: { clock?: Clock; bindings?: Partial<Bindings>; mailer?: Mailer | null; google?: GoogleClient | null } = {}) {
   const { createApp } = await import('../../src/server/app')
   const clock = options.clock ?? fixedClock()
   const passwords = fastHasher()
-  const app = createApp({ now: clock.now, passwords })
+  const mail = fakeMailer()
+  const pending: Promise<unknown>[] = []
+  /** Espera lo que la app dejó para después de responder. */
+  const settle = async () => {
+    while (pending.length > 0) await Promise.all(pending.splice(0))
+  }
+  const app = createApp({
+    now: clock.now,
+    passwords,
+    mailer: options.mailer === undefined ? mail.mailer : options.mailer,
+    // `google: undefined` escrito a propósito usa las variables del entorno, como la app real.
+    google: 'google' in options ? options.google : null,
+    defer: (work) => void pending.push(work),
+  })
   const bindings = testEnv(options.bindings)
 
-  const get = async (path: string, opts: SendOptions = {}) => app.request(BASE + path, { headers: headersFor(opts) }, bindings)
+  const request = async (path: string, init: RequestInit, wait = true) => {
+    const res = await app.request(BASE + path, init, bindings)
+    if (wait) await settle()
+    return res
+  }
+  const get = async (path: string, opts: SendOptions = {}) => request(path, { headers: headersFor(opts) }, opts.wait)
   const post = async (path: string, fields: Record<string, string> = {}, opts: SendOptions = {}) =>
-    app.request(
-      BASE + path,
+    request(
+      path,
       {
         method: 'POST',
         body: new URLSearchParams(fields).toString(),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...ORIGIN_HEADERS[opts.origin ?? 'same'], ...headersFor(opts) },
       },
-      bindings,
+      opts.wait,
     )
   /** Entra y devuelve la cookie para las siguientes peticiones. Falla si no se pudo entrar. */
   const login = async (user: Pick<TestUser, 'email' | 'password'>, opts: SendOptions = {}) => {
@@ -118,23 +141,34 @@ export async function authApp(options: { clock?: Clock; bindings?: Partial<Bindi
     if (res.status !== 303 || cookie === null) throw new Error(`no se pudo entrar: ${res.status}`)
     return cookie
   }
-  return { app, clock, passwords, get, post, login }
+  return { app, clock, passwords, get, post, login, settle, mail }
 }
 
-/** `__Host-sesion=<token>` de la respuesta; `null` si no trae cookie o la borra. */
-export function sessionCookie(res: Response): string | null {
-  const value = res.headers.getSetCookie().find((c) => c.startsWith(`${SESSION_COOKIE}=`))?.split(';')[0]
-  return value === undefined || value === `${SESSION_COOKIE}=` ? null : value
+/** `<nombre>=<valor>` de la respuesta; `null` si no trae esa cookie o la borra. */
+export function cookieOf(res: Response, name: string): string | null {
+  const value = res.headers.getSetCookie().find((c) => c.startsWith(`${name}=`))?.split(';')[0]
+  return value === undefined || value === `${name}=` ? null : value
 }
+export const sessionCookie = (res: Response): string | null => cookieOf(res, SESSION_COOKIE)
+
+/** Deja vacías las tablas de sesiones, límites y enlaces. */
+export const clearAccess = () =>
+  env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions'),
+    env.DB.prepare('DELETE FROM auth_attempts'),
+    env.DB.prepare('DELETE FROM auth_blocks'),
+    env.DB.prepare('DELETE FROM account_links'),
+  ])
 
 /** Filas de una tabla de cuentas, para comprobar qué se guardó. */
-export async function rows<T = Record<string, unknown>>(table: 'users' | 'sessions' | 'auth_attempts' | 'auth_blocks' | 'audit_events'): Promise<T[]> {
+export async function rows<T = Record<string, unknown>>(table: 'users' | 'sessions' | 'auth_attempts' | 'auth_blocks' | 'audit_events' | 'account_links'): Promise<T[]> {
   const queries = {
     users: 'SELECT * FROM users ORDER BY id',
     sessions: 'SELECT * FROM sessions ORDER BY created_at',
     auth_attempts: 'SELECT * FROM auth_attempts ORDER BY created_at',
     auth_blocks: 'SELECT * FROM auth_blocks ORDER BY scope',
     audit_events: 'SELECT * FROM audit_events ORDER BY created_at, id',
+    account_links: 'SELECT * FROM account_links ORDER BY user_id, kind',
   }
   return (await env.DB.prepare(queries[table]).all<T>()).results
 }

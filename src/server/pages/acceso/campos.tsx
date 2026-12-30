@@ -85,13 +85,13 @@ export function Aviso({ tono, titulo, children }: AvisoProps) {
   )
 }
 
-/** Resumen de los errores de un formulario. */
-export function AvisoErrores({ errores }: { errores: Errores }) {
+/** Resumen de los errores de un formulario. `solo`: es su único campo, así que no hay nada más que conservar. */
+export function AvisoErrores({ errores, solo = false }: { errores: Errores; solo?: boolean }) {
   const n = Object.keys(errores).length
   if (n === 0) return null
   return (
     <Aviso tono="mal" titulo={n === 1 ? 'Revisa 1 dato.' : `Revisa ${n} datos.`}>
-      Lo demás se quedó como lo escribiste.
+      {solo ? undefined : 'Lo demás se quedó como lo escribiste.'}
     </Aviso>
   )
 }
@@ -105,6 +105,13 @@ export function AvisoEspera({ segundos, accion }: { segundos: number; accion: st
     </Aviso>
   )
 }
+
+/** Salida junto a cada campo que pide la contraseña (005 CA4). */
+export const Olvido = () => (
+  <a class="enlace olvido" href="/recuperar">
+    ¿Olvidaste tu contraseña?
+  </a>
+)
 
 /** "Salir" es una operación: siempre un formulario (TM6). */
 export function Salir({ texto = 'Salir', clase = 'btn salir' }: { texto?: string; clase?: string }) {

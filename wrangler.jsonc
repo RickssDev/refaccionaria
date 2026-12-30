@@ -26,6 +26,8 @@
   "send_metrics": false,
   "upload_source_maps": false,
   "observability": {
-    "logs": { "enabled": true }
+    "logs": { "enabled": true },
+    // Los enlaces de los correos llevan su token en la dirección (spec 005, CA16).
+    "redact_query_string": true
   }
 }

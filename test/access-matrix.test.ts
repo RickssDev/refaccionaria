@@ -9,6 +9,11 @@ const EXPECTED: [string, string, TestRole[]][] = [
   ['GET', '/cuenta', ['cliente']],
   ['GET', '/contrasena', ['cliente', 'empleado', 'admin']],
   ['POST', '/contrasena', ['cliente', 'empleado', 'admin']],
+  // Spec 005: el personal no confirma su correo ni crea contraseña.
+  ['GET', '/confirmar-correo', ['cliente']],
+  ['POST', '/confirmar-correo', ['cliente']],
+  ['POST', '/cuenta/confirmacion', ['cliente']],
+  ['POST', '/cuenta/crear-contrasena', ['cliente']],
   ['GET', '/empleado', ['empleado', 'admin']],
   ['GET', '/admin', ['admin']],
   ['GET', '/admin/personal', ['admin']],
@@ -46,8 +51,8 @@ describe.each(EXPECTED)('%s %s', (method, path, allowed) => {
       expect(res.status).toBe(403)
       return
     }
-    // Permitido: la ruta contesta lo suyo (200, 302 a su página, 404 o 422 por los datos vacíos), nunca un rechazo.
-    expect([200, 302, 404, 422]).toContain(res.status)
+    // Permitido: la ruta contesta lo suyo (200, 302 o 303 a su página, 404, 410 o 422 por lo que falta), nunca un rechazo.
+    expect([200, 302, 303, 404, 410, 422]).toContain(res.status)
     expect(res.headers.get('Location') ?? '').not.toMatch(/^\/login/)
   })
 

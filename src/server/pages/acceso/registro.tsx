@@ -1,5 +1,6 @@
 import type { Bindings } from '../../env'
 import { Layout } from '../layout'
+import { BotonGoogle } from '../parts/boton-google'
 import { AYUDA_CLAVE, AvisoErrores, AvisoEspera, Campo, ESTILOS, type Errores, OtraOpcion, SCRIPTS, seoPrivada } from './campos'
 
 export type RegistroProps = {
@@ -10,10 +11,12 @@ export type RegistroProps = {
   errores?: Errores
   /** Segundos de espera si se pasó el límite de registros. */
   espera?: number
+  /** Google está configurado. */
+  google: boolean
 }
 
 /** Crear cuenta de cliente (CA1, CA2). Conserva lo escrito, menos la contraseña. */
-export function RegistroPage({ env, url, nombre, correo, errores = {}, espera }: RegistroProps) {
+export function RegistroPage({ env, url, nombre, correo, errores = {}, espera, google }: RegistroProps) {
   const seo = seoPrivada(env, url, 'Crea tu cuenta', 'Crea tu cuenta de la refaccionaria con tu nombre, tu correo y una contraseña.')
   return (
     <Layout seo={seo} demo={false} actual="cuenta" styles={ESTILOS} scripts={SCRIPTS}>
@@ -30,8 +33,9 @@ export function RegistroPage({ env, url, nombre, correo, errores = {}, espera }:
               Crear cuenta
             </button>
           </form>
+          {google && <BotonGoogle />}
         </div>
-        <OtraOpcion titulo="¿Ya tienes cuenta?" texto="Entra con tu correo y tu contraseña." href="/login" accion="Entrar" />
+        <OtraOpcion titulo="¿Ya tienes cuenta?" texto={google ? 'Entra con tu correo o con Google.' : 'Entra con tu correo y tu contraseña.'} href="/login" accion="Entrar" />
       </div>
     </Layout>
   )

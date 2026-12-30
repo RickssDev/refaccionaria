@@ -63,6 +63,18 @@ describe('reglas de la constitución en el lint (CA6, TM9)', () => {
     ])
   })
 
+  // Spec 005: los programas de correo no leen hojas de estilo; `mail-tokens.test.ts` vigila esos valores.
+  it('los estilos en línea se admiten solo en las plantillas de correo (P21)', async () => {
+    const code = 'export const P = () => <p style="margin:0">hola</p>\n'
+    const eslint = new ESLint({ cwd: ROOT })
+    const errors = async (path: string, source = code) => ((await eslint.lintText(source, { filePath: resolve(ROOT, path) }))[0]?.messages ?? []).filter((m) => m.severity === 2)
+    expect(await errors('src/server/mail/templates.tsx')).toEqual([])
+    for (const path of ['src/server/mail/otra.tsx', 'src/server/pages/templates.tsx', 'src/server/routes/local-mail.tsx']) expect(await errors(path), path).toHaveLength(1)
+    // Lo demás sigue vigilado también ahí.
+    const sql = 'export const q = (db: { prepare: (s: string) => unknown }, id: string) => db.prepare(`SELECT ${id}`)\n'
+    expect((await errors('src/server/mail/templates.tsx', sql)).length).toBeGreaterThan(0)
+  })
+
   it('un archivo correcto no tiene errores', async () => {
     expect(await eslintAs('good.ts', 'src/server/fixture-good.ts')).toEqual([])
   })

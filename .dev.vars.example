@@ -2,3 +2,10 @@
 # Nunca pongas valores reales en este archivo: es público.
 # La spec 001 no usa secretos; las specs que los necesiten añaden aquí sus nombres
 # (p. ej. ANTHROPIC_API_KEY, MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET) sin valor.
+
+# Spec 005. Sin las de Google, el botón "Continuar con Google" no aparece (pasos en docs/deployment.md).
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Solo fuera de local: aquí los correos se leen en /correos-locales.
+MAIL_API_KEY=
+MAIL_FROM=

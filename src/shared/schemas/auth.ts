@@ -47,6 +47,39 @@ export const StaffRoleForm = z.object({ rol: StaffRole })
 export const StaffStateForm = z.object({ activa: z.enum(['0', '1']).transform((v) => v === '1') })
 export const AccountId = z.uuid()
 
+// Recuperar, confirmar y Google (spec 005).
+export const RecoverForm = z.object({ correo: Email })
+/** Contraseña de la cuenta que se une con Google. */
+export const LinkForm = z.object({ clave: TypedPassword })
+
+/** 32 bytes al azar en base64url: enlaces, cookies que los llevan y valores del intento con Google. */
+export const LinkToken = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
+
+/** Cookie del intento con Google: solo termina en el navegador que empezó. */
+export const GoogleAttempt = z.object({ state: LinkToken, nonce: LinkToken, verifier: LinkToken, volver: z.string().max(200).nullable(), expires: z.number() })
+export type GoogleAttempt = z.output<typeof GoogleAttempt>
+
+/** Lo que Google añade a la dirección de regreso cuando la persona acepta. */
+export const GoogleReturn = z.object({ code: z.string().min(1).max(2048), state: LinkToken })
+
+/** Respuesta del intercambio; lo demás, incluidos sus tokens, se descarta. */
+export const GoogleTokens = z.object({ id_token: z.string().min(1).max(16_384) })
+
+/** Datos del `id_token` (OpenID Connect). */
+export const GoogleClaims = z.object({
+  iss: z.enum(['https://accounts.google.com', 'accounts.google.com']),
+  aud: z.string(),
+  exp: z.number(),
+  nonce: z.string(),
+  sub: z.string().min(1).max(255),
+  email: Email,
+  email_verified: z.boolean(),
+  name: z.string().optional().catch(undefined),
+  /** Dominio de Google Workspace. */
+  hd: z.string().min(1).optional(),
+})
+export type GoogleClaims = z.output<typeof GoogleClaims>
+
 const Flag = z.union([z.literal(0), z.literal(1)]).transform((v) => v === 1)
 
 /** Fila de `users`, sin la contraseña. */
@@ -64,3 +97,18 @@ export type AccountRow = z.output<typeof AccountRow>
 /** Fila de `users` para comprobar la contraseña; nunca sale del servidor. */
 export const CredentialRow = AccountRow.extend({ password_hash: z.string().nullable() })
 export type CredentialRow = z.output<typeof CredentialRow>
+
+/** Cómo entra una cuenta: correo confirmado, contraseña y Google (spec 005). */
+export const AccessRow = z.object({ confirmado: Flag, con_clave: Flag, con_google: Flag })
+export type AccessRow = z.output<typeof AccessRow>
+
+/** Cuenta que puede corresponder a quien llega de Google. */
+export const GoogleAccountRow = AccountRow.pick({ id: true, email: true, name: true, role: true, active: true }).extend({ confirmado: Flag, con_google: Flag })
+export type GoogleAccountRow = z.output<typeof GoogleAccountRow>
+
+export const LinkKind = z.enum(['recuperar', 'confirmar', 'google'])
+export type LinkKind = z.infer<typeof LinkKind>
+
+/** Enlace vigente con la cuenta a la que pertenece. */
+export const LinkRow = z.object({ user_id: z.string().min(1), google_sub: z.string().nullable(), email: z.string(), name: z.string(), role: Role, confirmado: Flag })
+export type LinkRow = z.output<typeof LinkRow>

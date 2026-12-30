@@ -2,7 +2,7 @@
 
 import { uuidv7 } from '../../shared/domain/id'
 
-export type AuditAction = 'staff.created' | 'staff.role_changed' | 'staff.deactivated' | 'staff.reactivated' | 'staff.temp_password_issued'
+export type AuditAction = 'staff.created' | 'staff.role_changed' | 'staff.deactivated' | 'staff.reactivated' | 'staff.temp_password_issued' | 'staff.password_recovered'
 
 export type AuditEvent = {
   /** Para que otras sentencias de la misma transacción dependan de que se haya anexado. */
@@ -58,6 +58,19 @@ export function auditNewStaffStatement(db: D1Database, event: AuditEvent & { id:
       ...[event.id, event.now.toISOString(), event.requestId, event.action, event.resourceId, json(event.before), json(event.after), event.result],
       ...[only.actorId, only.tokenHash, event.now.toISOString(), only.email],
     )
+}
+
+/** Recuperación de una cuenta de personal (005 CA15): solo anexa si el enlace sigue vigente y la cuenta activa. */
+export function auditRecoveryStatement(db: D1Database, event: Pick<AuditEvent, 'requestId' | 'now'> & { id: string }, tokenHash: string): D1PreparedStatement {
+  const at = event.now.toISOString()
+  return db
+    .prepare(
+      `INSERT INTO audit_events (id, created_at, request_id, actor_id, action, resource_type, resource_id, before_json, after_json, result)
+       SELECT ?, ?, ?, u.id, 'staff.password_recovered', 'user', u.id, NULL, NULL, 'hecho'
+       FROM account_links l JOIN users u ON u.id = l.user_id
+       WHERE l.token_hash = ? AND l.kind = 'recuperar' AND l.expires_at > ? AND u.active = 1 AND u.role <> 'cliente'`,
+    )
+    .bind(event.id, at, event.requestId, tokenHash, at)
 }
 
 /** Sentencia que anexa el evento, para ir en la misma transacción que el cambio. */

@@ -11,10 +11,10 @@ async function schema(): Promise<Row[]> {
   return results
 }
 
-/** Deja la base vacía: borra todas las tablas, incluido el registro de migraciones. */
+/** Deja la base vacía: borra todas las tablas, primero las que apuntan a otras, y el registro de migraciones. */
 async function wipe(): Promise<void> {
   const { results } = await env.DB.prepare(
-    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'",
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY sql LIKE '%REFERENCES%' DESC",
   ).all<{ name: string }>()
   for (const { name } of results) {
     // Los identificadores no se pueden parametrizar; el nombre sale de sqlite_master, no de una entrada externa.
@@ -66,13 +66,47 @@ describe('tablas de cuentas (004 CA13, TM10)', () => {
   })
 })
 
+describe('Google y enlaces de los correos (005 CA1, CA4)', () => {
+  const NOW = '2026-12-29T00:00:00.000Z'
+  const user = (id: string, googleSub: string | null) =>
+    env.DB.prepare("INSERT INTO users (id, email, name, role, google_sub, created_at, updated_at) VALUES (?, ? || '@ejemplo.test', 'Persona', 'cliente', ?, ?, ?)").bind(id, id, googleSub, NOW, NOW).run()
+  const link = (hash: string, kind: string, userId: string, googleSub: string | null = null) =>
+    env.DB.prepare('INSERT INTO account_links (token_hash, kind, user_id, google_sub, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)').bind(hash, kind, userId, googleSub, NOW, NOW).run()
+
+  it('una cuenta de Google es de una sola persona, y muchas cuentas pueden no tenerla', async () => {
+    await user('g1', 'sub-1')
+    await expect(user('g2', 'sub-1')).rejects.toThrow(/UNIQUE/)
+    await user('g3', null)
+    await user('g4', null)
+  })
+
+  it('hay un enlace por cuenta y tipo, y solo el de Google lleva su identificador', async () => {
+    await user('l1', null)
+    await link('h1', 'recuperar', 'l1')
+    await expect(link('h2', 'recuperar', 'l1')).rejects.toThrow(/UNIQUE/)
+    await link('h3', 'confirmar', 'l1')
+    await link('h4', 'google', 'l1', 'sub-9')
+    await expect(link('h5', 'otro', 'l1')).rejects.toThrow(/CHECK/)
+    await user('l2', null)
+    await expect(link('h6', 'google', 'l2')).rejects.toThrow(/CHECK/)
+    await expect(link('h7', 'recuperar', 'l2', 'sub-8')).rejects.toThrow(/CHECK/)
+    await expect(link('h8', 'recuperar', 'nadie')).rejects.toThrow(/FOREIGN KEY/)
+  })
+
+  it('los límites admiten los cuatro valores nuevos y ninguno más', async () => {
+    const attempt = (scope: string) => env.DB.prepare("INSERT INTO auth_attempts (id, scope, key_hash, created_at) VALUES ('t-' || ?1, ?1, 'k', ?2)").bind(scope, NOW).run()
+    for (const scope of ['login_email', 'login_ip', 'signup_ip', 'password_user', 'google_ip', 'recover_ip', 'recover_email', 'confirm_user']) await attempt(scope)
+    await expect(attempt('otro')).rejects.toThrow(/CHECK/)
+  })
+})
+
 describe('migraciones versionadas (CA4, P8)', () => {
   it('hay al menos una migración', () => {
     expect(env.TEST_MIGRATIONS.length).toBeGreaterThan(0)
   })
 
-  it('la última migración es la de las cuentas (spec 004)', () => {
-    expect(env.TEST_MIGRATIONS.at(-1)?.name).toBe('0004_cuentas.sql')
+  it('la última migración es la de Google y los enlaces (spec 005)', () => {
+    expect(env.TEST_MIGRATIONS.at(-1)?.name).toBe('0005_google_y_enlaces.sql')
   })
 
   // Spec 002, TM5: "Lo que más se pide" busca las ventas de 30 días por este índice.
@@ -87,6 +121,30 @@ describe('migraciones versionadas (CA4, P8)', () => {
     await applyD1Migrations(env.DB, env.TEST_MIGRATIONS)
     expect(await schema()).toEqual(expected)
     expect(expected.length).toBeGreaterThan(0)
+  })
+
+  it('rehacer `auth_attempts` conserva sus filas e índices, y lo que hace la versión anterior sigue sirviendo (005, P8)', async () => {
+    const before = env.TEST_MIGRATIONS.findIndex((m) => m.name === '0005_google_y_enlaces.sql')
+    expect(before).toBeGreaterThan(0)
+    await wipe()
+    await applyD1Migrations(env.DB, env.TEST_MIGRATIONS.slice(0, before))
+    const insertAttempt = (id: string) => env.DB.prepare("INSERT INTO auth_attempts (id, scope, key_hash, created_at) VALUES (?, 'login_ip', 'k', '2026-12-29')").bind(id).run()
+    const insertUser = (id: string) => env.DB.prepare("INSERT INTO users (id, email, name, role, password_hash, created_at, updated_at) VALUES (?1, ?1 || '@ejemplo.test', 'Persona', 'cliente', 'h', 'a', 'a')").bind(id).run()
+    const attempts = async () => (await env.DB.prepare('SELECT * FROM auth_attempts ORDER BY id').all()).results
+    const indexes = async () => (await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'auth_attempts' AND name NOT LIKE 'sqlite_%' ORDER BY name").all<{ name: string }>()).results.map((r) => r.name)
+    await insertUser('u1')
+    await insertAttempt('a1')
+    await insertAttempt('a2')
+    const [rows, names] = [await attempts(), await indexes()]
+    expect(names).toEqual(['auth_attempts_created', 'auth_attempts_key'])
+
+    await applyD1Migrations(env.DB, env.TEST_MIGRATIONS)
+    expect(await attempts()).toEqual(rows)
+    expect(await indexes()).toEqual(names)
+    await insertUser('u2')
+    await insertAttempt('a3')
+    expect(await attempts()).toHaveLength(3)
+    expect(await env.DB.prepare('SELECT google_sub FROM users').all().then((r) => r.results)).toEqual([{ google_sub: null }, { google_sub: null }])
   })
 
   it('sobre una base en la migración N-1, aplicar la última deja el mismo esquema', async () => {

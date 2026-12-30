@@ -2,12 +2,15 @@ import type { Context, Hono } from 'hono'
 import type { z } from 'zod'
 import { ROLE_HOME, can } from '../../shared/auth/permissions'
 import { type CredentialRow, LoginForm, PASSWORD_MAX, PASSWORD_MIN, SignupForm } from '../../shared/schemas/auth'
+import { createLink } from '../auth/links'
+import { takeNotice } from '../auth/notice'
 import { isCommonPassword } from '../auth/password-policy'
 import { normalizeTempPassword } from '../auth/password'
 import { type Account, clearSessionCookie, closeSession, createSession, maxAgeFor, readSession, sessionToken, setSessionCookie } from '../auth/session'
 import { type Attempt, type Rejection, cleanExpired, connectionKey, releaseAttempt, takeAttempt } from '../auth/throttle'
 import { createClient, credentialByEmail, isTempExpired, refreshHash } from '../auth/users'
 import type { AppEnv } from '../env'
+import { sendLinkMail } from '../mail/send'
 import { type AccessPages, afterSaving, readForm, sameOrigin } from '../middleware/access'
 import type { Errores } from '../pages/acceso/campos'
 import { EntrarPage, type EntrarEstado } from '../pages/acceso/entrar'
@@ -20,23 +23,26 @@ import { PRIVATE_ROUTES } from './private-routes'
 
 /** Regreso permitido: exactamente una página del registro privado (TM8). */
 const returnRoute = (volver: string | undefined) => PRIVATE_ROUTES.find((r) => r.method === 'GET' && r.path === volver && r.path !== '/contrasena')
-const safeReturn = (volver: string | undefined): string | null => returnRoute(volver)?.path ?? null
+export const safeReturn = (volver: string | undefined): string | null => returnRoute(volver)?.path ?? null
 
 /** A dónde llega la cuenta: a poner su contraseña, al regreso si su rol puede verlo, o a la página de su rol. */
-function destination(account: Pick<Account, 'role' | 'must_change_password'>, volver?: string): string {
+export function destination(account: Pick<Account, 'role' | 'must_change_password'>, volver?: string): string {
   if (account.must_change_password) return '/contrasena'
   const route = returnRoute(volver)
   return route !== undefined && can(account.role, route.permission) ? route.path : ROLE_HOME[account.role]
 }
 
-function loginPage(c: Context<AppEnv>, status: 200 | 401 | 422 | 429, estado: EntrarEstado, volver: string | null, correo?: string) {
-  return c.html(<EntrarPage env={c.env} url={c.req.url} estado={estado} volver={volver} correo={correo} />, status)
+export function loginPage(c: Context<AppEnv>, status: 200 | 401 | 403 | 410 | 422 | 429, estado: EntrarEstado, volver: string | null, correo?: string) {
+  return c.html(<EntrarPage env={c.env} url={c.req.url} estado={estado} volver={volver} correo={correo} google={c.get('google') !== null} />, status)
 }
+
+/** El enlace de confirmar es de otra cuenta: se pide entrar en ella, sin decir cuál (005 CA8, TM3). */
+export const otherAccountPage = (c: Context<AppEnv>) => loginPage(c, 403, { tipo: 'otra-cuenta' }, '/confirmar-correo')
 
 /** Páginas de los rechazos del control de acceso. */
 export const ACCESS_PAGES: AccessPages = {
   login: (c, volver) => loginPage(c, 401, { tipo: 'terminada' }, safeReturn(volver ?? undefined)),
-  forbidden: forbiddenPage,
+  forbidden: (c, permission) => (permission === 'correo:confirmar' ? otherAccountPage(c) : forbiddenPage(c, permission)),
   unavailable: accountUnavailablePage,
 }
 
@@ -61,7 +67,7 @@ function fieldMessage(field: string, issue: z.core.$ZodIssue): string {
   return 'Escribe tu contraseña.'
 }
 
-export const COMMON_PASSWORD_ERROR = 'Esa contraseña es de las más usadas. Prueba con otra.'
+export const COMMON_PASSWORD_ERROR = 'Es una de las contraseñas más usadas. Escribe otra más difícil de adivinar.'
 
 /** Registra el rechazo por demasiados intentos y dice cuánto esperar. */
 export function blocked(c: Context<AppEnv>, rejection: Rejection): number {
@@ -71,7 +77,7 @@ export function blocked(c: Context<AppEnv>, rejection: Rejection): number {
 }
 
 /** Sesión vigente de la petición, si trae. */
-async function currentAccount(c: Context<AppEnv>): Promise<{ account: Account | null; stale: boolean }> {
+export async function currentAccount(c: Context<AppEnv>): Promise<{ account: Account | null; stale: boolean }> {
   const token = sessionToken(c)
   if (token === null) return { account: null, stale: false }
   const session = await readSession(c.env.DB, token, c.get('now')())
@@ -84,7 +90,7 @@ async function showLogin(c: Context<AppEnv>) {
   const { account, stale } = await currentAccount(c)
   if (account !== null) return c.redirect(destination(account, volver), 302)
   if (stale) clearSessionCookie(c)
-  return loginPage(c, 200, { tipo: stale ? 'terminada' : 'reposo' }, safeReturn(volver))
+  return loginPage(c, 200, { tipo: takeNotice(c, ['recuperada', 'google-falla', 'google-cancelada', 'google-personal', 'google-espera']) ?? (stale ? 'terminada' : 'reposo') }, safeReturn(volver))
 }
 
 type Failure = 'unknown_account' | 'wrong_password' | 'inactive' | 'temp_expired' | 'changed'
@@ -131,7 +137,7 @@ async function login(c: Context<AppEnv>) {
   return c.redirect(destination(user, form.volver), 303)
 }
 
-async function finishLogin(c: Context<AppEnv>, attempt: Attempt, now: Date) {
+export async function finishLogin(c: Context<AppEnv>, attempt: Attempt, now: Date) {
   await releaseAttempt(c.env.DB, attempt, now)
   await cleanExpired(c.env.DB, now)
 }
@@ -139,7 +145,17 @@ async function finishLogin(c: Context<AppEnv>, attempt: Attempt, now: Date) {
 async function showSignup(c: Context<AppEnv>) {
   const { account } = await currentAccount(c)
   if (account !== null) return c.redirect(destination(account), 302)
-  return c.html(<RegistroPage env={c.env} url={c.req.url} />)
+  return c.html(<RegistroPage env={c.env} url={c.req.url} google={c.get('google') !== null} />)
+}
+
+/** Correo para confirmar la dirección de la cuenta. Nunca lanza: la cuenta ya existe y se puede pedir otro (005 CA11). */
+export async function sendConfirmation(c: Context<AppEnv>, person: { id: string; name: string; email: string }, now: Date): Promise<boolean> {
+  try {
+    return await sendLinkMail(c, person, 'confirmar', await createLink(c.env.DB, { kind: 'confirmar', userId: person.id }, now))
+  } catch (err) {
+    c.get('log').error('mail.failed', { kind: 'confirmar', account_id: person.id, error_name: err instanceof Error ? err.name : 'unknown' })
+    return false
+  }
 }
 
 async function signup(c: Context<AppEnv>) {
@@ -148,7 +164,7 @@ async function signup(c: Context<AppEnv>) {
   const form = await readForm(c)
   if (form === null) return tooLargePage(c)
   const page = (status: 409 | 422 | 429, extra: { errores?: Errores; espera?: number }) =>
-    c.html(<RegistroPage env={c.env} url={c.req.url} nombre={form.nombre} correo={form.correo} {...extra} />, status)
+    c.html(<RegistroPage env={c.env} url={c.req.url} nombre={form.nombre} correo={form.correo} google={c.get('google') !== null} {...extra} />, status)
 
   const parsed = SignupForm.safeParse({ nombre: form.nombre ?? '', correo: form.correo ?? '', clave: form.clave ?? '' })
   const errores = parsed.success ? {} : fieldErrors(parsed.error)
@@ -172,6 +188,7 @@ async function signup(c: Context<AppEnv>) {
     return page(409, { errores: { correo: enlace } })
   }
   c.get('log').info('auth.signup', { result: 'ok', account_id: id })
+  c.get('defer')(sendConfirmation(c, { id, name: nombre, email: correo }, now))
   const session = await createSession(c.env.DB, { id, role: 'cliente', passwordHash }, now, sessionToken(c))
   if (session === null) return c.redirect('/login', 303)
   setSessionCookie(c, session.token, session.maxAge)

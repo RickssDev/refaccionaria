@@ -32,6 +32,9 @@ const CONSTITUTION_SYNTAX = [
   },
 ]
 
+/** Los correos no leen hojas de estilo (spec 005): sus valores en línea los vigila `mail-tokens.test.ts`. */
+const MAIL_SYNTAX = CONSTITUTION_SYNTAX.filter((r) => r.selector !== "JSXAttribute[name.name='style']")
+
 /**
  * P10 en el servidor: el SQL se arma por partes (`[...].join(' ')`), así que se vigila cada parte y no
  * solo `prepare` (/review 002 R4). El SQL vive en `sql`, `algoSql`, una constante en mayúsculas o la
@@ -89,6 +92,10 @@ export default tseslint.config(
   {
     files: ['src/server/**/*.{ts,tsx}'],
     rules: { 'no-restricted-syntax': ['error', ...CONSTITUTION_SYNTAX, ...SQL_SYNTAX] },
+  },
+  {
+    files: ['src/server/mail/templates.tsx'],
+    rules: { 'no-restricted-syntax': ['error', ...MAIL_SYNTAX, ...SQL_SYNTAX] },
   },
   {
     // P14: los logs pasan por el logger estructurado.

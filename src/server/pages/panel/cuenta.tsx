@@ -1,8 +1,10 @@
 import type { Child } from 'hono/jsx'
+import type { AccessRow } from '../../../shared/schemas/auth'
 import type { Account } from '../../auth/session'
 import type { Bindings } from '../../env'
 import { Aviso, AvisoErrores, AvisoEspera, Campo, type Errores } from '../acceso/campos'
 import { PanelLayout } from '../panel-layout'
+import { Icono } from '../parts/iconos'
 
 export const primerNombre = (a: Pick<Account, 'name'>) => a.name.split(/\s+/)[0] ?? a.name
 
@@ -63,25 +65,97 @@ export function CambiarClave({ email, errores }: { email: string; errores?: Erro
   )
 }
 
-/** Panel del cliente (004 CA1, CA4, CA7; 006 CA8). */
-export function CuentaPage({ env, url, account, clave }: { env: Bindings; url: string; account: Account; clave: EstadoClave }) {
+/** Recordatorio (005 CA7): no es un error, así que no interrumpe ni quita ninguna función. */
+function Recordatorio() {
+  return (
+    <section class="aviso" aria-label="Confirma tu correo">
+      <Icono nombre="reloj" />
+      <div>
+        <p>
+          <b>Confirma tu correo.</b> Busca el enlace que llega a tu correo o pide otro. Así podrás recuperar tu cuenta si olvidas la contraseña.
+        </p>
+        <form method="post" action="/cuenta/confirmacion">
+          <button class="btn" type="submit" data-enviando="Enviando…">
+            Enviar otra vez
+          </button>
+        </form>
+      </div>
+    </section>
+  )
+}
+
+/** Quien entra solo con Google no tiene contraseña que cambiar: se le ofrece crearla por correo (005 CA9). */
+function CrearClave() {
+  return (
+    <section class="caja">
+      <h2>Crear contraseña</h2>
+      <p>
+        Entras con Google, así que tu cuenta no tiene contraseña. Si quieres una, te enviamos un enlace a tu correo para crearla. Después podrás entrar con Google otra vez; quizá te
+        pidamos esa contraseña para volver a unirlo.
+      </p>
+      <form method="post" action="/cuenta/crear-contrasena">
+        <button class="btn" type="submit" data-enviando="Enviando…">
+          Enviar enlace
+        </button>
+      </form>
+    </section>
+  )
+}
+
+const entraCon = ({ con_clave, con_google }: AccessRow) => (con_google ? (con_clave ? 'Google, o correo y contraseña' : 'Google') : 'Correo y contraseña')
+
+/** Lo que acaba de pasar con su correo, que se dice una sola vez. */
+export type AvisoCorreo = 'confirmado' | 'confirmacion-enviada' | 'enlace-enviado' | 'envio-fallido' | null
+const AVISO_CORREO: Record<NonNullable<AvisoCorreo>, { titulo: string; texto?: string }> = {
+  confirmado: { titulo: 'Correo confirmado.' },
+  'confirmacion-enviada': { titulo: 'Te enviamos otro enlace.', texto: 'Vence en 24 horas. Si no llega, busca en correo no deseado.' },
+  'enlace-enviado': { titulo: 'Te enviamos un enlace.', texto: 'Vence en 30 minutos. Si no llega, busca en correo no deseado.' },
+  'envio-fallido': { titulo: 'No pudimos enviar el correo.', texto: 'Intenta otra vez en unos minutos.' },
+}
+
+export type CuentaProps = { env: Bindings; url: string; account: Account; clave: EstadoClave; acceso: AccessRow; correo?: AvisoCorreo }
+
+/** Panel del cliente (004 CA1, CA4, CA7; 005 CA7, CA9; 006 CA8). */
+export function CuentaPage({ env, url, account, clave, acceso, correo = null }: CuentaProps) {
   return (
     <PanelLayout env={env} url={url} account={account} titulo="Mi cuenta" description="Tus datos y tu contraseña en la refaccionaria." current="/cuenta">
       <h1>Hola, {primerNombre(account)}</h1>
       <AvisoClave {...clave} />
+      {correo !== null && (
+        <Aviso tono={correo === 'envio-fallido' ? 'mal' : 'bien'} titulo={AVISO_CORREO[correo].titulo}>
+          {AVISO_CORREO[correo].texto}
+        </Aviso>
+      )}
+      {!acceso.confirmado && (correo === null || correo === 'envio-fallido') && <Recordatorio />}
       <div class="panel-columnas">
-        <DatosCuenta
-          titulo="Tus datos"
-          datos={[
-            ['Nombre', account.name],
-            ['Correo', account.email],
-          ]}
-        >
+        <section class="caja">
+          <h2>Tus datos</h2>
+          <dl class="datos datos-cuenta">
+            <div>
+              <dt>Nombre</dt>
+              <dd>{account.name}</dd>
+            </div>
+            <div>
+              <dt>Correo</dt>
+              <dd>
+                {account.email}
+                <br />
+                <span class={acceso.confirmado ? 'estado estado-bien' : 'estado estado-pendiente'}>
+                  <Icono nombre={acceso.confirmado ? 'bien' : 'reloj'} />
+                  {acceso.confirmado ? 'Confirmado' : 'Sin confirmar'}
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>Entras con</dt>
+              <dd>{entraCon(acceso)}</dd>
+            </div>
+          </dl>
           <a class="btn btn-primary" href="/catalogo">
             Ir al catálogo
           </a>
-        </DatosCuenta>
-        <CambiarClave email={account.email} errores={clave.errores} />
+        </section>
+        {acceso.con_clave ? <CambiarClave email={account.email} errores={clave.errores} /> : <CrearClave />}
       </div>
     </PanelLayout>
   )

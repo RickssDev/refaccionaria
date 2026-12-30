@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-08
+updated: 2026-12-29
 ---
 
 # Seguridad de Refaccionaria Web
@@ -16,6 +16,8 @@ updated: 2026-12-08
 | Dato | Clasificación | Dónde vive | Protección |
 |---|---|---|---|
 | Contraseñas | restringida | D1 | solo hash (scrypt o argon2id); nunca en logs |
+| Enlaces de recuperar y confirmar, y uniones con Google (spec 005) | restringida | D1 (solo su SHA-256) + cookie | 32 bytes al azar, un solo uso, de 10 minutos a 24 horas; fuera de logs |
+| Identificador de la cuenta de Google (`sub`) | confidencial | D1 | fuera de logs; los tokens de Google no se guardan |
 | Tokens de sesión | restringida | cookie + tabla de sesiones (hash) | `HttpOnly`, `Secure`, expiración, rotación al iniciar sesión |
 | Secretos de API (Anthropic, Mercado Pago, Google, sesión) | restringida | secretos de Wrangler / `.dev.vars` | fuera del repo (P4) |
 | Nombre, correo, teléfono y dirección de clientes | confidencial | D1 | acceso solo del propio cliente y admin; fuera de logs |
@@ -32,7 +34,13 @@ updated: 2026-12-08
   límite de intentos en login.
 - En uso (spec 004, [ADR 0009](adr/0009-autenticacion-propia.md)): correo y contraseña con scrypt
   (N=2^14, r=8, p=5, sal por cuenta; `src/server/auth/password.ts`), token de sesión al azar en la
-  cookie `__Host-sesion` y solo su SHA-256 en D1; una operación en curso se detiene si esa sesión se cierra antes de guardar. Google y la recuperación llegan con la spec 005.
+  cookie `__Host-sesion` y solo su SHA-256 en D1; una operación en curso se detiene si esa sesión se cierra antes de guardar.
+- En uso (spec 005): recuperación por correo ([ADR 0012](adr/0012-correo-transaccional.md)) y Google solo para clientes
+  ([ADR 0011](adr/0011-google-oidc-sin-libreria.md)), con código de autorización, PKCE, `state` y `nonce`. Google se une solo a un correo ya
+  confirmado y de Gmail o Workspace; en otro caso pide la contraseña. Recuperar cierra todas las sesiones y desconecta Google.
+  Todo cambio de contraseña o unión avisa al dueño por correo; una cuenta cambia su contraseña como mucho 3 veces por hora, y
+  hacerlo no anula un enlace de recuperar ya pedido, que solo recibe el dueño. Los correos saludan por su nombre solo si es una
+  palabra normal.
 - Modelo de autorización: roles `admin`, `empleado`, `cliente`; permisos por acción y,
   para clientes, por recurso propio (solo sus pedidos).
 - Dónde se aplica: middleware Hono por ruta (P9).
@@ -44,7 +52,10 @@ updated: 2026-12-08
 | `/login`, `/registro` (formularios, spec 004) | HTTP público | no | límite por correo y por conexión, origen propio, 16 KB por envío, respuesta igual exista o no la cuenta al entrar |
 | `/salir`, `/contrasena`, `/cuenta`, `/empleado` (spec 004) | HTTP | según el rol | origen propio; límite al probar la contraseña actual |
 | `/admin`, `/admin/personal/*` (spec 004) | HTTP | admin | cambio y auditoría en la misma transacción; nadie opera sobre su propia cuenta |
-| Google y recuperación (spec 005) | HTTP público | no | futuro; límite estricto por IP y cuenta |
+| `/recuperar`, `/recuperar/enlace`, `/recuperar/nueva` (spec 005) | HTTP público | no; con el enlace del correo | misma respuesta y duración exista o no la cuenta; 10 por conexión y 3 por correo cada hora |
+| `/confirmar`, `/confirmar-correo`, `/cuenta/confirmacion`, `/cuenta/crear-contrasena` (spec 005) | HTTP | cliente (`/confirmar` solo pasa el enlace a una cookie) | confirma solo la cuenta de la sesión abierta; 3 envíos por hora |
+| `/login/google`, `/login/google/regreso`, `/login/google/unir` (spec 005) | HTTP público | no | solo termina en el navegador que empezó; 20 regresos en 15 minutos; unir usa los límites de entrar |
+| `/correos-locales` (spec 005) | HTTP | no | solo en desarrollo: no va en la build y además da 404 fuera de local |
 | `/api/cart`, `/api/checkout` | HTTP | sesión de cliente (carrito anónimo por cookie) | validación zod, CSRF por origen |
 | `/api/admin/*`, `/api/staff/*` | HTTP | admin / empleado | 401/403 |
 | `/api/webhooks/mercadopago` | HTTP público | firma de Mercado Pago | idempotente; se confirma consultando la API (P15) |
@@ -116,6 +127,6 @@ Correcciones:
 Fuerza bruta, enumeración de cuentas y abuso del correo de recuperación.
 
 Correcciones:
-- RS4.a Límite por IP y por cuenta con bloqueo temporal (429) — estado: mitigada (v0.4.0; `test/auth-throttle.test.ts`, `test/auth-abuse.test.ts`)
-- RS4.b Mensajes genéricos que no revelan si la cuenta existe — estado: mitigada al entrar (v0.4.0); pendiente en la recuperación (005)
-- RS4.c Tokens de recuperación de un solo uso, con vencimiento de 30 min y guardados como hash — estado: pendiente
+- RS4.a Límite por IP y por cuenta con bloqueo temporal (429) — estado: mitigada (v0.4.0; `test/auth-throttle.test.ts`, `test/auth-abuse.test.ts`), también en la recuperación y Google (spec 005; `test/recover-abuse.test.ts`, `test/google-abuse.test.ts`)
+- RS4.b Mensajes genéricos que no revelan si la cuenta existe — estado: mitigada al entrar (v0.4.0) y en la recuperación (spec 005; `test/recover-abuse.test.ts`)
+- RS4.c Tokens de recuperación de un solo uso, con vencimiento de 30 min y guardados como hash — estado: mitigada (spec 005; `test/recover-abuse.test.ts`)

@@ -3,6 +3,8 @@ import { AccountId, type CredentialRow, StaffForm, StaffRoleForm, StaffStateForm
 import { tempPassword } from '../auth/password'
 import { type Actor, type StaffChange, type StaffResult, changeStaff, createStaff, credentialById, listStaff } from '../auth/users'
 import type { AppEnv } from '../env'
+import { sendMail } from '../mail/send'
+import { correoAviso } from '../mail/templates'
 import { type PrivateHandler, readForm } from '../middleware/access'
 import type { Errores } from '../pages/acceso/campos'
 import { tooLargePage } from '../pages/acceso/no-disponible'
@@ -94,7 +96,11 @@ async function newTemporary(c: Context<AppEnv>) {
   if (target === null) return notFoundPage(c)
   const temporal = tempPassword()
   const outcome = await changeStaff(c.env.DB, actorOf(c), target, { kind: 'temporary', passwordHash: c.get('passwords').hash(temporal) })
-  if (outcome.result === 'done' && outcome.expiresAt !== null) return entregar(c, 'Contraseña nueva', target, temporal, outcome.expiresAt)
+  if (outcome.result === 'done' && outcome.expiresAt !== null) {
+    // Su dueño se entera aunque no la haya pedido (005 CA10).
+    c.get('defer')(sendMail(c, target.id, correoAviso({ to: target.email, name: target.name, cambio: 'temporal', at: c.get('now')() })))
+    return entregar(c, 'Contraseña nueva', target, temporal, outcome.expiresAt)
+  }
   return rejected(c, outcome.result === 'done' || outcome.result === 'same' ? 'conflict' : outcome.result, target.id)
 }
 

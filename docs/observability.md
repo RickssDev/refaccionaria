@@ -1,6 +1,6 @@
 ---
 status: proposed
-updated: 2026-12-23
+updated: 2026-12-29
 ---
 
 # Observabilidad y auditoría de Refaccionaria Web
@@ -54,6 +54,16 @@ cubierta. Logs y correlación están **en uso** desde la spec 001; el resto sigu
 | `access.denied` | warn | ruta registrada y `reason`: `no_login`, `role`, `origin` o `must_change` |
 | `auth.unavailable` | error | ruta registrada y `error_name` |
 | `auth.cleanup_failed` | warn | `error_name`: falló la limpieza posterior a una operación que sí se guardó |
+| `auth.google` | info | `result` (`ok`, `created`, `linked`, `password_required`, `failed`), `reason` si falló, `account_id` si se conoce |
+| `auth.recover_requested` | info | `result` (`sent`, `skipped`, `failed`), `reason` (`unknown_account`, `inactive`, `limit`), `account_id` si se conoce |
+| `auth.recovered` | info | `result`, `reason` si el enlace no sirvió, `account_id` si se conoce |
+| `auth.email_confirmed` | info | `result`, `reason` si falló (`invalid_link`, `other_account`), `account_id` |
+| `mail.sent` | info | `kind` (`recuperar`, `confirmar`, `aviso`), `account_id` |
+| `mail.failed` | error | `kind`, `account_id`, `error_name` y estado HTTP, sin la respuesta del proveedor |
+
+- Los seis últimos son de la spec 005, sin datos de Google ni enlaces. `auth.blocked` admite también sus cuatro límites:
+  `google_ip`, `recover_ip`, `recover_email` y `confirm_user` (también cambiar la contraseña más de 3 veces por hora). Los registros de Cloudflare guardan la dirección sin parámetros
+  (`observability.redact_query_string`). Prueba: `test/recover-logs.test.ts`.
 
 ## Correlación
 - Identificador por petición: cabecera `X-Request-Id`; se acepta del cliente si es un UUID válido
@@ -77,6 +87,7 @@ Eventos elegidos (decisión del usuario, 2026-12-03).
 | Pago de nómina semanal | sí | actor, empleado, periodo, importe, fecha |
 | Registro o edición de gasto | sí | actor, concepto, importe antes → después, fecha |
 | Alta, rol, desactivación, reactivación y contraseña temporal del personal (en uso, 004) | sí (decisión del usuario, 2026-12-23) | actor, cuenta, rol o estado antes → después, resultado, fecha |
+| Recuperación de la contraseña de un empleado o admin (`staff.password_recovered`; en uso, 005) | sí | la propia cuenta como actor y afectada, resultado, fecha |
 | Login exitoso y fallido | no: log técnico | `auth.login` |
 | Acceso denegado (401/403) | no: log técnico | `access.denied` |
 
@@ -92,6 +103,8 @@ Eventos elegidos (decisión del usuario, 2026-12-03).
 | Tasa de errores 5xx | TODO | TODO |
 | Webhooks de Mercado Pago rechazados | > 0 en 1 h | TODO |
 | Gasto diario del chatbot | 80 % del tope | TODO |
+| Correos que no salen (`mail.failed`) | > 0 en 1 h | TODO |
+| Entradas con Google fallidas (`auth.google` con `failed`) | TODO | TODO |
 | Latencia p95 de páginas públicas | < 500 ms | panel de Cloudflare |
 
 ## Brechas
