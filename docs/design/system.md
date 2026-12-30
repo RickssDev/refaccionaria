@@ -1,7 +1,7 @@
 ---
-status: approved         # 1.0.0 aprobada el 2026-12-04; 2.0.0, spec 006, el 2026-12-24; 2.1.0, spec 005, el 2026-12-29
+status: approved         # 1.0.0 aprobada el 2026-12-04; 2.0.0, spec 006, el 2026-12-24; 2.1.0, spec 005, el 2026-12-29; 2.2.0, spec 007, el 2026-12-30
 source: chosen
-version: 2.1.0
+version: 2.2.0
 html: docs/design/system.html
 canvas: null
 widths: [390, 1440]
@@ -238,6 +238,12 @@ mide al menos 900 × 800 px.
 | `--accion-texto` | 260px | — | fijo | Texto de una acción antes de pasar el botón al renglón siguiente |
 | `--col-estado` | 232px | 340px (≥ 1200 px) | corte 1200 px | Columna del rol y el estado, desde 900 px |
 | `--col-accion` | 96px | 120px (≥ 1200 px) | corte 1200 px | Columna de la acción, desde 900 px |
+| `--pieza-dibujo` | 48px | — | fijo | Dibujo en la libreta de precios |
+| `--pieza-dibujo-grande` | 96px | 120px (≥ 900 px) | corte 900 px | Dibujo en la pieza del panel |
+| `--pieza-filtro` | 176px | — | fijo | Filtro por tipo junto al buscador, desde 900 px |
+| `--pieza-col` | 152px | — | fijo | Columnas de existencia y de precio, desde 1200 px |
+| `--pieza-accion` | 112px | — | fijo | Lugar de "Cambiar precio" |
+| `--formulario-precio` | 280px | — | fijo | Campo del precio nuevo, desde 1200 px |
 
 ### Medidas sin token
 
@@ -276,6 +282,13 @@ Etiqueta visible arriba en negrita, ayuda debajo en `--text-small` y error junto
 
 **Contraseña:** el campo lleva pegado el botón "Ver" u "Ocultar", que añade el script: sin JavaScript no aparece. El
 contorno de foco del campo pasa por encima del botón.
+
+**Importe:** el signo "$" va fijo dentro del campo, en `--color-text-muted`; solo se escriben números.
+
+**Texto largo:** `textarea` con el borde, el fondo y la letra de los demás campos; crece solo hacia abajo.
+
+**Aviso en el campo:** filete `--sol-2` sobre `--color-warning-bg`, con ícono y texto. No es un error: dice qué revisar y deja
+guardar. Se anuncia y el campo lo nombra.
 
 ### Botón de Google
 Blanco, borde de `--border-width`, el logotipo a `--icono` y "Continuar con Google" en `--font-google`, a `--control` de alto.
@@ -328,13 +341,22 @@ Ruta en catálogo, ficha y búsqueda, en `--text-small`, separadas por "›". Ca
 
 ### Panel
 Es el de admin, empleado y cliente, y no lleva nada del encabezado ni del pie de la tienda. Barra negra con quién está dentro y "Salir"; menú a la izquierda desde 900 px y arriba por debajo; cajas blancas
-sobre `--color-surface-2`. En celular, quién está dentro va bajo la marca.
+sobre `--color-surface-2`. En celular, quién está dentro va bajo la marca y cada sección del menú lleva su ícono arriba y el
+nombre debajo, en partes iguales: así caben cuatro en 390 px.
 
 **Datos de la cuenta:** nombre y valor en dos columnas desde 900 px; por debajo, uno bajo otro, para que un correo no se parta.
 
 **Personal:** un renglón por persona, con el rol y el estado en columnas desde 900 px y el total al pie. Las acciones
 y la pregunta de confirmación se abren dentro del renglón, no en un diálogo: dejan claro a quién afectan. El foco pasa
 al título de la pregunta y vuelve a la acción al cancelar.
+
+**Libreta de precios:** un renglón por pieza con su dibujo, nombre, nº de parte, existencia, costo y el precio en Saira a la
+derecha. El nombre lleva a la pieza. Por debajo de 1200 px, existencia, costo y "Cambiar precio" van debajo. El precio nuevo se
+escribe en el mismo renglón, con el actual a la vista.
+
+**Pieza:** dibujo, nombre y estado, con sus cifras: el precio en `--text-precio-ficha`, y costo y existencia más chicos.
+
+**Motos de la pieza:** una por renglón, con sus años debajo y "Quitar" al editar; los campos para agregar otra van después.
 
 **Contraseña temporal:** en Mono grande sobre amarillo, seleccionable de un toque.
 
@@ -429,4 +451,5 @@ Las 19 pantallas del diseño aprobado están en
 | 2026-12-16 | corrección | Medidas declaradas fuera del sistema (P21) | Todo valor es un token de `tokens.css`; ninguna otra hoja declara propiedades personalizadas (lint) | /review 003 R2 |
 | 2026-12-24 | contradicción | El sistema 1.0.0 (papel, sello azul, renglones) frente a los colores del logo y una tienda con tarjetas | Sistema 2.0.0 "Atardecer". Las decisiones de diseño de las specs 002, 003 y 004 quedan en sus actas | usuario · spec 006 · ADR 0010 |
 | 2026-12-29 | diseño | Botón de Google, pasos, correo, cielo bajo, datos apilados y foco sobre "Ver" | Sistema 2.1.0, desde el candidato c2 | spec 005 · T001 |
+| 2026-12-30 | diseño | Libreta de precios, pieza, importe, aviso en el campo, texto largo y menú del panel en celular | Sistema 2.2.0, desde el candidato c4 | spec 007 · T001 |
 | 2026-12-28 | diseño | Las medidas de c3 no tenían nombre | Cada una es un token, sin cambiar ningún valor; las que no lo son están en "Medidas sin token" | spec 006 · T001 |

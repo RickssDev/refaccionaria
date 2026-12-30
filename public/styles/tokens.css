@@ -213,6 +213,12 @@
   --accion-texto: 260px;
   --col-estado: 232px;
   --col-accion: 96px;
+  --pieza-dibujo: 48px;
+  --pieza-dibujo-grande: 96px;
+  --pieza-filtro: 176px;
+  --pieza-col: 152px;
+  --pieza-accion: 112px;
+  --formulario-precio: 280px;
 
   /* Movimiento */
   --duration-fast: 150ms;
@@ -247,6 +253,7 @@
     --acceso-moto: 196px;
     --acceso-cerro: 80px;
     --panel-cabeza: 68px;
+    --pieza-dibujo-grande: 120px;
   }
 }
 

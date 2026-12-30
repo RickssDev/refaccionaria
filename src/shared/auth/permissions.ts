@@ -11,6 +11,9 @@ export const PERMISSIONS = {
   'panel_empleado:ver': ['empleado', 'admin'],
   'panel_admin:ver': ['admin'],
   'personal:administrar': ['admin'],
+  // Spec 007: el empleado consulta las piezas activas, con su costo; solo el admin las cambia y ve las ocultas.
+  'productos:ver': ['empleado', 'admin'],
+  'productos:administrar': ['admin'],
 } as const satisfies Record<string, readonly Role[]>
 
 /** Página a la que llega cada rol al entrar (CA3). */

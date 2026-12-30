@@ -105,8 +105,8 @@ describe('migraciones versionadas (CA4, P8)', () => {
     expect(env.TEST_MIGRATIONS.length).toBeGreaterThan(0)
   })
 
-  it('la última migración es la de Google y los enlaces (spec 005)', () => {
-    expect(env.TEST_MIGRATIONS.at(-1)?.name).toBe('0005_google_y_enlaces.sql')
+  it('la última migración es la de productos en el panel (spec 007)', () => {
+    expect(env.TEST_MIGRATIONS.at(-1)?.name).toBe('0006_productos_panel.sql')
   })
 
   // Spec 002, TM5: "Lo que más se pide" busca las ventas de 30 días por este índice.
@@ -145,6 +145,31 @@ describe('migraciones versionadas (CA4, P8)', () => {
     await insertAttempt('a3')
     expect(await attempts()).toHaveLength(3)
     expect(await env.DB.prepare('SELECT google_sub FROM users').all().then((r) => r.results)).toEqual([{ google_sub: null }, { google_sub: null }])
+  })
+
+  it('las piezas que ya existen quedan con versión 1, sin perder datos, y lo que hace la versión anterior sigue sirviendo (007, P8)', async () => {
+    const before = env.TEST_MIGRATIONS.findIndex((m) => m.name === '0006_productos_panel.sql')
+    expect(before).toBeGreaterThan(0)
+    await wipe()
+    await applyD1Migrations(env.DB, env.TEST_MIGRATIONS.slice(0, before))
+    await env.DB.prepare("INSERT INTO categories (id, slug, name, title, drawing) VALUES ('c', 'balatas', 'Balatas', 'Balatas', 'balatas')").run()
+    const insert = (id: string) =>
+      env.DB.prepare(
+        `INSERT INTO products (id, slug, name, name_key, part_number, part_key, category_id, price_cents, cost_cents, created_at, updated_at)
+         VALUES (?1, ?1, 'Balata', 'balata', 'BD-1', 'bd1', 'c', 18500, NULL, 'a', 'a')`,
+      )
+        .bind(id)
+        .run()
+    const products = async () => (await env.DB.prepare('SELECT * FROM products ORDER BY id').all()).results
+    await insert('p1')
+    const [old] = await products()
+
+    await applyD1Migrations(env.DB, env.TEST_MIGRATIONS)
+    expect(await products()).toEqual([{ ...old, version: 1 }])
+    await insert('p2')
+    expect((await products()).map((p) => p.version)).toEqual([1, 1])
+    const { results } = await env.DB.prepare("SELECT name FROM pragma_index_info('products_active_name') ORDER BY seqno").all<{ name: string }>()
+    expect(results.map((r) => r.name)).toEqual(['active', 'name_key', 'id'])
   })
 
   it('sobre una base en la migración N-1, aplicar la última deja el mismo esquema', async () => {
