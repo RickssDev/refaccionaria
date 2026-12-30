@@ -20,4 +20,7 @@ export const PRIVATE_ROUTES = [
   { method: 'POST', path: '/admin/personal/:id/temporal', permission: 'personal:administrar' },
   { method: 'POST', path: '/admin/personal/:id/rol', permission: 'personal:administrar' },
   { method: 'POST', path: '/admin/personal/:id/estado', permission: 'personal:administrar' },
+  // Spec 007: el empleado consulta; ver ocultas o cambiar un precio lo comprueba además el manejador.
+  { method: 'GET', path: '/productos', permission: 'productos:ver' },
+  { method: 'GET', path: '/productos/:slug', permission: 'productos:ver' },
 ] as const satisfies readonly PrivateRoute[]

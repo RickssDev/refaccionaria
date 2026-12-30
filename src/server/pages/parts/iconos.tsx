@@ -16,6 +16,7 @@ const TRAZOS = {
   casa: '<path d="M4 11 12 4l8 7v9h-6v-6h-4v6H4z"/>',
   personal: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 3-6 7-6s6 2 7 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14c2 1 3.5 3 4 6"/>',
   tienda: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/>',
+  caja: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
   filtro: '<path d="M4 6h16M7 12h10M10 18h4"/>',
 } as const
 

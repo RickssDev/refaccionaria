@@ -14,6 +14,15 @@ export function InicioEmpleadoPage({ env, url, session, now, clave }: InicioProp
     <PanelLayout env={env} url={url} account={account} titulo="Inicio" description="Tu cuenta y tu sesión en el panel de empleado." current={ROLE_HOME[account.role]}>
       <h1>Hola, {primerNombre(account)}</h1>
       <AvisoClave {...clave} />
+      <section class="caja" aria-labelledby="productos">
+        <h2 id="productos">Productos</h2>
+        <p>Consulta el precio, el costo y cuántas piezas hay.</p>
+        <p>
+          <a class="btn btn-primary" href="/productos">
+            Ver productos
+          </a>
+        </p>
+      </section>
       <div class="panel-columnas">
         <CambiarClave email={account.email} errores={clave.errores} />
         <DatosCuenta

@@ -141,6 +141,9 @@ button.enlace { padding: 0; border: 0; background: none; color: inherit; font-fa
 }
 
 @media (max-width: 899px) {
+  /* El ícono arriba y el nombre debajo, en partes iguales: así caben cuatro secciones (spec 007) */
+  .panel-nav ul { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+  .panel-nav a { flex-direction: column; justify-content: center; gap: var(--hueco-2); height: 100%; padding: var(--space-2) var(--space-1) var(--space-1); font-size: var(--text-mini); line-height: var(--leading-control); text-align: center; white-space: normal; }
   /* Cada dato va bajo su nombre: un correo no se parte */
   .datos-cuenta div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   /* El título y su botón en la misma línea; la explicación, debajo */

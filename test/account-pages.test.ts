@@ -61,8 +61,8 @@ describe('qué ve cada rol', () => {
     const { html } = await pageAs(luis, '/empleado')
     expect(h1s(html)).toEqual(['Hola, Luis'])
     const menu = block(html, '<nav class="panel-nav"', '</nav>')
-    expect(links(menu)).toEqual(['/empleado', '/'])
-    expect(text(menu)).toBe('Inicio Ver la tienda')
+    expect(links(menu)).toEqual(['/empleado', '/productos', '/'])
+    expect(text(menu)).toBe('Inicio Productos Ver la tienda')
     expect(text(block(html, '<header', '</header>'))).toContain('Luis Ortega')
     expect(text(block(html, '<header', '</header>'))).toContain('Empleado')
     expect(salir(html)).toMatch(/method="post"/)
@@ -73,10 +73,10 @@ describe('qué ve cada rol', () => {
     const { html } = await page('/admin', cookie)
     expect(h1s(html)).toEqual(['Hola, Marisol'])
     expect(text(html)).toContain('Quién puede entrar')
-    expect(links(block(html, '<nav class="panel-nav"', '</nav>'))).toEqual(['/admin', '/admin/personal', '/'])
+    expect(links(block(html, '<nav class="panel-nav"', '</nav>'))).toEqual(['/admin', '/productos', '/admin/personal', '/'])
     const empleado = await page('/empleado', cookie)
     expect(empleado.res.status).toBe(200)
-    expect(links(block(empleado.html, 'class="panel-nav"', '</nav>'))).toEqual(['/admin', '/admin/personal', '/'])
+    expect(links(block(empleado.html, 'class="panel-nav"', '</nav>'))).toEqual(['/admin', '/productos', '/admin/personal', '/'])
   })
 
   it.each([

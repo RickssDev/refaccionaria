@@ -22,6 +22,9 @@ const EXPECTED: [string, string, TestRole[]][] = [
   ['POST', '/admin/personal/:id/temporal', ['admin']],
   ['POST', '/admin/personal/:id/rol', ['admin']],
   ['POST', '/admin/personal/:id/estado', ['admin']],
+  // Spec 007: el empleado solo consulta.
+  ['GET', '/productos', ['empleado', 'admin']],
+  ['GET', '/productos/:slug', ['empleado', 'admin']],
 ]
 const ROLES: TestRole[] = ['cliente', 'empleado', 'admin']
 
@@ -34,8 +37,10 @@ beforeAll(async () => {
   const pending = await createUser({ role: 'admin', mustChange: true, tempExpiresAt })
   cookies.temporal = sessionCookie(await site.post('/login', { correo: pending.email, clave: pending.password })) ?? ''
 })
+/** Una página con parámetro vuelve a la que la contiene: la pieza pudo dejar de existir. */
+const volverA = (path: string) => (path.startsWith('/productos/:') ? '/productos' : path)
 const send = (method: string, path: string, cookie?: string) => {
-  const url = path.replace(':id', ID)
+  const url = path.replace(':id', ID).replace(':slug', 'no-existe')
   return method === 'GET' ? site.get(url, { cookie }) : site.post(url, {}, { cookie })
 }
 
@@ -58,7 +63,7 @@ describe.each(EXPECTED)('%s %s', (method, path, allowed) => {
 
   it('sin sesión', async () => {
     const res = await send(method, path)
-    if (method === 'GET') expect([res.status, res.headers.get('Location')]).toEqual([302, `/login?volver=${encodeURIComponent(path)}`])
+    if (method === 'GET') expect([res.status, res.headers.get('Location')]).toEqual([302, `/login?volver=${encodeURIComponent(volverA(path))}`])
     else expect(res.status).toBe(401)
   })
 

@@ -38,7 +38,9 @@ type ListRow = {
   available: number
 }
 
-const AVAILABLE = '(SELECT COALESCE(SUM(im.quantity), 0) FROM inventory_movements im WHERE im.product_id = p.id) > 0'
+/** Existencia de una pieza: la suma de sus movimientos (P12). El panel la muestra; la tienda solo sabe si hay (TM3). */
+export const STOCK = '(SELECT COALESCE(SUM(im.quantity), 0) FROM inventory_movements im WHERE im.product_id = p.id)'
+const AVAILABLE = `${STOCK} > 0`
 const LIST_COLUMNS = [
   'p.id, p.slug, p.name, p.part_number, p.price_cents, p.is_universal, p.image_path, p.image_alt,',
   'c.name AS category_name, c.drawing AS category_drawing,',
@@ -178,32 +180,42 @@ export async function countForMoto(db: D1Database, moto: Moto, vis: Visibility):
   return Number(row?.n ?? 0)
 }
 
+/** Condición de una palabra de la búsqueda, con su patrón dos veces: en el nº de parte o en el nombre. */
+export const MATCHES_WORD = "(p.part_key LIKE ? ESCAPE '\\' OR p.name_key LIKE ? ESCAPE '\\')"
+
+/** Lo que se busca, igual en la tienda y en el panel (007 CA2); `null` si no queda ninguna letra ni número que buscar. */
+export function textSearch(q: string): { patterns: string[]; order: { sql: string; binds: string[] } } | null {
+  const words = q
+    .split(/\s+/)
+    .map(searchKey)
+    .filter((w) => w !== '')
+    .slice(0, 8)
+  if (words.length === 0) return null
+  const full = searchKey(q)
+  return {
+    patterns: words.map(likeContains),
+    order: { sql: "CASE WHEN p.part_key = ? THEN 0 WHEN p.part_key LIKE ? ESCAPE '\\' THEN 1 ELSE 2 END", binds: [full, likePrefix(full)] },
+  }
+}
+
 /**
  * Búsqueda (CA3): cada palabra, normalizada, debe aparecer en el nº de parte o en el nombre.
  * Con moto, solo lo que le queda (002 CA3). Orden: nº de parte exacto, nº de parte que empieza por el texto, el resto; luego disponibilidad y nombre.
  */
 export function searchCatalog(db: D1Database, opts: Visibility & { q: string; page: number; moto?: Moto }): Promise<Page<ProductListItem>> {
-  const words = opts.q
-    .split(/\s+/)
-    .map(searchKey)
-    .filter((w) => w !== '')
-    .slice(0, 8)
-  if (words.length === 0) return Promise.resolve({ items: [], total: 0, pageCount: 0 })
-  const full = searchKey(opts.q)
+  const search = textSearch(opts.q)
+  if (search === null) return Promise.resolve({ items: [], total: 0, pageCount: 0 })
   const where = [VISIBLE]
   const binds: unknown[] = [opts.includeDemo ? 1 : 0]
-  for (const w of words) {
-    where.push("(p.part_key LIKE ? ESCAPE '\\' OR p.name_key LIKE ? ESCAPE '\\')")
-    binds.push(likeContains(w), likeContains(w))
+  for (const pattern of search.patterns) {
+    where.push(MATCHES_WORD)
+    binds.push(pattern, pattern)
   }
   if (opts.moto !== undefined) {
     where.push(FITS_MOTO)
     binds.push(opts.moto.modelId, opts.moto.year)
   }
-  const order = {
-    sql: "CASE WHEN p.part_key = ? THEN 0 WHEN p.part_key LIKE ? ESCAPE '\\' THEN 1 ELSE 2 END, available DESC, p.name_key, p.id",
-    binds: [full, likePrefix(full)],
-  }
+  const order = { sql: [search.order.sql, 'available DESC, p.name_key, p.id'].join(', '), binds: search.order.binds }
   return page(db, where, binds, order, opts.page)
 }
 

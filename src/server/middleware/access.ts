@@ -139,6 +139,18 @@ function guard(route: PrivateRoute, table: readonly PrivateRoute[], { pages, now
   }
 }
 
+/** Rechazo por rol desde un manejador: la ruta la ven varios roles, pero no todo lo que se le puede pedir (007 TM2). */
+class RoleDenied extends Error {
+  constructor(readonly permission: Permission) {
+    super('sin permiso')
+  }
+}
+/** Detiene la petición con 403 y su registro si el rol de la sesión no tiene ese permiso. */
+export function requirePermission(c: Context<AppEnv>, permission: Permission): void {
+  const role = c.get('session')?.account.role
+  if (role === undefined || !can(role, permission)) throw new RoleDenied(permission)
+}
+
 /** Da de alta las rutas de la tabla con su control. Una ruta sin permiso o sin manejador impide arrancar (CA8). */
 export function registerPrivate(app: Hono<AppEnv>, table: readonly PrivateRoute[], handlers: Record<string, PrivateHandler>, options: AccessOptions): void {
   const declared = new Set(table.map((r) => `${r.method} ${r.path}`))
@@ -150,6 +162,10 @@ export function registerPrivate(app: Hono<AppEnv>, table: readonly PrivateRoute[
       try {
         return await handler(c)
       } catch (err) {
+        if (err instanceof RoleDenied) {
+          denied(c, route.path, 'role')
+          return options.pages.forbidden(c, err.permission)
+        }
         if (!isDatabaseError(err)) throw err
         return unavailable(c, route.path, err, options.pages)
       }

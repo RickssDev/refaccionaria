@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { countForMoto, findProduct, listCatalog, listCategories, searchCatalog, topProducts } from '../src/server/catalog/repository'
 import { searchKey } from '../src/shared/domain/normalize'
 import { get, loadCatalogFixture, text } from './helpers/catalog-fixture'
+import { p95, recordingDb } from './helpers/medir'
 
 // RNF: p95 < 500 ms con 2,000 productos activos (TM4).
 const EXTRA_PRODUCTS = 2000
@@ -44,11 +45,6 @@ beforeAll(async () => {
   for (let i = 0; i < stmts.length; i += 500) await env.DB.batch(stmts.slice(i, i + 500))
 }, 120_000)
 
-function p95(ms: number[]): number {
-  const sorted = [...ms].sort((a, b) => a - b)
-  return sorted[Math.ceil(sorted.length * 0.95) - 1] ?? Number.POSITIVE_INFINITY
-}
-
 describe('rendimiento con 2,000 productos (RNF, TM4)', () => {
   it.each([
     '/catalogo',
@@ -74,33 +70,6 @@ describe('rendimiento con 2,000 productos (RNF, TM4)', () => {
     expect(p95(times), `p95 = ${Math.round(p95(times))} ms`).toBeLessThan(500)
   }, 120_000)
 })
-
-/** Base que anota cada consulta preparada con sus valores, para pedir su plan después. */
-function recordingDb(seen: { sql: string; binds: unknown[] }[]): D1Database {
-  return new Proxy(env.DB, {
-    get(target, key) {
-      if (key === 'prepare') {
-        return (sql: string) => {
-          const stmt = target.prepare(sql)
-          return new Proxy(stmt, {
-            get(s, k) {
-              if (k === 'bind') {
-                return (...binds: unknown[]) => {
-                  seen.push({ sql, binds })
-                  return s.bind(...binds)
-                }
-              }
-              const v: unknown = Reflect.get(s, k)
-              return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(s) : v
-            },
-          })
-        }
-      }
-      const v: unknown = Reflect.get(target, key)
-      return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(target) : v
-    },
-  })
-}
 
 // /review R30: comprobación determinista, sin reloj. Ninguna consulta del catálogo recorre una tabla
 // entera (`SCAN`): todas buscan por índice, también la existencia de cada renglón (TM4).

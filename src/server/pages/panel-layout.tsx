@@ -15,11 +15,13 @@ type Enlace = { href: string; texto: string; icono: IconoNombre }
 const MENU: Record<Role, Enlace[]> = {
   admin: [
     { href: ROLE_HOME.admin, texto: 'Inicio', icono: 'casa' },
+    { href: '/productos', texto: 'Productos', icono: 'caja' },
     { href: '/admin/personal', texto: 'Personal', icono: 'personal' },
     { href: '/', texto: 'Ver la tienda', icono: 'tienda' },
   ],
   empleado: [
     { href: ROLE_HOME.empleado, texto: 'Inicio', icono: 'casa' },
+    { href: '/productos', texto: 'Productos', icono: 'caja' },
     { href: '/', texto: 'Ver la tienda', icono: 'tienda' },
   ],
   cliente: [
@@ -53,13 +55,15 @@ export type PanelProps = {
   description: string
   /** Enlace del menú que corresponde a la página. */
   current?: string
+  /** Hojas de estilos propias de la página. */
+  styles?: string[]
   children?: Child
 }
 
 /** Estructura de los paneles (system.md → Panel; 006 CA8), aparte de la tienda: base de los paneles de las próximas specs. */
-export function PanelLayout({ env, url, account, titulo, description, current, children }: PanelProps) {
+export function PanelLayout({ env, url, account, titulo, description, current, styles = [], children }: PanelProps) {
   return (
-    <Documento seo={seoPrivada(env, url, titulo, description)} styles={ESTILOS} scripts={SCRIPTS}>
+    <Documento seo={seoPrivada(env, url, titulo, description)} styles={[...ESTILOS, ...styles]} scripts={SCRIPTS}>
       <header class="barra barra-panel oscuro">
         <div class="wrap">
           <a class="marca" href={ROLE_HOME[account.role]}>
