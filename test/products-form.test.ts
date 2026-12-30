@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { can } from '../src/shared/auth/permissions'
 import { ChosenMotos, FormAction, MotoPick, PieceNotice, PriceForm, ProductForm, ProductQuery, StateForm, newMotoForm, serializeMotos } from '../src/shared/schemas/products'
+import { attr, loadCatalogFixture, tags } from './helpers/catalog-fixture'
+import { type ProductsSite, addPiece, pieceOf, piecePages, productsSite } from './helpers/products'
 
 // Spec 007, CA2, CA7, CA13 (TM6, TM11, TM13, TM14): lo que admite cada formulario.
 
@@ -173,4 +175,93 @@ it('permisos: el empleado consulta y solo el admin administra', () => {
   const roles = ['admin', 'empleado', 'cliente'] as const
   expect(roles.filter((r) => can(r, 'productos:ver'))).toEqual(['admin', 'empleado'])
   expect(roles.filter((r) => can(r, 'productos:administrar'))).toEqual(['admin'])
+})
+
+describe('en la página (CA6, CA7)', () => {
+  let site: ProductsSite
+  let pieza: ReturnType<typeof piecePages>
+  beforeAll(async () => {
+    await loadCatalogFixture()
+    site = await productsSite()
+    pieza = piecePages(site)
+  })
+  const campo = (html: string, name: string) => /<form class="pieza-form"[\s\S]*<\/form>/.exec(html)?.[0].match(new RegExp(`<(?:input|select|textarea)[^>]*\\sname="${name}"[^>]*>`))?.[0] ?? ''
+
+  it('abre vacío, y al editar con los datos de la pieza', async () => {
+    const vacio = await pieza.open()
+    expect(vacio).toMatchObject({ nombre: '', parte: '', tipo: '', precio: '', costo: '', marca: '', descripcion: '', universal: '0', elegidas: '' })
+    expect(vacio.clave).toMatch(/^[0-9a-f-]{36}$/)
+    await addPiece({ slug: 'para-abrir', name: 'Para "abrir"', part: 'AB-1', price: 123_450, cost: 9900, brand: 'NGK', description: 'Uno\nDos', motos: [{ model: 'ft150', from: 2019, to: 2020 }] })
+    const lleno = await pieza.open('/productos/para-abrir/editar')
+    expect(lleno).toMatchObject({ nombre: 'Para "abrir"', parte: 'AB-1', tipo: 'balatas', precio: '1234.50', costo: '99.00', marca: 'NGK', descripcion: 'Uno\nDos', version: '1' })
+    expect(lleno.elegidas).toMatch(/:2019-2020$/)
+  })
+
+  it('cada error va junto a su campo y lo escrito se conserva', async () => {
+    const largo = 'x'.repeat(1001)
+    const { res, html, form, errores, text } = await pieza.add({ nombre: '', parte: ' ', tipo: '', precio: '1.555', costo: '-3', marca: 'm'.repeat(61), descripcion: largo })
+    expect(res.status).toBe(422)
+    expect(errores).toEqual({
+      nombre: 'Escribe el nombre de la pieza.',
+      parte: 'Escribe el nº de parte.',
+      tipo: 'Elige el tipo de pieza.',
+      precio: 'Usa hasta dos decimales.',
+      costo: 'El costo no puede ser negativo.',
+      marca: 'Usa hasta 60 caracteres.',
+      descripcion: 'Usa hasta 1,000 caracteres.',
+    })
+    expect(text).toContain('Revisa 7 datos.')
+    expect(form).toMatchObject({ precio: '1.555', costo: '-3', marca: 'm'.repeat(61), descripcion: largo })
+    for (const name of Object.keys(errores)) {
+      expect(attr(campo(html, name), 'aria-invalid'), name).toBe('true')
+      expect(attr(campo(html, name), 'aria-describedby')?.split(' '), name).toContain(`${name}-error`)
+    }
+  })
+
+  it('el botón de guardar va primero: Enter guarda, no quita una moto', async () => {
+    await addPiece({ slug: 'con-moto', motos: [{ model: 'ft150', from: 2019, to: 2020 }] })
+    const { html } = await site.page('/productos/con-moto/editar')
+    const botones = tags(/<form class="pieza-form"[\s\S]*<\/form>/.exec(html)?.[0] ?? '', 'button')
+    expect(attr(botones[0] ?? '', 'value')).toBe('guardar')
+    expect(botones.map((b) => attr(b, 'value'))).toContain('quitar:0')
+  })
+
+  describe('avisos que dejan guardar', () => {
+    beforeAll(async () => {
+      await addPiece({ slug: 'duena-1', name: 'La primera', part: 'REP-100' })
+      await addPiece({ slug: 'dueno-2', name: 'La escondida', part: 'REP-200', active: false })
+    })
+    const avisos = (html: string) => [...html.matchAll(/<p class="ojo" id="([a-z]+)-aviso" role="alert"/g)].map((m) => m[1])
+
+    it('nº repetido: dice cuál lo tiene, aunque esté oculta y se escriba distinto', async () => {
+      for (const [parte, nombre, slug] of [['rep 100', 'La primera', 'duena-1'], ['REP-200', 'La escondida', 'dueno-2']] as const) {
+        const { res, html, text, form } = await pieza.add({ nombre: `Repetida ${parte}`, parte })
+        expect(res.status).toBe(200)
+        expect(text.replace(' .', '.')).toContain(`El nº de parte ${parte} también lo tiene ${nombre}. Si está bien así, guarda otra vez.`)
+        expect(html).toContain(`href="/productos/${slug}"`)
+        expect(avisos(html)).toEqual(['parte'])
+        expect(attr(campo(html, 'parte'), 'aria-describedby')).toBe('parte-aviso')
+        expect(campo(html, 'parte')).toMatch(/\sautofocus/)
+        expect((await pieza.submit(form)).res.status).toBe(303)
+      }
+    })
+
+    it('los dos a la vez se avisan una vez; otro dato avisa de nuevo', async () => {
+      const uno = await pieza.add({ nombre: 'Dos avisos', parte: 'REP-100', precio: '50', costo: '60' })
+      expect(avisos(uno.html).sort()).toEqual(['parte', 'precio'])
+      expect(uno.html.match(/\sautofocus/g)).toHaveLength(1)
+      const dos = await pieza.submit({ ...uno.form, precio: '40' })
+      expect([dos.res.status, avisos(dos.html)]).toEqual([200, ['precio']])
+      expect(dos.text).toContain('Queda por debajo del costo, $60.00.')
+      expect(await pieceOf('dos-avisos')).toBeNull()
+      expect((await pieza.submit(dos.form)).res.status).toBe(303)
+      expect(await pieceOf('dos-avisos')).toMatchObject({ price_cents: 4000, cost_cents: 6000 })
+    })
+
+    it('lo que ya estaba así no se vuelve a avisar al editar otra cosa', async () => {
+      await addPiece({ slug: 'ya-avisada', part: 'REP-100', price: 100, cost: 200 })
+      expect((await pieza.edit('ya-avisada', { nombre: 'Otro nombre' })).res.status).toBe(303)
+      expect((await pieza.edit('ya-avisada', { precio: '0.50' })).res.status).toBe(200)
+    })
+  })
 })

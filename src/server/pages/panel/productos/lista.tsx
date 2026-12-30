@@ -127,6 +127,12 @@ function Fila({ pieza, precio, children }: { pieza: PanelProduct; precio?: strin
 const cuales = ({ q, tipo }: Filtros) => [q !== '' && ` con «${q}»`, tipo !== undefined && ` en ${tipo.name}`].filter(Boolean).join('')
 
 /** Lista vacía: la primera pieza, una búsqueda sin resultados o ninguna oculta. Siempre con una salida. */
+const AgregarPieza = () => (
+  <a class="btn btn-primary" href="/productos/nueva">
+    Agregar pieza
+  </a>
+)
+
 function Vacia({ filtros, admin }: { filtros: Filtros; admin: boolean }) {
   const ocultas = filtros.ver === 'ocultas'
   const verOcultas = admin && !ocultas
@@ -161,6 +167,7 @@ function Vacia({ filtros, admin }: { filtros: Filtros; admin: boolean }) {
     <section class="caja libreta-vacia">
       <h2>{admin ? 'Agrega tu primera pieza' : 'Todavía no hay piezas'}</h2>
       <p>{admin ? 'Con nombre, nº de parte, tipo y precio ya sale en la tienda. Lo demás lo completas después.' : 'Aquí verás el precio, el costo y cuántas hay de cada una.'}</p>
+      {admin && <AgregarPieza />}
       {admin && (
         <p>
           <a class="enlace" href="/productos?ver=ocultas">
@@ -185,6 +192,7 @@ export function ListaPage({ env, url, account, lista, tipos, filtros, abierto, a
     <PanelLayout env={env} url={url} account={account} titulo="Productos" description="Precio, costo y existencia de cada pieza." current="/productos" styles={ESTILOS_PRODUCTOS}>
       <div class="titulo-pagina">
         <h1>Productos</h1>
+        {admin && filas.length + lista.total > 0 && <AgregarPieza />}
       </div>
       {aviso}
       <AvisoErrores errores={abierto?.errores ?? {}} solo />

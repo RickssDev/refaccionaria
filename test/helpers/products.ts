@@ -73,7 +73,7 @@ export const pieceOf = (slug: string) => env.DB.prepare('SELECT * FROM products 
 
 export type AuditRow = { actor_id: string | null; action: string; resource_type: string; resource_id: string; before_json: string | null; after_json: string | null; request_id: string; created_at: string; result: string }
 /** Eventos de auditoría de una pieza o moto, en orden. */
-export const auditOf = async (id: string) => (await env.DB.prepare('SELECT * FROM audit_events WHERE resource_id = ? ORDER BY created_at, id').bind(id).all<AuditRow>()).results
+export const auditOf = async (id: string) => (await env.DB.prepare('SELECT * FROM audit_events WHERE resource_id = ? ORDER BY created_at, rowid').bind(id).all<AuditRow>()).results
 
 /** Contenido de la página, sin la barra ni el menú. */
 export const main = (html: string) => html.slice(html.indexOf('<main'), html.indexOf('</main>'))
@@ -112,5 +112,53 @@ export async function withoutAudit(work: () => Promise<void>): Promise<void> {
     await work()
   } finally {
     await env.DB.prepare('DROP TRIGGER audit_falla').run()
+  }
+}
+
+const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }
+const unescape = (v: string) => v.replace(/&(?:amp|lt|gt|quot|#39);/g, (e) => ENTITIES[e] ?? e)
+
+/** Lo que enviaría el navegador con el formulario de la pieza tal como está en la página, sin botón. */
+export function formOf(html: string): Record<string, string> {
+  const form = /<form class="pieza-form"[\s\S]*?<\/form>/.exec(html)?.[0] ?? ''
+  const fields: Record<string, string> = {}
+  for (const input of tags(form, 'input')) {
+    const name = attr(input, 'name')
+    if (name === undefined || name === null || (attr(input, 'type') === 'radio' && !/\schecked/.test(input))) continue
+    fields[name] = unescape(attr(input, 'value') ?? '')
+  }
+  for (const m of form.matchAll(/<textarea[^>]*name="([^"]+)"[^>]*>([\s\S]*?)<\/textarea>/g)) fields[m[1] ?? ''] = unescape(m[2] ?? '')
+  for (const m of form.matchAll(/<select[^>]*name="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)) {
+    const chosen = tags(m[2] ?? '', 'option').find((o) => /\sselected/.test(o))
+    fields[m[1] ?? ''] = attr(chosen ?? '', 'value') ?? ''
+  }
+  return fields
+}
+/** Errores junto a cada campo, por su nombre. */
+export const erroresDe = (html: string) =>
+  Object.fromEntries([...html.matchAll(/<p class="error" id="([a-z_]+)-error">([\s\S]*?)<\/p>/g)].map((m) => [m[1] ?? '', text(m[2] ?? '')]))
+export type ModelRow = { id: string; brand_id: string; slug: string; name: string; year_from: number; year_to: number }
+/** Modelo de moto por su dirección. */
+export async function modelo(slug: string): Promise<ModelRow> {
+  const row = await env.DB.prepare('SELECT * FROM moto_models WHERE slug = ?').bind(slug).first<ModelRow>()
+  if (row === null) throw new Error(`no existe el modelo ${slug}`)
+  return row
+}
+export const compatOf = async (productId: string) =>
+  (await env.DB.prepare('SELECT m.slug, pc.year_from, pc.year_to FROM product_compat pc JOIN moto_models m ON m.id = pc.model_id WHERE pc.product_id = ? ORDER BY m.slug, pc.year_from').bind(productId).all<{ slug: string; year_from: number; year_to: number }>()).results.map((r) => `${r.slug}:${r.year_from}-${r.year_to}`)
+
+/** Agregar y editar como en el navegador: abre el formulario, cambia campos y usa un botón. */
+export function piecePages(site: ProductsSite) {
+  const open = async (path = '/productos/nueva') => formOf((await site.page(path)).html)
+  const submit = async (fields: Record<string, string>, path = '/productos/nueva', accion = 'guardar') => {
+    const { res, html } = await site.send(path, { ...fields, accion })
+    return { res, html, form: formOf(html), errores: erroresDe(html), text: text(main(html)) }
+  }
+  return {
+    open,
+    submit,
+    /** Alta con lo mínimo y lo que se indique. */
+    add: async (fields: Record<string, string> = {}, accion = 'guardar') => submit({ ...(await open()), nombre: 'Pieza nueva', parte: 'PN-1', tipo: 'balatas', precio: '100', ...fields }, undefined, accion),
+    edit: async (slug: string, fields: Record<string, string> = {}, accion = 'guardar') => submit({ ...(await open(`/productos/${slug}/editar`)), ...fields }, `/productos/${slug}/editar`, accion),
   }
 }

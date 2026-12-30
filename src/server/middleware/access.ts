@@ -52,19 +52,19 @@ export function isSameOrigin(c: Context<AppEnv>): boolean {
   }
 }
 
-/** Un formulario cabe de sobra en 16 KB (TM12). */
+/** Un formulario cabe de sobra en 16 KB (TM12); el que necesita más lo pide al leerlo. */
 const MAX_FORM_BYTES = 16_384
 
-/** Campos del formulario enviado, o `null` si pasa de 16 KB: deja de leer en cuanto lo sabe. */
-export async function readForm(c: Context<AppEnv>): Promise<Record<string, string> | null> {
-  if (Number(c.req.header('Content-Length') ?? 0) > MAX_FORM_BYTES) return null
+/** Campos del formulario enviado, o `null` si pasa de su tamaño: deja de leer en cuanto lo sabe. */
+export async function readForm(c: Context<AppEnv>, maxBytes = MAX_FORM_BYTES): Promise<Record<string, string> | null> {
+  if (Number(c.req.header('Content-Length') ?? 0) > maxBytes) return null
   const reader = c.req.raw.body?.getReader()
   const decoder = new TextDecoder()
   let text = ''
   let size = 0
   for (let part = await reader?.read(); part?.value !== undefined; part = await reader?.read()) {
     size += part.value.byteLength
-    if (size > MAX_FORM_BYTES) {
+    if (size > maxBytes) {
       await reader?.cancel()
       return null
     }

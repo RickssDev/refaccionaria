@@ -20,10 +20,10 @@ export type AuditEvent = {
   now: Date
 }
 
-/** Cambio de una pieza (spec 007, CA14). Dinero en centavos. */
-export type PieceAction = 'product.price_changed' | 'product.hidden' | 'product.shown'
-type Values = Record<string, string | number | boolean | null>
-export type PieceEvent = { id: string; actorId: string; requestId: string | null; action: PieceAction; resourceId: string; before: Values; after: Values; now: Date }
+/** Cambio de una pieza o moto nueva (spec 007, CA14). Dinero en centavos. */
+export type PieceAction = 'product.created' | 'product.updated' | 'product.price_changed' | 'product.hidden' | 'product.shown' | 'moto.created'
+export type Values = Record<string, string | number | boolean | null>
+export type PieceEvent = { id: string; actorId: string; requestId: string | null; action: PieceAction; resourceId: string; before: Values | null; after: Values; now: Date }
 
 const json = (value: Values | null) => (value === null ? null : JSON.stringify(value))
 
@@ -76,6 +76,33 @@ export function auditPieceStatement(db: D1Database, event: PieceEvent, only: { t
          AND a.id = ? AND a.role = 'admin' AND a.active = 1 AND a.must_change_password = 0 AND s.token_hash = ? AND s.expires_at > ?`,
     )
     .bind(event.id, at, event.requestId, event.action, json(event.before), json(event.after), event.resourceId, only.version, event.actorId, only.tokenHash, at)
+}
+
+/** Pieza nueva: solo anexa si quien actúa puede hacerlo y su identificador y su dirección siguen libres (007 CA4, TM8). */
+export function auditNewPieceStatement(db: D1Database, event: PieceEvent, only: { tokenHash: string; slug: string }): D1PreparedStatement {
+  const at = event.now.toISOString()
+  return db
+    .prepare(
+      `INSERT INTO audit_events (id, created_at, request_id, actor_id, action, resource_type, resource_id, before_json, after_json, result)
+       SELECT ?, ?, ?, a.id, ?, 'product', ?, NULL, ?, 'hecho' FROM users a JOIN sessions s ON s.user_id = a.id
+       WHERE a.id = ? AND a.role = 'admin' AND a.active = 1 AND a.must_change_password = 0 AND s.token_hash = ? AND s.expires_at > ?
+         AND NOT EXISTS (SELECT 1 FROM products WHERE id = ?) AND NOT EXISTS (SELECT 1 FROM products WHERE slug = ?)`,
+    )
+    .bind(event.id, at, event.requestId, event.action, event.resourceId, json(event.after), event.actorId, only.tokenHash, at, event.resourceId, only.slug)
+}
+
+/** Moto nueva: solo anexa si quien actúa puede hacerlo y esa marca todavía no tiene ese modelo (007 CA9). */
+export function auditNewMotoStatement(db: D1Database, event: PieceEvent, only: { tokenHash: string; brandKey: string; modelKey: string }): D1PreparedStatement {
+  const at = event.now.toISOString()
+  return db
+    .prepare(
+      `INSERT INTO audit_events (id, created_at, request_id, actor_id, action, resource_type, resource_id, before_json, after_json, result)
+       SELECT ?, ?, ?, a.id, ?, 'moto', ?, NULL, ?, 'hecho' FROM users a JOIN sessions s ON s.user_id = a.id
+       WHERE a.id = ? AND a.role = 'admin' AND a.active = 1 AND a.must_change_password = 0 AND s.token_hash = ? AND s.expires_at > ?
+         AND NOT EXISTS (
+           SELECT 1 FROM moto_models m JOIN moto_brands b ON b.id = m.brand_id WHERE REPLACE(b.slug, '-', '') = ? AND REPLACE(m.slug, '-', '') = ?)`,
+    )
+    .bind(event.id, at, event.requestId, event.action, event.resourceId, json(event.after), event.actorId, only.tokenHash, at, only.brandKey, only.modelKey)
 }
 
 /** Recuperación de una cuenta de personal (005 CA15): solo anexa si el enlace sigue vigente y la cuenta activa. */

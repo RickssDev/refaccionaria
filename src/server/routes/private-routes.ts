@@ -22,7 +22,12 @@ export const PRIVATE_ROUTES = [
   { method: 'POST', path: '/admin/personal/:id/estado', permission: 'personal:administrar' },
   // Spec 007: el empleado consulta; ver ocultas o cambiar un precio lo comprueba además el manejador.
   { method: 'GET', path: '/productos', permission: 'productos:ver' },
+  // Antes que `/productos/:slug`: ninguna pieza recibe esa dirección.
+  { method: 'GET', path: '/productos/nueva', permission: 'productos:administrar' },
+  { method: 'POST', path: '/productos/nueva', permission: 'productos:administrar' },
   { method: 'GET', path: '/productos/:slug', permission: 'productos:ver' },
+  { method: 'GET', path: '/productos/:slug/editar', permission: 'productos:administrar' },
+  { method: 'POST', path: '/productos/:slug/editar', permission: 'productos:administrar' },
   { method: 'POST', path: '/productos/:slug/precio', permission: 'productos:administrar' },
   { method: 'POST', path: '/productos/:slug/estado', permission: 'productos:administrar' },
 ] as const satisfies readonly PrivateRoute[]

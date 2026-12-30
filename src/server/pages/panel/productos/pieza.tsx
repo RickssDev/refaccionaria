@@ -128,6 +128,11 @@ export function PiezaPage({ env, url, account, pieza, ocultar = false, aviso }: 
           <Ocultar pieza={pieza} />
         ) : (
           <div class="acciones pieza-acciones">
+            {admin && (
+              <a class="btn btn-primary" href={`/productos/${pieza.slug}/editar`}>
+                Editar pieza
+              </a>
+            )}
             {pieza.active && (
               <a class="btn" href={`/producto/${pieza.slug}`}>
                 Ver en la tienda

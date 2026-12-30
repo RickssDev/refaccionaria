@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { canonical, get, loadCatalogFixture, meta, tarjetas, text } from './helpers/catalog-fixture'
-import { type ProductsSite, addPiece, pieceOf, productsSite } from './helpers/products'
+import { type ProductsSite, addPiece, pieceOf, piecePages, productsSite } from './helpers/products'
 
 // Spec 007: lo que el panel sabe no sale en la tienda (CA12, TM3), y lo que cambia sí se ve en ella.
 
@@ -61,5 +61,24 @@ describe('lo que cambia el admin se ve en la siguiente visita', () => {
     await site.send(`/productos/${slug}/estado`, { activa: '1', version: '2' })
     expect(await donde()).toEqual(lugares)
     expect((await get(`/producto/${slug}`)).res.status).toBe(200)
+  })
+})
+
+describe('lo que se agrega o edita en el panel', () => {
+  it('la pieza nueva sale en catálogo, búsqueda, su página y el mapa, como agotada (CA4)', async () => {
+    await piecePages(site).add({ nombre: 'Recién agregada', parte: 'REC-1', tipo: 'cables', precio: '45', costo: '40.44' })
+    for (const path of ['/catalogo/cables', '/buscar?q=rec-1', '/sitemap.xml']) expect((await get(path)).html, path).toContain('/producto/recien-agregada')
+    const { res, html } = await get('/producto/recien-agregada')
+    expect(res.status).toBe(200)
+    expect(text(html)).toMatch(/\$45\.00/)
+    expect(text(html)).toContain('Agotado')
+    expect(html).not.toMatch(/40\.44|4044/)
+  })
+  it('la editada conserva su página aunque cambie de nombre (CA5)', async () => {
+    await addPiece({ slug: 'enlace-compartido', name: 'Nombre viejo', part: 'EC-1' })
+    await piecePages(site).edit('enlace-compartido', { nombre: 'Nombre nuevo' })
+    expect(text((await get('/producto/enlace-compartido')).html)).toContain('Nombre nuevo')
+    expect((await get('/buscar?q=nombre+viejo')).html).not.toContain('enlace-compartido')
+    expect((await get('/producto/nombre-nuevo')).res.status).toBe(404)
   })
 })

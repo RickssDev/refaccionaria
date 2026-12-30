@@ -53,7 +53,9 @@ for (const form of document.querySelectorAll('form[method="post"]')) {
       return
     }
     sent = true
-    const button = form.querySelector('button[type="submit"]')
+    // El que se usó; con Enter en un formulario de varios botones, el principal.
+    const used = event.submitter
+    const button = used?.dataset.enviando ? used : form.querySelector('.btn-primary[type="submit"]') || form.querySelector('button[type="submit"]')
     // Después de que el navegador arme el envío: un botón deshabilitado antes lo cancelaría.
     setTimeout(() => {
       button.setAttribute('aria-disabled', 'true')
@@ -62,15 +64,24 @@ for (const form of document.querySelectorAll('form[method="post"]')) {
   })
 }
 
-/** El foco va a la pregunta, al primer campo con error, al aviso (de error o de lo que se guardó) o, al cancelar, de vuelta en "Administrar". */
+/**
+ * El foco va a la pregunta, al primer campo con error, al aviso de error, al campo que lo pide, a lo que cambió en las
+ * motos, al aviso de lo que se guardó o, al cancelar, a "Administrar".
+ */
 const aviso = document.querySelector('.aviso[role="alert"]') || document.querySelector('.aviso-bien, .titulo-pagina + .aviso')
 if (aviso) aviso.tabIndex = -1
 const destino =
-  document.querySelector('#confirmar') || document.querySelector('[aria-invalid="true"]') || aviso || document.querySelector('.admin[open] > summary')
+  document.querySelector('#confirmar') ||
+  document.querySelector('[aria-invalid="true"]') ||
+  document.querySelector('.aviso[role="alert"]') ||
+  document.querySelector('main [autofocus], #motos-cambio') ||
+  aviso ||
+  document.querySelector('.admin[open] > summary')
 if (destino) destino.focus()
 
-/** El ancla de la pregunta es para quien no tiene JavaScript: con las dos, el navegador movía el foco otra vez, más tarde. */
-for (const a of document.querySelectorAll('.opciones a[href$="#confirmar"]')) a.hash = ''
+/** Las anclas de la pregunta, del precio y de las motos son para quien no tiene JavaScript: con las dos, el navegador movía el foco otra vez, más tarde. */
+for (const a of document.querySelectorAll('.opciones a[href$="#confirmar"], .pieza-accion')) a.hash = ''
+for (const button of document.querySelectorAll('button[formaction$="#motos"]')) button.formAction = button.formAction.replace(/#.*/, '')
 
 /** Al volver atrás, el navegador puede mostrar la página guardada: se pide otra vez (CA4). */
 window.addEventListener('pageshow', (event) => {

@@ -18,7 +18,7 @@ import { actorOf, isSessionOpen, requireSession } from './account'
 // "Productos" (spec 007): la lista y la pieza. Las ven admin y empleado; lo que cambia algo es solo del admin.
 
 type Ctx = Context<AppEnv>
-const visibility = (c: Ctx) => ({ includeDemo: showsDemo(c.env) })
+export const visibility = (c: Ctx) => ({ includeDemo: showsDemo(c.env) })
 
 /** Aviso de lo que se acaba de guardar, si lo hay. */
 function savedNotice(c: Ctx) {
@@ -42,7 +42,7 @@ async function list(c: Ctx) {
 }
 
 /** Pieza de la ruta; `null` si no existe. Una oculta solo la ve el admin (TM2). */
-async function pieceOf(c: Ctx): Promise<PanelDetail | null> {
+export async function pieceOf(c: Ctx): Promise<PanelDetail | null> {
   const slug = CatalogSlug.safeParse(c.req.param('slug'))
   const pieza = slug.success ? await pieceBySlug(c.env.DB, slug.data, visibility(c)) : null
   if (pieza !== null && !pieza.active) requirePermission(c, 'productos:administrar')
@@ -57,14 +57,14 @@ async function show(c: Ctx) {
   return pieza === null ? notFoundPage(c) : showPiece(c, pieza, { ocultar: c.req.query('ocultar') === '1', aviso: savedNotice(c) })
 }
 
-const INVALID = (
+export const INVALID = (
   <Aviso tono="mal" titulo="No entendimos la operación.">
     No cambió nada. Vuelve a intentarlo.
   </Aviso>
 )
 
 /** Precio que ya se avisó por debajo de su costo: con otro precio u otro costo se avisa de nuevo (CA6). */
-const seen = (cents: number, cost: number) => `bajo-${cents}-${cost}`
+export const seen = (cents: number, cost: number) => `bajo-${cents}-${cost}`
 
 /** Cambia el precio desde la lista y vuelve a ella con sus filtros (CA6, CA7, CA11). */
 async function changePrice(c: Ctx) {

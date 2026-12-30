@@ -114,7 +114,8 @@ export function newMotoForm(currentYear: number) {
   const year = YearText.refine((y) => Number.isNaN(y) || (y >= YEAR_MIN && y <= max), `Usa un año entre ${YEAR_MIN} y ${max}.`)
   return z
     .object({ marca_nueva: name(40, 'Escribe la marca.'), modelo_nuevo: name(60, 'Escribe el modelo.'), desde_nueva: year, hasta_nueva: year })
-    .refine((m) => m.desde_nueva <= m.hasta_nueva, { path: ['hasta_nueva'], message: 'El último año no puede ser antes del primero.' })
+    // Con un año mal escrito llega el texto: ese error ya va en su campo.
+    .refine((m) => typeof m.desde_nueva !== 'number' || typeof m.hasta_nueva !== 'number' || m.desde_nueva <= m.hasta_nueva, { path: ['hasta_nueva'], message: 'El último año no puede ser antes del primero.' })
 }
 export type NewMotoForm = z.output<ReturnType<typeof newMotoForm>>
 

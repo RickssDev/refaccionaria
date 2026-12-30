@@ -17,6 +17,7 @@ import { health } from './routes/health'
 import { home } from './routes/home'
 import { localMailRoutes } from './routes/local-mail'
 import { PRIVATE_ROUTES } from './routes/private-routes'
+import { productFormHandlers } from './routes/product-form'
 import { productHandlers } from './routes/products'
 import { googleRoutes } from './routes/google'
 import { recoverRoutes } from './routes/recover'
@@ -69,7 +70,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   if (import.meta.env.DEV) localMailRoutes(app)
 
   // Rutas privadas: cada una con su permiso en routes/private-routes.ts (P9, 004 CA8).
-  registerPrivate(app, PRIVATE_ROUTES, { ...accountHandlers, ...staffHandlers, ...productHandlers }, { pages: ACCESS_PAGES })
+  registerPrivate(app, PRIVATE_ROUTES, { ...accountHandlers, ...staffHandlers, ...productHandlers, ...productFormHandlers }, { pages: ACCESS_PAGES })
 
   options.extraRoutes?.(app)
   app.all('/*', serveAssets)

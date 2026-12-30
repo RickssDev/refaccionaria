@@ -43,18 +43,36 @@ export type CampoProps = {
   value?: string
   errores?: Errores
   opcional?: boolean
-  /** Hay un aviso (`Ojo`) de este campo: lo nombra y recibe el foco. */
+  /** Hay un aviso (`Ojo`) de este campo: lo nombra y, salvo que `foco` diga otra cosa, lo recibe. */
   aviso?: boolean
   foco?: boolean
   ayuda?: string
 }
 
 /** Lo que todo campo dice de sí: su error, su aviso, su ayuda y si recibe el foco. */
-export const estadoCampo = ({ name, errores = {}, aviso = false, foco = false, ayuda }: Pick<CampoProps, 'name' | 'errores' | 'aviso' | 'foco' | 'ayuda'>) => ({
+export const estadoCampo = ({ name, errores = {}, aviso = false, foco = aviso, ayuda }: Pick<CampoProps, 'name' | 'errores' | 'aviso' | 'foco' | 'ayuda'>) => ({
   'aria-invalid': errores[name] === undefined ? undefined : 'true',
   'aria-describedby': [ayuda !== undefined && `${name}-ayuda`, errores[name] !== undefined && `${name}-error`, aviso && `${name}-aviso`].filter(Boolean).join(' ') || undefined,
-  autofocus: aviso || foco || undefined,
+  autofocus: foco || undefined,
 })
+
+const Ayuda = ({ name, children }: { name: string; children?: Child }) => (
+  <p class="ayuda" id={`${name}-ayuda`}>
+    {children}
+  </p>
+)
+
+/** Campo de texto con su etiqueta y su error. `numero`: teclado de números, para los años. */
+export function Texto({ name, label, value, opcional = false, numero = false, placeholder, ...rest }: CampoProps & { numero?: boolean; placeholder?: string }) {
+  const { errores = {} } = rest
+  return (
+    <div class="field">
+      <label for={name}>{label}</label>
+      <input id={name} name={name} inputmode={numero ? 'numeric' : undefined} autocomplete="off" value={value} placeholder={placeholder} required={!opcional} {...estadoCampo({ name, ...rest })} />
+      {errores[name] !== undefined && <ErrorCampo name={name}>{errores[name]}</ErrorCampo>}
+    </div>
+  )
+}
 
 /** Importe en pesos: el signo va fuera del campo, así no hay que escribirlo. */
 export function Pesos({ name, label, value, opcional = false, ...rest }: CampoProps) {
@@ -66,11 +84,7 @@ export function Pesos({ name, label, value, opcional = false, ...rest }: CampoPr
         <span aria-hidden="true">$</span>
         <input id={name} name={name} inputmode="decimal" autocomplete="off" value={value} required={!opcional} {...estadoCampo({ name, ...rest })} />
       </div>
-      {ayuda !== undefined && (
-        <p class="ayuda" id={`${name}-ayuda`}>
-          {ayuda}
-        </p>
-      )}
+      {ayuda !== undefined && <Ayuda name={name}>{ayuda}</Ayuda>}
       {errores[name] !== undefined && <ErrorCampo name={name}>{errores[name]}</ErrorCampo>}
     </div>
   )
