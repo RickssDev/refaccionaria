@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { canonical, get, loadCatalogFixture, meta, tarjetas, text } from './helpers/catalog-fixture'
-import { type ProductsSite, addPiece, productsSite } from './helpers/products'
+import { type ProductsSite, addPiece, pieceOf, productsSite } from './helpers/products'
 
 // Spec 007: lo que el panel sabe no sale en la tienda (CA12, TM3), y lo que cambia sí se ve en ella.
 
@@ -33,5 +33,33 @@ describe('el panel no se indexa', () => {
     expect(canonical(html)).toBeNull()
     expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect((await get('/sitemap.xml')).html).not.toContain('/productos')
+  })
+})
+
+describe('lo que cambia el admin se ve en la siguiente visita', () => {
+  it('el precio (CA5, CA6)', async () => {
+    await addPiece({ slug: 'cambia-de-precio', name: 'Cambia de precio', price: 10_000 })
+    await site.send('/productos/cambia-de-precio/precio', { precio: '123.45', version: '1' })
+    expect(text((await get('/producto/cambia-de-precio')).html)).toContain('$123.45')
+    expect(text((await get('/buscar?q=cambia+de+precio')).html)).toContain('$123.45')
+  })
+
+  it('una pieza oculta desaparece de todas partes, y vuelve al mostrarla (CA10)', async () => {
+    // Está en la portada: es de las destacadas y hay existencia.
+    const slug = 'balatas-delanteras-ft150'
+    const lugares = ['/', '/catalogo/balatas', '/buscar?q=bd-ft150', '/sitemap.xml']
+    const donde = async () => {
+      const out: string[] = []
+      for (const path of lugares) if ((await get(path)).html.includes(`/producto/${slug}`)) out.push(path)
+      return out
+    }
+    expect(await donde()).toEqual(lugares)
+    await site.send(`/productos/${slug}/estado`, { activa: '0', version: '1' })
+    expect((await pieceOf(slug))?.active).toBe(0)
+    expect(await donde()).toEqual([])
+    expect((await get(`/producto/${slug}`)).res.status).toBe(404)
+    await site.send(`/productos/${slug}/estado`, { activa: '1', version: '2' })
+    expect(await donde()).toEqual(lugares)
+    expect((await get(`/producto/${slug}`)).res.status).toBe(200)
   })
 })

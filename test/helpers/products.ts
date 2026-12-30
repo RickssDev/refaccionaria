@@ -80,3 +80,37 @@ export const main = (html: string) => html.slice(html.indexOf('<main'), html.ind
 /** Piezas de la lista del panel, en orden. */
 export const filas = (html: string) => (html.match(/<li class="pieza[\s\S]*?<\/li>/g) ?? []).map((li) => ({ html: li, text: text(li), href: attr(tags(li, 'a')[0] ?? '', 'href') }))
 export const hrefs = (html: string) => tags(html, 'a').map((a) => attr(a, 'href'))
+
+/** Base que corre `action` justo antes de guardar: después de los controles y antes de la transacción. */
+export function interruptedDb(action: () => Promise<unknown>): D1Database {
+  let saving = false
+  return new Proxy(env.DB, {
+    get(target, key) {
+      if (key === 'prepare') {
+        return (sql: string) => {
+          if (sql.trimStart().startsWith('INSERT INTO audit_events')) saving = true
+          return target.prepare(sql)
+        }
+      }
+      if (key === 'batch') {
+        return async (stmts: D1PreparedStatement[]) => {
+          if (saving) await action()
+          saving = false
+          return target.batch(stmts)
+        }
+      }
+      const v: unknown = Reflect.get(target, key)
+      return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(target) : v
+    },
+  })
+}
+
+/** Corre algo mientras la auditoría no se puede escribir. */
+export async function withoutAudit(work: () => Promise<void>): Promise<void> {
+  await env.DB.prepare("CREATE TRIGGER audit_falla BEFORE INSERT ON audit_events BEGIN SELECT RAISE(ABORT, 'auditoría caída'); END").run()
+  try {
+    await work()
+  } finally {
+    await env.DB.prepare('DROP TRIGGER audit_falla').run()
+  }
+}

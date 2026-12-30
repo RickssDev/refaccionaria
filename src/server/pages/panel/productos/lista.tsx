@@ -1,18 +1,40 @@
+import type { Child } from 'hono/jsx'
 import { can } from '../../../../shared/auth/permissions'
 import { formatMxn } from '../../../../shared/domain/money'
 import type { PanelProduct, ProductQuery } from '../../../../shared/schemas/products'
 import type { Account } from '../../../auth/session'
 import type { PanelList, PieceType } from '../../../catalog/products'
 import type { Bindings } from '../../../env'
+import { AvisoErrores, type Errores } from '../../acceso/campos'
 import { PanelLayout } from '../../panel-layout'
 import { Icono } from '../../parts/iconos'
 import { Paginacion, pageHref } from '../../parts/paginacion'
-import { Dibujo, ESTILOS_PRODUCTOS, Existencia, Nombre, costo, piezas } from './campos'
+import { Dibujo, ESTILOS_PRODUCTOS, Existencia, Nombre, Ojo, Pesos, costo, piezas } from './campos'
 
 /** Filtros con los que se ve la lista. `tipo` solo si existe. */
 export type Filtros = Pick<ProductQuery, 'q' | 'ver'> & { tipo?: PieceType }
 
-export type ListaProps = { env: Bindings; url: string; account: Account; lista: PanelList; tipos: PieceType[]; filtros: Filtros }
+/** Pieza con su precio abierto: lo escrito y, si no se guardó, por qué. */
+export type PrecioAbierto = {
+  pieza: PanelProduct
+  valor: string
+  /** Versión que se estaba viendo, si no es la actual: así el siguiente intento todavía avisa del cambio ajeno (CA11). */
+  version?: number
+  errores?: Errores
+  /** Quedó por debajo del costo: qué se avisó, para no avisar dos veces de lo mismo (CA6). */
+  vistos?: string
+}
+
+export type ListaProps = {
+  env: Bindings
+  url: string
+  account: Account
+  lista: PanelList
+  tipos: PieceType[]
+  filtros: Filtros
+  abierto?: PrecioAbierto
+  aviso?: Child
+}
 
 /** Dirección de la lista con sus filtros, en orden fijo. */
 export const listaHref = ({ q, tipo, ver }: Filtros, page = 1) => pageHref('/productos', { q, tipo: tipo?.slug, ver }, page)
@@ -48,10 +70,36 @@ function Buscar({ filtros, tipos }: { filtros: Filtros; tipos: PieceType[] }) {
   )
 }
 
-/** Una pieza de la lista: el nombre lleva a ella. */
-function Fila({ pieza }: { pieza: PanelProduct }) {
+/** Campo oculto de cada filtro, para volver a la misma lista. */
+const Volver = ({ filtros: { q, tipo, ver }, page }: { filtros: Filtros; page: number }) =>
+  Object.entries({ q, tipo: tipo?.slug, ver, pagina: String(page) }).map(([name, value]) => value !== undefined && value !== '' && <input type="hidden" name={name} value={value} />)
+
+/** Precio nuevo, en el mismo lugar de la pieza (CA6). */
+function CambiarPrecio({ abierto: { pieza, valor, version = pieza.version, errores, vistos }, filtros, page }: { abierto: PrecioAbierto; filtros: Filtros; page: number }) {
+  const bajo = vistos !== undefined && pieza.costCents !== null
   return (
-    <li class="pieza" id={pieza.slug}>
+    <form class="precio-form" method="post" action={`/productos/${pieza.slug}/precio`} novalidate>
+      <input type="hidden" name="version" value={String(version)} />
+      {vistos !== undefined && <input type="hidden" name="vistos" value={vistos} />}
+      <Volver filtros={filtros} page={page} />
+      <Pesos name="precio" label="Precio nuevo" value={valor} errores={errores} aviso={bajo} foco />
+      {bajo && <Ojo name="precio">Queda por debajo del costo, {costo(pieza.costCents)}.</Ojo>}
+      <div class="acciones">
+        <button class="btn btn-primary" type="submit" data-enviando="Guardando…">
+          {bajo ? 'Guardar de todos modos' : 'Guardar precio'}
+        </button>
+        <a class="btn" href={listaHref(filtros, page)}>
+          Cancelar
+        </a>
+      </div>
+    </form>
+  )
+}
+
+/** Una pieza de la lista: el nombre lleva a ella. `precio`: dirección para cambiarlo, si se puede. */
+function Fila({ pieza, precio, children }: { pieza: PanelProduct; precio?: string; children?: Child }) {
+  return (
+    <li class={children ? 'pieza pieza-abierta' : 'pieza'} id={pieza.slug}>
       <Dibujo pieza={pieza} />
       <div class="pieza-nombre">
         <a href={`/productos/${pieza.slug}`}>
@@ -65,6 +113,12 @@ function Fila({ pieza }: { pieza: PanelProduct }) {
         <Existencia stock={pieza.stock} /> <span class="suave">{pieza.costCents === null ? costo(null) : `Costo ${costo(pieza.costCents)}`}</span>
       </p>
       <p class="precio pieza-precio">{formatMxn(pieza.priceCents)}</p>
+      {!children && precio !== undefined && (
+        <a class="enlace pieza-accion" href={precio}>
+          Cambiar precio<span class="sr-only"> de {pieza.name}</span>
+        </a>
+      )}
+      {children}
     </li>
   )
 }
@@ -119,17 +173,23 @@ function Vacia({ filtros, admin }: { filtros: Filtros; admin: boolean }) {
 }
 
 /** "Productos" (CA1, CA2): la libreta de precios del negocio. */
-export function ListaPage({ env, url, account, lista, tipos, filtros }: ListaProps) {
+export function ListaPage({ env, url, account, lista, tipos, filtros, abierto, aviso }: ListaProps) {
   const admin = can(account.role, 'productos:administrar')
   const ocultas = filtros.ver === 'ocultas'
+  // La pieza abierta se ve aunque ya no esté en esta página de la lista.
+  const fuera = abierto !== undefined && !lista.items.some((p) => p.id === abierto.pieza.id)
+  const filas = fuera ? [abierto.pieza, ...lista.items] : lista.items
+  const cambiarPrecio = (slug: string) => `${pageHref('/productos', { q: filtros.q, tipo: filtros.tipo?.slug, ver: filtros.ver, pagina: lista.page > 1 ? lista.page : undefined, precio: slug }, 1)}#${slug}`
   const filtrada = filtros.q !== '' || filtros.tipo !== undefined
   return (
     <PanelLayout env={env} url={url} account={account} titulo="Productos" description="Precio, costo y existencia de cada pieza." current="/productos" styles={ESTILOS_PRODUCTOS}>
       <div class="titulo-pagina">
         <h1>Productos</h1>
       </div>
+      {aviso}
+      <AvisoErrores errores={abierto?.errores ?? {}} solo />
       {(lista.total > 0 || filtrada || ocultas) && <Buscar filtros={filtros} tipos={tipos} />}
-      {lista.total === 0 ? (
+      {filas.length === 0 ? (
         <Vacia filtros={filtros} admin={admin} />
       ) : (
         <section class="caja libreta-caja" aria-label="Lista de piezas">
@@ -147,8 +207,10 @@ export function ListaPage({ env, url, account, lista, tipos, filtros }: ListaPro
             )}
           </p>
           <ul class="libreta">
-            {lista.items.map((pieza) => (
-              <Fila pieza={pieza} />
+            {filas.map((pieza) => (
+              <Fila pieza={pieza} precio={admin ? cambiarPrecio(pieza.slug) : undefined}>
+                {pieza.id === abierto?.pieza.id && <CambiarPrecio abierto={abierto} filtros={filtros} page={lista.page} />}
+              </Fila>
             ))}
           </ul>
         </section>

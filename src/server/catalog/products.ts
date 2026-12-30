@@ -1,4 +1,7 @@
+import { uuidv7 } from '../../shared/domain/id'
 import { type PanelDetail, PanelDetail as PanelDetailRow, PanelMoto, PanelProduct } from '../../shared/schemas/products'
+import { type PieceEvent, auditPieceStatement } from '../audit/events'
+import type { Actor } from '../auth/users'
 import { MATCHES_WORD, type Page, STOCK, type Visibility, textSearch } from './repository'
 
 // Piezas para el panel (spec 007). Aparte de las consultas de la tienda: estas leen costo y existencia (TM3).
@@ -70,4 +73,29 @@ export async function pieceBySlug(db: D1Database, slug: string, vis: Visibility)
   ])
   const row = piece?.results[0]
   return row === undefined ? null : { ...PanelDetailRow.parse(row), motos: (motos?.results ?? []).map((m) => PanelMoto.parse(m)) }
+}
+
+export type PieceChange = { kind: 'price'; cents: number } | { kind: 'active'; active: boolean }
+/** `same`: ya tenía ese valor, no se escribe nada. `conflict`: la pieza, o quien actúa, cambió mientras tanto. */
+export type PieceResult = 'done' | 'same' | 'conflict'
+
+const describeChange = (piece: PanelProduct, change: PieceChange): Pick<PieceEvent, 'action' | 'before' | 'after'> =>
+  change.kind === 'price'
+    ? { action: 'product.price_changed', before: { price_cents: piece.priceCents }, after: { price_cents: change.cents } }
+    : { action: change.active ? 'product.shown' : 'product.hidden', before: { active: piece.active }, after: { active: change.active } }
+
+/**
+ * Cambia el precio de una pieza, o la oculta o muestra, en una transacción (CA6, CA10, CA11, CA14). La condición va en la
+ * auditoría y el cambio depende de que se haya anexado: sin evento no hay cambio. `version`: la que vio quien actúa.
+ */
+export async function changePiece(db: D1Database, actor: Actor, piece: PanelProduct, version: number, change: PieceChange): Promise<PieceResult> {
+  if (change.kind === 'price' ? change.cents === piece.priceCents : change.active === piece.active) return 'same'
+  const [id, at] = [uuidv7(actor.now), actor.now.toISOString()]
+  const [audited] = await db.batch([
+    auditPieceStatement(db, { id, actorId: actor.id, requestId: actor.requestId, resourceId: piece.id, now: actor.now, ...describeChange(piece, change) }, { tokenHash: actor.tokenHash, version }),
+    change.kind === 'price'
+      ? db.prepare('UPDATE products SET price_cents = ?, version = version + 1, updated_at = ? WHERE id = ? AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)').bind(change.cents, at, piece.id, id)
+      : db.prepare('UPDATE products SET active = ?, version = version + 1, updated_at = ? WHERE id = ? AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)').bind(change.active ? 1 : 0, at, piece.id, id),
+  ])
+  return audited?.meta.changes === 1 ? 'done' : 'conflict'
 }

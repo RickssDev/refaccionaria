@@ -20,9 +20,14 @@ export type AuditEvent = {
   now: Date
 }
 
-const json = (value: AuditEvent['before']) => (value === null ? null : JSON.stringify(value))
+/** Cambio de una pieza (spec 007, CA14). Dinero en centavos. */
+export type PieceAction = 'product.price_changed' | 'product.hidden' | 'product.shown'
+type Values = Record<string, string | number | boolean | null>
+export type PieceEvent = { id: string; actorId: string; requestId: string | null; action: PieceAction; resourceId: string; before: Values; after: Values; now: Date }
 
-// En las dos sentencias, quien actúa (`a`) sigue siendo un admin activo, con contraseña propia y con la sesión que
+const json = (value: Values | null) => (value === null ? null : JSON.stringify(value))
+
+// En todas las sentencias con condición, quien actúa (`a`) sigue siendo un admin activo, con contraseña propia y con la sesión que
 // envió la petición abierta (TM7).
 
 /** Lo que debe seguir siendo cierto al escribir: quien actúa puede hacerlo y la cuenta es otra de personal, sin cambios. */
@@ -58,6 +63,19 @@ export function auditNewStaffStatement(db: D1Database, event: AuditEvent & { id:
       ...[event.id, event.now.toISOString(), event.requestId, event.action, event.resourceId, json(event.before), json(event.after), event.result],
       ...[only.actorId, only.tokenHash, event.now.toISOString(), only.email],
     )
+}
+
+/** Cambio de una pieza: solo anexa si quien actúa puede hacerlo y la pieza sigue en la versión que vio (007 CA11, TM8). */
+export function auditPieceStatement(db: D1Database, event: PieceEvent, only: { tokenHash: string; version: number }): D1PreparedStatement {
+  const at = event.now.toISOString()
+  return db
+    .prepare(
+      `INSERT INTO audit_events (id, created_at, request_id, actor_id, action, resource_type, resource_id, before_json, after_json, result)
+       SELECT ?, ?, ?, a.id, ?, 'product', p.id, ?, ?, 'hecho' FROM products p, users a JOIN sessions s ON s.user_id = a.id
+       WHERE p.id = ? AND p.version = ?
+         AND a.id = ? AND a.role = 'admin' AND a.active = 1 AND a.must_change_password = 0 AND s.token_hash = ? AND s.expires_at > ?`,
+    )
+    .bind(event.id, at, event.requestId, event.action, json(event.before), json(event.after), event.resourceId, only.version, event.actorId, only.tokenHash, at)
 }
 
 /** Recuperación de una cuenta de personal (005 CA15): solo anexa si el enlace sigue vigente y la cuenta activa. */

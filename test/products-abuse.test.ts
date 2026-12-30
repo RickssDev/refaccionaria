@@ -1,6 +1,7 @@
+import { env } from 'cloudflare:test'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { EXTRA, MARKUP, addMarkupFixture, h1s, loadCatalogFixture, text } from './helpers/catalog-fixture'
-import { type ProductsSite, addPiece, filas, productsSite } from './helpers/products'
+import { type ProductsSite, addPiece, auditOf, filas, interruptedDb, pieceOf, productsSite } from './helpers/products'
 
 // Spec 007, CA12 y CA13 (TM1, TM2, TM4, TM5, TM12): lo que no debe poderse.
 
@@ -80,4 +81,45 @@ it('los registros no llevan lo buscado, nombres ni costos (TM12)', async () => {
   await site.page('/productos?ver=ocultas&q=busqueda-secreta', 'empleado')
   expect(lines.length).toBeGreaterThan(3)
   expect(lines.join('\n')).not.toMatch(/secreta|Balatas delanteras|111\.00|11100/)
+})
+
+describe('cambiar sin permiso (CA12; TM1, TM7)', () => {
+  const OPS = [['precio', { precio: '1', version: '1' }], ['estado', { activa: '0', version: '1' }]] as const
+  const SLUG = 'pieza-protegida'
+  let id: string
+  beforeAll(async () => {
+    id = await addPiece({ slug: SLUG, price: 5000 })
+  })
+  const intacta = async () => {
+    expect(await pieceOf(SLUG)).toMatchObject({ price_cents: 5000, active: 1, version: 1 })
+    expect(await auditOf(id)).toEqual([])
+  }
+
+  it.each(OPS)('%s: empleado, cliente, sin sesión y otro sitio', async (op, fields) => {
+    listen()
+    const path = `/productos/${SLUG}/${op}`
+    expect((await site.send(path, fields, 'empleado')).res.status).toBe(403)
+    expect((await site.send(path, fields, 'cliente')).res.status).toBe(403)
+    expect((await site.send(path, fields, null)).res.status).toBe(401)
+    expect((await site.post(path, fields, { cookie: site.cookies.admin, origin: 'other' })).status).toBe(403)
+    const route = `/productos/:slug/${op}`
+    expect(denied().map((d) => d.context)).toEqual(['role', 'role', 'no_login', 'origin'].map((reason) => ({ route, reason })))
+    await intacta()
+  })
+
+  // Pasó el control de la ruta, pero al guardar ya no es quien era: lo comprueba la transacción.
+  it.each([
+    ['perdió el rol', "UPDATE users SET role = 'empleado' WHERE id = ?"],
+    ['se desactivó', 'UPDATE users SET active = 0 WHERE id = ?'],
+    ['cerró su sesión', 'DELETE FROM sessions WHERE user_id = ?'],
+  ])('a medio camino %s: no cambia nada', async (_, sql) => {
+    for (const [op, fields] of OPS) {
+      const otro = await productsSite({ bindings: { DB: interruptedDb(() => env.DB.prepare(sql).bind(otroId).run()) } })
+      const otroId = otro.users.admin.id
+      const { res } = await otro.send(`/productos/${SLUG}/${op}`, fields)
+      expect([303, 409]).toContain(res.status)
+      if (res.status === 303) expect(res.headers.get('Location')).toBe('/login')
+    }
+    await intacta()
+  })
 })

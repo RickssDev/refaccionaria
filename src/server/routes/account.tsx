@@ -7,7 +7,7 @@ import { normalizeTempPassword } from '../auth/password'
 import { isCommonPassword } from '../auth/password-policy'
 import { type Session, createSession, readSession, sessionToken, setSessionCookie } from '../auth/session'
 import { releaseAttempt, takeAttempt } from '../auth/throttle'
-import { accessOf, changePassword, credentialById, isTempExpired, listStaff } from '../auth/users'
+import { type Actor, accessOf, changePassword, credentialById, isTempExpired, listStaff } from '../auth/users'
 import type { AppEnv } from '../env'
 import { sendMail } from '../mail/send'
 import { correoAviso } from '../mail/templates'
@@ -31,6 +31,9 @@ export function requireSession(c: Context<AppEnv>): Session {
   if (session === undefined) throw new Error('ruta privada sin control de acceso')
   return session
 }
+
+/** Quién actúa y con qué petición, para guardar y auditar. */
+export const actorOf = (c: Context<AppEnv>): Actor => ({ id: requireSession(c).account.id, tokenHash: requireSession(c).tokenHash, requestId: c.get('requestId'), now: c.get('now')() })
 
 /** ¿Sigue abierta la sesión que envió la petición? Pudo cerrarse después del control de acceso (TM7). */
 export async function isSessionOpen(c: Context<AppEnv>): Promise<boolean> {

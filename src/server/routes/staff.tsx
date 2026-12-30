@@ -1,7 +1,7 @@
 import type { Context } from 'hono'
 import { AccountId, type CredentialRow, StaffForm, StaffRoleForm, StaffStateForm } from '../../shared/schemas/auth'
 import { tempPassword } from '../auth/password'
-import { type Actor, type StaffChange, type StaffResult, changeStaff, createStaff, credentialById, listStaff } from '../auth/users'
+import { type StaffChange, type StaffResult, changeStaff, createStaff, credentialById, listStaff } from '../auth/users'
 import type { AppEnv } from '../env'
 import { sendMail } from '../mail/send'
 import { correoAviso } from '../mail/templates'
@@ -13,12 +13,10 @@ import { AltaPage } from '../pages/panel/alta'
 import { PersonalPage, type PersonalProps } from '../pages/panel/personal'
 import { esConfirmacion } from '../pages/panel/personal-acciones'
 import { TemporalPage } from '../pages/panel/temporal'
-import { isSessionOpen, requireSession } from './account'
+import { actorOf, isSessionOpen, requireSession } from './account'
 import { fieldErrors } from './auth'
 
 // "Personal" (spec 004, CA5, CA6, CA13): solo un admin llega aquí (`personal:administrar`).
-
-const actorOf = (c: Context<AppEnv>): Actor => ({ id: requireSession(c).account.id, tokenHash: requireSession(c).tokenHash, requestId: c.get('requestId'), now: c.get('now')() })
 
 type Aviso = NonNullable<PersonalProps['aviso']>
 

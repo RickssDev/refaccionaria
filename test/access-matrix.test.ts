@@ -25,6 +25,8 @@ const EXPECTED: [string, string, TestRole[]][] = [
   // Spec 007: el empleado solo consulta.
   ['GET', '/productos', ['empleado', 'admin']],
   ['GET', '/productos/:slug', ['empleado', 'admin']],
+  ['POST', '/productos/:slug/precio', ['admin']],
+  ['POST', '/productos/:slug/estado', ['admin']],
 ]
 const ROLES: TestRole[] = ['cliente', 'empleado', 'admin']
 

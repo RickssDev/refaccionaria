@@ -1,3 +1,5 @@
+import type { Child } from 'hono/jsx'
+import { can } from '../../../../shared/auth/permissions'
 import { formatMxn } from '../../../../shared/domain/money'
 import type { PanelDetail, PanelMoto } from '../../../../shared/schemas/products'
 import type { Account } from '../../../auth/session'
@@ -37,15 +39,56 @@ function LeQuedaA({ pieza }: { pieza: PanelDetail }) {
   )
 }
 
-export type PiezaProps = { env: Bindings; url: string; account: Account; pieza: PanelDetail }
+/** Formulario que oculta o vuelve a mostrar; lleva la versión que se está viendo (CA11). */
+const Estados = ({ pieza, children }: { pieza: PanelDetail; children?: Child }) => (
+  <form class="acciones" method="post" action={`/productos/${pieza.slug}/estado`}>
+    <input type="hidden" name="activa" value={pieza.active ? '0' : '1'} />
+    <input type="hidden" name="version" value={String(pieza.version)} />
+    {children}
+  </form>
+)
+
+/** Pregunta antes de ocultar: qué pasa y cómo se deshace (CA10). */
+const Ocultar = ({ pieza }: { pieza: PanelDetail }) => (
+  <div class="pregunta" role="group" aria-labelledby="confirmar">
+    <h2 id="confirmar" tabindex={-1}>
+      ¿Ocultar esta pieza?
+    </h2>
+    <p>
+      Deja de verse en la tienda desde ahora. No se borra: conservas sus datos{pieza.stock > 0 && ` y su existencia, ${piezas(pieza.stock)}`}, y puedes volver a mostrarla cuando quieras.
+    </p>
+    <Estados pieza={pieza}>
+      <button class="btn btn-danger-full" type="submit" data-enviando="Ocultando…">
+        <Icono nombre="cruz" />
+        Ocultar pieza
+      </button>
+      <a class="btn" href={`/productos/${pieza.slug}`}>
+        Cancelar
+      </a>
+    </Estados>
+  </div>
+)
+
+export type PiezaProps = {
+  env: Bindings
+  url: string
+  account: Account
+  pieza: PanelDetail
+  /** Se pidió ocultarla y falta confirmar. */
+  ocultar?: boolean
+  aviso?: Child
+}
 
 /** Una pieza con todos sus datos (CA3). */
-export function PiezaPage({ env, url, account, pieza }: PiezaProps) {
+export function PiezaPage({ env, url, account, pieza, ocultar = false, aviso }: PiezaProps) {
+  const admin = can(account.role, 'productos:administrar')
+  const pregunta = admin && ocultar && pieza.active
   return (
     <PanelLayout env={env} url={url} account={account} titulo={pieza.name} description="Precio, costo, existencia y motos de esta pieza." current="/productos" styles={ESTILOS_PRODUCTOS}>
       <a class="enlace volver" href="/productos">
         Volver a Productos
       </a>
+      {aviso}
       <section class="caja pieza-resumen">
         <Dibujo pieza={pieza} />
         <div class="pieza-titulo">
@@ -81,11 +124,28 @@ export function PiezaPage({ env, url, account, pieza }: PiezaProps) {
             <dd>{pieza.stock > 0 ? piezas(pieza.stock) : 'Agotado'}</dd>
           </div>
         </dl>
-        {pieza.active && (
+        {pregunta ? (
+          <Ocultar pieza={pieza} />
+        ) : (
           <div class="acciones pieza-acciones">
-            <a class="btn" href={`/producto/${pieza.slug}`}>
-              Ver en la tienda
-            </a>
+            {pieza.active && (
+              <a class="btn" href={`/producto/${pieza.slug}`}>
+                Ver en la tienda
+              </a>
+            )}
+            {admin && pieza.active && (
+              <a class="btn btn-danger" href={`/productos/${pieza.slug}?ocultar=1`}>
+                <Icono nombre="cruz" />
+                Ocultar
+              </a>
+            )}
+            {admin && !pieza.active && (
+              <Estados pieza={pieza}>
+                <button class="btn" type="submit" data-enviando="Mostrando…">
+                  Volver a mostrar
+                </button>
+              </Estados>
+            )}
           </div>
         )}
       </section>

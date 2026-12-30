@@ -1,5 +1,7 @@
+import type { Child } from 'hono/jsx'
 import { formatMxn } from '../../../../shared/domain/money'
 import type { PanelProduct } from '../../../../shared/schemas/products'
+import { ErrorCampo, type Errores } from '../../acceso/campos'
 import { Icono } from '../../parts/iconos'
 import { NombrePieza } from '../../parts/tarjeta'
 
@@ -34,3 +36,50 @@ export const Existencia = ({ stock }: { stock: number }) =>
       Agotado
     </span>
   )
+
+export type CampoProps = {
+  name: string
+  label: string
+  value?: string
+  errores?: Errores
+  opcional?: boolean
+  /** Hay un aviso (`Ojo`) de este campo: lo nombra y recibe el foco. */
+  aviso?: boolean
+  foco?: boolean
+  ayuda?: string
+}
+
+/** Lo que todo campo dice de sí: su error, su aviso, su ayuda y si recibe el foco. */
+export const estadoCampo = ({ name, errores = {}, aviso = false, foco = false, ayuda }: Pick<CampoProps, 'name' | 'errores' | 'aviso' | 'foco' | 'ayuda'>) => ({
+  'aria-invalid': errores[name] === undefined ? undefined : 'true',
+  'aria-describedby': [ayuda !== undefined && `${name}-ayuda`, errores[name] !== undefined && `${name}-error`, aviso && `${name}-aviso`].filter(Boolean).join(' ') || undefined,
+  autofocus: aviso || foco || undefined,
+})
+
+/** Importe en pesos: el signo va fuera del campo, así no hay que escribirlo. */
+export function Pesos({ name, label, value, opcional = false, ...rest }: CampoProps) {
+  const { errores = {}, ayuda } = rest
+  return (
+    <div class="field">
+      <label for={name}>{label}</label>
+      <div class="pesos">
+        <span aria-hidden="true">$</span>
+        <input id={name} name={name} inputmode="decimal" autocomplete="off" value={value} required={!opcional} {...estadoCampo({ name, ...rest })} />
+      </div>
+      {ayuda !== undefined && (
+        <p class="ayuda" id={`${name}-ayuda`}>
+          {ayuda}
+        </p>
+      )}
+      {errores[name] !== undefined && <ErrorCampo name={name}>{errores[name]}</ErrorCampo>}
+    </div>
+  )
+}
+
+/** Aviso que deja guardar: dice qué revisar de un campo (CA6, CA7). */
+export const Ojo = ({ name, children }: { name: string; children?: Child }) => (
+  <p class="ojo" id={`${name}-aviso`} role="alert">
+    <Icono nombre="mal" />
+    <span>{children}</span>
+  </p>
+)

@@ -83,23 +83,30 @@ Revisión del desglose contra cada principio (el análisis completo está en [pl
   - nota: lleva ya los estilos del precio abierto (T052); los del formulario van en T074.
 - [x] T034 Hacer las páginas de la lista y de la pieza; "500 ml" o "GN 125" no se parten — `src/server/pages/panel/productos/campos.tsx`, `src/server/pages/panel/productos/lista.tsx`, `src/server/pages/panel/productos/pieza.tsx` — hecho cuando: `pnpm typecheck` pasa — cubre: CA1, CA2, CA3 — depende: T031, T032, T033
 - [x] T035 Permitir que un manejador rechace por rol con su registro — `src/server/middleware/access.ts` — hecho cuando: `pnpm typecheck` y `test/access-guard.test.ts` pasan — cubre: CA12 — depende: T023
-- [ ] T036 Registrar las dos rutas de consulta — `src/server/routes/products.tsx`, `src/server/routes/private-routes.ts`, `src/server/app.ts` — hecho cuando: T020 a T024 pasan, salvo el enlace del inicio, que cierra T037 · verificación manual: lista y pieza de admin y empleado contra `c4` a 390 y 1440 px — cubre: CA1, CA2, CA3, CA12, CA13 — depende: T020, T034, T035
+- [x] T036 Registrar las dos rutas de consulta — `src/server/routes/products.tsx`, `src/server/routes/private-routes.ts`, `src/server/app.ts` — hecho cuando: T020 a T024 pasan, salvo el enlace del inicio, que cierra T037 · verificación manual: lista y pieza de admin y empleado contra `c4` a 390 y 1440 px — cubre: CA1, CA2, CA3, CA12, CA13 — depende: T020, T034, T035
+  - nota: verificación manual OK 2026-12-30 (usuario)
 - [x] T037 Enlazar "Productos" desde el inicio del empleado — `src/server/pages/panel/inicio-empleado.tsx` — hecho cuando: T021 pasa completo — cubre: CA1 — depende: T036
 
 ## Bloque 2: precio, ocultar y mostrar
 
 ### Tests (antes de implementar)
-- [ ] T040 Añadir a la matriz y al abuso `POST …/precio` y `POST …/estado`: sin rol, sin sesión o desde otro sitio no cambia nada y queda registrado; quien perdió el permiso o la sesión a medio camino tampoco — `test/access-matrix.test.ts`, `test/products-abuse.test.ts` — hecho cuando: falla porque las rutas no existen — cubre: CA12 — depende: T036
-- [ ] T041 [P] Escribir el test del precio desde la lista: se abre con el actual a la vista, guarda, vuelve con sus filtros y dice antes y ahora una sola vez; bajo el costo avisa y guarda a la segunda, y vuelve a avisar si el importe cambió; importes inválidos conservan lo escrito; el aviso no se puede fabricar con un enlace, y una cookie alterada (importe negativo, texto, marcado) se ignora sin error — `test/products-price.test.ts` — hecho cuando: falla con 404 — cubre: CA6, CA7 — depende: T036
-- [ ] T042 Escribir el test de ocultar y mostrar: pregunta antes, conserva datos y existencia, vuelve a mostrar; con una versión vieja, 409 con lo actual y sin cambiar nada, también al cambiar un precio; dos envíos a la vez hacen un solo cambio — `test/products-write.test.ts` — hecho cuando: falla con 404 — cubre: CA10, CA11 — depende: T036
-- [ ] T043 Escribir el test de auditoría del precio y del estado: quién, pieza, antes y después, fecha y petición; sin cambio no hay evento; si la auditoría falla, no cambia nada — `test/products-audit.test.ts` — hecho cuando: falla con 404 — cubre: CA14 — depende: T036
-- [ ] T044 Ampliar el test de la tienda: el precio nuevo se ve en la siguiente visita; una pieza oculta sale de portada, catálogo, búsqueda y mapa del sitio, su página da 404, y al mostrarla vuelve — `test/products-store.test.ts` — hecho cuando: falla con 404 — cubre: CA5, CA10 — depende: T036
+- [x] T040 Añadir a la matriz y al abuso `POST …/precio` y `POST …/estado`: sin rol, sin sesión o desde otro sitio no cambia nada y queda registrado; quien perdió el permiso o la sesión a medio camino tampoco — `test/access-matrix.test.ts`, `test/products-abuse.test.ts` — hecho cuando: falla porque las rutas no existen — cubre: CA12 — depende: T036
+  - nota: comprobado sin la condición de quien actúa (3 fallan).
+- [x] T041 [P] Escribir el test del precio desde la lista: se abre con el actual a la vista, guarda, vuelve con sus filtros y dice antes y ahora una sola vez; bajo el costo avisa y guarda a la segunda, y vuelve a avisar si el importe cambió; importes inválidos conservan lo escrito; el aviso no se puede fabricar con un enlace, y una cookie alterada (importe negativo, texto, marcado) se ignora sin error — `test/products-price.test.ts` — hecho cuando: falla con 404 — cubre: CA6, CA7 — depende: T036
+  - nota: comprobado quitando el esquema del aviso (1 falla).
+- [x] T042 Escribir el test de ocultar y mostrar: pregunta antes, conserva datos y existencia, vuelve a mostrar; con una versión vieja, 409 con lo actual y sin cambiar nada, también al cambiar un precio; dos envíos a la vez hacen un solo cambio — `test/products-write.test.ts` — hecho cuando: falla con 404 — cubre: CA10, CA11 — depende: T036
+  - nota: comprobado sin la condición de versión (4 fallan). Añadido: un importe inválido no esconde el cambio de otra persona.
+- [x] T043 Escribir el test de auditoría del precio y del estado: quién, pieza, antes y después, fecha y petición; sin cambio no hay evento; si la auditoría falla, no cambia nada — `test/products-audit.test.ts` — hecho cuando: falla con 404 — cubre: CA14 — depende: T036
+  - nota: comprobado sin depender del evento de auditoría (5 fallan).
+- [x] T044 Ampliar el test de la tienda: el precio nuevo se ve en la siguiente visita; una pieza oculta sale de portada, catálogo, búsqueda y mapa del sitio, su página da 404, y al mostrarla vuelve — `test/products-store.test.ts` — hecho cuando: falla con 404 — cubre: CA5, CA10 — depende: T036
 
 ### Implementación
-- [ ] T050 Sentencia de auditoría de piezas, y cambio de precio y de estado en una transacción — `src/server/audit/events.ts`, `src/server/catalog/products.ts` — hecho cuando: `pnpm typecheck` pasa y los controles se comprueban rompiéndolos en T053 — cubre: CA6, CA10, CA11, CA14 — depende: T040, T041, T042, T043, T044
-- [ ] T051 Aviso de un solo uso con los datos de la pieza, y sus textos — `src/server/auth/notice.ts`, `src/server/pages/panel/productos/avisos.tsx` — hecho cuando: `pnpm typecheck` y las pruebas de avisos de la 005 pasan — cubre: CA6, CA10 — depende: T041
-- [ ] T052 Precio abierto en el renglón, pregunta de ocultar y pieza oculta — `src/server/pages/panel/productos/lista.tsx`, `src/server/pages/panel/productos/pieza.tsx`, `src/server/pages/panel/productos/campos.tsx` — hecho cuando: `pnpm typecheck` pasa — cubre: CA6, CA7, CA10 — depende: T051
+- [x] T050 Sentencia de auditoría de piezas, y cambio de precio y de estado en una transacción — `src/server/audit/events.ts`, `src/server/catalog/products.ts` — hecho cuando: `pnpm typecheck` pasa y los controles se comprueban rompiéndolos en T053 — cubre: CA6, CA10, CA11, CA14 — depende: T040, T041, T042, T043, T044
+  - nota: `actorOf` pasó de `routes/staff.tsx` a `routes/account.tsx`, para compartirla.
+- [x] T051 Aviso de un solo uso con los datos de la pieza, y sus textos — `src/server/auth/notice.ts`, `src/server/pages/panel/productos/avisos.tsx` — hecho cuando: `pnpm typecheck` y las pruebas de avisos de la 005 pasan — cubre: CA6, CA10 — depende: T041
+- [x] T052 Precio abierto en el renglón, pregunta de ocultar y pieza oculta — `src/server/pages/panel/productos/lista.tsx`, `src/server/pages/panel/productos/pieza.tsx`, `src/server/pages/panel/productos/campos.tsx` — hecho cuando: `pnpm typecheck` pasa — cubre: CA6, CA7, CA10 — depende: T051
 - [ ] T053 Registrar las rutas de precio y estado — `src/server/routes/products.tsx`, `src/server/routes/private-routes.ts` — hecho cuando: T040 a T044 pasan · verificación manual: cambiar un precio y ocultar contra `c4` a 390 y 1440 px — cubre: CA6, CA7, CA10, CA11, CA12, CA14 — depende: T050, T052
+  - nota: pruebas en verde y recorrido en Chrome a 320, 390 y 1440 px; falta la verificación manual del usuario.
 
 ## Bloque 3: agregar y editar, con sus motos
 

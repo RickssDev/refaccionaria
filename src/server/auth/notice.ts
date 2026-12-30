@@ -1,5 +1,6 @@
 import type { Context } from 'hono'
 import { getCookie, setCookie } from 'hono/cookie'
+import { PieceNotice } from '../../shared/schemas/products'
 import type { AppEnv } from '../env'
 
 /** Por qué no se entró con Google (005 CA3, CA14). */
@@ -21,4 +22,19 @@ export function takeNotice<N extends Notice>(c: Context<AppEnv>, shown: readonly
   if (notice === undefined) return null
   put(c, '', 0)
   return notice
+}
+
+/** Aviso de "Productos", con la pieza y sus importes (007 CA6). */
+export const setPieceNotice = (c: Context<AppEnv>, notice: PieceNotice) => put(c, JSON.stringify(notice), 60)
+
+/** Aviso de "Productos" pendiente; queda usado. Es entrada externa: lo que no cumple el esquema se ignora (TM14). */
+export function takePieceNotice(c: Context<AppEnv>): PieceNotice | null {
+  const value = getCookie(c, NOTICE_COOKIE)
+  if (value === undefined || !value.startsWith('{')) return null
+  put(c, '', 0)
+  try {
+    return PieceNotice.safeParse(JSON.parse(value)).data ?? null
+  } catch {
+    return null
+  }
 }
