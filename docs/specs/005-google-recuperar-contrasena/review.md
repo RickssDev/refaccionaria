@@ -5,7 +5,7 @@ round: 2
 date: 2026-12-29
 base: 113507d
 head: 60b9f81
-human_signoff: pending
+human_signoff: RickssDev 2026-12-30
 ---
 
 # Review · 005 Entrar con Google y recuperar la contraseña
